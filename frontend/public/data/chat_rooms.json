@@ -7,11 +7,7 @@
     "membersCount": 15420,
     "lastActive": "Just now",
     "category": "General",
-    "tags": [
-      "Dharma",
-      "Community",
-      "Discussions"
-    ],
+    "tags": ["Dharma", "Community", "Discussions"],
     "type": "public"
   },
   {
@@ -22,11 +18,7 @@
     "membersCount": 8345,
     "lastActive": "2 mins ago",
     "category": "Practice",
-    "tags": [
-      "Yoga",
-      "Dhyana",
-      "Wellness"
-    ],
+    "tags": ["Yoga", "Dhyana", "Wellness"],
     "type": "restricted"
   },
   {
@@ -37,11 +29,7 @@
     "membersCount": 12050,
     "lastActive": "1 hr ago",
     "category": "Devotion",
-    "tags": [
-      "Bhajans",
-      "Kirtan",
-      "Music"
-    ],
+    "tags": ["Bhajans", "Kirtan", "Music"],
     "type": "public"
   },
   {
@@ -52,11 +40,7 @@
     "membersCount": 5600,
     "lastActive": "Active now",
     "category": "Knowledge",
-    "tags": [
-      "Vedas",
-      "Upanishads",
-      "Gita"
-    ],
+    "tags": ["Vedas", "Upanishads", "Gita"],
     "type": "academic"
   },
   {
@@ -67,11 +51,7 @@
     "membersCount": 4200,
     "lastActive": "5 hrs ago",
     "category": "Seva",
-    "tags": [
-      "Gau Mata",
-      "Charity",
-      "Karma Yoga"
-    ],
+    "tags": ["Gau Mata", "Charity", "Karma Yoga"],
     "type": "volunteer"
   },
   {
@@ -82,11 +62,7 @@
     "membersCount": 9800,
     "lastActive": "15 mins ago",
     "category": "Action",
-    "tags": [
-      "Heritage",
-      "Restoration",
-      "Dharma Raksha"
-    ],
+    "tags": ["Heritage", "Restoration", "Dharma Raksha"],
     "type": "action"
   },
   {
@@ -97,11 +73,7 @@
     "membersCount": 3500,
     "lastActive": "Just now",
     "category": "Local",
-    "tags": [
-      "Hyderabad",
-      "Balaji",
-      "Meetups"
-    ],
+    "tags": ["Hyderabad", "Balaji", "Meetups"],
     "type": "local",
     "isLocal": true
   },
@@ -113,11 +85,7 @@
     "membersCount": 2100,
     "lastActive": "30 mins ago",
     "category": "Knowledge",
-    "tags": [
-      "Sanskrit",
-      "Language",
-      "Study"
-    ],
+    "tags": ["Sanskrit", "Language", "Study"],
     "type": "academic"
   },
   {
@@ -128,11 +96,62 @@
     "membersCount": 6700,
     "lastActive": "Active now",
     "category": "Youth",
-    "tags": [
-      "Youth",
-      "Modern Life",
-      "Support"
-    ],
+    "tags": ["Youth", "Modern Life", "Support"],
     "type": "public"
+  },
+  {
+    "id": 11,
+    "name": "Ayurveda & Sattvic Living",
+    "description": "Share Ayurvedic recipes, daily routines (Dinacharya), and tips for a balanced, Sattvic lifestyle.",
+    "icon": "lotus",
+    "membersCount": 5400,
+    "lastActive": "10 mins ago",
+    "category": "Practice",
+    "tags": ["Ayurveda", "Health", "Sattvic"],
+    "type": "public"
+  },
+  {
+    "id": 12,
+    "name": "Mantra & Stotra Sadhana",
+    "description": "Dedicated space for mantra practitioners. Share experiences, correct pronunciations, and daily sadhana progress.",
+    "icon": "om",
+    "membersCount": 9200,
+    "lastActive": "Just now",
+    "category": "Practice",
+    "tags": ["Mantra", "Sadhana", "Stotra"],
+    "type": "restricted"
+  },
+  {
+    "id": 13,
+    "name": "Dharmic Parenting",
+    "description": "Raise children with Dharmic values. Share stories, Sanskar techniques, and creative ways to teach spirituality to kids.",
+    "icon": "heart",
+    "membersCount": 4100,
+    "lastActive": "1 hr ago",
+    "category": "Family",
+    "tags": ["Parenting", "Sanskar", "Children"],
+    "type": "public"
+  },
+  {
+    "id": 14,
+    "name": "Pilgrimage Stories",
+    "description": "Share your Yatra experiences, darshan moments, travel tips, and divine encounters from sacred journeys across Bharat.",
+    "icon": "compass",
+    "membersCount": 6300,
+    "lastActive": "20 mins ago",
+    "category": "General",
+    "tags": ["Yatra", "Travel", "Teerth"],
+    "type": "public"
+  },
+  {
+    "id": 15,
+    "name": "Vedanta & Advaita Discussion",
+    "description": "For advanced seekers exploring non-dual philosophy. Discuss teachings of Shankaracharya, Ramana Maharshi, and more.",
+    "icon": "flame",
+    "membersCount": 3200,
+    "lastActive": "45 mins ago",
+    "category": "Knowledge",
+    "tags": ["Vedanta", "Advaita", "Philosophy"],
+    "type": "academic"
   }
 ]
