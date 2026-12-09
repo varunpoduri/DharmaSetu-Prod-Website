@@ -43,6 +43,21 @@ import { PoojaCardSkeleton } from './PoojaCardSkeleton';
 import { YatraCardSkeleton } from './YatraCardSkeleton';
 import { EventCardSkeleton } from './EventCardSkeleton';
 
+/** Small inline notice shown when a single home section fails to load. */
+const SectionLoadError = ({ onRetry }: { onRetry: () => void }) => (
+    <div role="alert" className="flex items-center justify-center gap-3 py-6 px-4 rounded-2xl border border-dashed border-[#E8DFC9] bg-white/70 text-sm text-[#6D4C41]">
+        <Icon name="alert-triangle" className="w-4 h-4 text-[#6B1717]" />
+        <span>Couldn't load this section.</span>
+        <button
+            type="button"
+            onClick={onRetry}
+            className="font-serif font-bold text-[#6B1717] underline underline-offset-2 hover:text-[#801C1C] cursor-pointer"
+        >
+            Retry
+        </button>
+    </div>
+);
+
 export interface HomeProps {
     t: I18nContent;
     language: Language;
@@ -67,7 +82,9 @@ export const Home = ({
     const { openModal } = useModal();
     const { currentUser } = useAuth();
     const { addToast } = useToast();
-    const { data, isLoading } = useHomePageData(language);
+    const { data, isLoading, errors, retry } = useHomePageData(language);
+    // A section only shows the error notice when it failed and has nothing cached to show.
+    const failed = (key: keyof typeof errors) => errors[key] && data[key].length === 0;
 
     const [dailySloka, setDailySloka] = useState<Sloka | null>(SLOKA_DATA[language][0]);
 
@@ -150,7 +167,7 @@ export const Home = ({
                                     <div>
                                         <div className="flex items-center gap-2 mb-1">
                                             <h3 className="text-lg sm:text-xl font-serif font-bold text-[#3B0F0F]">Daily Dharma Quest</h3>
-                                            <span className="px-2.5 py-0.5 bg-emerald-50 text-emerald-800 text-[10px] uppercase tracking-widest font-bold rounded-full border border-emerald-300">Day {currentUser.currentStreak || 1}</span>
+                                            <span className="px-2.5 py-0.5 bg-emerald-50 text-emerald-800 text-xs uppercase tracking-widest font-bold rounded-full border border-emerald-300">Day {currentUser.currentStreak || 1}</span>
                                         </div>
                                         <p className="text-[#6D4C41] text-xs sm:text-sm">Maintain your daily spiritual streak with sacred japa and deepam.</p>
                                     </div>
@@ -201,7 +218,7 @@ export const Home = ({
                     onViewAll={() => navigateTo('/temples')} 
                     viewAllText={t.exploreAll}
                 >
-                    {isLoading.temples ? (
+                    {failed('temples') ? <SectionLoadError onRetry={retry} /> : isLoading.temples ? (
                         <div className="flex gap-4 overflow-hidden py-2 px-1">
                             {[...Array(4)].map((_, i) => (
                                 <div key={i} className="w-[82vw] max-w-[320px] sm:w-[320px] lg:w-[350px] shrink-0">
@@ -242,7 +259,7 @@ export const Home = ({
                     onViewAll={() => navigateTo('/poojas')} 
                     viewAllText={t.exploreAll}
                 >
-                    {isLoading.poojas ? (
+                    {failed('poojas') ? <SectionLoadError onRetry={retry} /> : isLoading.poojas ? (
                         <div className="flex gap-4 overflow-hidden py-2 px-1">
                             {[...Array(4)].map((_, i) => (
                                 <div key={i} className="w-[78vw] max-w-[300px] sm:w-[280px] lg:w-[300px] shrink-0">
@@ -275,7 +292,7 @@ export const Home = ({
                     <div className="container mx-auto px-4 sm:px-6">
                         {/* Section Subheading */}
                         <div className="text-center max-w-3xl mx-auto mb-10">
-                            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50 text-[#8C6D35] text-[10px] font-bold font-serif tracking-[0.2em] uppercase border border-amber-300/40 mb-3 shadow-xs">
+                            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50 text-[#8C6D35] text-xs font-bold font-serif tracking-[0.2em] uppercase border border-amber-300/40 mb-3 shadow-xs">
                                 <span>🏔️ TEERTHA YATRA PORTAL</span>
                             </div>
                             <h2 className="text-3xl sm:text-5xl font-cormorant font-bold text-[#3B0F0F] mb-3">Sacred Pilgrimages & Yatras</h2>
@@ -303,7 +320,7 @@ export const Home = ({
                                 </button>
                             </div>
 
-                            {isLoading.yatras ? (
+                            {failed('yatras') ? <SectionLoadError onRetry={retry} /> : isLoading.yatras ? (
                                 <div className="flex gap-4 overflow-hidden py-2 px-1">
                                     {[...Array(4)].map((_, i) => (
                                         <div key={i} className="w-[82vw] max-w-[320px] sm:w-[320px] lg:w-[340px] shrink-0">
@@ -345,7 +362,7 @@ export const Home = ({
                     onViewAll={() => navigateTo('/divyaMarga')}
                     viewAllText="Explore Paroksha Seva"
                 >
-                    {isLoading.pandits ? (
+                    {failed('pandits') ? <SectionLoadError onRetry={retry} /> : isLoading.pandits ? (
                         <div className="flex gap-4 overflow-hidden py-2 px-1">
                             {[...Array(4)].map((_, i) => (
                                 <div key={i} className="h-64 w-[78vw] max-w-[290px] sm:w-[270px] lg:w-[290px] bg-stone-200 animate-pulse rounded-2xl shrink-0" />
@@ -382,7 +399,7 @@ export const Home = ({
                                 />
                             </div>
                             <div>
-                                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-[#8C6D35] text-[10px] font-bold tracking-widest uppercase mb-3 border border-amber-300/50 shadow-xs">
+                                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-[#8C6D35] text-xs font-bold tracking-widest uppercase mb-3 border border-amber-300/50 shadow-xs">
                                     <Icon name="om" className="w-3 h-3 text-amber-600" />
                                     <span>Bal-Vihar Interactive Portal</span>
                                 </div>
@@ -422,6 +439,7 @@ export const Home = ({
                         onViewAll={() => navigateTo('/events')} 
                         viewAllText={t.viewAll}
                     >
+                        {failed('events') ? <SectionLoadError onRetry={retry} /> : (
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
                             {isLoading.events ? [...Array(2)].map((_, i) => <EventCardSkeleton key={i} />) : data.events.slice(0, 2).map(event => (
                                 <CardAnimator key={event.id}>
@@ -434,6 +452,7 @@ export const Home = ({
                                 </CardAnimator>
                             ))}
                         </div>
+                        )}
                     </Section>
                 </div>
 
@@ -443,7 +462,7 @@ export const Home = ({
                     <div className="container mx-auto px-4 sm:px-6 relative z-10">
                         <div className="grid md:grid-cols-2 gap-10 sm:gap-12 items-center">
                             <div className="text-center md:text-left">
-                                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-amber-200 text-[10px] font-bold tracking-widest uppercase mb-3 border border-amber-300/30">
+                                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-amber-200 text-xs font-bold tracking-widest uppercase mb-3 border border-amber-300/30">
                                     <Icon name="heart-hand" className="w-3 h-3 text-amber-300" />
                                     <span>Jeernodharana • Sacred Revival</span>
                                 </div>
@@ -462,7 +481,7 @@ export const Home = ({
                                     {/* Ruined Temple */}
                                     <div 
                                         className="w-36 sm:w-44 h-36 sm:h-44 bg-cover bg-center rounded-2xl border border-stone-600 relative overflow-hidden shadow-md" 
-                                        style={{ backgroundImage: `url('/images/temples/temple_ruined_ancient.jpg')` }}
+                                        style={{ backgroundImage: `url('/images/temples/home__temple-restoration__before-ruined-shrine__1x1.webp')` }}
                                     >
                                         <div className="absolute inset-0 bg-black/40" />
                                         <span className="absolute bottom-2 left-2 text-white font-serif font-bold text-xs bg-black/70 px-2.5 py-0.5 rounded-full border border-white/20">Before</span>
@@ -470,7 +489,7 @@ export const Home = ({
                                     {/* Restored Temple */}
                                     <div 
                                         className="w-36 sm:w-44 h-36 sm:h-44 bg-cover bg-center rounded-2xl border-2 border-amber-400 relative overflow-hidden shadow-md" 
-                                        style={{ backgroundImage: `url('/images/temples/temple_restored_grand.jpg')` }}
+                                        style={{ backgroundImage: `url('/images/temples/home__temple-restoration__after-restored-temple__1x1.webp')` }}
                                     >
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
                                         <span className="absolute bottom-2 left-2 text-amber-200 font-serif font-bold text-xs bg-[#3E1212]/90 px-2.5 py-0.5 rounded-full border border-amber-400/50">Restored</span>

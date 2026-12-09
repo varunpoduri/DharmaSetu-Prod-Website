@@ -19,7 +19,7 @@ export const CustomYatraCard = ({ onPlanYatra }: CustomYatraCardProps) => {
                     </div>
                 </div>
                 <div className="flex-grow text-center md:text-left">
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-[#8C6D35] text-[10px] font-bold tracking-widest uppercase mb-2 border border-amber-300/50 shadow-xs">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-[#8C6D35] text-xs font-bold tracking-widest uppercase mb-2 border border-amber-300/50 shadow-xs">
                         <Icon name="sparkles" className="w-3 h-3 text-amber-600" />
                         <span>Custom Pilgrimage Engine</span>
                     </div>

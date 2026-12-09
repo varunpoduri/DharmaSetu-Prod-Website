@@ -51,6 +51,7 @@ const StateSanctuary = React.lazy(() => import('./components/StateSanctuary').th
 const RestorationSanctuary = React.lazy(() => import('./components/RestorationSanctuary').then(m => ({ default: m.RestorationSanctuary })));
 const RestorationSubmission = React.lazy(() => import('./components/RestorationSubmission').then(m => ({ default: m.RestorationSubmission })));
 const DivyaMarga = React.lazy(() => import('./components/DivyaMarga').then(m => ({ default: m.DivyaMarga })));
+const DailySadhana = React.lazy(() => import('./components/DailySadhana').then(m => ({ default: m.DailySadhana })));
 const MeditationZone = React.lazy(() => import('./components/MeditationZone').then(m => ({ default: m.MeditationZone })));
 const CosmosView = React.lazy(() => import('./components/CosmosView').then(m => ({ default: m.CosmosView })));
 const DharmaMart = React.lazy(() => import('./components/DharmaMart').then(m => ({ default: m.DharmaMart })));
@@ -435,7 +436,9 @@ export const App = () => {
       case 'restorationSubmission':
         return <RestorationSubmission t={t} language={language} onNavigate={setView} onSubmit={handleTempleSubmission} />;
       case 'divyaMarga':
-        return <DivyaMarga t={t} language={language} onNavigate={setView} openModal={openModal} initialTab={id === 'sadhana' ? 'sadhana' : id === 'bookings' ? 'bookings' : 'explore'} />;
+        return <DivyaMarga t={t} language={language} onNavigate={setView} openModal={openModal} initialTab={id === 'bookings' ? 'bookings' : 'explore'} />;
+      case 'dailySadhana':
+        return <DailySadhana t={t} language={language} onNavigate={setView} openModal={openModal} />;
       case 'meditationZone':
         return <MeditationZone t={t} />;
       case 'cosmos':
@@ -443,7 +446,7 @@ export const App = () => {
       case 'mart':
         return <DharmaMart t={t} language={language} />;
       case 'library':
-        return <VedasView t={t} />;
+        return <VedasView t={t} id={id} onNavigate={setView} />;
       case 'explore':
         return <ExploreView t={t} />;
       case 'privacy':

@@ -137,6 +137,8 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
     const [isLoading, setIsLoading] = useState(true);
     const [isSending, setIsSending] = useState(false);
     const [onlineUsers, setOnlineUsers] = useState<OnlineUser[]>([]);
+    // Count reported by the realtime server; we never invent names for it.
+    const [presenceCount, setPresenceCount] = useState(0);
     const [showMembers, setShowMembers] = useState(false);
     const [activeReactionMsgId, setActiveReactionMsgId] = useState<number | string | null>(null);
     const [replyingTo, setReplyingTo] = useState<{ id: number | string; userName: string; text: string } | null>(null);
@@ -205,14 +207,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
         });
 
         const unsubPresence = wsClient.onPresence((count) => {
-            if (!isCancelled) {
-                setOnlineUsers(prev => {
-                    if (prev.length === 0 && count > 0) {
-                        return Array.from({ length: count }, (_, i) => ({ id: i + 1, name: `Devotee ${i + 1}` }));
-                    }
-                    return prev;
-                });
-            }
+            if (!isCancelled) setPresenceCount(count);
         });
 
         // 2. Initial Data fetch via HTTP
@@ -496,7 +491,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                             <div className="w-10 h-10 bg-[#FAF5ED] rounded-2xl flex items-center justify-center border border-[#D4AF37]/50 shadow-xs">
                                 <Icon name={room.icon} className="w-5 h-5 text-[#6B1717]" />
                             </div>
-                            <span className="absolute -bottom-1 -right-1 text-[10px] bg-[#6B1717] text-amber-200 px-1 rounded-full font-serif font-bold border border-amber-300">
+                            <span className="absolute -bottom-1 -right-1 text-xs bg-[#6B1717] text-amber-200 px-1 rounded-full font-serif font-bold border border-amber-300">
                                 ॐ
                             </span>
                         </div>
@@ -507,7 +502,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                                 <span>{roomName}</span>
                                 <span className="text-[#D4AF37] text-xs">॥</span>
                             </h1>
-                            <p className="text-[11px] text-[#7A6B58] leading-tight mt-0.5 max-w-[160px] sm:max-w-md truncate">
+                            <p className="text-xs text-[#7A6B58] leading-tight mt-0.5 max-w-[160px] sm:max-w-md truncate">
                                 {roomDesc}
                             </p>
                         </div>
@@ -525,7 +520,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                                 <span className="absolute -inset-1 rounded-full border border-amber-400 animate-bell-resonance pointer-events-none" />
                             )}
                             <span className={`text-sm inline-block ${isBellRinging ? 'animate-bell-ring' : ''}`}>🔔</span>
-                            <span className="hidden sm:inline text-[11px] font-serif font-bold text-[#6B1717]">घण्टा</span>
+                            <span className="hidden sm:inline text-xs font-serif font-bold text-[#6B1717]">घण्टा</span>
                         </button>
 
                         {/* Light Diya */}
@@ -538,7 +533,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                                 <span className="absolute -inset-1.5 rounded-full animate-aarti-aura pointer-events-none" />
                             )}
                             <span className={`text-sm inline-block ${isDiyaLit ? 'animate-diya-bloom' : 'animate-diya-flame'}`}>🪔</span>
-                            <span className="hidden sm:inline text-[11px] font-serif font-bold text-[#6B1717]">दीप</span>
+                            <span className="hidden sm:inline text-xs font-serif font-bold text-[#6B1717]">दीप</span>
                         </button>
 
                         {/* Shower Flowers */}
@@ -548,10 +543,11 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                             title="Offer Pushpanjali (पुष्पाञ्जलि)"
                         >
                             <span className="text-sm">🪷</span>
-                            <span className="hidden sm:inline text-[11px] font-serif font-bold text-[#6B1717]">पुष्प</span>
+                            <span className="hidden sm:inline text-xs font-serif font-bold text-[#6B1717]">पुष्प</span>
                         </button>
 
-                        {/* Devotees Online Counter */}
+                        {/* Devotees Online Counter (only when the server reports someone present) */}
+                        {Math.max(onlineUsers.length, presenceCount) > 0 && (
                         <button
                             onClick={() => setShowMembers(!showMembers)}
                             className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-[#FAF5ED] hover:bg-[#F3ECE0] rounded-full border border-[#E8DFC9] transition-all cursor-pointer shadow-xs ml-1"
@@ -566,18 +562,20 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                                     />
                                 ))}
                             </div>
-                            <span className="text-[11px] sm:text-xs text-[#2D5A27] font-semibold flex items-center gap-1">
+                            <span className="text-xs sm:text-xs text-[#2D5A27] font-semibold flex items-center gap-1">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                {onlineUsers.length}
+                                {Math.max(onlineUsers.length, presenceCount)}
+                                <span className="sr-only"> online</span>
                             </span>
                         </button>
+                        )}
                     </div>
                 </div>
 
                 {/* Online Devotees Dropdown */}
-                {showMembers && (
+                {showMembers && onlineUsers.length > 0 && (
                     <div className="mt-3 pt-3 border-t border-[#E8DFC9] animate-fade-in">
-                        <p className="text-[10px] uppercase tracking-widest text-[#8C7A6B] mb-2 font-serif font-semibold">
+                        <p className="text-xs uppercase tracking-widest text-[#8C7A6B] mb-2 font-serif font-semibold">
                             Devotees present in this Sacred Circle ({onlineUsers.length})
                         </p>
                         <div className="flex flex-wrap gap-2">
@@ -652,8 +650,12 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                                 </svg>
                             </div>
 
+                            {/* Honest empty state: no seeded conversation is shown */}
+                            <h2 className="font-serif font-bold text-xl text-[#3B0F0F] mb-1">No conversations yet</h2>
+                            <p className="text-xs text-[#7A5B43] font-serif mb-4">Be the first to share a chant or reflection in this circle.</p>
+
                             {/* Sanctum Subtitle */}
-                            <span className="text-[11px] font-serif uppercase tracking-widest text-[#8C6D53] font-bold bg-[#FAF5ED] px-3.5 py-1 rounded-full border border-[#E8DFC9] inline-block mb-3">
+                            <span className="text-xs font-serif uppercase tracking-widest text-[#8C6D53] font-bold bg-[#FAF5ED] px-3.5 py-1 rounded-full border border-[#E8DFC9] inline-block mb-3">
                                 ॥ {currentMantra.deity} ॥
                             </span>
 
@@ -696,7 +698,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
 
                             {/* Opening Vedic Chants on Altar */}
                             <div>
-                                <p className="text-[11px] font-serif text-[#8C6D53] uppercase tracking-wider font-semibold mb-2">
+                                <p className="text-xs font-serif text-[#8C6D53] uppercase tracking-wider font-semibold mb-2">
                                     Awaken this Sacred Circle with an Auspicious Chant:
                                 </p>
                                 <div className="flex flex-wrap justify-center gap-2">
@@ -735,7 +737,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                             {showDateSep && (
                                 <div className="flex items-center gap-3 py-3">
                                     <div className="flex-1 h-[1px] bg-[#E8DFC9]" />
-                                    <span className="text-[10px] font-serif tracking-widest text-[#8C7A6B] uppercase font-semibold bg-[#FAF5ED] px-3.5 py-1 rounded-full border border-[#E8DFC9] flex items-center gap-1.5">
+                                    <span className="text-xs font-serif tracking-widest text-[#8C7A6B] uppercase font-semibold bg-[#FAF5ED] px-3.5 py-1 rounded-full border border-[#E8DFC9] flex items-center gap-1.5">
                                         <span className="text-amber-500">ॐ</span>
                                         <span>{currentDate}</span>
                                         <span className="text-amber-500">ॐ</span>
@@ -755,8 +757,8 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                                 <div className={`relative max-w-[85%] sm:max-w-md ${isOwn ? 'order-1' : 'order-2'}`}>
                                     {/* Author Name + Auspicious Symbol */}
                                     {!isOwn && !isGrouped && (
-                                        <p className="text-[11px] font-bold text-[#6B1717] mb-0.5 ml-2 font-serif flex items-center gap-1">
-                                            <span className="text-amber-600 text-[10px]">॥ श्री ॥</span>
+                                        <p className="text-xs font-bold text-[#6B1717] mb-0.5 ml-2 font-serif flex items-center gap-1">
+                                            <span className="text-amber-600 text-xs">॥ श्री ॥</span>
                                             <span>{msg.userName}</span>
                                         </p>
                                     )}
@@ -776,7 +778,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                                                     ? 'bg-black/20 border-[#D4AF37] text-stone-200'
                                                     : 'bg-[#FAF5ED] border-[#6B1717] text-[#5C3A21]'
                                             }`}>
-                                                <p className="font-bold text-[11px] text-[#D4AF37]">{msg.replyTo.userName}</p>
+                                                <p className="font-bold text-xs text-[#D4AF37]">{msg.replyTo.userName}</p>
                                                 <p className="truncate line-clamp-1 italic">{msg.replyTo.text}</p>
                                             </div>
                                         )}
@@ -784,7 +786,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                                         <p className="text-sm leading-relaxed whitespace-pre-wrap select-text">{msg.text}</p>
 
                                         {/* Vedic Sandhya Period + Timestamp + Auspicious Ticks */}
-                                        <div className={`flex items-center justify-end gap-1.5 text-[10px] mt-1 ${isOwn ? 'text-stone-300' : 'text-[#8C7A6B]'}`}>
+                                        <div className={`flex items-center justify-end gap-1.5 text-xs mt-1 ${isOwn ? 'text-stone-300' : 'text-[#8C7A6B]'}`}>
                                             {vedicPeriod && (
                                                 <span className="font-serif italic opacity-75">{vedicPeriod}</span>
                                             )}
@@ -812,7 +814,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                                                         }`}
                                                     >
                                                         <span>{emoji}</span>
-                                                        <span className="text-[10px] font-semibold">{users.length}</span>
+                                                        <span className="text-xs font-semibold">{users.length}</span>
                                                     </button>
                                                 );
                                             })}
@@ -913,7 +915,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                                 key={cat.id}
                                 type="button"
                                 onClick={() => setSelectedChantCat(cat.id)}
-                                className={`text-[10px] font-serif font-bold whitespace-nowrap px-2.5 py-0.5 rounded-full border transition-all cursor-pointer ${
+                                className={`text-xs font-serif font-bold whitespace-nowrap px-2.5 py-0.5 rounded-full border transition-all cursor-pointer ${
                                     selectedChantCat === cat.id
                                         ? 'bg-[#6B1717] text-white border-[#6B1717]'
                                         : 'bg-[#FFFDF9] text-[#7A5B43] border-[#E8DFC9] hover:border-[#D4AF37]'
@@ -926,7 +928,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
 
                     {/* Chants Scroll Row */}
                     <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-1">
-                        <span className="text-[10px] uppercase font-serif font-bold tracking-wider text-[#D4AF37] whitespace-nowrap pl-1">
+                        <span className="text-xs uppercase font-serif font-bold tracking-wider text-[#D4AF37] whitespace-nowrap pl-1">
                             Chant:
                         </span>
                         {activeChants.map((chant) => (
@@ -961,8 +963,10 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                         className="flex items-center gap-2.5"
                     >
                         <div className="flex-grow relative">
+                            <label htmlFor="satsang-chat-input" className="sr-only">Message this Sacred Circle</label>
                             <input
                                 ref={inputRef}
+                                id="satsang-chat-input"
                                 type="text"
                                 value={newMessage}
                                 onChange={(e) => {
@@ -983,6 +987,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                             disabled={isSending || !newMessage.trim()}
                             className="flex-shrink-0 w-11 h-11 bg-[#6B1717] hover:bg-[#8B2500] text-white rounded-full flex items-center justify-center transition-all duration-300 shadow-md hover:-translate-y-0.5 disabled:opacity-30 disabled:hover:shadow-none disabled:hover:translate-y-0 active:scale-95 cursor-pointer"
                             title="Send Sacred Message"
+                            aria-label="Send message"
                         >
                             <Icon name="play" className="w-4 h-4 rotate-90 ml-0.5" />
                         </button>

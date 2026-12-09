@@ -96,7 +96,7 @@ export const PoojaCard = React.memo(({ pooja, t, onBook, onViewImage, onAskGuru,
                 >
                     <div className="absolute inset-0 bg-gradient-to-t from-[#2D0B0E]/90 via-[#2D0B0E]/20 to-transparent pointer-events-none" />
                     <div className="absolute bottom-4 left-4 right-4 text-[#FFFDF9] pointer-events-auto">
-                        <p className="text-[10px] uppercase tracking-widest font-bold text-[#F5E6C8] opacity-90 mb-1">{pooja.duration}</p>
+                        <p className="text-xs uppercase tracking-widest font-bold text-[#F5E6C8] opacity-90 mb-1">{pooja.duration}</p>
                         <h3 className="text-xl font-serif font-bold leading-tight drop-shadow-md text-[#FFFDF9]">{pooja.name}</h3>
                     </div>
                 </SacredImage>
@@ -107,7 +107,7 @@ export const PoojaCard = React.memo(({ pooja, t, onBook, onViewImage, onAskGuru,
                     <div className="flex justify-between items-center">
                         <p className="text-2xl font-serif font-bold text-[#6B1717]">₹{(pooja.cost ?? 0).toLocaleString()}</p>
                         {panditCount !== undefined && panditCount > 0 && (
-                            <div className="text-[10px] uppercase tracking-widest font-bold text-[#2D4739] bg-[#E8F3E8] px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-[#C5D8B8]">
+                            <div className="text-xs uppercase tracking-widest font-bold text-[#2D4739] bg-[#E8F3E8] px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-[#C5D8B8]">
                                 <Icon name="users" className="w-3 h-3 text-[#2D4739]" />
                                 <span>{panditCount} Pandits</span>
                             </div>
@@ -117,7 +117,7 @@ export const PoojaCard = React.memo(({ pooja, t, onBook, onViewImage, onAskGuru,
                     <div className="grid grid-cols-1 gap-2">
                         <button
                             onClick={() => onBook(pooja)}
-                            className="btn-primary w-full text-[10px] uppercase tracking-widest py-2.5 rounded-full shadow-sm flex items-center justify-center gap-2"
+                            className="btn-primary w-full text-xs uppercase tracking-widest py-2.5 rounded-full shadow-sm flex items-center justify-center gap-2"
                         >
                             <Icon name="bell" className="w-3 h-3" />
                             {t?.bookNow || 'Book Now'}
@@ -126,7 +126,7 @@ export const PoojaCard = React.memo(({ pooja, t, onBook, onViewImage, onAskGuru,
                         <div className="grid grid-cols-2 gap-2">
                             <button
                                 onClick={handleSetTask}
-                                className="bg-[#FAF5ED] text-[#6B1717] font-bold text-[9px] uppercase tracking-widest py-2 rounded-xl hover:bg-[#6B1717] hover:text-white transition-all border border-[#E8DFC9] hover:border-[#6B1717] flex items-center justify-center gap-1.5 shadow-xs"
+                                className="bg-[#FAF5ED] text-[#6B1717] font-bold text-xs uppercase tracking-widest py-2 rounded-xl hover:bg-[#6B1717] hover:text-white transition-all border border-[#E8DFC9] hover:border-[#6B1717] flex items-center justify-center gap-1.5 shadow-xs"
                                 title={t?.setTask || 'Daily Sadhana Task'}
                             >
                                 <Icon name="clock" className="w-3 h-3" />
@@ -134,7 +134,7 @@ export const PoojaCard = React.memo(({ pooja, t, onBook, onViewImage, onAskGuru,
                             </button>
                             <button
                                 onClick={() => onAskGuru(pooja)}
-                                className="bg-[#FAF5ED] text-[#6B1717] font-bold text-[9px] uppercase tracking-widest py-2 rounded-xl hover:bg-[#6B1717] hover:text-white transition-all border border-[#E8DFC9] hover:border-[#6B1717] flex items-center justify-center gap-1.5 shadow-xs"
+                                className="bg-[#FAF5ED] text-[#6B1717] font-bold text-xs uppercase tracking-widest py-2 rounded-xl hover:bg-[#6B1717] hover:text-white transition-all border border-[#E8DFC9] hover:border-[#6B1717] flex items-center justify-center gap-1.5 shadow-xs"
                                 title={`Ask Guru about ${poojaName}`}
                             >
                                 <Icon name="cosmic-logo" className="w-3 h-3" />

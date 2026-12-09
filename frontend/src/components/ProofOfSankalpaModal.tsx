@@ -68,7 +68,7 @@ export const ProofOfSankalpaModal: React.FC<ProofOfSankalpaModalProps> = ({
               <h3 className="text-lg font-serif font-bold text-[#3B0F0F]">
                 Proof-of-Sankalpa™ Certificate
               </h3>
-              <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 uppercase">
+              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 uppercase">
                 PATENT PENDING
               </span>
             </div>
@@ -86,7 +86,7 @@ export const ProofOfSankalpaModal: React.FC<ProofOfSankalpaModalProps> = ({
             </div>
             <div>
               <h4 className="text-sm font-serif font-bold text-emerald-950">100% Verified Ritual Execution</h4>
-              <p className="text-[11px] text-emerald-800 font-serif">Geofenced Garbhagriha & Gotra Phonetic Match</p>
+              <p className="text-xs text-emerald-800 font-serif">Geofenced Garbhagriha & Gotra Phonetic Match</p>
             </div>
           </div>
           <span className="text-xl font-mono font-bold text-emerald-700">
@@ -128,10 +128,10 @@ export const ProofOfSankalpaModal: React.FC<ProofOfSankalpaModalProps> = ({
 
         {/* Cryptographic Hash Payload Box */}
         <div className="p-3 rounded-xl bg-[#FAF5ED] border border-[#E8DFC9] text-left mb-5">
-          <span className="text-[10px] font-mono text-[#6B1717] font-semibold uppercase tracking-wider block mb-1">
+          <span className="text-xs font-mono text-[#6B1717] font-semibold uppercase tracking-wider block mb-1">
             SHA-256 Tamper-Proof Cryptographic Hash:
           </span>
-          <code className="text-[11px] font-mono text-[#3B0F0F] break-all select-all block bg-white p-2 rounded-lg border border-[#E8DFC9]">
+          <code className="text-xs font-mono text-[#3B0F0F] break-all select-all block bg-white p-2 rounded-lg border border-[#E8DFC9]">
             {verification.sankalpaHash}
           </code>
         </div>

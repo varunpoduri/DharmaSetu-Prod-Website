@@ -9,7 +9,7 @@ interface VRDarshanModalProps {
 }
 
 export const VRDarshanModal = ({ onClose }: VRDarshanModalProps) => {
-    const panoramicImage = "/images/temples/temple_vr_sanctum.jpg";
+    const panoramicImage = "/images/temples/home__vr-darshan__vr-darshan-card__16x9.webp";
     const modalRef = useRef<HTMLDivElement>(null);
     const panoRef = useRef<HTMLDivElement>(null);
     useFocusTrap(modalRef);

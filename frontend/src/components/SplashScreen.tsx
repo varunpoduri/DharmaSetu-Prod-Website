@@ -546,7 +546,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinished }) => {
                 style={{ width: `${progress}%` }}
               />
             </div>
-            <div className="flex items-center gap-2 text-[10px] font-serif tracking-widest text-[#E8C56A]/80 uppercase">
+            <div className="flex items-center gap-2 text-xs font-serif tracking-widest text-[#E8C56A]/80 uppercase">
               <span>धर्मो रक्षति रक्षितः</span>
               <span>•</span>
               <span>Gateway to Sacred India</span>

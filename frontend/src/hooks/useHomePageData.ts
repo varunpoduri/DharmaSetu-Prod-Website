@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import * as api from '../services/apiService';
 import { Temple, Pooja, Yatra, Book, MajorEvent, Testimonial, Language, Pandit } from '../types';
-import { useToast } from '../contexts/ToastContext';
 import { dataCache } from '../services/dataCache';
 
 interface HomePageData {
@@ -23,6 +22,10 @@ interface LoadingStates {
     testimonials: boolean;
     pandits: boolean;
 }
+
+export type SectionErrors = Record<keyof HomePageData, boolean>;
+
+const NO_ERRORS: SectionErrors = { temples: false, poojas: false, yatras: false, books: false, events: false, testimonials: false, pandits: false };
 
 const getInitialDataAndLoading = (): { data: HomePageData; loading: LoadingStates } => {
     const temples = dataCache.peek<Temple>('temples') || [];
@@ -60,7 +63,7 @@ export const useHomePageData = (language: Language) => {
     const [initialState] = useState(getInitialDataAndLoading);
     const [data, setData] = useState<HomePageData>(initialState.data);
     const [isLoading, setIsLoading] = useState<LoadingStates>(initialState.loading);
-    const { addToast } = useToast();
+    const [errors, setErrors] = useState<SectionErrors>(NO_ERRORS);
     const hasLoadedRef = useRef(initialState.data.temples.length > 0);
 
     const fetchData = useCallback(async (isSilent = false) => {
@@ -75,32 +78,33 @@ export const useHomePageData = (language: Language) => {
                 pandits: true,
             });
         }
-        try {
-            const [templesData, poojasData, yatrasData, booksData, eventsData, testimonialsData, panditsData] = await Promise.all([
-                api.getTemples(language),
-                api.getPoojas(language),
-                api.getYatras(language),
-                api.getBooks(language),
-                api.getMajorEvents(language),
-                api.getTestimonials(),
-                api.getPandits(language)
-            ]);
-            setData({
-                temples: templesData,
-                poojas: poojasData,
-                yatras: yatrasData,
-                books: booksData,
-                events: eventsData,
-                testimonials: testimonialsData,
-                pandits: panditsData
-            });
-            hasLoadedRef.current = true;
-        } catch (error) {
-            addToast("Failed to load page content.", "error");
-        } finally {
-            setIsLoading({ temples: false, poojas: false, yatras: false, books: false, events: false, testimonials: false, pandits: false });
-        }
-    }, [addToast, language]);
+        const keys: (keyof HomePageData)[] = ['temples', 'poojas', 'yatras', 'books', 'events', 'testimonials', 'pandits'];
+        const results = await Promise.allSettled<unknown>([
+            api.getTemples(language),
+            api.getPoojas(language),
+            api.getYatras(language),
+            api.getBooks(language),
+            api.getMajorEvents(language),
+            api.getTestimonials(),
+            api.getPandits(language)
+        ]);
+        const nextErrors = { ...NO_ERRORS };
+        const fulfilled: Partial<HomePageData> = {};
+        results.forEach((result, i) => {
+            const key = keys[i];
+            if (result.status === 'fulfilled') {
+                (fulfilled as Record<string, unknown>)[key] = result.value;
+            } else {
+                nextErrors[key] = true;
+                console.error(`Failed to load home section "${key}":`, result.reason);
+            }
+        });
+        // Keep previously loaded data for sections that failed this time.
+        setData(prev => ({ ...prev, ...fulfilled }));
+        setErrors(nextErrors);
+        if (results.some(r => r.status === 'fulfilled')) hasLoadedRef.current = true;
+        setIsLoading({ temples: false, poojas: false, yatras: false, books: false, events: false, testimonials: false, pandits: false });
+    }, [language]);
 
     useEffect(() => {
         // If data is already in cache, perform background fetch without skeleton flicker
@@ -121,5 +125,16 @@ export const useHomePageData = (language: Language) => {
         };
     }, [fetchData]);
 
-    return { data, isLoading };
+    // Re-fetch; failed sections show their skeleton again while retrying.
+    const retry = useCallback(() => {
+        setIsLoading(prev => {
+            const next = { ...prev };
+            (Object.keys(errors) as (keyof HomePageData)[]).forEach(k => { if (errors[k]) next[k] = true; });
+            return next;
+        });
+        setErrors(NO_ERRORS);
+        fetchData(true);
+    }, [fetchData, errors]);
+
+    return { data, isLoading, errors, retry };
 };

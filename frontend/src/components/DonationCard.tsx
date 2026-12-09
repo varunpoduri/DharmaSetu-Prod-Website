@@ -19,7 +19,7 @@ export const DonationCard = ({ t, onDonate }: DonationCardProps) => {
                 <Icon name="heart-hand" className="w-14 h-14 text-amber-300" />
             </div>
             <div className="text-center md:text-left flex-grow">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-amber-200 text-[10px] font-bold tracking-widest uppercase mb-3 border border-amber-300/30">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-amber-200 text-xs font-bold tracking-widest uppercase mb-3 border border-amber-300/30">
                     <span>Sacred Giving & Annadanam</span>
                 </div>
                 <h3 className="text-3xl md:text-4xl font-cormorant font-bold mb-3 text-amber-100">{t.sevaTitle}</h3>

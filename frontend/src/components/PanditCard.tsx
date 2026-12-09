@@ -54,12 +54,12 @@ export const PanditCard = React.memo(({ pandit, t, onBook, isAdmin, onEdit, onDe
 
                 <div className="mt-auto pt-4 border-t border-[#E8DFC9] flex items-center justify-between">
                     <div>
-                        <p className="text-[9px] uppercase tracking-widest text-[#7D5A50] font-bold">Dakshina</p>
+                        <p className="text-xs uppercase tracking-widest text-[#7D5A50] font-bold">Dakshina</p>
                         <p className="text-xl font-serif font-bold text-[#3B0F0F]">₹{pandit.cost.toLocaleString()}</p>
                     </div>
                     <button
                         onClick={() => onBook && onBook(pandit)}
-                        className="btn-primary py-2.5 px-5 text-[10px] uppercase tracking-widest rounded-full"
+                        className="btn-primary py-2.5 px-5 text-xs uppercase tracking-widest rounded-full"
                     >
                         {t.bookPandit}
                     </button>

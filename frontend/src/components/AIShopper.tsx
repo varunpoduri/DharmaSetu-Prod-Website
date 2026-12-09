@@ -161,7 +161,7 @@ export const AIShopper = ({ onClose }: { onClose: () => void }) => {
                         <div>
                             <div className="flex items-center gap-3">
                                 <h2 className="text-3xl font-bold text-white tracking-tight font-serif">Dharma Mart</h2>
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-widest uppercase" style={{ background: 'linear-gradient(90deg, #B45309, #D97706)', color: 'white' }}>PREMIUM</span>
+                                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold tracking-widest uppercase" style={{ background: 'linear-gradient(90deg, #B45309, #D97706)', color: 'white' }}>PREMIUM</span>
                             </div>
                             <p className="text-white/40 text-sm mt-0.5">Sacred goods � Pure & AI-curated � Delivered with devotion</p>
                         </div>
@@ -249,13 +249,13 @@ export const AIShopper = ({ onClose }: { onClose: () => void }) => {
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
 
                                             {/* Rarity Badge */}
-                                            <div className={`absolute top-3 left-3 px-2.5 py-1 rounded-full text-[9px] font-black tracking-widest uppercase bg-gradient-to-r ${rarity.color} shadow-lg`}>
+                                            <div className={`absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-black tracking-widest uppercase bg-gradient-to-r ${rarity.color} shadow-lg`}>
                                                 {rarity.label}
                                             </div>
 
                                             {/* Discount badge */}
                                             {discount > 0 && (
-                                                <div className="absolute top-3 right-3 px-2 py-1 rounded-full text-[9px] font-black bg-red-500/90 text-white tracking-wide">
+                                                <div className="absolute top-3 right-3 px-2 py-1 rounded-full text-xs font-black bg-red-500/90 text-white tracking-wide">
                                                     -{discount}%
                                                 </div>
                                             )}
@@ -263,7 +263,7 @@ export const AIShopper = ({ onClose }: { onClose: () => void }) => {
                                             {/* Bottom tag */}
                                             <div className="absolute bottom-3 left-3 right-3">
                                                 {product.tag && (
-                                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-yellow-400/20 text-yellow-300 border border-yellow-400/30 backdrop-blur-sm">
+                                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-yellow-400/20 text-yellow-300 border border-yellow-400/30 backdrop-blur-sm">
                                                         ? {product.tag}
                                                     </span>
                                                 )}

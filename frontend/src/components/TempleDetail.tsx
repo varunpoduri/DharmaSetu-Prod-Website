@@ -387,7 +387,7 @@ export const TempleDetail = ({ templeId, t, language, onDarshanClick }: TempleDe
                             <div>
                                 <div className="flex items-center gap-2">
                                     <span className="text-amber-600 font-serif font-bold text-sm tracking-wide">॥ प्रत्यक्ष सेवा ॥</span>
-                                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-[#801C1C] border border-amber-300/40">Garbhagriha Ritual</span>
+                                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-[#801C1C] border border-amber-300/40">Garbhagriha Ritual</span>
                                 </div>
                                 <h4 className="font-serif font-bold text-[#3B0F0F] text-base sm:text-lg mt-0.5">
                                     Offer Sacred Upacharas to {temple.name}

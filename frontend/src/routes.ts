@@ -15,7 +15,7 @@ export interface Route {
 /** Public path slug -> internal route ("view" or "view/id"). */
 const SLUG_TO_ROUTE: Record<string, string> = {
   'paroksha-seva': 'divyaMarga',
-  'daily-sadhana': 'divyaMarga/sadhana',
+  'daily-sadhana': 'dailySadhana',
   'my-bookings': 'divyaMarga/bookings',
   'dharma-mart': 'mart',
   'dharma-gurukul': 'knowledge',
@@ -54,7 +54,10 @@ const splitRoute = (raw: string): Route => {
   if (!clean) return { view: 'home', id: null };
   const [first, ...rest] = clean.split('/');
   const view = LEGACY_VIEWS[first.toLowerCase()] ?? first;
-  return { view, id: rest.length ? decodeURIComponent(rest.join('/')) : null };
+  const id = rest.length ? decodeURIComponent(rest.join('/')) : null;
+  // Daily Sadhana used to be a tab of Paroksha Seva (`#/divyaMarga/sadhana`).
+  if (view === 'divyaMarga' && id === 'sadhana') return { view: 'dailySadhana', id: null };
+  return { view, id };
 };
 
 /** Convert an internal route (as used by `setView` / hash links) to a public path. */
@@ -83,7 +86,8 @@ export const pathToRoute = (pathname: string): Route => {
 /** Parse a legacy hash such as `#/mart` or `#/temples/3`. Returns null for in-page anchors. */
 export const hashToRoute = (hash: string): Route | null => {
   if (!hash || hash === '#' || !hash.startsWith('#/')) return null;
-  return splitRoute(hash);
+  // Public slugs work in hashes too (e.g. `#/daily-sadhana`).
+  return pathToRoute(hash.slice(1).split('?')[0]);
 };
 
 // ---------------------------------------------------------------------------
@@ -101,6 +105,8 @@ export const MVP_LIVE_VIEWS = new Set<string>([
   'knowledge',       // Dharma Gurukul
   'meditationZone',  // Meditation Zone
   'chantingZone',    // Chanting Zone (part of Meditation Zone experience)
+  'dailySadhana',    // Daily Sadhana (owner-requested R3)
+  'library',         // Vedic Scriptures (owner-requested R6; content pending scholar review)
   // Supporting pages the live modules link to
   'templeDetail',
   'eventDetail',
@@ -114,7 +120,7 @@ export const MVP_LIVE_VIEWS = new Set<string>([
 ]);
 
 /** Sub-routes of live views that are not live yet. */
-const COMING_SOON_SUBROUTES = new Set<string>(['divyaMarga/sadhana']);
+const COMING_SOON_SUBROUTES = new Set<string>([]);
 
 export const isLive = (view: string, id?: string | null): boolean => {
   if (id && COMING_SOON_SUBROUTES.has(`${view}/${id}`)) return false;
@@ -140,9 +146,9 @@ export const PAGE_META: Record<string, PageMeta> = {
     title: 'Paroksha Seva — remote poojas and sevas',
     description: 'Book poojas, archanas and sevas at temples across India from wherever you are, with sankalpa in your name.',
   },
-  'divyaMarga/sadhana': {
+  dailySadhana: {
     title: 'Daily Sadhana',
-    description: 'A daily practice of japa, slokas and reflection, guided by the Panchang.',
+    description: 'A short daily practice: light a diya, chant japa, reflect on a verse and keep your streak going.',
   },
   mart: {
     title: 'Dharma Mart — sacred and satvik essentials',
@@ -172,6 +178,22 @@ export const PAGE_META: Record<string, PageMeta> = {
     title: 'Vedic Scriptures — Rig, Yajur, Sama and Atharva Veda',
     description: 'Overviews of the four Vedas: their structure, suktas, rishis and deities.',
   },
+  'library/rigveda': {
+    title: 'Rigveda — 10 mandalas, 1,028 suktas, rishis and deities',
+    description: 'The Rigveda: its mandalas and family books, shakhas, notable suktas such as the Gayatri Mantra, and its deities.',
+  },
+  'library/yajurveda': {
+    title: 'Yajurveda — Shukla and Krishna branches',
+    description: 'The Yajurveda: Vajasaneyi and Taittiriya Samhitas, Shri Rudram, the Isha Upanishad and the adhvaryu priest.',
+  },
+  'library/samaveda': {
+    title: 'Samaveda — the Veda of chants',
+    description: 'The Samaveda: archikas and ganas, surviving shakhas, the Chandogya and Kena Upanishads, and the udgatr priest.',
+  },
+  'library/atharvaveda': {
+    title: 'Atharvaveda — 20 kandas, 730 suktas',
+    description: 'The Atharvaveda: Shaunaka and Paippalada shakhas, the Bhumi Sukta, and the Mundaka, Mandukya and Prashna Upanishads.',
+  },
   satsang: { title: 'Satsang Community', description: 'Join conversations with fellow devotees.' },
   explore: { title: 'Explore Dharma Setu', description: DEFAULT_DESCRIPTION },
   search: { title: 'Search', description: DEFAULT_DESCRIPTION },
@@ -188,7 +210,7 @@ export const MODULE_NAMES: Record<string, string> = {
   poojas: 'Pooja Services',
   yatras: 'Pilgrimage Yatras',
   events: 'Festivals and Events',
-  'divyaMarga/sadhana': 'Daily Sadhana',
+  dailySadhana: 'Daily Sadhana',
   library: 'Vedic Scriptures',
   stateSanctuary: 'State Sanctuary',
   cosmos: 'Cosmic Alignment',

@@ -413,7 +413,7 @@ export const ChakraSanctuary = ({ user, t }: ChakraSanctuaryProps) => {
                         {/* Ethereal Meditating Shiva Background (Shadow Silhouette) */}
                         <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 overflow-hidden">
                             <img
-                                src="/assets/shiva-meditating.png"
+                                src="/images/meditation-zone__track-card__om-namah-shivaya__1x1.webp"
                                 alt="Lord Shiva Meditating Shadow"
                                 className="w-full h-[120%] object-contain transition-all duration-1000 ease-out opacity-25"
                                 style={{
@@ -518,14 +518,14 @@ export const ChakraSanctuary = ({ user, t }: ChakraSanctuaryProps) => {
                                     {/* Timer + Frequency + Breathing */}
                                     <div className="flex items-center justify-between mb-3 px-2">
                                         {/* Frequency badge */}
-                                        <span className="text-[10px] tracking-[0.15em] uppercase font-mono text-white/30 flex items-center gap-1.5">
+                                        <span className="text-xs tracking-[0.15em] uppercase font-mono text-white/30 flex items-center gap-1.5">
                                             <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: activeChakraColor || '#fff' }}></span>
                                             {activeChakraId ? `${CHAKRA_FREQUENCIES[chakraMeditationData.find(c => c.id === activeChakraId)?.name as ChakraName || 'Muladhara']} Hz Solfeggio` : ''}
                                         </span>
 
                                         {/* Breathing Guide */}
                                         {breathPhase && (
-                                            <span className={`text-[10px] tracking-[0.2em] uppercase font-mono transition-all duration-1000 ${breathPhase === 'inhale' ? 'text-emerald-400' : breathPhase === 'exhale' ? 'text-sky-400' : 'text-amber-400'}`}>
+                                            <span className={`text-xs tracking-[0.2em] uppercase font-mono transition-all duration-1000 ${breathPhase === 'inhale' ? 'text-emerald-400' : breathPhase === 'exhale' ? 'text-sky-400' : 'text-amber-400'}`}>
                                                 {breathPhase === 'inhale' ? '↑ Breathe In' : breathPhase === 'exhale' ? '↓ Breathe Out' : '· Hold ·'}
                                             </span>
                                         )}
@@ -561,7 +561,7 @@ export const ChakraSanctuary = ({ user, t }: ChakraSanctuaryProps) => {
                                     <p className="text-sm tracking-[0.1em] text-slate-300 font-light max-w-sm mb-4 leading-relaxed">
                                         Select a Chakra below to begin healing with authentic Solfeggio frequencies, ancient Bija mantras, and guided breathwork.
                                     </p>
-                                    <div className="flex items-center gap-4 text-[10px] text-slate-400 font-mono tracking-widest uppercase bg-white/5 px-4 py-2 rounded-full border border-white/10">
+                                    <div className="flex items-center gap-4 text-xs text-slate-400 font-mono tracking-widest uppercase bg-white/5 px-4 py-2 rounded-full border border-white/10">
                                         <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-indigo-400"></span> Frequencies</span>
                                         <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-purple-400"></span> Mantras</span>
                                         <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-sky-400"></span> Breath</span>

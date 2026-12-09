@@ -50,7 +50,7 @@
       "Kedarnath",
       "Grishneshwar"
     ],
-    "imageUrl": "/assets/temples/bhimashankar.png",
+    "imageUrl": "/images/temples/temples__temple-card__bhimashankar-temple__1x1.webp",
     "tiers": [
       {
         "name": "Standard",
@@ -112,7 +112,7 @@
       "Thanjavur",
       "Trivandrum"
     ],
-    "imageUrl": "/images/temples/meenakshi_gopuram.jpg",
+    "imageUrl": "/images/temples/temples__temple-card__meenakshi-amman-temple__16x9.webp",
     "tiers": [
       {
         "name": "Classic",
@@ -176,7 +176,7 @@
       "Thiruvallikeni Parthasarathy",
       "Alagar Kovil, Madurai"
     ],
-    "imageUrl": "/assets/temples/arunachala.png",
+    "imageUrl": "/images/temples/temples__temple-card__arunachaleswarar-temple__1x1.webp",
     "tiers": [
       {
         "name": "Standard",

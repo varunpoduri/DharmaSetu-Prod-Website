@@ -1,9 +1,10 @@
 
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Temple } from '../types';
+import { loadLeaflet } from '../utils/loadLeaflet';
 
-declare var L: any; // Using Leaflet from CDN
+declare var L: any; // Leaflet from CDN, loaded on demand by loadLeaflet()
 
 interface LeafletMarker {
     getLatLng: () => any;
@@ -20,14 +21,14 @@ export const TempleMap = ({ temples, userLocation, onMarkerClick, selectedTemple
     const mapContainer = useRef<HTMLDivElement>(null);
     const map = useRef<any>(null);
     const markersLayer = useRef<any>(null);
+    const [mapReady, setMapReady] = useState(false);
 
     // Effect for initializing the map and cleaning it up on unmount
     useEffect(() => {
-        if (typeof L === 'undefined' || !mapContainer.current) {
-            return;
-        }
+        let cancelled = false;
+        loadLeaflet().then(() => {
+            if (cancelled || !mapContainer.current || map.current) return;
 
-        if (!map.current) {
             map.current = L.map(mapContainer.current).setView([20.5937, 78.9629], 5); // Centered on India
 
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -35,10 +36,12 @@ export const TempleMap = ({ temples, userLocation, onMarkerClick, selectedTemple
             }).addTo(map.current);
 
             markersLayer.current = L.layerGroup().addTo(map.current);
-        }
+            setMapReady(true);
+        }).catch(() => { /* map unavailable offline */ });
 
         // Cleanup function to remove map on component unmount
         return () => {
+            cancelled = true;
             if (map.current) {
                 map.current.remove();
                 map.current = null;
@@ -116,7 +119,7 @@ export const TempleMap = ({ temples, userLocation, onMarkerClick, selectedTemple
             }
         }
 
-    }, [temples, userLocation, selectedTempleIds, onMarkerClick]);
+    }, [mapReady, temples, userLocation, selectedTempleIds, onMarkerClick]);
 
     return <div ref={mapContainer} className="leaflet-container" />;
 };

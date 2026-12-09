@@ -127,7 +127,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onNavigate, onOpenAuth }
                                 </div>
 
                                 {/* Step numbering pill */}
-                                <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-amber-400 text-[#3B0F0F] text-[10px] font-bold flex items-center justify-center shadow-md">
+                                <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-amber-400 text-[#3B0F0F] text-xs font-bold flex items-center justify-center shadow-md">
                                     {step.step}
                                 </span>
                             </motion.div>

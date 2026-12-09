@@ -10,7 +10,7 @@ interface VRDarshanProps {
 }
 
 export const VRDarshan = ({ t, onClick }: VRDarshanProps) => {
-    const { imgSrc, onError: handleImageError } = useImageWithFallback("/images/temples/temple_vr_sanctum.jpg", PLACEHOLDER_IMAGE_URL, "Virtual Reality Darshan", "temple");
+    const { imgSrc, onError: handleImageError } = useImageWithFallback("/images/temples/home__vr-darshan__vr-darshan-card__16x9.webp", PLACEHOLDER_IMAGE_URL, "Virtual Reality Darshan", "temple");
 
     return (
         <div className="relative bg-white/95 border border-[#E8DFC9] hover:border-[#D4AF37]/60 rounded-3xl overflow-hidden shadow-[0_8px_30px_rgba(140,109,53,0.08)] group transition-all duration-500 h-full flex flex-col justify-between">
@@ -20,7 +20,7 @@ export const VRDarshan = ({ t, onClick }: VRDarshanProps) => {
             <div className="p-8 relative z-10 flex flex-col h-full justify-between">
                 <div>
                     <div className="flex items-center gap-2 mb-4">
-                        <div className="flex items-center gap-1.5 bg-amber-50 text-[#8C6D35] text-[10px] font-bold uppercase px-3 py-1 rounded-full border border-amber-300/50 shadow-xs">
+                        <div className="flex items-center gap-1.5 bg-amber-50 text-[#8C6D35] text-xs font-bold uppercase px-3 py-1 rounded-full border border-amber-300/50 shadow-xs">
                             <Icon name="om" className="w-3 h-3 text-amber-600" />
                             <span>360° Divine Immersion</span>
                         </div>
@@ -34,7 +34,7 @@ export const VRDarshan = ({ t, onClick }: VRDarshanProps) => {
                     <div className="aspect-video w-full rounded-2xl overflow-hidden border border-amber-200/60 shadow-md relative group/img">
                         <img src={imgSrc} alt="360 Darshan Preview" loading="lazy" onError={handleImageError} className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-700" />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
-                        <span className="absolute bottom-2 right-2 bg-black/60 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-full border border-white/20">360° VR View</span>
+                        <span className="absolute bottom-2 right-2 bg-black/60 backdrop-blur-xs text-white text-xs font-bold px-2 py-0.5 rounded-full border border-white/20">360° VR View</span>
                     </div>
 
                     <button 

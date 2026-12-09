@@ -136,7 +136,7 @@ export const FloatingDock = () => {
                       />
                     ))}
                   </motion.button>
-                  <span className="text-[9px] font-bold tracking-wide uppercase text-[#6B1717] mt-1.5 select-none font-serif">
+                  <span className="text-xs font-bold tracking-wide uppercase text-[#6B1717] mt-1.5 select-none font-serif">
                     {item.label}
                   </span>
                 </div>
@@ -185,7 +185,7 @@ export const FloatingDock = () => {
                 <motion.span
                   animate={{ color: active ? '#6B1717' : '#8D6E63' }}
                   transition={{ duration: 0.2 }}
-                  className="text-[9px] font-bold tracking-wide uppercase relative z-10 select-none font-serif"
+                  className="text-xs font-bold tracking-wide uppercase relative z-10 select-none font-serif"
                 >
                   {item.label}
                 </motion.span>

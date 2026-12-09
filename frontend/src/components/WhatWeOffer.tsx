@@ -43,7 +43,7 @@ const OFFER_ITEMS: OfferItem[] = [
         title: 'Personal Guidance',
         description: 'Spiritual tools, daily sadhana practices and customised Vedic paths.',
         icon: '🧭',
-        path: '/divyaMarga/sadhana',
+        path: '/daily-sadhana',
     },
     {
         id: 'community',
@@ -127,7 +127,7 @@ export const WhatWeOffer: React.FC<WhatWeOfferProps> = ({ onNavigate, onOpenGuru
                         >
                             {/* Core Pillar Badge if applicable */}
                             {item.isCore && (
-                                <span className={`absolute -top-2 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${item.badgeColor} shadow-xs`}>
+                                <span className={`absolute -top-2 text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${item.badgeColor} shadow-xs`}>
                                     {item.coreBadge}
                                 </span>
                             )}

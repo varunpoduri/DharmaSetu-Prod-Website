@@ -11,7 +11,7 @@ interface OptimizedImageProps extends React.ImgHTMLAttributes<HTMLImageElement> 
 export const OptimizedImage: React.FC<OptimizedImageProps> = ({
     src,
     alt,
-    fallbackSrc = '/images/temple-placeholder.jpg',
+    fallbackSrc = '/images/temple-placeholder.webp',
     className = '',
     aspectRatio = 'aspect-video',
     ...props

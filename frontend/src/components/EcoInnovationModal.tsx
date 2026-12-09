@@ -244,7 +244,7 @@ export const EcoInnovationModal = ({ onClose, t }: EcoInnovationModalProps) => {
                                         </div>
 
                                         <div className="flex-1 overflow-y-auto text-xs text-[#5D4037] leading-relaxed pr-2 custom-scrollbar bg-[#FAF5ED] p-3 rounded-xl mb-4 border border-[#E8DFC9]">
-                                            <p className="font-bold text-[#6B1717] mb-1 uppercase text-[10px]">{t.ecoStrictCompliance}</p>
+                                            <p className="font-bold text-[#6B1717] mb-1 uppercase text-xs">{t.ecoStrictCompliance}</p>
                                             {t.ecoLegalBody}
                                         </div>
 

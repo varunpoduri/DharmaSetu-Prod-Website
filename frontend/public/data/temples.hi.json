@@ -9,7 +9,7 @@
       "In 1234-35 CE, the temple complex was destroyed by Sultan Shams-ud-din Iltutmish of Delhi. The Jyotirlinga was dismantled and thrown into a nearby pond (Kotitirth).",
       "Devotees secretly preserved the lingam and worshipped it in hiding for over 500 years until the Maratha general Ranoji Shinde rebuilt the temple in the 18th century (1734 CE)."
     ],
-    "imageUrl": "/images/temples/somnath_gujarat.jpg",
+    "imageUrl": "/images/temples/temples__temple-card__mahakaleshwar-temple__4x3.webp",
     "lat": 23.1813,
     "lng": 75.7663,
     "crowdLevel": "Very High",
@@ -26,7 +26,7 @@
       "jyotirlinga": 3
     },
     "featuredOrder": 1,
-    "image": "/images/temples/somnath_gujarat.jpg"
+    "image": "/images/temples/temples__temple-card__mahakaleshwar-temple__4x3.webp"
   },
   {
     "id": 2,
@@ -41,7 +41,7 @@
       "1665 CE: Ordered to be destroyed by Mughal Emperor Aurangzeb.",
       "Devotees continually rebuilt the temple. The present structure (Kailash Mahameru Prasad) was rebuilt after India's independence, spearheaded by Sardar Vallabhbhai Patel."
     ],
-    "imageUrl": "/images/temples/somnath_gujarat.jpg",
+    "imageUrl": "/images/temples/temples__temple-card__somnath-temple__4x3.webp",
     "lat": 20.888,
     "lng": 70.401,
     "crowdLevel": "High",
@@ -57,7 +57,7 @@
       "jyotirlinga": 1
     },
     "featuredOrder": 2,
-    "image": "/images/temples/somnath_gujarat.jpg"
+    "image": "/images/temples/temples__temple-card__somnath-temple__4x3.webp"
   },
   {
     "id": 3,
@@ -71,7 +71,7 @@
       "1669 CE: Destroyed by Mughal Emperor Aurangzeb, who built the Gyanvapi Mosque on its site.",
       "The original Jyotirlinga was hidden by the head priest in the Gyanvapi well to protect it from Aurangzeb's forces. The current temple was built adjacent to the mosque by Maratha ruler Ahilyabai Holkar in 1780."
     ],
-    "imageUrl": "/images/temples/somnath_gujarat.jpg",
+    "imageUrl": "/images/temple-placeholder.webp",
     "lat": 25.3109,
     "lng": 83.0104,
     "crowdLevel": "Very High",
@@ -87,7 +87,7 @@
       "jyotirlinga": 9
     },
     "featuredOrder": 3,
-    "image": "/images/temples/somnath_gujarat.jpg"
+    "image": "/images/temple-placeholder.webp"
   },
   {
     "id": 4,
@@ -99,7 +99,7 @@
       "Due to its remote location and the protection of local rulers (Pallavas, Cholas, Vijayanagara Empire, and later Marathas), Tirumala remained largely protected from the major invasions that destroyed other temples.",
       "During the invasion of South India by Malik Kafur and later during the Carnatic wars, the temple wealth was hidden, and the deity was protected by the steadfast devotion of the priests and local kingdoms."
     ],
-    "imageUrl": "/images/temples/somnath_gujarat.jpg",
+    "imageUrl": "/images/temples/temples__temple-card__kashi-vishwanath-temple__4x3.webp",
     "lat": 13.6833,
     "lng": 79.3472,
     "crowdLevel": "Very High",
@@ -113,7 +113,7 @@
     "estimatedCost": 3000,
     "estimatedDays": 2,
     "featuredOrder": 4,
-    "image": "/images/temples/somnath_gujarat.jpg"
+    "image": "/images/temples/temples__temple-card__kashi-vishwanath-temple__4x3.webp"
   },
   {
     "id": 5,
@@ -125,7 +125,7 @@
       "The temple was briefly occupied and damaged during the Carnatic Wars and the invasion by Tipu Sultan in the 18th century.",
       "Despite these conflicts, the massive temple complex and its towering gopurams stood firm, heavily supported and restored by the Vijayanagara kings and Nayakas."
     ],
-    "imageUrl": "/assets/temples/arunachala.png",
+    "imageUrl": "/images/temple-placeholder.webp",
     "lat": 12.2319,
     "lng": 79.0677,
     "crowdLevel": "High",
@@ -141,7 +141,7 @@
       "panchabhoota": 3
     },
     "featuredOrder": 5,
-    "image": "/assets/temples/arunachala.png"
+    "image": "/images/temple-placeholder.webp"
   },
   {
     "id": 6,
@@ -153,7 +153,7 @@
       "The temple has faced extreme natural disasters rather than human invasions. The most significant was the 2013 North India floods.",
       "Despite massive devastation in the surrounding area, a large boulder famously stopped right behind the temple, diverting the floodwaters and miraculously saving the ancient structure and the devotees inside."
     ],
-    "imageUrl": "/assets/temples/bhimashankar.png",
+    "imageUrl": "/images/temples/temples__temple-card__bhimashankar-temple__1x1.webp",
     "lat": 30.7352,
     "lng": 79.0669,
     "crowdLevel": "Very High",
@@ -171,7 +171,7 @@
       "himalayan_char_dham": 3
     },
     "featuredOrder": 6,
-    "image": "/assets/temples/bhimashankar.png"
+    "image": "/images/temples/temples__temple-card__bhimashankar-temple__1x1.webp"
   },
   {
     "id": 7,
@@ -183,7 +183,7 @@
       "In the past, the region faced attacks and the idol was thrown into the Alaknanda River by invaders (or Buddhists, according to some historical accounts).",
       "Adi Shankaracharya recovered the idol from the Narad Kund and re-established it in a cave near the Tapt Kund in the 8th century. It was later moved to the present temple."
     ],
-    "imageUrl": "/assets/temples/badrinath.png",
+    "imageUrl": "/images/temples/temples__temple-card__mallikarjuna-temple__3x2.webp",
     "lat": 30.7433,
     "lng": 79.4938,
     "crowdLevel": "High",
@@ -202,7 +202,7 @@
       "himalayan_char_dham": 4
     },
     "featuredOrder": 7,
-    "image": "/assets/temples/badrinath.png"
+    "image": "/images/temples/temples__temple-card__mallikarjuna-temple__3x2.webp"
   },
   {
     "id": 8,
@@ -214,7 +214,7 @@
       "The temple was attacked 18 times between 1340 and 1733 CE by various Muslim rulers and generals, including Firoz Shah Tughlaq and Kalapahad.",
       "During these invasions, the servitors (Pandas) would secretly move the sacred idols to hidden locations in the mountains or islands of Chilika Lake, enduring immense hardships to protect the Lord."
     ],
-    "imageUrl": "/images/temples/somnath_gujarat.jpg",
+    "imageUrl": "/images/temples/temples__temple-card__somnath-temple__4x3.webp",
     "lat": 19.8048,
     "lng": 85.8182,
     "crowdLevel": "Very High",
@@ -232,7 +232,7 @@
       "char_dham": 1
     },
     "featuredOrder": 8,
-    "image": "/images/temples/somnath_gujarat.jpg"
+    "image": "/images/temples/temples__temple-card__somnath-temple__4x3.webp"
   },
   {
     "id": 9,
@@ -244,7 +244,7 @@
       "The temple faced threats during the reign of the Bahmani Sultanate and later the Qutb Shahis.",
       "It was famously protected and heavily patronized by the Vijayanagara Kings, and later by Chhatrapati Shivaji Maharaj, who built a gopuram to secure the temple."
     ],
-    "imageUrl": "/images/temples/somnath_gujarat.jpg",
+    "imageUrl": "/images/temples/temples__temple-card__mallikarjuna-temple__3x2.webp",
     "lat": 16.074,
     "lng": 78.868,
     "crowdLevel": "High",
@@ -262,7 +262,7 @@
       "jyotirlinga": 2
     },
     "featuredOrder": 9,
-    "image": "/images/temples/somnath_gujarat.jpg"
+    "image": "/images/temples/temples__temple-card__mallikarjuna-temple__3x2.webp"
   },
   {
     "id": 10,
@@ -274,7 +274,7 @@
       "The region of Deoghar was relatively insulated from major Islamic invasions, though it suffered minor raids.",
       "Local tribal leaders and later Rajput kings fiercely defended the sacred site, ensuring continuous worship."
     ],
-    "imageUrl": "/images/temples/kedarnath_himalayas.jpg",
+    "imageUrl": "/images/temples/temples__temple-card__kedarnath-temple__16x9.webp",
     "lat": 24.4925,
     "lng": 86.6997,
     "crowdLevel": "High",
@@ -291,6 +291,6 @@
       "jyotirlinga": 9
     },
     "featuredOrder": 10,
-    "image": "/images/temples/kedarnath_himalayas.jpg"
+    "image": "/images/temples/temples__temple-card__kedarnath-temple__16x9.webp"
   }
 ]

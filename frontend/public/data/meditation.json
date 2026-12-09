@@ -10,7 +10,7 @@
       "stress-relief"
     ],
     "duration": "30:00",
-    "imageUrl": "/assets/shiva-meditating.png",
+    "imageUrl": "/images/meditation-zone__track-card__om-namah-shivaya__1x1.webp",
     "audioUrl": "/audio/om-namah-shivaya.mp3",
     "isFeatured": true,
     "timeOfDay": "morning"
@@ -42,7 +42,7 @@
       "focus"
     ],
     "duration": "45:00",
-    "imageUrl": "/images/deities/deity_gayatri.jpg",
+    "imageUrl": "/images/deities/deity_gayatri.webp",
     "audioUrl": "/audio/gayatri-mantra.mp3",
     "isFeatured": true,
     "timeOfDay": "morning"
@@ -59,7 +59,7 @@
       "deep-sleep"
     ],
     "duration": "40:00",
-    "imageUrl": "/images/temples/kedarnath_himalayas.jpg",
+    "imageUrl": "/images/temples/temples__temple-card__kedarnath-temple__16x9.webp",
     "audioUrl": "/audio/shiva-rudra-veena.mp3",
     "isFeatured": false,
     "timeOfDay": "night"
@@ -75,7 +75,7 @@
       "anxiety-relief"
     ],
     "duration": "15:00",
-    "imageUrl": "/images/deities/deity_hanuman.jpg",
+    "imageUrl": "/images/deities/deity_hanuman.webp",
     "audioUrl": "/audio/hanuman-chalisa.mp3",
     "isFeatured": false,
     "timeOfDay": "morning"
@@ -92,7 +92,7 @@
       "stress-relief"
     ],
     "duration": "60:00",
-    "imageUrl": "/images/temple_night.jpg",
+    "imageUrl": "/images/home__hero__temple-hero-slide-4__16x9.webp",
     "audioUrl": "/audio/om-432hz.mp3",
     "isFeatured": true,
     "timeOfDay": "night"
@@ -108,7 +108,7 @@
       "inner-peace"
     ],
     "duration": "35:00",
-    "imageUrl": "/images/temples/temple_vr_sanctum.jpg",
+    "imageUrl": "/images/temples/home__vr-darshan__vr-darshan-card__16x9.webp",
     "audioUrl": "/audio/rudram.mp3",
     "isFeatured": false,
     "timeOfDay": "morning"
@@ -205,7 +205,7 @@
       "deep-sleep"
     ],
     "duration": "60:00",
-    "imageUrl": "/images/temples/kedarnath_himalayas.jpg",
+    "imageUrl": "/images/temples/temples__temple-card__kedarnath-temple__16x9.webp",
     "audioUrl": "/audio/himalayan-ambient.mp3",
     "isFeatured": false,
     "timeOfDay": "night"
@@ -221,7 +221,7 @@
       "stress-relief"
     ],
     "duration": "45:00",
-    "imageUrl": "/images/temple_sunset.jpg",
+    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp",
     "audioUrl": "/audio/temple-bells-river.mp3",
     "isFeatured": false,
     "timeOfDay": "morning"
@@ -304,7 +304,7 @@
       "anxiety-relief"
     ],
     "duration": "24:00",
-    "imageUrl": "/images/temple_night.jpg",
+    "imageUrl": "/images/home__hero__temple-hero-slide-4__16x9.webp",
     "audioUrl": "/audio/shani-mantra.mp3",
     "isFeatured": false,
     "timeOfDay": "night"
@@ -321,7 +321,7 @@
       "focus"
     ],
     "duration": "21:00",
-    "imageUrl": "/images/temple_afternoon.jpg",
+    "imageUrl": "/images/home__hero__temple-hero-slide-2__16x9.webp",
     "audioUrl": "/audio/aditya-hridaya.mp3",
     "isFeatured": true,
     "timeOfDay": "morning"

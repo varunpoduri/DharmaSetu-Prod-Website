@@ -74,7 +74,7 @@ export const AIGuruModal = ({ onClose, t, temple, book, pooja, pillar }: AIGuruM
                     </h2>
                     <div className="flex items-center justify-center gap-1.5 mt-1">
                         <div className="w-5 h-px bg-[#D4AF37]/50"></div>
-                        <span className="text-[10px] text-[#D4AF37]">ॐ</span>
+                        <span className="text-xs text-[#D4AF37]">ॐ</span>
                         <div className="w-5 h-px bg-[#D4AF37]/50"></div>
                     </div>
                 </div>

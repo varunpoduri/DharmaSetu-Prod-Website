@@ -7,6 +7,7 @@ import { Icon } from './Icon';
 import { DharmaLoader } from './DharmaLoader';
 import { SLOKA_DATA } from '../constants';
 import { DharmaGuruPanel } from './DharmaGuruPanel';
+import { navigate } from '../routes';
 
 // ─── TYPES ──────────────────────────────────────────────────────────────────
 
@@ -202,9 +203,6 @@ export const KnowledgeView = ({ t, language }: { t: I18nContent, language: Langu
 
   const [activeTab, setActiveTab] = useState<'books' | 'ancient_india' | 'facts' | 'courses'>('books');
   const [courseFilter, setCourseFilter] = useState('All');
-  const [courseProgress, setCourseProgress] = useState<Record<string, number>>(() => {
-    try { return JSON.parse(localStorage.getItem('dharma-course-progress') || '{}'); } catch { return {}; }
-  });
 
   const activeSections = useMemo(() => {
     switch (activeTab) {
@@ -260,22 +258,6 @@ export const KnowledgeView = ({ t, language }: { t: I18nContent, language: Langu
   }, [courseFilter, searchQuery]);
 
   const navigateTo = (path: string) => { window.location.hash = path; };
-
-  const startCourse = (courseId: string) => {
-    const progress = { ...courseProgress, [courseId]: Math.min((courseProgress[courseId] || 0) + 1, 100) };
-    setCourseProgress(progress);
-    localStorage.setItem('dharma-course-progress', JSON.stringify(progress));
-    // Navigate to relevant books based on course tags
-    const course = COURSES_DATA.find(c => c.id === courseId);
-    if (course) {
-      const relevantBook = books.find(b => course.tags.some(tag => b.tags?.includes(tag) || b.name.toLowerCase().includes(tag)));
-      if (relevantBook?.contentKey) {
-        navigateTo(`/bookReader/${relevantBook.contentKey}`);
-      } else {
-        addToast(`${course.title} — Course content coming soon! Check Dharma Gurukul.`, 'info');
-      }
-    }
-  };
 
   const handleExplainSection = async (e: React.MouseEvent, sectionId: string, sectionTitle: string) => {
     e.stopPropagation();
@@ -425,17 +407,14 @@ export const KnowledgeView = ({ t, language }: { t: I18nContent, language: Langu
               ))}
             </div>
 
-            {/* Stats Bar */}
-            <div className="flex justify-center gap-6 text-sm text-[#795548] font-serif">
-              <span><strong className="text-[#6B1717]">{filteredCourses.length}</strong> courses</span>
-              <span><strong className="text-[#6B1717]">{filteredCourses.reduce((s, c) => s + c.lessons, 0)}</strong> lessons</span>
-              <span><strong className="text-[#6B1717]">{filteredCourses.reduce((s, c) => s + c.hours, 0)}</strong> hours</span>
-            </div>
+            {/* Courses are not published yet: show an honest note instead of lesson/hour counters */}
+            <p className="text-center text-sm text-[#795548] font-serif">
+              Courses are being prepared by our teachers. Until then, read the source texts in Sacred Books.
+            </p>
 
             {/* Course Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {filteredCourses.map(course => {
-                const progress = courseProgress[course.id] || 0;
                 return (
                   <div key={course.id}
                     className="group bg-[#FFFDF9] rounded-3xl border border-[#E8DFC9] shadow-sm hover:shadow-xl hover:border-[#D4AF37]/60 hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden">
@@ -444,33 +423,19 @@ export const KnowledgeView = ({ t, language }: { t: I18nContent, language: Langu
                     <div className="p-5 flex flex-col flex-1">
                       <div className="flex items-start justify-between mb-3">
                         <span className="text-3xl">{course.icon}</span>
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white font-serif"
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold text-white font-serif"
                           style={{ backgroundColor: DIFFICULTY_COLORS[course.difficulty] }}>
                           {course.difficulty}
                         </span>
                       </div>
                       <h3 className="font-serif font-bold text-[#3B0F0F] text-base mb-1 group-hover:text-[#6B1717] transition-colors">{course.title}</h3>
                       <p className="text-[#6D4C41] text-xs mb-3 leading-relaxed flex-1 font-light">{course.subtitle}</p>
-                      <div className="flex items-center gap-3 text-[10px] text-[#8D6E63] font-serif mb-3">
-                        <span className="flex items-center gap-1"><Icon name="book-open" className="w-3 h-3 text-[#8C6D35]" /> {course.lessons} lessons</span>
-                        <span className="flex items-center gap-1"><Icon name="clock" className="w-3 h-3 text-[#8C6D35]" /> {course.hours}h</span>
+                      <div className="flex items-center gap-3 text-xs text-[#8D6E63] font-serif mb-3">
                         <span className="px-2 py-0.5 rounded-full bg-[#FAF5ED] text-[#8C6D35] border border-[#E8DFC9]">{course.category}</span>
                       </div>
-                      {/* Progress Bar */}
-                      {progress > 0 && (
-                        <div className="mb-3">
-                          <div className="flex justify-between text-[10px] text-[#8D6E63] mb-1 font-serif">
-                            <span>Progress</span><span>{progress}%</span>
-                          </div>
-                          <div className="h-1.5 bg-[#E8DFC9] rounded-full overflow-hidden">
-                            <div className="h-full rounded-full transition-all duration-500" style={{ width: `${progress}%`, backgroundColor: '#6B1717' }} />
-                          </div>
-                        </div>
-                      )}
-                      <button onClick={() => startCourse(course.id)}
-                        className="w-full py-2.5 rounded-full font-serif font-bold text-xs transition-all border shadow-sm hover:shadow-md cursor-pointer bg-[#6B1717] hover:bg-[#801C1C] text-white border-[#D4AF37]/40 flex items-center justify-center gap-1.5">
-                        <span>{progress > 0 ? 'Continue Learning →' : 'Start Course →'}</span>
-                      </button>
+                      <span className="mt-auto w-full py-2 rounded-full font-serif font-semibold text-xs text-center text-[#6B4F2A] bg-[#F3EAD8] border border-[#E8DFC9]">
+                        Coming soon
+                      </span>
                     </div>
                   </div>
                 );
@@ -529,26 +494,38 @@ export const KnowledgeView = ({ t, language }: { t: I18nContent, language: Langu
                     {section.categories.map((cat, idx) => {
                       const booksInCat = categorizedBooks[cat.tag] || [];
                       const dbCount = booksInCat.length;
-                      const displayCount = dbCount > 0 ? dbCount : cat.count;
                       const hasRealBooks = dbCount > 0;
                       const isCatOpen = !!openCategories[cat.tag];
+                      // The Vedas have their own page (Vedic Scriptures); the row links there.
+                      const opensVedasPage = cat.tag === 'veda';
+                      const isInteractive = hasRealBooks || opensVedasPage;
+                      const activate = () => opensVedasPage ? navigate('library') : toggleCategory(cat.tag, hasRealBooks);
 
                       return (
                         <div key={cat.tag} className={`border-b border-[#E8DFC9] last:border-b-0 ${idx % 2 === 0 ? 'bg-transparent' : 'bg-[#FAF5ED]/50'}`}>
-                          <div className={`flex items-center p-4 px-6 gap-4 cursor-pointer transition-colors ${hasRealBooks ? 'hover:bg-[#F3EAD8]' : 'opacity-80'}`}
-                            onClick={() => toggleCategory(cat.tag, hasRealBooks)}>
+                          <div className={`flex items-center p-4 px-6 gap-4 transition-colors ${isInteractive ? 'cursor-pointer hover:bg-[#F3EAD8]' : 'opacity-80'}`}
+                            {...(isInteractive ? {
+                              role: opensVedasPage ? 'link' : 'button',
+                              tabIndex: 0,
+                              'aria-expanded': opensVedasPage ? undefined : isCatOpen,
+                              onClick: activate,
+                              onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); } },
+                            } : {})}>
                             <BooksSVG />
                             <div className="flex-1 min-w-0">
                               <p className="font-serif font-bold text-[#3B0F0F] text-base m-0 tracking-tight">{cat.title}</p>
                               <p className="text-[#795548] text-xs m-0 truncate mt-0.5">{cat.subtitle}</p>
                             </div>
                             <div className="flex items-center gap-2">
-                              {displayCount === 'coming_soon' && !hasRealBooks ? (
-                                <span className="text-xs italic text-[#8D6E63] whitespace-nowrap font-serif">Coming Soon</span>
+                              {/* Only real counts from loaded books; no placeholder numbers */}
+                              {opensVedasPage && !hasRealBooks ? (
+                                <span className="font-serif font-bold text-sm text-[#6B1717] whitespace-nowrap">Open Vedic Scriptures →</span>
+                              ) : hasRealBooks ? (
+                                <span className="font-serif font-bold text-sm text-[#6B1717]">{dbCount} texts</span>
                               ) : (
-                                <span className={`font-serif font-bold text-sm ${hasRealBooks ? 'text-[#6B1717]' : 'text-[#8D6E63]'}`}>{displayCount} texts</span>
+                                <span className="text-xs italic text-[#6B4F2A] whitespace-nowrap font-serif">Coming soon</span>
                               )}
-                              {hasRealBooks && <ChevronDownSVG isOpen={isCatOpen} />}
+                              {hasRealBooks && !opensVedasPage && <ChevronDownSVG isOpen={isCatOpen} />}
                             </div>
                           </div>
                           {hasRealBooks && isCatOpen && (

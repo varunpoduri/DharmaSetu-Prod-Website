@@ -63,7 +63,7 @@ export const PanchangModal = ({ onClose, t, language }: PanchangModalProps) => {
                     <div className="w-14 h-14 rounded-full bg-gradient-to-br from-amber-400/20 to-orange-500/20 border border-amber-300/40 flex items-center justify-center mx-auto mb-3 shadow-md">
                         <Icon name="sun" className="w-8 h-8 text-[#B45309] animate-spin-slow" />
                     </div>
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF5ED] text-[#8C6D35] text-[10px] font-bold uppercase tracking-widest border border-amber-300/40 mb-2 shadow-xs">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF5ED] text-[#8C6D35] text-xs font-bold uppercase tracking-widest border border-amber-300/40 mb-2 shadow-xs">
                         <span>🕉️</span>
                         <span>{todayDetails.weekdaySanskrit} • दैनिक पञ्चाङ्ग</span>
                     </div>
@@ -85,7 +85,7 @@ export const PanchangModal = ({ onClose, t, language }: PanchangModalProps) => {
                             </h4>
                         </div>
                         {todayDetails.isSpecialVrata && (
-                            <span className="text-[9px] font-bold uppercase tracking-wider text-white bg-[#6B1717] px-2 py-0.5 rounded-full shadow-2xs">
+                            <span className="text-xs font-bold uppercase tracking-wider text-white bg-[#6B1717] px-2 py-0.5 rounded-full shadow-2xs">
                                 {todayDetails.vrataBadge || 'Special Vrata'}
                             </span>
                         )}
@@ -99,26 +99,26 @@ export const PanchangModal = ({ onClose, t, language }: PanchangModalProps) => {
                             <Icon name={todayDetails.deityIcon as IconName} className="w-5 h-5" />
                         </div>
                         <div>
-                            <span className="text-[9px] uppercase font-bold text-[#8C6D35] block">Ruling Divine Energy</span>
+                            <span className="text-xs uppercase font-bold text-[#8C6D35] block">Ruling Divine Energy</span>
                             <span className="font-serif font-bold text-sm text-[#3B0F0F]">{todayDetails.rulingDeity}</span>
-                            <span className="text-[11px] text-[#6D4C41] block">{todayDetails.rulingDeityTitle}</span>
+                            <span className="text-xs text-[#6D4C41] block">{todayDetails.rulingDeityTitle}</span>
                         </div>
                     </div>
 
                     <p className="text-xs text-[#3E1212] leading-relaxed mb-2 font-medium">
                         {todayDetails.whySpecial}
                     </p>
-                    <p className="text-[11px] text-[#795548] italic leading-relaxed">
+                    <p className="text-xs text-[#795548] italic leading-relaxed">
                         {todayDetails.spiritualSignificanceHindi}
                     </p>
 
                     {/* Prescribed Mantra */}
                     <div className="mt-3 pt-3 border-t border-amber-200/60">
-                        <span className="text-[9px] uppercase font-bold text-[#8C6D35] block">Prescribed Mantra of the Day</span>
+                        <span className="text-xs uppercase font-bold text-[#8C6D35] block">Prescribed Mantra of the Day</span>
                         <p className="font-scripture text-sm text-[#6B1717] font-bold mt-0.5">
                             {todayDetails.recommendedSadhana.mantra}
                         </p>
-                        <p className="text-[10px] text-[#7D5A50] italic">
+                        <p className="text-xs text-[#7D5A50] italic">
                             &ldquo;{todayDetails.recommendedSadhana.mantraMeaning}&rdquo;
                         </p>
                     </div>
@@ -127,39 +127,39 @@ export const PanchangModal = ({ onClose, t, language }: PanchangModalProps) => {
                 {/* Panchang Core Metrics */}
                 <div className="grid grid-cols-2 gap-3 mb-6 relative z-10 text-xs">
                     <div className="bg-[#FAF5ED] p-3.5 rounded-2xl border border-[#E8DFC9] shadow-2xs">
-                        <div className="text-[10px] font-bold text-[#8C6D35] uppercase mb-1 flex items-center gap-1">
+                        <div className="text-xs font-bold text-[#8C6D35] uppercase mb-1 flex items-center gap-1">
                             <Icon name="moon" className="w-3.5 h-3.5 text-amber-700" />
                             <span>Tithi & Paksha</span>
                         </div>
                         <div className="font-bold text-sm text-[#3B0F0F]">{todayDetails.tithiName}</div>
-                        <div className="text-[10px] text-[#6D4C41]">{todayDetails.paksha}</div>
+                        <div className="text-xs text-[#6D4C41]">{todayDetails.paksha}</div>
                     </div>
 
                     <div className="bg-[#FAF5ED] p-3.5 rounded-2xl border border-[#E8DFC9] shadow-2xs">
-                        <div className="text-[10px] font-bold text-[#8C6D35] uppercase mb-1 flex items-center gap-1">
+                        <div className="text-xs font-bold text-[#8C6D35] uppercase mb-1 flex items-center gap-1">
                             <Icon name="star" className="w-3.5 h-3.5 text-amber-700" />
                             <span>Nakshatra</span>
                         </div>
                         <div className="font-bold text-sm text-[#3B0F0F]">{todayDetails.nakshatra}</div>
-                        <div className="text-[10px] text-[#6D4C41]">Cosmic Constellation</div>
+                        <div className="text-xs text-[#6D4C41]">Cosmic Constellation</div>
                     </div>
 
                     <div className="bg-[#FAF5ED] p-3.5 rounded-2xl border border-[#E8DFC9] shadow-2xs">
-                        <div className="text-[10px] font-bold text-emerald-800 uppercase mb-1 flex items-center gap-1">
+                        <div className="text-xs font-bold text-emerald-800 uppercase mb-1 flex items-center gap-1">
                             <Icon name="sun" className="w-3.5 h-3.5 text-emerald-600" />
                             <span>Brahma & Abhijit</span>
                         </div>
                         <div className="font-bold text-xs text-[#2E7D32]">Abhijit: {todayDetails.muhurats.abhijitMuhurat}</div>
-                        <div className="text-[10px] text-[#556B2F]">Brahma: {todayDetails.muhurats.brahmaMuhurta}</div>
+                        <div className="text-xs text-[#556B2F]">Brahma: {todayDetails.muhurats.brahmaMuhurta}</div>
                     </div>
 
                     <div className="bg-[#FAF5ED] p-3.5 rounded-2xl border border-[#E8DFC9] shadow-2xs">
-                        <div className="text-[10px] font-bold text-red-700 uppercase mb-1 flex items-center gap-1">
+                        <div className="text-xs font-bold text-red-700 uppercase mb-1 flex items-center gap-1">
                             <Icon name="clock" className="w-3.5 h-3.5 text-red-600" />
                             <span>Rahu Kaalam (अशुभ)</span>
                         </div>
                         <div className="font-bold text-xs text-red-600">{todayDetails.muhurats.rahuKaal}</div>
-                        <div className="text-[10px] text-[#7D5A50]">Avoid starting key tasks</div>
+                        <div className="text-xs text-[#7D5A50]">Avoid starting key tasks</div>
                     </div>
                 </div>
 

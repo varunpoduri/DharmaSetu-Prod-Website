@@ -102,11 +102,11 @@ export const CrowdAlertModal = ({
                                 <div key={pooja.id} className="min-w-[140px] bg-white border border-stone-200 rounded-xl p-3 snap-start shadow-sm flex flex-col justify-between">
                                     <div>
                                         <p className="text-xs font-bold text-stone-800 line-clamp-2">{pooja.name}</p>
-                                        <p className="text-[10px] text-orange-600 font-bold mt-1">₹{pooja.cost}</p>
+                                        <p className="text-xs text-orange-600 font-bold mt-1">₹{pooja.cost}</p>
                                     </div>
                                     <button
                                         onClick={() => onBookPooja(pooja)}
-                                        className="mt-3 w-full bg-orange-100 hover:bg-orange-200 text-orange-700 text-[10px] font-bold py-1.5 rounded-lg transition-colors"
+                                        className="mt-3 w-full bg-orange-100 hover:bg-orange-200 text-orange-700 text-xs font-bold py-1.5 rounded-lg transition-colors"
                                     >
                                         Book Now
                                     </button>

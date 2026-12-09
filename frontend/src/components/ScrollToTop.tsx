@@ -44,7 +44,7 @@ export const ScrollToTop: React.FC = () => {
         {copied ? <Check size={18} className="text-emerald-400" /> : <Share2 size={18} />}
         
         {copied && (
-          <span className="absolute -top-9 right-0 px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold text-[10px] whitespace-nowrap shadow-lg">
+          <span className="absolute -top-9 right-0 px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs whitespace-nowrap shadow-lg">
             Link Copied!
           </span>
         )}

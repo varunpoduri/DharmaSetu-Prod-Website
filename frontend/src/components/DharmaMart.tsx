@@ -237,7 +237,7 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
                             <span className="farmer-badge">
                                 🌾 Direct from Farmers
                             </span>
-                            <span className="inline-block px-6 py-2 rounded-full bg-primary/5 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-[0.4em] shadow-sm">
+                            <span className="inline-block px-6 py-2 rounded-full bg-primary/5 border border-primary/20 text-primary text-xs font-black uppercase tracking-[0.4em] shadow-sm">
                                 {t.divineMarketplace}
                             </span>
                         </div>
@@ -270,15 +270,15 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
                         <div className="flex flex-col md:flex-row items-center justify-center gap-10 pt-6">
                             <button 
                                 onClick={() => document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' })}
-                                className="btn-primary px-12 py-5 text-[10px] uppercase tracking-[0.3em] font-bold shadow-lg flex items-center gap-4 group"
+                                className="btn-primary px-12 py-5 text-xs uppercase tracking-[0.3em] font-bold shadow-lg flex items-center gap-4 group"
                             >
                                 {t.exploreCollection}
                                 <Icon name="arrow-right" className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                             </button>
                             
-                            <div className="flex items-center gap-3 text-stone-600 font-serif font-bold uppercase tracking-wider text-[11px] border-l border-stone-200 pl-8">
+                            <div className="flex items-center gap-3 text-stone-600 font-serif font-bold uppercase tracking-wider text-xs border-l border-stone-200 pl-8">
                                 <span className="text-xl">🌾</span>
-                                <span className="text-left">Direct from Indian Farmers & Artisans<br/><span className="text-[10px] text-amber-700 font-sans font-semibold normal-case">100% Satvik Certified Purity</span></span>
+                                <span className="text-left">Direct from Indian Farmers & Artisans<br/><span className="text-xs text-amber-700 font-sans font-semibold normal-case">100% Satvik Certified Purity</span></span>
                             </div>
                         </div>
                     </motion.div>
@@ -324,7 +324,7 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
                         >
                             <Icon name="shopping-bag" className="w-5 h-5 group-hover:scale-110 transition-transform" />
                             {cart.length > 0 && (
-                                <span className="absolute -top-1.5 -right-1.5 bg-[#6B1717] text-white w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center shadow-xs">
+                                <span className="absolute -top-1.5 -right-1.5 bg-[#6B1717] text-white w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center shadow-xs">
                                     {cart.reduce((a, b) => a + b.quantity, 0)}
                                 </span>
                             )}
@@ -374,11 +374,11 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
                                     {/* Badges */}
                                     <div className="absolute top-3 left-3 flex flex-col gap-1.5">
                                         {product.featured && (
-                                            <span className="px-3 py-1 bg-[#D4AF37]/20 text-[#8B2500] border border-[#D4AF37]/40 text-[9px] font-bold uppercase tracking-wider rounded-full shadow-xs flex items-center gap-1 font-serif">
+                                            <span className="px-3 py-1 bg-[#D4AF37]/20 text-[#8B2500] border border-[#D4AF37]/40 text-xs font-bold uppercase tracking-wider rounded-full shadow-xs flex items-center gap-1 font-serif">
                                                 <Icon name="star" className="w-3 h-3 text-[#D4AF37]" /> Featured
                                             </span>
                                         )}
-                                        <span className="px-3 py-1 bg-[#FFFDF9]/95 backdrop-blur text-[#3B0F0F] text-[9px] font-bold uppercase tracking-wider rounded-full border border-[#E8DFC9] shadow-xs w-fit font-serif">
+                                        <span className="px-3 py-1 bg-[#FFFDF9]/95 backdrop-blur text-[#3B0F0F] text-xs font-bold uppercase tracking-wider rounded-full border border-[#E8DFC9] shadow-xs w-fit font-serif">
                                             {product.type}
                                         </span>
                                     </div>
@@ -396,7 +396,7 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
                                     
                                     <button 
                                         onClick={() => addToCart(product)}
-                                        className="w-full py-2.5 bg-[#FAF5ED] text-[#6B1717] border border-[#6B1717]/30 font-serif font-bold uppercase tracking-wider text-[10px] rounded-full group-hover:bg-[#6B1717] group-hover:text-white transition-all duration-300 shadow-xs"
+                                        className="w-full py-2.5 bg-[#FAF5ED] text-[#6B1717] border border-[#6B1717]/30 font-serif font-bold uppercase tracking-wider text-xs rounded-full group-hover:bg-[#6B1717] group-hover:text-white transition-all duration-300 shadow-xs"
                                     >
                                         {t.martAddToCart}
                                     </button>

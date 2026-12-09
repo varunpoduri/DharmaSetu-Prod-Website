@@ -22,7 +22,7 @@ export const DharmaLoader: React.FC<DharmaLoaderProps> = ({
       ring: 'border-[1.5px]',
       icon: 'w-5 h-5',
       text: 'text-xs',
-      subtext: 'text-[10px]',
+      subtext: 'text-xs',
     },
     md: {
       outer: 'w-20 h-20',

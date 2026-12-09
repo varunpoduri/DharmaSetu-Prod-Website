@@ -23,9 +23,10 @@ export class ErrorBoundary extends Component<Props, State> {
     }
 
     public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-        console.error('Uncaught error:', error, errorInfo);
-        console.error('Error message:', error.message);
-        console.error('Component stack:', errorInfo.componentStack);
+        console.error('Uncaught error:', error);
+        if (!import.meta.env.PROD) {
+            console.error('Component stack:', errorInfo.componentStack);
+        }
     }
 
     private handleRetry = () => {
@@ -39,9 +40,10 @@ export class ErrorBoundary extends Component<Props, State> {
                     <Icon name="lotus" className="w-16 h-16 text-primary opacity-50 mb-6" />
                     <h2 className="text-2xl font-serif font-bold mb-3 text-ink">Something went wrong</h2>
                     <p className="text-stone-500 mb-6 max-w-md mx-auto">
-                        We encountered an unexpected issue. Please try again or return to the home page.
+                        This part of Dharma Setu didn't load properly. Please try again, or go back to the home page.
                     </p>
-                    {this.state.error && (
+                    {/* Raw error details are for developers only; never shown in production builds. */}
+                    {!import.meta.env.PROD && this.state.error && (
                         <pre className="text-xs text-red-600 bg-red-50 border border-red-200 rounded p-3 max-w-xl mx-auto text-left overflow-auto mb-4 max-h-48">
                             {this.state.error.message}
                         </pre>
@@ -53,14 +55,14 @@ export class ErrorBoundary extends Component<Props, State> {
                                 className="btn-secondary text-sm"
                             >
                                 <Icon name="refresh-cw" className="w-4 h-4" />
-                                Try Again
+                                Try again
                             </button>
                         )}
                         <button
-                            onClick={() => { window.location.hash = 'home'; window.location.reload(); }}
+                            onClick={() => { window.location.assign('/'); }}
                             className="btn-primary text-sm"
                         >
-                            Return Home
+                            Go home
                         </button>
                     </div>
                 </div>

@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import * as api from '../services/apiService';
 import { I18nContent, Temple, Pooja, Yatra, Book, MajorEvent, ContentType, ModalType, Language, Pandit } from '../types';
 import { useModal } from '../contexts/ModalContext';
@@ -104,11 +104,28 @@ export interface GridViewProps {
     onDarshanClick: (temple: Temple) => void;
 }
 
+/** Never leave the user on an endless spinner: give up after this long and offer Retry. */
+const LOAD_TIMEOUT_MS = 15000;
+/** Render large lists in batches so the first cards appear immediately. */
+const RENDER_BATCH = 24;
+
+const withTimeout = <T,>(promise: Promise<T>, ms: number): Promise<T> =>
+    new Promise<T>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('timeout')), ms);
+        promise.then(
+            value => { clearTimeout(timer); resolve(value); },
+            err => { clearTimeout(timer); reject(err); }
+        );
+    });
+
 export const GridView = ({ t, type, language, onDarshanClick }: GridViewProps) => {
     const { isInYatraPlan, toggleInYatraPlan: onToggleYatraPlan } = useYatraPlanner();
     const [allItems, setAllItems] = useState<any[]>([]);
     const [allPandits, setAllPandits] = useState<Pandit[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
+    const [visibleCount, setVisibleCount] = useState(RENDER_BATCH);
+    const requestIdRef = useRef(0);
     const [activeCategory, setActiveCategory] = useState('All');
     const [searchQuery, setSearchQuery] = useState('');
     const [activeRegion, setActiveRegion] = useState('All');
@@ -126,29 +143,35 @@ export const GridView = ({ t, type, language, onDarshanClick }: GridViewProps) =
 
 
     const fetchData = useCallback(async () => {
+        const requestId = ++requestIdRef.current;
         setIsLoading(true);
+        setLoadError(false);
         try {
             let data: any[] = [];
             switch (type) {
-                case 'temples': data = await api.getTemples(language); break;
+                case 'temples': data = await withTimeout(api.getTemples(language), LOAD_TIMEOUT_MS); break;
                 case 'poojas': {
-                    const [poojaData, panditData] = await Promise.all([
+                    const [poojaData, panditData] = await withTimeout(Promise.all([
                         api.getPoojas(language),
                         api.getPandits(language)
-                    ]);
+                    ]), LOAD_TIMEOUT_MS);
+                    if (requestId !== requestIdRef.current) return;
                     data = poojaData.filter(pooja => pooja.serviceType === 'General');
                     setAllPandits(panditData);
                     break;
                 }
-                case 'yatras': data = await api.getYatras(language); break;
-                case 'events': data = await api.getMajorEvents(language); break;
+                case 'yatras': data = await withTimeout(api.getYatras(language), LOAD_TIMEOUT_MS); break;
+                case 'events': data = await withTimeout(api.getMajorEvents(language), LOAD_TIMEOUT_MS); break;
                 default: data = [];
             }
+            if (requestId !== requestIdRef.current) return; // a newer request superseded this one
             setAllItems(data);
         } catch (error) {
+            if (requestId !== requestIdRef.current) return;
+            setLoadError(true);
             addToast(`Failed to load ${type}`, 'error');
         } finally {
-            setIsLoading(false);
+            if (requestId === requestIdRef.current) setIsLoading(false);
         }
     }, [type, addToast, language]);
 
@@ -371,6 +394,14 @@ export const GridView = ({ t, type, language, onDarshanClick }: GridViewProps) =
 
         return items;
     }, [allItems, activeCategory, type, searchQuery, activeRegion]);
+
+    // Progressive rendering: show the first batch at once, then add more cards in the background.
+    useEffect(() => { setVisibleCount(RENDER_BATCH); }, [filteredItems]);
+    useEffect(() => {
+        if (visibleCount >= filteredItems.length) return;
+        const timer = setTimeout(() => setVisibleCount(c => c + RENDER_BATCH), 60);
+        return () => clearTimeout(timer);
+    }, [visibleCount, filteredItems.length]);
 
     const renderCard = (item: any) => {
         switch (type) {
@@ -720,13 +751,25 @@ export const GridView = ({ t, type, language, onDarshanClick }: GridViewProps) =
                     </div>
                 )}
 
-                {isLoading ? (
+                {loadError && allItems.length === 0 ? (
+                    <div role="alert" className="text-center py-16 text-stone-600">
+                        <h3 className="text-xl font-semibold mb-2">Couldn't load {type} right now.</h3>
+                        <p className="mb-4">Please check your connection and try again.</p>
+                        <button
+                            type="button"
+                            onClick={fetchData}
+                            className="px-6 py-2.5 rounded-full bg-[#6B1717] hover:bg-[#801C1C] text-white text-sm font-serif font-bold cursor-pointer"
+                        >
+                            Retry
+                        </button>
+                    </div>
+                ) : isLoading && allItems.length === 0 ? (
                     <div className={gridClass}>
                         {[...Array(type === 'events' ? 2 : (type === 'poojas' || type === 'yatras' ? 4 : 3))].map((_, i) => getSkeleton(i))}
                     </div>
                 ) : filteredItems.length > 0 ? (
                     <div className={gridClass}>
-                        {filteredItems.map(item => (
+                        {filteredItems.slice(0, visibleCount).map(item => (
                             <CardAnimator key={item.id}>
                                 {renderCard(item)}
                             </CardAnimator>
@@ -790,7 +833,7 @@ const PanditLocationCard = React.memo(({ pandit, t, onBook, userCity }: {
                         {pandit.rating.toFixed(1)}
                     </div>
                     {pandit.isRural && (
-                        <div className="bg-[#2D5A27]/15 text-[#2D5A27] px-2 py-0.5 text-[10px] font-bold rounded-full border border-[#2D5A27]/30">
+                        <div className="bg-[#2D5A27]/15 text-[#2D5A27] px-2 py-0.5 text-xs font-bold rounded-full border border-[#2D5A27]/30">
                             Rural Pandit
                         </div>
                     )}
@@ -802,24 +845,24 @@ const PanditLocationCard = React.memo(({ pandit, t, onBook, userCity }: {
                 <div className="grid grid-cols-3 gap-2 text-center">
                     <div>
                         <p className="text-sm font-serif font-bold text-[#6B1717]">{pandit.experience} yr</p>
-                        <p className="text-[10px] text-[#8C7A6B]">Experience</p>
+                        <p className="text-xs text-[#8C7A6B]">Experience</p>
                     </div>
                     <div>
                         {pandit.distance !== null ? (
                             <>
                                 <p className="text-sm font-serif font-bold text-[#3B0F0F]">{pandit.distance} km</p>
-                                <p className="text-[10px] text-[#8C7A6B]">Distance</p>
+                                <p className="text-xs text-[#8C7A6B]">Distance</p>
                             </>
                         ) : (
                             <>
                                 <p className="text-sm font-bold text-[#8C7A6B]">—</p>
-                                <p className="text-[10px] text-[#8C7A6B]">Select city</p>
+                                <p className="text-xs text-[#8C7A6B]">Select city</p>
                             </>
                         )}
                     </div>
                     <div>
                         <p className="text-sm font-serif font-bold text-[#6B1717]">₹{pandit.cost.toLocaleString()}</p>
-                        <p className="text-[10px] text-[#8C7A6B]">Base Dakshina</p>
+                        <p className="text-xs text-[#8C7A6B]">Base Dakshina</p>
                     </div>
                 </div>
             </div>
@@ -844,7 +887,7 @@ const PanditLocationCard = React.memo(({ pandit, t, onBook, userCity }: {
             {/* Service modes */}
             <div className="px-4 py-2 flex items-center gap-2">
                 {pandit.services.map(s => (
-                    <span key={s} className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                    <span key={s} className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
                         s === 'Online' ? 'bg-[#2D5A27]/15 text-[#2D5A27] border border-[#2D5A27]/30' : 'bg-[#FAF5ED] text-[#3B0F0F] border border-[#E8DFC9]'
                     }`}>
                         {s === 'Online' ? '🌐 Online' : '🏠 In-person'}
@@ -869,7 +912,7 @@ const PanditLocationCard = React.memo(({ pandit, t, onBook, userCity }: {
                                 <span>{s}</span>
                             </div>
                         ))}
-                        <div className="mt-2 pt-2 border-t border-[#E8DFC9] text-[10px] text-[#7A6B58] space-y-0.5">
+                        <div className="mt-2 pt-2 border-t border-[#E8DFC9] text-xs text-[#7A6B58] space-y-0.5">
                             <p className="flex items-center gap-1">
                                 <Icon name="calendar" className="w-2.5 h-2.5 text-[#6B1717]" />
                                 {availableDays}

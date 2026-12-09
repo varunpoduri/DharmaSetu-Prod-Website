@@ -10,7 +10,7 @@
       "Kedarnath",
       "Badrinath"
     ],
-    "imageUrl": "/images/temples/kedarnath_himalayas.jpg",
+    "imageUrl": "/images/temples/temples__temple-card__kedarnath-temple__16x9.webp",
     "tiers": [
       {
         "name": "Standard",
@@ -30,7 +30,7 @@
     ],
     "durationDays": 12,
     "groupSize": 20,
-    "image": "/images/temples/kedarnath_himalayas.jpg"
+    "image": "/images/temples/temples__temple-card__kedarnath-temple__16x9.webp"
   },
   {
     "id": 2,
@@ -50,7 +50,7 @@
       "Kedarnath",
       "Grishneshwar"
     ],
-    "imageUrl": "/images/temples/mahakaleshwar_ujjain.jpg",
+    "imageUrl": "/images/temples/temples__temple-card__mahakaleshwar-temple__4x3.webp",
     "tiers": [
       {
         "name": "Standard",
@@ -70,7 +70,7 @@
     ],
     "durationDays": 21,
     "groupSize": 15,
-    "image": "/images/temples/mahakaleshwar_ujjain.jpg"
+    "image": "/images/temples/temples__temple-card__mahakaleshwar-temple__4x3.webp"
   },
   {
     "id": 3,
@@ -81,7 +81,7 @@
       "Katra",
       "Vaishno Devi Bhawan"
     ],
-    "imageUrl": "/images/temples/vaishno_devi.jpg",
+    "imageUrl": "/images/temples/vaishno_devi.webp",
     "tiers": [
       {
         "name": "Standard",
@@ -101,7 +101,7 @@
     ],
     "durationDays": 4,
     "groupSize": 30,
-    "image": "/images/temples/vaishno_devi.jpg"
+    "image": "/images/temples/vaishno_devi.webp"
   },
   {
     "id": 4,
@@ -114,7 +114,7 @@
       "Thanjavur",
       "Trivandrum"
     ],
-    "imageUrl": "/images/temples/kashi_vishwanath.jpg",
+    "imageUrl": "/images/temples/temples__temple-card__kashi-vishwanath-temple__4x3.webp",
     "tiers": [
       {
         "name": "Classic",
@@ -134,7 +134,7 @@
     ],
     "durationDays": 8,
     "groupSize": 25,
-    "image": "/images/temples/kashi_vishwanath.jpg"
+    "image": "/images/temples/temples__temple-card__kashi-vishwanath-temple__4x3.webp"
   },
   {
     "id": 5,
@@ -147,7 +147,7 @@
       "Jwala Ji, Himachal",
       "Harsiddhi, Ujjain"
     ],
-    "imageUrl": "/images/temples/kamakhya_temple.jpg",
+    "imageUrl": "/images/temples/temples__temple-card__kamakhya-temple__4x3.webp",
     "tiers": [
       {
         "name": "Devotional",
@@ -167,7 +167,7 @@
     ],
     "durationDays": 14,
     "groupSize": 18,
-    "image": "/images/temples/kamakhya_temple.jpg"
+    "image": "/images/temples/temples__temple-card__kamakhya-temple__4x3.webp"
   },
   {
     "id": 6,
@@ -180,7 +180,7 @@
       "Thiruvallikeni Parthasarathy",
       "Alagar Kovil, Madurai"
     ],
-    "imageUrl": "/images/temples/meenakshi_gopuram.jpg",
+    "imageUrl": "/images/temples/temples__temple-card__meenakshi-amman-temple__16x9.webp",
     "tiers": [
       {
         "name": "Standard",
@@ -200,7 +200,7 @@
     ],
     "durationDays": 10,
     "groupSize": 22,
-    "image": "/images/temples/meenakshi_gopuram.jpg"
+    "image": "/images/temples/temples__temple-card__meenakshi-amman-temple__16x9.webp"
   },
   {
     "id": 7,
@@ -213,7 +213,7 @@
       "Srikalahasti (Air)",
       "Chidambaram Nataraja (Ether)"
     ],
-    "imageUrl": "/assets/temples/arunachala.png",
+    "imageUrl": "/images/temples/temples__temple-card__arunachaleswarar-temple__1x1.webp",
     "tiers": [
       {
         "name": "Standard",
@@ -233,7 +233,7 @@
     ],
     "durationDays": 7,
     "groupSize": 20,
-    "image": "/assets/temples/arunachala.png"
+    "image": "/images/temples/temples__temple-card__arunachaleswarar-temple__1x1.webp"
   },
   {
     "id": 8,
@@ -246,7 +246,7 @@
       "Barsana & Nandgaon",
       "Dwarka (Kingdom)"
     ],
-    "imageUrl": "/images/temples/dwarkadhish_temple.jpg",
+    "imageUrl": "/images/temples/temples__temple-card__dwarkadhish-temple__4x3.webp",
     "tiers": [
       {
         "name": "Standard",
@@ -261,6 +261,6 @@
     ],
     "durationDays": 7,
     "groupSize": 25,
-    "image": "/images/temples/dwarkadhish_temple.jpg"
+    "image": "/images/temples/temples__temple-card__dwarkadhish-temple__4x3.webp"
   }
 ]

@@ -43,15 +43,6 @@ const TYPE_COLORS: Record<string, { bg: string; text: string; border: string; gl
     action: { bg: 'bg-red-50 text-red-800', text: 'text-red-800', border: 'border-red-200', glow: 'shadow-xs' },
 };
 
-const STORIES = [
-    { id: 1, name: 'Kashi Aarti', tag: 'Kashi', icon: 'flame', color: 'from-amber-500 to-orange-600' },
-    { id: 2, name: 'Kedarnath', tag: 'Kedarnath', icon: 'om', color: 'from-blue-600 to-indigo-700' },
-    { id: 3, name: 'Puri Dham', tag: 'Puri', icon: 'chakra', color: 'from-rose-500 to-pink-600' },
-    { id: 4, name: 'Madurai Devi', tag: 'MeenakshiAmman', icon: 'flower', color: 'from-emerald-500 to-teal-700' },
-    { id: 5, name: 'Tirupati Balaji', tag: 'Balaji', icon: 'temple', color: 'from-yellow-500 to-amber-700' },
-    { id: 6, name: 'Ayodhya Dham', tag: 'Ayodhya', icon: 'diya', color: 'from-red-500 to-amber-600' },
-];
-
 /* Individual Room Card */
 const SatsangCard = ({ room, t, index }: { room: ChatRoomType; t: I18nContent; index: number }) => {
     const navigateTo = (path: string) => { window.location.hash = path; };
@@ -77,11 +68,11 @@ const SatsangCard = ({ room, t, index }: { room: ChatRoomType; t: I18nContent; i
                         </div>
                         <div className="flex items-center gap-2">
                             {room.isLocal && (
-                                <span className={`${typeStyle.bg} text-[10px] font-bold px-2.5 py-1 rounded-full border ${typeStyle.border} flex items-center gap-1`}>
+                                <span className={`${typeStyle.bg} text-xs font-bold px-2.5 py-1 rounded-full border ${typeStyle.border} flex items-center gap-1`}>
                                     <Icon name="map-pin" className="w-2.5 h-2.5" /> Local
                                 </span>
                             )}
-                            <span className={`${typeStyle.bg} text-[10px] font-bold px-2.5 py-1 rounded-full border ${typeStyle.border} capitalize`}>
+                            <span className={`${typeStyle.bg} text-xs font-bold px-2.5 py-1 rounded-full border ${typeStyle.border} capitalize`}>
                                 {room.type}
                             </span>
                         </div>
@@ -91,29 +82,6 @@ const SatsangCard = ({ room, t, index }: { room: ChatRoomType; t: I18nContent; i
                     <h3 className="text-lg font-serif font-bold text-[#3B0F0F] group-hover:text-[#6B1717] transition-colors duration-300 mb-1.5 leading-tight">
                         {roomName}
                     </h3>
-
-                    {/* Stats row */}
-                    <div className="flex items-center gap-4 mb-3 text-xs text-[#7A5B43] font-medium">
-                        {(room.onlineCount ?? 0) > 0 && (
-                            <span className="flex items-center gap-1.5">
-                                <span className="relative flex h-2 w-2">
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                                </span>
-                                <span className="text-emerald-700 font-semibold">{room.onlineCount} online</span>
-                            </span>
-                        )}
-                        {(room.messageCount ?? 0) > 0 && (
-                            <span className="flex items-center gap-1.5">
-                                <Icon name="chat" className="w-3.5 h-3.5" />
-                                {room.messageCount} messages
-                            </span>
-                        )}
-                        <span className="flex items-center gap-1.5 text-[#8C6D53]">
-                            <Icon name="clock" className="w-3.5 h-3.5" />
-                            {room.lastActive || 'New'}
-                        </span>
-                    </div>
 
                     {/* Description */}
                     <p className="text-[#5C3A21] flex-grow mb-4 text-sm leading-relaxed line-clamp-2">
@@ -126,7 +94,7 @@ const SatsangCard = ({ room, t, index }: { room: ChatRoomType; t: I18nContent; i
                             {room.tags.map(tag => (
                                 <span
                                     key={tag}
-                                    className="text-[10px] uppercase tracking-wider font-semibold bg-[#FAF5ED] text-[#7A5B43] px-2 py-0.5 rounded-md border border-[#E8DFC9] group-hover:border-[#D4AF37]/40 transition-colors duration-300"
+                                    className="text-xs uppercase tracking-wider font-semibold bg-[#FAF5ED] text-[#7A5B43] px-2 py-0.5 rounded-md border border-[#E8DFC9] group-hover:border-[#D4AF37]/40 transition-colors duration-300"
                                 >
                                     #{tag}
                                 </span>
@@ -235,7 +203,9 @@ const CreateCircleModal = ({ isOpen, onClose, onCreated }: CreateCircleModalProp
                         </div>
                     </div>
                     <button
+                        type="button"
                         onClick={onClose}
+                        aria-label="Close"
                         className="w-8 h-8 rounded-full bg-[#FAF5ED] hover:bg-[#F0E6D2] border border-[#E8DFC9] flex items-center justify-center text-[#7A5B43] transition-colors cursor-pointer"
                     >
                         <Icon name="x" className="w-4 h-4" />
@@ -244,10 +214,11 @@ const CreateCircleModal = ({ isOpen, onClose, onCreated }: CreateCircleModalProp
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
-                        <label className="block text-xs font-serif font-semibold text-[#7A5B43] mb-1.5 uppercase tracking-wider">
+                        <label htmlFor="circle-name" className="block text-xs font-serif font-semibold text-[#7A5B43] mb-1.5 uppercase tracking-wider">
                             Circle Name
                         </label>
                         <input
+                            id="circle-name"
                             type="text"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
@@ -259,10 +230,11 @@ const CreateCircleModal = ({ isOpen, onClose, onCreated }: CreateCircleModalProp
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label className="block text-xs font-serif font-semibold text-[#7A5B43] mb-1.5 uppercase tracking-wider">
+                            <label htmlFor="circle-category" className="block text-xs font-serif font-semibold text-[#7A5B43] mb-1.5 uppercase tracking-wider">
                                 Category
                             </label>
                             <select
+                                id="circle-category"
                                 value={category}
                                 onChange={(e) => setCategory(e.target.value)}
                                 className="w-full px-3 py-2 bg-white border border-[#E8DFC9] rounded-xl text-xs text-[#3B0F0F] focus:ring-2 focus:ring-[#D4AF37]/30 focus:border-[#D4AF37] outline-none cursor-pointer"
@@ -278,10 +250,11 @@ const CreateCircleModal = ({ isOpen, onClose, onCreated }: CreateCircleModalProp
                         </div>
 
                         <div>
-                            <label className="block text-xs font-serif font-semibold text-[#7A5B43] mb-1.5 uppercase tracking-wider">
+                            <label htmlFor="circle-icon" className="block text-xs font-serif font-semibold text-[#7A5B43] mb-1.5 uppercase tracking-wider">
                                 Emblem Icon
                             </label>
                             <select
+                                id="circle-icon"
                                 value={icon}
                                 onChange={(e) => setIcon(e.target.value)}
                                 className="w-full px-3 py-2 bg-white border border-[#E8DFC9] rounded-xl text-xs text-[#3B0F0F] focus:ring-2 focus:ring-[#D4AF37]/30 focus:border-[#D4AF37] outline-none cursor-pointer"
@@ -299,10 +272,11 @@ const CreateCircleModal = ({ isOpen, onClose, onCreated }: CreateCircleModalProp
                     </div>
 
                     <div>
-                        <label className="block text-xs font-serif font-semibold text-[#7A5B43] mb-1.5 uppercase tracking-wider">
+                        <label htmlFor="circle-description" className="block text-xs font-serif font-semibold text-[#7A5B43] mb-1.5 uppercase tracking-wider">
                             Spiritual Purpose & Description
                         </label>
                         <textarea
+                            id="circle-description"
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                             placeholder="Describe the topics discussed, daily chants, or activities of this sacred circle..."
@@ -313,10 +287,11 @@ const CreateCircleModal = ({ isOpen, onClose, onCreated }: CreateCircleModalProp
                     </div>
 
                     <div>
-                        <label className="block text-xs font-serif font-semibold text-[#7A5B43] mb-1.5 uppercase tracking-wider">
+                        <label htmlFor="circle-tags" className="block text-xs font-serif font-semibold text-[#7A5B43] mb-1.5 uppercase tracking-wider">
                             Tags (comma separated)
                         </label>
                         <input
+                            id="circle-tags"
                             type="text"
                             value={tagsInput}
                             onChange={(e) => setTagsInput(e.target.value)}
@@ -421,10 +396,6 @@ export const SatsangView = ({ t }: { t: I18nContent }) => {
         return list;
     }, [posts, activeTab, feedCategory]);
 
-    const totalMessages = useMemo(() => {
-        return rooms.reduce((acc, r) => acc + (r.messageCount || 0), 0);
-    }, [rooms]);
-
     const handleToggleLike = async (postId: number) => {
         if (!currentUser) {
             openModal('login');
@@ -487,8 +458,8 @@ export const SatsangView = ({ t }: { t: I18nContent }) => {
             {/* Header Banner */}
             <header className="relative pt-12 pb-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center z-10">
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFFDF9] border border-[#E8DFC9] mb-4 shadow-2xs">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="text-[11px] font-serif tracking-widest text-[#7A5B43] uppercase font-bold">
+                    <span className="w-2 h-2 rounded-full bg-[#D4AF37]" aria-hidden="true" />
+                    <span className="text-xs font-serif tracking-widest text-[#7A5B43] uppercase font-bold">
                         Dharma Setu Satsang Sangam
                     </span>
                 </div>
@@ -523,14 +494,14 @@ export const SatsangView = ({ t }: { t: I18nContent }) => {
                             <span className={`text-xl inline-block ${isBellRinging ? 'animate-bell-ring' : ''}`}>🔔</span>
                         </button>
                         <div className="text-center flex-1">
-                            <span className="text-[10px] uppercase font-serif tracking-widest text-[#8C6D53] font-bold block mb-1">
+                            <span className="text-xs uppercase font-serif tracking-widest text-[#8C6D53] font-bold block mb-1">
                                 ॥ श्रीमद् आदि शंकराचार्य — भज गोविन्दम् ॥
                             </span>
                             <p className="font-serif font-bold text-sm sm:text-base text-[#3B0F0F] leading-snug">
                                 सत्संगत्वे निःसङ्गत्वं निःसङ्गत्वे निर्मोहत्वम् ।<br />
                                 निर्मोहत्वे निश्चलतत्त्वं निश्चलतत्त्वे जीवन्मुक्तिः ॥
                             </p>
-                            <p className="text-[11px] text-[#7A5B43] font-serif italic mt-1">
+                            <p className="text-xs text-[#7A5B43] font-serif italic mt-1">
                                 "Through holy Satsang, detachment blossoms; through detachment, illusion dissolves, leading directly to Liberation."
                             </p>
                         </div>
@@ -564,7 +535,6 @@ export const SatsangView = ({ t }: { t: I18nContent }) => {
                     >
                         <Icon name="chat" className="w-4 h-4" />
                         <span>Sacred Circles</span>
-                        <span className="text-[10px] bg-white/20 px-1.5 py-0.2 rounded-full">{rooms.length}</span>
                     </button>
 
                     <button
@@ -577,7 +547,6 @@ export const SatsangView = ({ t }: { t: I18nContent }) => {
                     >
                         <Icon name="video" className="w-4 h-4" />
                         <span>Darshan & Reels</span>
-                        <span className="text-[10px] bg-white/20 px-1.5 py-0.2 rounded-full">{posts.length}</span>
                     </button>
 
                     <button
@@ -626,7 +595,8 @@ export const SatsangView = ({ t }: { t: I18nContent }) => {
                             <div className="relative flex-grow lg:w-72">
                                 <Icon name="search" className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C6D53]" />
                                 <input
-                                    type="text"
+                                    type="search"
+                                    aria-label="Search circles and tags"
                                     placeholder="Search circles, tags..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -657,8 +627,14 @@ export const SatsangView = ({ t }: { t: I18nContent }) => {
                             <div className="w-16 h-16 bg-[#FAF5ED] rounded-full flex items-center justify-center mx-auto mb-4 border border-[#E8DFC9]">
                                 <Icon name="search" className="w-8 h-8 text-[#8C6D53]" />
                             </div>
-                            <h3 className="text-lg font-serif font-bold text-[#3B0F0F] mb-1">No circles found</h3>
-                            <p className="text-[#5C3A21] text-xs mb-5">Start your own circle or try another search filter.</p>
+                            <h3 className="text-lg font-serif font-bold text-[#3B0F0F] mb-1">
+                                {rooms.length === 0 ? 'No conversations yet' : 'No circles found'}
+                            </h3>
+                            <p className="text-[#5C3A21] text-xs mb-5">
+                                {rooms.length === 0
+                                    ? 'Be the first to start a Satsang circle.'
+                                    : 'Start your own circle or try another search filter.'}
+                            </p>
                             <button
                                 onClick={handleCreateCircleClick}
                                 className="px-6 py-2 bg-[#6B1717] text-white rounded-full text-xs font-serif font-bold cursor-pointer"
@@ -694,27 +670,9 @@ export const SatsangView = ({ t }: { t: I18nContent }) => {
                                         <Icon name="plus" className="w-6 h-6" />
                                     </div>
                                 </div>
-                                <span className="text-[11px] font-serif font-bold text-[#3B0F0F] mt-1.5">Share Post</span>
+                                <span className="text-xs font-serif font-bold text-[#3B0F0F] mt-1.5">Share Post</span>
                             </button>
 
-                            {/* Temple stories */}
-                            {STORIES.map(story => (
-                                <button
-                                    key={story.id}
-                                    onClick={() => {
-                                        setSearchQuery(story.tag);
-                                        addToast(`Showing posts tagged #${story.tag}`, 'info');
-                                    }}
-                                    className="flex flex-col items-center flex-shrink-0 group cursor-pointer"
-                                >
-                                    <div className={`w-16 h-16 rounded-full bg-gradient-to-tr ${story.color} p-0.5 shadow-xs group-hover:scale-105 transition-transform`}>
-                                        <div className="w-full h-full rounded-full bg-[#FAF5ED] flex items-center justify-center text-[#6B1717]">
-                                            <Icon name={story.icon as any} className="w-6 h-6" />
-                                        </div>
-                                    </div>
-                                    <span className="text-[11px] font-serif font-semibold text-[#5C3A21] mt-1.5">{story.name}</span>
-                                </button>
-                            ))}
                         </div>
                     </div>
 
@@ -793,7 +751,7 @@ export const SatsangView = ({ t }: { t: I18nContent }) => {
                     {/* Ask Question Banner */}
                     <div className="bg-gradient-to-r from-[#FFFDF9] via-[#FAF5ED] to-[#FFFDF9] p-6 rounded-3xl border border-[#E8DFC9] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div className="text-center sm:text-left">
-                            <span className="text-[10px] uppercase tracking-widest font-serif font-bold text-[#6B1717] bg-[#6B1717]/10 px-2.5 py-0.5 rounded-full inline-block mb-2">
+                            <span className="text-xs uppercase tracking-widest font-serif font-bold text-[#6B1717] bg-[#6B1717]/10 px-2.5 py-0.5 rounded-full inline-block mb-2">
                                 Vichara & Samvad
                             </span>
                             <h3 className="text-xl font-serif font-bold text-[#3B0F0F] mb-1">Have a Spiritual Question?</h3>

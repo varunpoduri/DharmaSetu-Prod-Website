@@ -18,7 +18,7 @@ export const LiveDarshanCard = ({ title, description, buttonText, onClick }: Liv
             <div className="p-8 relative z-10 flex flex-col h-full justify-between">
                 <div>
                     <div className="flex items-center gap-2 mb-4">
-                        <div className="flex items-center gap-1.5 bg-rose-50 text-rose-700 text-[10px] font-bold uppercase px-3 py-1 rounded-full border border-rose-200">
+                        <div className="flex items-center gap-1.5 bg-rose-50 text-rose-700 text-xs font-bold uppercase px-3 py-1 rounded-full border border-rose-200">
                             <span className="relative flex h-2 w-2">
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
                                 <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-600"></span>

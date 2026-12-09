@@ -43,7 +43,7 @@ export const TempleNavbar: React.FC<TempleNavbarProps> = ({ onNavigate }) => {
                         <DharmaLogo size="md" />
                         <div className="flex flex-col gap-1">
                             <BrandWordmark height={22} />
-                            <span className="hidden sm:block text-[10px] tracking-[0.25em] uppercase text-[#422B1C] font-semibold">
+                            <span className="hidden sm:block text-xs tracking-[0.25em] uppercase text-[#422B1C] font-semibold">
                                 {BRAND_TAGLINE}
                             </span>
                         </div>
@@ -85,7 +85,7 @@ export const TempleNavbar: React.FC<TempleNavbarProps> = ({ onNavigate }) => {
                                 className="p-2.5 rounded-full bg-[#F3EAD8] hover:bg-[#EBDDC5] text-[#8D6E63] hover:text-[#6B1717] border border-[#DFCBB0] shadow-sm transition-all relative group cursor-pointer hover:scale-105 active:scale-95"
                             >
                                 <span className={`text-lg inline-block ${isBellRinging ? 'animate-bell-ring' : ''}`}>🔔</span>
-                                <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#3E1212] text-[#FFF8E7] text-[10px] px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-md z-50">
+                                <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#3E1212] text-[#FFF8E7] text-xs px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-md z-50">
                                     Ring Bell
                                 </span>
                             </button>
@@ -107,7 +107,7 @@ export const TempleNavbar: React.FC<TempleNavbarProps> = ({ onNavigate }) => {
                                 className="btn-temple-maroon px-5 py-2 rounded-full text-xs font-semibold tracking-wide uppercase shadow-md flex items-center gap-2"
                             >
                                 <span>{currentUser.name.split(' ')[0]}</span>
-                                <span className="text-[10px] text-amber-300">🪷</span>
+                                <span className="text-xs text-amber-300">🪷</span>
                             </button>
                         ) : (
                             <button

@@ -232,7 +232,7 @@ export const UserProfileModal = ({ user: initialUser, t, onClose }: UserProfileM
                                                     <Icon name={badge.icon as any} className="w-6 h-6" />
                                                 </div>
                                                 <h4 className="text-xs font-bold text-stone-800 line-clamp-1">{badge.name}</h4>
-                                                {isEarned && <p className="text-[10px] text-stone-500 mt-1 line-clamp-2 leading-tight">{badge.desc}</p>}
+                                                {isEarned && <p className="text-xs text-stone-500 mt-1 line-clamp-2 leading-tight">{badge.desc}</p>}
                                             </div>
                                         );
                                     })}

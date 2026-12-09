@@ -127,7 +127,7 @@ export const LoginModal = ({ onClose, t }: LoginModalProps) => {
                         {/* Golden Lotus Accent */}
                         <div className="flex items-center justify-center gap-2 mt-1">
                             <div className="w-6 h-px bg-[#D4AF37]/50"></div>
-                            <span className="text-[10px] text-[#D4AF37]">ॐ</span>
+                            <span className="text-xs text-[#D4AF37]">ॐ</span>
                             <div className="w-6 h-px bg-[#D4AF37]/50"></div>
                         </div>
                         <p className="text-[#FAF5ED]/80 text-xs font-serif mt-2">

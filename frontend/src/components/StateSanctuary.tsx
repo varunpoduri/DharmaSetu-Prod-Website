@@ -219,7 +219,7 @@ export const StateSanctuary = ({ t, language, onNavigate }: StateSanctuaryProps)
                                     <Icon name="temple" className="h-7 w-7 text-[#D4AF37]" />
                                 </div>
                                 <div>
-                                    <span className="text-[10px] uppercase font-serif tracking-widest text-[#E8C56A] font-bold block mb-1">Nearest Sacred Sanctuary</span>
+                                    <span className="text-xs uppercase font-serif tracking-widest text-[#E8C56A] font-bold block mb-1">Nearest Sacred Sanctuary</span>
                                     <h3 className="text-2xl sm:text-3xl font-serif font-bold text-white">{featured.name}</h3>
                                     <p className="text-[#FAF5ED]/80 font-serif text-sm mt-1">{featured.location}</p>
                                 </div>
@@ -330,7 +330,7 @@ export const StateSanctuary = ({ t, language, onNavigate }: StateSanctuaryProps)
                                                 <div className="mt-6 flex items-center justify-between">
                                                     <div className="flex flex-col gap-1">
                                                         <span className="text-xs text-[#6B1717] font-serif font-bold tracking-wide uppercase">{temple.deity}</span>
-                                                        <span className="text-[10px] text-emerald-700 font-bold tracking-wider uppercase">
+                                                        <span className="text-xs text-emerald-700 font-bold tracking-wider uppercase">
                                                             {temple.distance < 10 ? 'Very Close' : `${Math.round(temple.distance)} km away`}
                                                         </span>
                                                     </div>

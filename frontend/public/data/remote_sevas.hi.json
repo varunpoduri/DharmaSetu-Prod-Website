@@ -11,7 +11,7 @@
       "भस्म",
       "जियोटैग्ड वीडियो"
     ],
-    "imageUrl": "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?q=80&w=1000&auto=format&fit=crop"
+    "imageUrl": "/images/temples/temples__temple-card__kashi-vishwanath-temple__4x3.webp"
   },
   {
     "id": 2,
@@ -24,7 +24,7 @@
       "पवित्र भस्म",
       "जियोटैग्ड वीडियो"
     ],
-    "imageUrl": "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?q=80&w=1000&auto=format&fit=crop"
+    "imageUrl": "/images/temples/temples__temple-card__somnath-temple__4x3.webp"
   },
   {
     "id": 3,
@@ -39,7 +39,7 @@
       "रुद्राक्ष",
       "जियोटैग्ड वीडियो"
     ],
-    "imageUrl": "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?q=80&w=1000&auto=format&fit=crop"
+    "imageUrl": "/images/temples/temples__temple-card__mallikarjuna-temple__3x2.webp"
   },
   {
     "id": 4,
@@ -53,7 +53,7 @@
       "पवित्र धागा",
       "जियोटैग्ड वीडियो"
     ],
-    "imageUrl": "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?q=80&w=1000&auto=format&fit=crop"
+    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp"
   },
   {
     "id": 5,
@@ -68,7 +68,7 @@
       "पवित्र जल",
       "जियोटैग्ड वीडियो"
     ],
-    "imageUrl": "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?q=80&w=1000&auto=format&fit=crop"
+    "imageUrl": "/images/temples/temples__temple-card__kedarnath-temple__16x9.webp"
   },
   {
     "id": 6,
@@ -82,7 +82,7 @@
       "पवित्र धागा",
       "जियोटैग्ड वीडियो"
     ],
-    "imageUrl": "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?q=80&w=1000&auto=format&fit=crop"
+    "imageUrl": "/images/temples/temples__temple-card__badrinath-temple__1x1.webp"
   },
   {
     "id": 7,
@@ -96,7 +96,7 @@
       "पवित्र धागा",
       "जियोटैग्ड वीडियो"
     ],
-    "imageUrl": "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?q=80&w=1000&auto=format&fit=crop"
+    "imageUrl": "/images/temples/home__vr-darshan__vr-darshan-card__16x9.webp"
   },
   {
     "id": 8,
@@ -125,7 +125,7 @@
       "लाल धागा",
       "जियोटैग्ड वीडियो"
     ],
-    "imageUrl": "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?q=80&w=1000&auto=format&fit=crop"
+    "imageUrl": "/images/temples/temples__temple-card__kamakhya-temple__4x3.webp"
   },
   {
     "id": 10,
@@ -139,7 +139,7 @@
       "पवित्र धागा",
       "जियोटैग्ड वीडियो"
     ],
-    "imageUrl": "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?q=80&w=1000&auto=format&fit=crop"
+    "imageUrl": "/images/temples/paroksha-seva__seva-card__jagannath-mahaprasad-seva__1x1.webp"
   },
   {
     "id": 11,
@@ -168,6 +168,6 @@
       "पवित्र धागा",
       "जियोटैग्ड वीडियो"
     ],
-    "imageUrl": "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?q=80&w=1000&auto=format&fit=crop"
+    "imageUrl": "/images/temples/temples__temple-card__mahakaleshwar-temple__4x3.webp"
   }
 ]

@@ -201,7 +201,7 @@ export const TempleCard = React.memo(({
 
                 {/* Sacred Text Overlay on Image */}
                 <div className="absolute bottom-3.5 left-4 right-4 text-[#FFFDF9] pointer-events-auto z-[6]">
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#120406]/90 border border-[#D4AF37]/50 text-[10px] uppercase tracking-wider font-bold text-[#FFE8A3] mb-1.5 shadow-sm">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#120406]/90 border border-[#D4AF37]/50 text-xs uppercase tracking-wider font-bold text-[#FFE8A3] mb-1.5 shadow-sm">
                         <Icon name="om" className="w-2.5 h-2.5 text-[#D4AF37]" />
                         <span>{temple.deity || 'Sanatana Shrine'}</span>
                     </div>
@@ -224,7 +224,7 @@ export const TempleCard = React.memo(({
                         <span className="truncate font-medium">{temple.darshanTimings || 'Timings available on arrival'}</span>
                     </div>
                     {temple.distance !== undefined && temple.distance !== null && (
-                        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#8B2500] bg-amber-500/15 px-2.5 py-0.5 rounded-full">
+                        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8B2500] bg-amber-500/15 px-2.5 py-0.5 rounded-full">
                             <Icon name="compass" className="w-3 h-3 text-[#8B2500] shrink-0" />
                             <span>
                                 {typeof temple.distance === 'number'
@@ -243,7 +243,7 @@ export const TempleCard = React.memo(({
                         {temple.tags.slice(0, 3).map((tag, i) => (
                             <span
                                 key={i}
-                                className="text-[10px] uppercase tracking-wider font-medium text-[#6B1717] bg-[#F2EADB]/80 hover:bg-[#EBE0D2] px-2.5 py-0.5 rounded-full transition-colors"
+                                className="text-xs uppercase tracking-wider font-medium text-[#6B1717] bg-[#F2EADB]/80 hover:bg-[#EBE0D2] px-2.5 py-0.5 rounded-full transition-colors"
                             >
                                 #{tag}
                             </span>
@@ -255,7 +255,7 @@ export const TempleCard = React.memo(({
                 <div className="pt-2 border-t border-[#EAE0CD]/60 flex items-center gap-2 mt-auto">
                     <button
                         onClick={handleBookDarshan}
-                        className="flex-1 bg-gradient-to-r from-[#6B1717] via-[#8B2500] to-[#6B1717] text-white hover:brightness-110 active:scale-[0.98] transition-all font-serif font-bold text-[11px] uppercase tracking-wider py-2.5 px-3 rounded-full shadow-xs flex items-center justify-center gap-1.5"
+                        className="flex-1 bg-gradient-to-r from-[#6B1717] via-[#8B2500] to-[#6B1717] text-white hover:brightness-110 active:scale-[0.98] transition-all font-serif font-bold text-xs uppercase tracking-wider py-2.5 px-3 rounded-full shadow-xs flex items-center justify-center gap-1.5"
                     >
                         <Icon name={primaryAction === 'history' ? 'book-open' : 'temple'} className="w-3.5 h-3.5 text-amber-200" />
                         <span>{primaryAction === 'history' ? 'History & Sthala Puranam' : (t?.bookDarshan || 'Book Darshan')}</span>

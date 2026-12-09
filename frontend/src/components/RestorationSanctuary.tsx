@@ -110,7 +110,7 @@ const RestorationCard = ({ temple, onDonate }: { temple: Temple; onDonate: () =>
                 <div className="w-full md:w-2/5 h-64 md:h-auto relative overflow-hidden bg-stone-100">
                     <img src={temple.imageUrl} alt={temple.name} className="w-full h-full object-cover group-hover:scale-105 transition-all duration-700" />
                     <div className="absolute bottom-4 left-4">
-                        <div className="bg-[#6B1717] text-white text-[10px] font-serif font-bold px-2.5 py-1 rounded-md flex items-center gap-1 shadow-md">
+                        <div className="bg-[#6B1717] text-white text-xs font-serif font-bold px-2.5 py-1 rounded-md flex items-center gap-1 shadow-md">
                             <Icon name="info" className="w-3 h-3 text-[#D4AF37]" /> JIRNODHARANA
                         </div>
                     </div>
@@ -129,7 +129,7 @@ const RestorationCard = ({ temple, onDonate }: { temple: Temple; onDonate: () =>
 
                     <div className="space-y-5">
                         <div className="space-y-2">
-                            <div className="flex justify-between text-[10px] font-serif font-bold uppercase tracking-widest text-[#7A5B43]">
+                            <div className="flex justify-between text-xs font-serif font-bold uppercase tracking-widest text-[#7A5B43]">
                                 <span>Restoration Status</span>
                                 <span className="text-[#6B1717]">{progress}% Secured</span>
                             </div>
@@ -144,11 +144,11 @@ const RestorationCard = ({ temple, onDonate }: { temple: Temple; onDonate: () =>
 
                         <div className="grid grid-cols-2 gap-3 pb-2">
                             <div className="p-3 rounded-2xl bg-[#FAF5ED] border border-[#E8DFC9]">
-                                <p className="text-[10px] text-[#7A5B43] font-serif font-bold uppercase">Heritage Goal</p>
+                                <p className="text-xs text-[#7A5B43] font-serif font-bold uppercase">Heritage Goal</p>
                                 <p className="text-lg font-serif font-bold text-[#3B0F0F]">₹{temple.restorationGoal?.toLocaleString()}</p>
                             </div>
                             <div className="p-3 rounded-2xl bg-[#FAF5ED] border border-[#E8DFC9]">
-                                <p className="text-[10px] text-[#7A5B43] font-serif font-bold uppercase">Raised So Far</p>
+                                <p className="text-xs text-[#7A5B43] font-serif font-bold uppercase">Raised So Far</p>
                                 <p className="text-lg font-serif font-bold text-[#6B1717]">₹{temple.restorationReceived?.toLocaleString()}</p>
                             </div>
                         </div>

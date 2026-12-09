@@ -21,7 +21,7 @@
 - **Node.js** ≥ 20.0.0
 - **PostgreSQL** 14+ (production/staging)
 - **Docker** (optional, for containerized deployment)
-- **API Keys**: Gemini API key (required), Groq API key (optional)
+- **API Keys**: Gemini API key (required)
 
 ---
 
@@ -37,7 +37,6 @@
 | `JWT_SECRET` | Yes | Access token signing secret | 64-byte hex string |
 | `JWT_REFRESH_SECRET` | Yes | Refresh token signing secret | 64-byte hex string |
 | `GEMINI_API_KEY` | Yes | Google Gemini API key | `AIza...` |
-| `GROQ_API_KEY` | No | Groq fallback API key | `gsk_...` |
 | `FRONTEND_URL` | Production | CORS allowed origin | `https://dharmasetu.com` |
 | `GOOGLE_CLIENT_ID` | No | Google OAuth client ID | `...apps.googleusercontent.com` |
 

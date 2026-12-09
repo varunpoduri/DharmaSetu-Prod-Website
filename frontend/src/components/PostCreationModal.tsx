@@ -206,7 +206,7 @@ export const PostCreationModal = ({ onClose, t, initialCategory = 'darshan', onS
                                 </div>
                                 <div className="flex items-center gap-3">
                                     <div className="flex-1 h-[1px] bg-[#E8DFC9]" />
-                                    <span className="text-[11px] text-[#8C6D53] uppercase font-semibold">OR</span>
+                                    <span className="text-xs text-[#8C6D53] uppercase font-semibold">OR</span>
                                     <div className="flex-1 h-[1px] bg-[#E8DFC9]" />
                                 </div>
                                 <div>

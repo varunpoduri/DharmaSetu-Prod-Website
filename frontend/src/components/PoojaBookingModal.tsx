@@ -280,7 +280,7 @@ export const PoojaBookingModal = ({ pooja, temple, onClose, onConfirm, t }: Pooj
                         <button onClick={() => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1))} className="p-2 rounded-xl hover:bg-stone-100 text-stone-500 hover:text-primary transition-colors">→</button>
                     </div>
                     <div className="grid grid-cols-7 gap-1 text-center">
-                        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => <div key={d} className="text-[10px] font-bold text-stone-500 uppercase tracking-wider py-1">{d.slice(0,1)}</div>)}
+                        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => <div key={d} className="text-xs font-bold text-stone-500 uppercase tracking-wider py-1">{d.slice(0,1)}</div>)}
                         {calendar.days}
                     </div>
                 </div>
@@ -322,7 +322,7 @@ export const PoojaBookingModal = ({ pooja, temple, onClose, onConfirm, t }: Pooj
                                             <p className="font-semibold text-stone-800 text-sm group-hover:text-primary transition-colors">{pandit.name}</p>
                                             <p className="text-xs text-stone-500 mt-0.5">{pandit.specialties.join(', ')}</p>
                                             {!status.available && (
-                                                <p className="text-[10px] text-red-500 mt-1 font-semibold uppercase tracking-wide">
+                                                <p className="text-xs text-red-500 mt-1 font-semibold uppercase tracking-wide">
                                                     {status.reason === 'BOOKING_CONFLICT' && 'Already booked at this time'}
                                                     {status.reason === 'OUTSIDE_HOURS' && 'Outside working hours'}
                                                     {status.reason === 'OFF_DAY' && 'Not working today'}
@@ -362,7 +362,7 @@ export const PoojaBookingModal = ({ pooja, temple, onClose, onConfirm, t }: Pooj
                     </div>
                     <div className="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-2xl overflow-hidden">
                         <div className="bg-gradient-to-r from-primary/10 to-secondary/10 px-5 py-3 border-b border-amber-200">
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-primary">Booking Summary</p>
+                            <p className="text-xs font-bold uppercase tracking-widest text-primary">Booking Summary</p>
                         </div>
                         <div className="p-5 space-y-3">
                             {[
@@ -373,12 +373,12 @@ export const PoojaBookingModal = ({ pooja, temple, onClose, onConfirm, t }: Pooj
                                 { label: 'Time', value: selectedTime || '' },
                             ].map(({ label, value }) => (
                                 <div key={label} className="flex items-start gap-3">
-                                    <span className="text-[10px] font-bold uppercase tracking-widest text-stone-500 w-16 flex-shrink-0 pt-0.5">{label}</span>
+                                    <span className="text-xs font-bold uppercase tracking-widest text-stone-500 w-16 flex-shrink-0 pt-0.5">{label}</span>
                                     <span className="text-sm font-medium text-stone-800 flex-1">{value}</span>
                                 </div>
                             ))}
                             <div className="pt-3 mt-2 border-t border-amber-200 flex items-center justify-between">
-                                <span className="text-[10px] font-bold uppercase tracking-widest text-stone-500">Total Amount</span>
+                                <span className="text-xs font-bold uppercase tracking-widest text-stone-500">Total Amount</span>
                                 <span className="text-2xl font-serif font-bold text-primary">₹{totalCost.toLocaleString()}</span>
                             </div>
                         </div>
@@ -422,14 +422,14 @@ export const PoojaBookingModal = ({ pooja, temple, onClose, onConfirm, t }: Pooj
                             />
                             {activeSteps.map((s, i) => (
                                 <div key={s} className="relative flex flex-col items-center z-10">
-                                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border-2 transition-all duration-300 ${
+                                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all duration-300 ${
                                         i < currentStepIndex ? 'bg-primary border-primary text-white' :
                                         i === currentStepIndex ? 'bg-white border-primary text-primary shadow-md shadow-primary/20 scale-125' :
                                         'bg-white border-stone-200 text-stone-300'
                                     }`}>
                                         {i < currentStepIndex ? '✓' : i + 1}
                                     </div>
-                                    <span className={`absolute -bottom-5 text-[8px] font-bold uppercase tracking-wider whitespace-nowrap transition-colors ${i === currentStepIndex ? 'text-primary' : 'text-stone-300'}`}>
+                                    <span className={`absolute -bottom-5 text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-colors ${i === currentStepIndex ? 'text-primary' : 'text-stone-300'}`}>
                                         {STEP_LABELS[s]}
                                     </span>
                                 </div>

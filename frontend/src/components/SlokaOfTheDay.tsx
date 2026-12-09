@@ -285,7 +285,7 @@ export const SlokaOfTheDay: React.FC<SlokaOfTheDayProps> = ({
 
                 {/* 3-Language Instant Translation Switcher (English | हिन्दी | తెలుగు) */}
                 <div className="flex items-center gap-1.5 p-1 bg-white/90 rounded-full border border-[#D4AF37]/40 shadow-xs">
-                    <span className="text-[11px] font-serif font-semibold text-[#8D6E63] pl-2 pr-1 hidden sm:inline">
+                    <span className="text-xs font-serif font-semibold text-[#8D6E63] pl-2 pr-1 hidden sm:inline">
                         Translate:
                     </span>
                     {LANGUAGES.map((lang) => {
@@ -351,17 +351,17 @@ export const SlokaOfTheDay: React.FC<SlokaOfTheDayProps> = ({
                 {/* Presiding Deity & Sacred Source Badges */}
                 <div className="flex flex-wrap items-center justify-center gap-2 mt-1">
                     {activeSloka.deity && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-serif font-semibold bg-[#6B1717]/10 text-[#6B1717] border border-[#6B1717]/20">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-serif font-semibold bg-[#6B1717]/10 text-[#6B1717] border border-[#6B1717]/20">
                             <span>🌺</span> {activeSloka.deity}
                         </span>
                     )}
                     {activeSloka.source && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-serif font-semibold bg-[#D4AF37]/15 text-[#8B6508] border border-[#D4AF37]/30">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-serif font-semibold bg-[#D4AF37]/15 text-[#8B6508] border border-[#D4AF37]/30">
                             <span>📜</span> {activeSloka.source}
                         </span>
                     )}
                     {activeSloka.youtubeTitle && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-serif font-semibold bg-red-50 text-red-700 border border-red-200">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-serif font-semibold bg-red-50 text-red-700 border border-red-200">
                             <YouTubeIcon className="w-3.5 h-3.5 text-red-600" /> {activeSloka.youtubeTitle}
                         </span>
                     )}
@@ -453,13 +453,13 @@ export const SlokaOfTheDay: React.FC<SlokaOfTheDayProps> = ({
 
                 {/* Tempo selector */}
                 <div className="inline-flex items-center gap-1 p-0.5 bg-white/80 rounded-full border border-[#E8DFC9]">
-                    <span className="pl-2 pr-1 text-[11px] text-[#8D6E63]">Tempo:</span>
+                    <span className="pl-2 pr-1 text-xs text-[#8D6E63]">Tempo:</span>
                     {([0.75, 0.85, 1.0] as const).map(tempo => (
                         <button
                             key={tempo}
                             type="button"
                             onClick={() => setChantTempo(tempo)}
-                            className={`px-2 py-0.5 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
+                            className={`px-2 py-0.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                                 chantTempo === tempo 
                                     ? 'bg-[#6B1717] text-white shadow-xs' 
                                     : 'text-[#5C3A21] hover:bg-amber-50'

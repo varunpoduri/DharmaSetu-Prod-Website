@@ -124,7 +124,7 @@ export const DharmaGuruPanel = () => {
           <Icon name="cosmic-logo" className="w-8 h-8 text-white" />
           <div className="absolute inset-0 rounded-full animate-ping opacity-20" style={{ background: 'radial-gradient(circle, #D49A36 0%, transparent 70%)' }} />
         </div>
-        <span className="absolute -top-1 -left-2 bg-white text-[#C4521A] text-[10px] font-bold px-2 py-0.5 rounded-full shadow-md border border-orange-200 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+        <span className="absolute -top-1 -left-2 bg-white text-[#C4521A] text-xs font-bold px-2 py-0.5 rounded-full shadow-md border border-orange-200 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
           Ask Dharma Guru
         </span>
       </button>
@@ -144,7 +144,7 @@ export const DharmaGuruPanel = () => {
           </div>
           <div>
             <h3 className="text-white font-bold text-sm tracking-wide">Dharma Guru</h3>
-            <p className="text-amber-200/80 text-[10px]">Your Sanatana Dharma Guide • 100% Local AI</p>
+            <p className="text-amber-200/80 text-xs">Your Sanatana Dharma Guide • 100% Local AI</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -186,7 +186,7 @@ export const DharmaGuruPanel = () => {
               {QUICK_CHIPS.slice(0, 6).map(chip => (
                 <button key={chip.label}
                   onClick={() => handleSend(chip.q)}
-                  className="px-3 py-1.5 rounded-full text-[10px] font-bold bg-white border border-[#EDD9BE] text-[#5C3D1E] hover:bg-[#C4521A] hover:text-white hover:border-[#C4521A] transition-all shadow-sm"
+                  className="px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-[#EDD9BE] text-[#5C3D1E] hover:bg-[#C4521A] hover:text-white hover:border-[#C4521A] transition-all shadow-sm"
                 >
                   {chip.label}
                 </button>
@@ -226,7 +226,7 @@ export const DharmaGuruPanel = () => {
             <button key={chip.label}
               onClick={() => handleSend(chip.q)}
               disabled={isStreaming}
-              className="flex-shrink-0 px-2.5 py-1 rounded-full text-[9px] font-bold bg-white border border-[#EDD9BE] text-[#5C3D1E] hover:bg-[#C4521A] hover:text-white transition-all disabled:opacity-50"
+              className="flex-shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-white border border-[#EDD9BE] text-[#5C3D1E] hover:bg-[#C4521A] hover:text-white transition-all disabled:opacity-50"
             >
               {chip.label}
             </button>

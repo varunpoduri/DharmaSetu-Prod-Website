@@ -368,7 +368,7 @@ export interface Task {
     categoryId?: number;
 }
 
-export type View = 'home' | 'dashboard' | 'templeDetail' | 'temples' | 'poojas' | 'yatras' | 'knowledge' | 'events' | 'eventDetail' | 'profile' | 'bookReader' | 'search' | 'chantingZone' | 'settings' | 'chakraSanctuary' | 'yatraPlanner' | 'satsang' | 'savedInsights' | 'stateSanctuary' | 'restorationSanctuary' | 'restorationSubmission' | 'divyaMarga' | 'meditationZone' | 'library' | 'sevaDIP' | 'mart' | 'cosmos' | 'explore' | 'nearby' | 'docs' | 'privacy';
+export type View = 'home' | 'dashboard' | 'templeDetail' | 'temples' | 'poojas' | 'yatras' | 'knowledge' | 'events' | 'eventDetail' | 'profile' | 'bookReader' | 'search' | 'chantingZone' | 'settings' | 'chakraSanctuary' | 'yatraPlanner' | 'satsang' | 'savedInsights' | 'stateSanctuary' | 'restorationSanctuary' | 'restorationSubmission' | 'divyaMarga' | 'meditationZone' | 'library' | 'sevaDIP' | 'mart' | 'cosmos' | 'explore' | 'nearby' | 'docs' | 'privacy' | 'dailySadhana';
 
 export interface RemoteSeva {
     id: number;
@@ -606,6 +606,24 @@ export interface I18nContent {
     navMart: string;
     navCosmos: string;
     navSettings: string;
+    // Side menu labels
+    menuParokshaSeva: string;
+    menuDharmaMart: string;
+    menuDharmaGurukul: string;
+    menuMeditationZone: string;
+    menuPanchang: string;
+    menuDivyaDarshan: string;
+    menuPoojaServices: string;
+    menuDailySadhana: string;
+    menuVedicScriptures: string;
+    menuStateSanctuary: string;
+    menuCosmicAlignment: string;
+    menuTempleRestoration: string;
+    menuEcoDharma: string;
+    menuChakraSanctuary: string;
+    menuSatsang: string;
+    menuYatraPlanner: string;
+    menuSoon: string;
     bookingHistory: string;
     noBookings: string;
     heroTitle: string;

@@ -128,7 +128,7 @@ export const YatraCard = React.memo(({ yatra, t, onViewItinerary, onViewImage, i
             <div className="p-5 flex flex-col flex-grow relative z-20 bg-[#FFFDF9]">
                 <p className="text-[#5D4037] text-xs mb-4 flex-grow line-clamp-2 leading-relaxed mt-1">{yatra.description}</p>
 
-                <div className="flex items-center text-[10px] mb-4 gap-2 border-b border-[#E8DFC9] pb-3.5">
+                <div className="flex items-center text-xs mb-4 gap-2 border-b border-[#E8DFC9] pb-3.5">
                     <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider bg-[#FAF5ED] text-[#8B2500] px-2.5 py-1 rounded-md border border-[#D4AF37]/30">
                         <Icon name="clock" className="w-3 h-3 text-[#6B1717]" />
                         <span>{yatra.durationDays ?? 'N/A'} Days</span>
@@ -143,7 +143,7 @@ export const YatraCard = React.memo(({ yatra, t, onViewItinerary, onViewImage, i
                     <div>
                         {startingPrice !== null ? (
                             <>
-                                <p className="text-[9px] text-[#7D5A50] uppercase tracking-widest font-bold mb-0.5">Starts from</p>
+                                <p className="text-xs text-[#7D5A50] uppercase tracking-widest font-bold mb-0.5">Starts from</p>
                                 <p className="text-2xl font-serif font-bold text-[#3B0F0F] flex items-center gap-0.5">
                                     <span className="text-[#6B1717] text-lg font-semibold">₹</span>{startingPrice.toLocaleString('en-IN')}
                                 </p>
@@ -154,7 +154,7 @@ export const YatraCard = React.memo(({ yatra, t, onViewItinerary, onViewImage, i
                     </div>
                     <button
                         onClick={handleItineraryClick}
-                        className="btn-primary py-2.5 px-5 text-[10px] uppercase tracking-widest rounded-full"
+                        className="btn-primary py-2.5 px-5 text-xs uppercase tracking-widest rounded-full"
                     >
                         {viewItineraryText}
                     </button>

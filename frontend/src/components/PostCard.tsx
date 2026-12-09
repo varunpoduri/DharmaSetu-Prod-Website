@@ -199,14 +199,14 @@ export const PostCard = React.memo(({
                             >
                                 {authorName}
                             </button>
-                            <span className="text-[10px] text-[#D4AF37]" title="Verified Seeker">🕉️</span>
+                            <span className="text-xs text-[#D4AF37]" title="Verified Seeker">🕉️</span>
                         </div>
-                        <p className="text-[11px] text-[#8C6D53] font-medium">{timeAgo(post.timestamp)}</p>
+                        <p className="text-xs text-[#8C6D53] font-medium">{timeAgo(post.timestamp)}</p>
                     </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <span className={`text-[10px] font-serif font-bold px-2.5 py-1 rounded-full border ${categoryBadge.bg}`}>
+                    <span className={`text-xs font-serif font-bold px-2.5 py-1 rounded-full border ${categoryBadge.bg}`}>
                         {categoryBadge.label}
                     </span>
                     {currentUser && (currentUser.id === post.userId || currentUser.role === 'admin') && onDeletePost && (
@@ -254,7 +254,7 @@ export const PostCard = React.memo(({
                     </button>
 
                     {/* Reel Pill */}
-                    <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-xs text-white text-[10px] font-serif font-bold tracking-wider flex items-center gap-1.5">
+                    <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-xs text-white text-xs font-serif font-bold tracking-wider flex items-center gap-1.5">
                         <Icon name="video" className="w-3 h-3 text-[#D4AF37]" />
                         <span>REEL</span>
                     </div>
@@ -264,7 +264,7 @@ export const PostCard = React.memo(({
                 <div className="relative p-6 sm:p-8 bg-gradient-to-br from-[#FAF5ED] via-[#FFFDF9] to-[#F5ECE0] border-y border-[#E8DFC9] flex flex-col justify-center min-h-[220px]">
                     <div className="absolute top-3 left-3 text-4xl text-[#D4AF37]/30 font-serif select-none">“</div>
                     <div className="relative z-10">
-                        <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#6B1717]/10 text-[#6B1717] text-[10px] font-serif font-bold uppercase tracking-widest mb-3">
+                        <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#6B1717]/10 text-[#6B1717] text-xs font-serif font-bold uppercase tracking-widest mb-3">
                             {post.category === 'question' ? 'Spiritual Inquiry' : 'Satsang Contemplation'}
                         </span>
                         <p className="font-serif text-base sm:text-lg text-[#3B0F0F] leading-relaxed italic">
@@ -363,7 +363,7 @@ export const PostCard = React.memo(({
                                 setShowComments(true);
                                 templeAudio.playDiyaLight();
                             }}
-                            className="text-[10px] font-serif px-2.5 py-0.5 rounded-full bg-[#FAF5ED] hover:bg-[#6B1717] text-[#7A5B43] hover:text-white border border-[#E8DFC9] transition-all whitespace-nowrap cursor-pointer shadow-2xs"
+                            className="text-xs font-serif px-2.5 py-0.5 rounded-full bg-[#FAF5ED] hover:bg-[#6B1717] text-[#7A5B43] hover:text-white border border-[#E8DFC9] transition-all whitespace-nowrap cursor-pointer shadow-2xs"
                         >
                             {chant}
                         </button>
@@ -384,7 +384,7 @@ export const PostCard = React.memo(({
                         {post.tags.map(t => (
                             <span
                                 key={t}
-                                className="text-[11px] font-serif font-semibold text-[#6B1717] hover:underline cursor-pointer"
+                                className="text-xs font-serif font-semibold text-[#6B1717] hover:underline cursor-pointer"
                             >
                                 #{t}
                             </span>
@@ -414,7 +414,7 @@ export const PostCard = React.memo(({
                                 <div key={c.id} className="text-xs bg-[#FAF5ED] p-2.5 rounded-xl border border-[#E8DFC9]">
                                     <div className="flex items-center justify-between mb-1">
                                         <span className="font-serif font-bold text-[#6B1717]">{c.userName}</span>
-                                        <span className="text-[10px] text-[#A89885]">{timeAgo(c.timestamp)}</span>
+                                        <span className="text-xs text-[#A89885]">{timeAgo(c.timestamp)}</span>
                                     </div>
                                     <p className="text-[#3B0F0F] leading-relaxed font-sans">{c.text}</p>
                                 </div>

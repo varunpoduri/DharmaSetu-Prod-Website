@@ -43,7 +43,7 @@
     "panditIds": [
       208
     ],
-    "imageUrl": "/images/temple_sunset.jpg"
+    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp"
   },
   {
     "id": 3,
@@ -67,7 +67,7 @@
     "panditIds": [
       209
     ],
-    "imageUrl": "/images/temple_sunset.jpg"
+    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp"
   },
   {
     "id": 4,
@@ -91,7 +91,7 @@
       101,
       212
     ],
-    "imageUrl": "/images/temple_sunset.jpg"
+    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp"
   },
   {
     "id": 5,
@@ -138,7 +138,7 @@
     "panditIds": [
       201
     ],
-    "imageUrl": "/images/temple_sunset.jpg"
+    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp"
   },
   {
     "id": 7,
@@ -162,7 +162,7 @@
       208,
       203
     ],
-    "imageUrl": "/images/temples/temple_vr_sanctum.jpg"
+    "imageUrl": "/images/temples/home__vr-darshan__vr-darshan-card__16x9.webp"
   },
   {
     "id": 8,
@@ -209,7 +209,7 @@
     "panditIds": [
       207
     ],
-    "imageUrl": "/images/temple_sunset.jpg"
+    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp"
   },
   {
     "id": 10,
@@ -232,7 +232,7 @@
     "panditIds": [
       210
     ],
-    "imageUrl": "/images/temples/jagannath_mahaprasad.jpg"
+    "imageUrl": "/images/temples/paroksha-seva__seva-card__jagannath-mahaprasad-seva__1x1.webp"
   },
   {
     "id": 11,
@@ -279,6 +279,6 @@
     "panditIds": [
       101
     ],
-    "imageUrl": "/images/temple_sunset.jpg"
+    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp"
   }
 ]

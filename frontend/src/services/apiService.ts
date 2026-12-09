@@ -735,8 +735,8 @@ export const getChatRooms = async (): Promise<ChatRoom[]> => {
     try {
         return await httpClient.get<ChatRoom[]>('/api/chats/satsang/rooms');
     } catch {
-        // Fallback to static data if API is down
-        return dataCache.get('chat_rooms', '/data/chat_rooms.json');
+        // No seeded rooms: Satsang shows real conversations only (requested change R8).
+        return [];
     }
 };
 
@@ -744,9 +744,8 @@ export const getChatMessages = async (roomId: number): Promise<ChatMessage[]> =>
     try {
         return await httpClient.get<ChatMessage[]>(`/api/chats/satsang/rooms/${roomId}/messages`);
     } catch {
-        // Fallback: filter from static seed data
-        const allMessages = await dataCache.get<ChatMessage>('chat_messages', '/data/chat_messages.json');
-        return allMessages.filter(m => m.roomId === roomId);
+        // No seeded messages: Satsang shows real conversations only (requested change R8).
+        return [];
     }
 };
 

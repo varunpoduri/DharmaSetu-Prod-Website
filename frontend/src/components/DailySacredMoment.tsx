@@ -100,7 +100,7 @@ export const DailySacredMoment = ({
         className="absolute inset-0 bg-cover bg-center pointer-events-none opacity-50 scale-105"
         style={{
           backgroundImage:
-            "url('/images/temple_sunset.jpg')",
+            "url('/images/home__hero__temple-hero-slide-3__16x9.webp')",
           y: bgY,
         }}
       />
@@ -155,7 +155,7 @@ export const DailySacredMoment = ({
 
         {/* Date & Greeting */}
         <div className="mb-6 text-center w-full">
-          <p className="text-[11px] font-bold tracking-[0.25em] uppercase text-amber-400/90">
+          <p className="text-xs font-bold tracking-[0.25em] uppercase text-amber-400/90">
             {new Date().toLocaleDateString(
               language === 'hi' ? 'hi-IN' : language === 'te' ? 'te-IN' : 'en-IN',
               { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }
@@ -234,7 +234,7 @@ export const DailySacredMoment = ({
               </AnimatePresence>
 
               {!showMeaning && (
-                <p className="text-[10px] uppercase tracking-widest text-center mt-4 text-amber-400/70 font-semibold">
+                <p className="text-xs uppercase tracking-widest text-center mt-4 text-amber-400/70 font-semibold">
                   Tap to reveal meaning
                 </p>
               )}
@@ -256,9 +256,9 @@ export const DailySacredMoment = ({
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-amber-200 font-serif">{featuredTemple.name}</span>
-                    <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">Live Darshan</span>
+                    <span className="text-xs font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">Live Darshan</span>
                   </div>
-                  <p className="text-[11px] text-stone-400">{featuredTemple.location}</p>
+                  <p className="text-xs text-stone-400">{featuredTemple.location}</p>
                 </div>
               </div>
               <div className="text-xs font-semibold text-amber-400 flex items-center gap-1 group-hover:translate-x-1.5 transition-transform">

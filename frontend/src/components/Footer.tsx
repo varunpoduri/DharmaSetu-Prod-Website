@@ -48,7 +48,7 @@ export const Footer = ({ t }: FooterProps) => {
                             <li><a href={routeToPath('divyaMarga')} onClick={go('divyaMarga')} className="footer-link hover:text-amber-300 transition-colors">Paroksha Seva</a></li>
                             <li><a href={routeToPath('mart')} onClick={go('mart')} className="footer-link hover:text-amber-300 transition-colors">Dharma Mart</a></li>
                             <li><a href={routeToPath('knowledge')} onClick={go('knowledge')} className="footer-link hover:text-amber-300 transition-colors">Dharma Gurukul</a></li>
-                            <li><a href={routeToPath('divyaMarga/sadhana')} onClick={go('divyaMarga/sadhana')} className="footer-link hover:text-amber-300 transition-colors">Daily Sadhana</a></li>
+                            <li><a href={routeToPath('dailySadhana')} onClick={go('dailySadhana')} className="footer-link hover:text-amber-300 transition-colors">Daily Sadhana</a></li>
                         </ul>
                     </div>
 

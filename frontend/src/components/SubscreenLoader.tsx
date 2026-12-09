@@ -80,7 +80,7 @@ export const IshtaDevataModal: React.FC<{ onClose: () => void }> = ({ onClose })
               />
               <div className="py-1.5 px-1">
                 <div className="text-xs font-serif font-semibold text-[#3B0F0F]">{d.name}</div>
-                <div className="text-[11px] text-[#8C6D35]">{d.devanagari}</div>
+                <div className="text-xs text-[#8C6D35]">{d.devanagari}</div>
               </div>
             </button>
           ))}

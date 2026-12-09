@@ -32,7 +32,7 @@ export const Section = ({ title, icon, children, id, onViewAll, viewAllText }: S
               {/* Sacred Golden Lotus Filigree Divider */}
               <div className="flex items-center gap-2 mt-2.5">
                 <div className="h-px w-12 bg-gradient-to-r from-amber-600 to-amber-400" />
-                <span className="text-[10px] text-amber-700">🪷</span>
+                <span className="text-xs text-amber-700">🪷</span>
                 <div className="h-px w-8 bg-gradient-to-r from-amber-400 to-transparent" />
               </div>
             </div>

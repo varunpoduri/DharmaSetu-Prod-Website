@@ -511,7 +511,7 @@ export const MeditationZone = ({ t: _t }: MeditationZoneProps) => {
                             className="flex flex-col items-center gap-1 cursor-pointer"
                         >
                             <Icon name={favorites.includes(currentTrack.id) ? 'heart-filled' : 'heart'} className={`w-5 h-5 ${favorites.includes(currentTrack.id) ? 'text-rose-400' : 'text-white/60'}`} />
-                            <span className="text-[10px] text-white/60 font-serif">Save</span>
+                            <span className="text-xs text-white/60 font-serif">Save</span>
                         </button>
                         <button
                             onClick={() => {
@@ -527,7 +527,7 @@ export const MeditationZone = ({ t: _t }: MeditationZoneProps) => {
                             className="flex flex-col items-center gap-1 cursor-pointer"
                         >
                             <Icon name="clock" className={`w-5 h-5 ${timerActive ? 'text-[#D4AF37]' : 'text-white/60'}`} />
-                            <span className="text-[10px] text-white/60 font-serif">{timerActive ? formatTime(timerSecondsLeft) : 'Timer'}</span>
+                            <span className="text-xs text-white/60 font-serif">{timerActive ? formatTime(timerSecondsLeft) : 'Timer'}</span>
                         </button>
                     </div>
 
@@ -900,7 +900,7 @@ export const MeditationZone = ({ t: _t }: MeditationZoneProps) => {
                                 >
                                     <span className="text-3xl block mb-2">{p.emoji}</span>
                                     <p className="text-[#2D0B0E] font-serif font-bold text-sm">{p.label}</p>
-                                    <p className="text-[#7A5B3E] font-serif text-[11px] mt-1">{p.desc}</p>
+                                    <p className="text-[#7A5B3E] font-serif text-xs mt-1">{p.desc}</p>
                                 </motion.button>
                             ))}
                         </div>

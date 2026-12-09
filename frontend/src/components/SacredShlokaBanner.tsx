@@ -11,7 +11,7 @@ export const SacredShlokaBanner: React.FC<SacredShlokaBannerProps> = ({ onNaviga
             {/* Background Sunset Silhouette & River Glow */}
             <div className="absolute inset-0 z-0">
                 <img
-                    src="/images/temple_hero_divine.jpg"
+                    src="/images/home__hero__temple-hero-slide-1__16x9.webp"
                     alt="Sacred River Sunset"
                     className="w-full h-full object-cover object-bottom filter brightness-[0.4] saturate-[1.4]"
                 />

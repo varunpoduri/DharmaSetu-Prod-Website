@@ -64,7 +64,7 @@ export const AmritCollector = () => {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.5 }}
-                        className="mb-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-full shadow-[0_0_15px_rgba(245,158,11,0.6)] animate-pulse"
+                        className="mb-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold tracking-widest uppercase px-3 py-1 rounded-full shadow-[0_0_15px_rgba(245,158,11,0.6)] animate-pulse"
                     >
                         Collect Now
                     </motion.div>
@@ -121,7 +121,7 @@ export const AmritCollector = () => {
                 />
             </div>
             {!isFull && (
-                <span className="text-[9px] text-stone-500 font-bold mt-1 uppercase tracking-wider">{energy}%</span>
+                <span className="text-xs text-stone-500 font-bold mt-1 uppercase tracking-wider">{energy}%</span>
             )}
         </div>
     );

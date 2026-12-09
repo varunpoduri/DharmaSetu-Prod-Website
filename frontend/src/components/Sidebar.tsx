@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import type { User, I18nContent, View, Language, IconName } from '../types';
 import { Icon } from './Icon';
@@ -9,6 +9,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { useModal } from '../contexts/ModalContext';
 import { DharmaLogo, BrandWordmark, BRAND_TAGLINE } from './DharmaLogo';
 import { routeToPath, isLive } from '../routes';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 interface SidebarProps {
     currentLang: Language;
@@ -77,6 +78,9 @@ export const Sidebar = ({
 }: SidebarProps) => {
     const { theme } = useTheme();
     const { openModal } = useModal();
+    const asideRef = useRef<HTMLElement>(null);
+    // Trap Tab inside the open menu, focus the first menu link, and return focus to the menu button on close.
+    useFocusTrap(asideRef, isOpen, { initialFocus: 'nav a[href], nav button' });
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -89,22 +93,22 @@ export const Sidebar = ({
     // Live MVP modules first; the rest show a "Coming soon" page until partners are onboarded.
     const navItems: NavItem[] = [
         { id: 'home', label: t.navHome, icon: 'home' },
-        { id: 'divyaMarga', label: 'Paroksha Seva', icon: 'diya' },
-        { id: 'mart', label: 'Dharma Mart', icon: 'shopping-bag' },
-        { id: 'knowledge', label: 'Dharma Gurukul', icon: 'book-open' },
-        { id: 'meditationZone', label: 'Meditation Zone', icon: 'lotus' },
-        { id: 'panchang', label: 'Panchang & Muhurat', icon: 'calendar', isModal: true, modalType: 'panchang' },
-        { id: 'temples', label: 'Divya Darshan', icon: 'temple' },
-        { id: 'poojas', label: 'Pooja Services', icon: 'diya' },
-        { id: 'divyaMarga/sadhana', label: 'Daily Sadhana', icon: 'flame' },
-        { id: 'library', label: 'Vedic Scriptures', icon: 'om' },
-        { id: 'stateSanctuary', label: 'State Sanctuary', icon: 'map-pin' },
-        { id: 'cosmos', label: 'Cosmic Alignment', icon: 'compass' },
-        { id: 'restorationSanctuary', label: 'Temple Restoration', icon: 'heart-hand' },
-        { id: 'ecoInnovation', label: 'Eco-Dharma Hub', icon: 'leaf' },
-        { id: 'chakraSanctuary', label: 'Chakra Sanctuary', icon: 'chakra' },
-        { id: 'satsang', label: 'Satsang Community', icon: 'users-group' },
-        { id: 'yatraPlanner', label: 'Yatra Planner', icon: 'compass' },
+        { id: 'divyaMarga', label: t.menuParokshaSeva, icon: 'diya' },
+        { id: 'mart', label: t.menuDharmaMart, icon: 'shopping-bag' },
+        { id: 'knowledge', label: t.menuDharmaGurukul, icon: 'book-open' },
+        { id: 'meditationZone', label: t.menuMeditationZone, icon: 'lotus' },
+        { id: 'panchang', label: t.menuPanchang, icon: 'calendar', isModal: true, modalType: 'panchang' },
+        { id: 'temples', label: t.menuDivyaDarshan, icon: 'temple' },
+        { id: 'poojas', label: t.menuPoojaServices, icon: 'diya' },
+        { id: 'dailySadhana', label: t.menuDailySadhana, icon: 'flame' },
+        { id: 'library', label: t.menuVedicScriptures, icon: 'om' },
+        { id: 'stateSanctuary', label: t.menuStateSanctuary, icon: 'map-pin' },
+        { id: 'cosmos', label: t.menuCosmicAlignment, icon: 'compass' },
+        { id: 'restorationSanctuary', label: t.menuTempleRestoration, icon: 'heart-hand' },
+        { id: 'ecoInnovation', label: t.menuEcoDharma, icon: 'leaf' },
+        { id: 'chakraSanctuary', label: t.menuChakraSanctuary, icon: 'chakra' },
+        { id: 'satsang', label: t.menuSatsang, icon: 'users-group' },
+        { id: 'yatraPlanner', label: t.menuYatraPlanner, icon: 'compass' },
         { id: 'settings', label: t.navSettings, icon: 'settings' },
         { id: 'dashboard', label: t.navDashboard, icon: 'layout-dashboard', adminOnly: true },
     ];
@@ -121,7 +125,7 @@ export const Sidebar = ({
 
     const isActive = (id: string) => {
         if (id === 'home') return currentView === 'home' || currentView === '' as any;
-        return currentView === id && window.location.pathname !== routeToPath('divyaMarga', 'sadhana');
+        return currentView === id;
     };
 
     const filteredItems = navItems.filter(item => !item.adminOnly || currentUser?.role === 'admin');
@@ -130,6 +134,7 @@ export const Sidebar = ({
         <AnimatePresence>
             {isOpen && (
                 <motion.aside
+                    ref={asideRef}
                     role="navigation"
                     aria-label="Sacred navigation menu"
                     variants={sidebarVariant}
@@ -200,7 +205,7 @@ const SidebarInner = ({
                     <h1 className="leading-none">
                         <BrandWordmark height={20} />
                     </h1>
-                    <p className="text-[10px] text-[#422B1C] font-serif tracking-[0.2em] uppercase truncate mt-1">
+                    <p className="text-xs text-[#422B1C] font-serif tracking-[0.2em] uppercase truncate mt-1">
                         {BRAND_TAGLINE}
                     </p>
                 </div>
@@ -230,6 +235,7 @@ const SidebarInner = ({
                             <motion.div key={item.id} variants={navItemVariant}>
                                 <NavButton
                                     item={item}
+                                    soonLabel={t.menuSoon}
                                     active={active}
                                     onClick={() => handleNavClick(item)}
                                 />
@@ -275,7 +281,7 @@ const SidebarInner = ({
                                 />
                                 <div className="min-w-0 flex-1">
                                     <p className="text-sm font-serif font-bold text-[#3B0F0F] truncate">{currentUser.name}</p>
-                                    <p className="text-[11px] text-[#8D6E63] truncate">{currentUser.email}</p>
+                                    <p className="text-xs text-[#8D6E63] truncate">{currentUser.email}</p>
                                 </div>
                             </div>
                             <div className="flex gap-2">
@@ -316,7 +322,8 @@ const NavButton = ({
     item,
     active,
     onClick,
-}: { item: NavItem; active: boolean; onClick: () => void }) => {
+    soonLabel,
+}: { item: NavItem; active: boolean; onClick: () => void; soonLabel: string }) => {
     const [view, sub] = item.id.split('/');
     const soon = !item.isModal && !isLive(view, sub ?? null);
     const className = `w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-serif transition-all relative overflow-hidden group cursor-pointer ${
@@ -336,14 +343,14 @@ const NavButton = ({
             <span className="truncate relative z-10 text-[13px]">{item.label}</span>
 
             {item.adminOnly && (
-                <span className="ml-auto text-[10px] bg-amber-100 text-[#8C6D35] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider border border-amber-300/40">
+                <span className="ml-auto text-xs bg-amber-100 text-[#8C6D35] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider border border-amber-300/40">
                     Admin
                 </span>
             )}
 
             {soon && !active && (
-                <span className="ml-auto text-[10px] bg-[#F3EAD8] text-[#6B4F2A] px-2 py-0.5 rounded-full font-semibold tracking-wide border border-[#E8DFC9]">
-                    Soon
+                <span className="ml-auto text-xs bg-[#F3EAD8] text-[#6B4F2A] px-2 py-0.5 rounded-full font-semibold tracking-wide border border-[#E8DFC9]">
+                    {soonLabel}
                 </span>
             )}
 

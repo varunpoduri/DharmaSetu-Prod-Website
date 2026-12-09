@@ -11,7 +11,7 @@
     "name": "Holi",
     "date": "March 14, 2026",
     "description": "The festival of colors, celebrating the arrival of spring and the triumph of good over evil. People play with colors and share sweets.",
-    "imageUrl": "/images/temple_sunset.jpg"
+    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp"
   },
   {
     "id": 3,
@@ -60,28 +60,28 @@
     "name": "Ugadi / Gudi Padwa",
     "date": "March 29, 2026",
     "description": "Hindu New Year for South and West India. Homes are cleaned and decorated, and Ugadi Pachadi (a mix of six tastes) is prepared.",
-    "imageUrl": "/images/temple_sunset.jpg"
+    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp"
   },
   {
     "id": 10,
     "name": "Raksha Bandhan",
     "date": "August 11, 2026",
     "description": "Celebrates the bond between brothers and sisters. Sisters tie a sacred thread (rakhi) on their brother's wrist.",
-    "imageUrl": "/images/temple_sunset.jpg"
+    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp"
   },
   {
     "id": 11,
     "name": "Dussehra / Vijayadashami",
     "date": "October 10, 2026",
     "description": "Marks the victory of Lord Rama over Ravana and Goddess Durga over Mahishasura. Grand effigies of Ravana are burnt across India.",
-    "imageUrl": "/images/temple_sunset.jpg"
+    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp"
   },
   {
     "id": 12,
     "name": "Hanuman Jayanti",
     "date": "April 14, 2026",
     "description": "Celebrates the birth of Lord Hanuman, the devoted servant of Lord Rama. Special prayers and Hanuman Chalisa recitation.",
-    "imageUrl": "/images/deities/deity_hanuman.jpg"
+    "imageUrl": "/images/deities/deity_hanuman.webp"
   },
   {
     "id": 13,
@@ -102,7 +102,7 @@
     "name": "Chhath Puja",
     "date": "October 24, 2026",
     "description": "An ancient Vedic festival dedicated to the Sun God. Devotees stand in water and offer prayers at sunrise and sunset.",
-    "imageUrl": "/images/temple_sunset.jpg"
+    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp"
   },
   {
     "id": 16,
@@ -123,6 +123,6 @@
     "name": "Holika Dahan",
     "date": "March 13, 2026",
     "description": "The night before Holi. Bonfires are lit to symbolize the burning of the demoness Holika and the triumph of devotee Prahlada.",
-    "imageUrl": "/images/temple_sunset.jpg"
+    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp"
   }
 ]

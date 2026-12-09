@@ -26,7 +26,7 @@ const TIME_VISTAS: Record<TimeOfDay, TimeVista> = {
         label: 'Sunrise',
         vedicName: 'प्रभात वेला (Prabhat)',
         icon: '🌅',
-        image: '/images/temple_hero_divine.jpg',
+        image: '/images/home__hero__temple-hero-slide-1__16x9.webp',
         alt: 'Ancient Temple Ghats and Sacred Bridge at Golden Sunrise',
         ambientWash: 'from-[#FAF5ED]/85 via-transparent to-[#FAF5ED]/95',
         radialTint: 'from-amber-500/15 via-transparent to-transparent',
@@ -37,7 +37,7 @@ const TIME_VISTAS: Record<TimeOfDay, TimeVista> = {
         label: 'Afternoon',
         vedicName: 'मध्याह्न वेला (Madhyahna)',
         icon: '☀️',
-        image: '/images/temple_afternoon.jpg',
+        image: '/images/home__hero__temple-hero-slide-2__16x9.webp',
         alt: 'Ancient Temple Complex on Holy River under Radiant Midday Sun',
         ambientWash: 'from-[#FAF5ED]/80 via-transparent to-[#FAF5ED]/90',
         radialTint: 'from-amber-400/15 via-transparent to-transparent',
@@ -48,7 +48,7 @@ const TIME_VISTAS: Record<TimeOfDay, TimeVista> = {
         label: 'Sunset Aarti',
         vedicName: 'सन्ध्या वेला (Sandhya)',
         icon: '🌇',
-        image: '/images/temple_sunset.jpg',
+        image: '/images/home__hero__temple-hero-slide-3__16x9.webp',
         alt: 'Divine Ganga Aarti at Twilight with Glowing Brass Lamps and Floating Deepams',
         ambientWash: 'from-[#FFF8E7]/75 via-transparent to-[#FAF5ED]/92',
         radialTint: 'from-orange-500/20 via-transparent to-transparent',
@@ -59,7 +59,7 @@ const TIME_VISTAS: Record<TimeOfDay, TimeVista> = {
         label: 'Moonlit Night',
         vedicName: 'रात्रि वेला (Ratri)',
         icon: '🌙',
-        image: '/images/temple_night.jpg',
+        image: '/images/home__hero__temple-hero-slide-4__16x9.webp',
         alt: 'Starry Midnight Sky with Crescent Moon and Thousand Flickering Diyas',
         ambientWash: 'from-[#FAF5ED]/80 via-transparent to-[#FAF5ED]/95',
         radialTint: 'from-indigo-950/20 via-amber-500/10 to-transparent',
@@ -206,7 +206,7 @@ export const TempleHero: React.FC<TempleHeroProps> = ({
                             {/* Golden Ornament Under Logo */}
                             <div className="flex items-center gap-1.5 mt-1 opacity-80 group-hover:opacity-100 transition-opacity">
                                 <div className="w-5 h-px bg-[#B8860B]/60"></div>
-                                <span className="text-[10px] uppercase font-serif tracking-[0.2em] text-[#422B1C]">{BRAND_TAGLINE}</span>
+                                <span className="text-xs uppercase font-serif tracking-[0.2em] text-[#422B1C]">{BRAND_TAGLINE}</span>
                                 <div className="w-5 h-px bg-[#B8860B]/60"></div>
                             </div>
                         </div>
@@ -299,13 +299,13 @@ export const TempleHero: React.FC<TempleHeroProps> = ({
                         <div className="w-12 h-14 lg:w-14 lg:h-16 bg-gradient-to-b from-[#F2C94C] via-[#D4AF37] to-[#8C6218] rounded-t-full rounded-b-xl shadow-2xl border border-amber-200/50 flex flex-col items-center justify-end pb-1 group-hover:brightness-110 transition-all">
                             <div className="w-full h-1 bg-[#6D4C12]/40 mb-1"></div>
                             <div className="w-8 lg:w-9 h-0.5 bg-[#FFF8E7]/60 rounded-full mb-1"></div>
-                            <span className="text-[10px] text-[#4A2E05] font-bold">ॐ</span>
+                            <span className="text-xs text-[#4A2E05] font-bold">ॐ</span>
                         </div>
                         {/* Heavy Bronze Clapper */}
                         <div className="w-2.5 h-4 bg-[#6D4C12] mx-auto rounded-b-full shadow-sm transition-transform group-hover:translate-y-0.5"></div>
                     </div>
 
-                    <span className="mt-1.5 text-[9px] font-bold tracking-widest uppercase text-[#542D08] bg-[#FFF8E7]/95 px-3 py-1 rounded-full border border-amber-300/60 shadow-sm opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all">
+                    <span className="mt-1.5 text-xs font-bold tracking-widest uppercase text-[#542D08] bg-[#FFF8E7]/95 px-3 py-1 rounded-full border border-amber-300/60 shadow-sm opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all">
                         {isBellRinging ? 'Ringing... 🔔' : 'Ring Bell 🔔'}
                     </span>
                 </div>
@@ -335,7 +335,7 @@ export const TempleHero: React.FC<TempleHeroProps> = ({
 
                     <div className="w-7 lg:w-8 h-1.5 bg-[#6D4C12] rounded-b-md shadow-md"></div>
 
-                    <span className="mt-1 text-[8px] font-bold tracking-wider uppercase text-[#542D08] bg-[#FFF8E7]/95 px-2 py-0.5 rounded-full border border-amber-300/40 shadow-sm opacity-85 group-hover:opacity-100 transition-opacity">
+                    <span className="mt-1 text-xs font-bold tracking-wider uppercase text-[#542D08] bg-[#FFF8E7]/95 px-2 py-0.5 rounded-full border border-amber-300/40 shadow-sm opacity-85 group-hover:opacity-100 transition-opacity">
                         Light Diya 🪔
                     </span>
                 </div>
@@ -351,7 +351,7 @@ export const TempleHero: React.FC<TempleHeroProps> = ({
                     transition={{ duration: 0.6 }}
                     className="inline-flex items-center gap-1 p-1 bg-white/90 backdrop-blur-md rounded-full border border-[#D4AF37]/60 shadow-md mb-4 max-w-full overflow-x-auto"
                 >
-                    <span className="text-[10px] font-serif font-bold text-[#8D6E63] uppercase tracking-wider px-2 hidden sm:inline">
+                    <span className="text-xs font-serif font-bold text-[#8D6E63] uppercase tracking-wider px-2 hidden sm:inline">
                         Temple Vista:
                     </span>
                     {(Object.keys(TIME_VISTAS) as TimeOfDay[]).map((tod) => {
@@ -376,7 +376,7 @@ export const TempleHero: React.FC<TempleHeroProps> = ({
 
                     <button
                         onClick={handleResetAutoTime}
-                        className={`px-2 py-1 rounded-full text-[10px] font-serif uppercase tracking-wider transition-all cursor-pointer border ${
+                        className={`px-2 py-1 rounded-full text-xs font-serif uppercase tracking-wider transition-all cursor-pointer border ${
                             isAutoTime
                                 ? 'bg-amber-100 text-[#801C1C] border-amber-300 font-bold'
                                 : 'text-[#8D6E63] border-transparent hover:bg-amber-50'
@@ -448,26 +448,30 @@ export const TempleHero: React.FC<TempleHeroProps> = ({
                     </button>
                 </div>
 
-                {/* Signature Slogan: The distance between you and the Divine is now zero */}
-                <motion.h2
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 0.25 }}
-                    className="font-cormorant text-xl sm:text-3xl lg:text-4xl font-medium text-[#4A1515] mb-2 sm:mb-4 tracking-wide px-2"
-                >
-                    The distance between you and the Divine is now zero
-                </motion.h2>
+                {/* Signature Slogan + subtitle on a cream text backdrop so the dark text keeps
+                    >= 4.5:1 contrast whatever part of the photo sits behind it. The hero text is dark,
+                    so a light scrim (not a dark one) is what raises contrast here. */}
+                <div className="mb-6 sm:mb-8 px-4 sm:px-8 py-3 sm:py-4 rounded-2xl sm:rounded-3xl bg-[#FAF5ED]/90 backdrop-blur-sm border border-[#E8DFC9]/80 shadow-sm max-w-2xl">
+                    <motion.h2
+                        initial={{ opacity: 0, y: 15 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.8, delay: 0.25 }}
+                        className="font-cormorant text-xl sm:text-3xl lg:text-4xl font-semibold text-[#3B0F0F] mb-2 sm:mb-3 tracking-wide"
+                    >
+                        The distance between you and the Divine is now zero
+                    </motion.h2>
 
-                {/* Subtitle Matching Reference Image */}
-                <motion.div
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 0.35 }}
-                    className="text-sm sm:text-lg text-[#5D4037] mb-6 sm:mb-8 font-light leading-relaxed max-w-md mx-auto px-4"
-                >
-                    <p>Ancient wisdom. Modern access.</p>
-                    <p>For every seeker, everywhere.</p>
-                </motion.div>
+                    {/* Subtitle Matching Reference Image */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 15 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.8, delay: 0.35 }}
+                        className="text-sm sm:text-lg text-[#4E342E] font-normal leading-relaxed max-w-md mx-auto"
+                    >
+                        <p>Ancient wisdom. Modern access.</p>
+                        <p>For every seeker, everywhere.</p>
+                    </motion.div>
+                </div>
 
                 {/* Primary Button Matching Reference Image: Explore Now -> */}
                 <motion.div
@@ -508,9 +512,9 @@ export const TempleHero: React.FC<TempleHeroProps> = ({
                         <div className="text-left">
                             <div className="flex items-center gap-1.5">
                                 <span className="font-bold text-xs sm:text-sm text-[#3E1212] group-hover:text-[#FF6B35] transition-colors">Paroksha Seva</span>
-                                <span className="text-[9px] font-bold bg-[#FF6B35]/20 text-[#D84315] px-1.5 py-0.5 rounded">Core</span>
+                                <span className="text-xs font-bold bg-[#FF6B35]/20 text-[#D84315] px-1.5 py-0.5 rounded">Core</span>
                             </div>
-                            <p className="text-[11px] text-[#795548] line-clamp-1">Remote & ancient temple poojas</p>
+                            <p className="text-xs text-[#795548] line-clamp-1">Remote & ancient temple poojas</p>
                         </div>
                     </div>
 
@@ -525,9 +529,9 @@ export const TempleHero: React.FC<TempleHeroProps> = ({
                         <div className="text-left">
                             <div className="flex items-center gap-1.5">
                                 <span className="font-bold text-xs sm:text-sm text-[#3E1212] group-hover:text-[#00C853] transition-colors">Dharma Mart</span>
-                                <span className="text-[9px] font-bold bg-[#00C853]/20 text-[#2E7D32] px-1.5 py-0.5 rounded">Organic</span>
+                                <span className="text-xs font-bold bg-[#00C853]/20 text-[#2E7D32] px-1.5 py-0.5 rounded">Organic</span>
                             </div>
-                            <p className="text-[11px] text-[#795548] line-clamp-1">Direct from farmers • Lab tested</p>
+                            <p className="text-xs text-[#795548] line-clamp-1">Direct from farmers • Lab tested</p>
                         </div>
                     </div>
 
@@ -542,9 +546,9 @@ export const TempleHero: React.FC<TempleHeroProps> = ({
                         <div className="text-left">
                             <div className="flex items-center gap-1.5">
                                 <span className="font-bold text-xs sm:text-sm text-[#3E1212] group-hover:text-[#7C4DFF] transition-colors">Knowledge</span>
-                                <span className="text-[9px] font-bold bg-[#7C4DFF]/20 text-[#512DA8] px-1.5 py-0.5 rounded">Free Access</span>
+                                <span className="text-xs font-bold bg-[#7C4DFF]/20 text-[#512DA8] px-1.5 py-0.5 rounded">Free Access</span>
                             </div>
-                            <p className="text-[11px] text-[#795548] line-clamp-1">College sessions, books & classes</p>
+                            <p className="text-xs text-[#795548] line-clamp-1">College sessions, books & classes</p>
                         </div>
                     </div>
                 </div>

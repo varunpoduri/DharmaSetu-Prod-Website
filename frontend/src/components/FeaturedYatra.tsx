@@ -8,7 +8,7 @@ interface FeaturedYatraProps {
     onExplore: () => void;
 }
 
-const FEATURED_YATRA_IMAGE = "/images/temples/kedarnath_himalayas.jpg";
+const FEATURED_YATRA_IMAGE = "/images/temples/temples__temple-card__kedarnath-temple__16x9.webp";
 
 export const FeaturedYatra = ({ t, onExplore }: FeaturedYatraProps) => {
     const { imgSrc, status, onLoad, onError } = useImageWithFallback(FEATURED_YATRA_IMAGE, PLACEHOLDER_IMAGE_URL);
@@ -25,7 +25,7 @@ export const FeaturedYatra = ({ t, onExplore }: FeaturedYatraProps) => {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#320B0F] via-[#320B0F]/85 to-transparent"></div>
             <div className="relative z-10 p-8 md:p-16 text-center text-[#FFF8E7] flex flex-col items-center">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF5ED]/20 text-amber-200 text-[10px] font-bold tracking-widest uppercase mb-4 border border-amber-300/30 backdrop-blur-xs">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF5ED]/20 text-amber-200 text-xs font-bold tracking-widest uppercase mb-4 border border-amber-300/30 backdrop-blur-xs">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
                     <span>Pilgrimage of the Month</span>
                 </div>

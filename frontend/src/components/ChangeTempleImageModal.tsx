@@ -17,12 +17,12 @@ const PRESET_TEMPLE_IMAGES = [
     {
         title: 'Meenakshi Temple Gopuram',
         tag: 'Dravidian Splendor',
-        url: '/images/temples/meenakshi_gopuram.jpg'
+        url: '/images/temples/temples__temple-card__meenakshi-amman-temple__16x9.webp'
     },
     {
         title: 'Kedarnath Himalayan Temple',
         tag: 'Uttarakhand Peaks',
-        url: '/images/temples/kedarnath_himalayas.jpg'
+        url: '/images/temples/temples__temple-card__kedarnath-temple__16x9.webp'
     },
     {
         title: 'Holy Deepam & Aarti',
@@ -53,11 +53,6 @@ const PRESET_TEMPLE_IMAGES = [
         title: 'Golden Lotus Pond',
         tag: 'Purity & Calm',
         url: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?q=80&w=1200&auto=format&fit=crop'
-    },
-    {
-        title: 'Sacred Temple Bell & Diya',
-        tag: 'Temple Sanctuary',
-        url: 'https://images.unsplash.com/photo-1599818816938-c64998399557?q=80&w=1200&auto=format&fit=crop'
     }
 ];
 
@@ -75,7 +70,7 @@ const PRESET_POOJA_IMAGES = [
     {
         title: 'Rudrabhishekam Sanctum',
         tag: 'Holy Libations',
-        url: 'https://images.unsplash.com/photo-1599818816938-c64998399557?q=80&w=1200&auto=format&fit=crop'
+        url: '/images/deities/deity_shiva.png'
     },
     {
         title: 'Pushpa Archana Flowers',
@@ -113,7 +108,7 @@ const PRESET_YATRA_IMAGES = [
     {
         title: 'Sacred Holy Teertham',
         tag: 'Pilgrimage Waters',
-        url: '/images/temples/puri_jagannath.jpg'
+        url: '/images/temples/temples__temple-card__jagannath-temple-puri__1x1.webp'
     },
     {
         title: 'Kailash Peak Radiance',
@@ -407,7 +402,7 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
                                     Apply Preview
                                 </button>
                             </div>
-                            <p className="text-[11px] text-stone-500">
+                            <p className="text-xs text-stone-500">
                                 Tip: You can paste direct links from Unsplash, Wikimedia Commons, or any HTTPS image source.
                             </p>
                         </div>
@@ -442,15 +437,15 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
                                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                             />
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-1.5">
-                                                <span className="text-[10px] font-bold text-white truncate drop-shadow-sm">
+                                                <span className="text-xs font-bold text-white truncate drop-shadow-sm">
                                                     {preset.title}
                                                 </span>
-                                                <span className="text-[8px] text-[#FFE8A3] truncate">
+                                                <span className="text-xs text-[#FFE8A3] truncate">
                                                     {preset.tag}
                                                 </span>
                                             </div>
                                             {isSelected && (
-                                                <div className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#D4AF37] text-[#120406] flex items-center justify-center text-[10px] font-bold">
+                                                <div className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#D4AF37] text-[#120406] flex items-center justify-center text-xs font-bold">
                                                     ✓
                                                 </div>
                                             )}
@@ -472,7 +467,7 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
                                     onError={(e) => {
                                         const target = e.target as HTMLImageElement;
                                         target.onerror = null;
-                                        target.src = initialUrl || '/images/temples/meenakshi_gopuram.jpg';
+                                        target.src = initialUrl || '/images/temples/temples__temple-card__meenakshi-amman-temple__16x9.webp';
                                     }}
                                 />
                             ) : (
@@ -480,19 +475,19 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
                                     No Image Selected
                                 </div>
                             )}
-                            <div className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-black/70 text-[9px] uppercase font-bold text-amber-300">
+                            <div className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-black/70 text-xs uppercase font-bold text-amber-300">
                                 Live Preview
                             </div>
                         </div>
 
                         <div className="space-y-1 text-center sm:text-left flex-1 min-w-0">
-                            <span className="text-[10px] uppercase font-bold text-[#8B2500] tracking-wider">
+                            <span className="text-xs uppercase font-bold text-[#8B2500] tracking-wider">
                                 Selected Image for {itemName}
                             </span>
                             <p className="text-xs font-semibold text-[#2D0B0E] truncate">
                                 {subtitle}
                             </p>
-                            <p className="text-[11px] text-stone-500 line-clamp-2">
+                            <p className="text-xs text-stone-500 line-clamp-2">
                                 Changes will be saved to the database and will update throughout the website immediately.
                             </p>
                         </div>

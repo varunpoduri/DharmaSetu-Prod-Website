@@ -53,7 +53,7 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
                         <form id="productForm" onSubmit={handleSubmit} className="space-y-6">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
-                                    <label className="block text-[11px] font-bold text-[#6B1717] uppercase tracking-wider">Artifact Name</label>
+                                    <label className="block text-xs font-bold text-[#6B1717] uppercase tracking-wider">Artifact Name</label>
                                     <input
                                         type="text"
                                         required
@@ -64,7 +64,7 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="block text-[11px] font-bold text-[#6B1717] uppercase tracking-wider">Divine Category</label>
+                                    <label className="block text-xs font-bold text-[#6B1717] uppercase tracking-wider">Divine Category</label>
                                     <select
                                         required
                                         value={formData.type}
@@ -87,7 +87,7 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
                                     </select>
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="block text-[11px] font-bold text-[#6B1717] uppercase tracking-wider">Price (₹)</label>
+                                    <label className="block text-xs font-bold text-[#6B1717] uppercase tracking-wider">Price (₹)</label>
                                     <input
                                         type="number"
                                         required
@@ -98,7 +98,7 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="block text-[11px] font-bold text-[#8C7A6B] uppercase tracking-wider">Original Price (₹)</label>
+                                    <label className="block text-xs font-bold text-[#8C7A6B] uppercase tracking-wider">Original Price (₹)</label>
                                     <input
                                         type="number"
                                         min="0"
@@ -111,7 +111,7 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
                             </div>
 
                             <div className="space-y-2">
-                                <label className="block text-[11px] font-bold text-[#6B1717] uppercase tracking-wider">Image Manifestation (URL)</label>
+                                <label className="block text-xs font-bold text-[#6B1717] uppercase tracking-wider">Image Manifestation (URL)</label>
                                 <input
                                     type="url"
                                     required
@@ -128,7 +128,7 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
                             </div>
 
                             <div className="space-y-2">
-                                <label className="block text-[11px] font-bold text-[#6B1717] uppercase tracking-wider">Sacred Narrative</label>
+                                <label className="block text-xs font-bold text-[#6B1717] uppercase tracking-wider">Sacred Narrative</label>
                                 <textarea
                                     required
                                     rows={3}
@@ -141,7 +141,7 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
                                 <div className="space-y-2">
-                                    <label className="block text-[11px] font-bold text-[#6B1717] uppercase tracking-wider">Artifact Tag</label>
+                                    <label className="block text-xs font-bold text-[#6B1717] uppercase tracking-wider">Artifact Tag</label>
                                     <input
                                         type="text"
                                         value={formData.tag || ''}

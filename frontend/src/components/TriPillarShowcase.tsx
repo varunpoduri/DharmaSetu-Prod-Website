@@ -202,7 +202,7 @@ export const TriPillarShowcase = ({ onNavigate }: TriPillarShowcaseProps) => {
                                             <span className="text-4xl" role="img">{pillar.emoji}</span>
                                         </div>
                                         <div 
-                                            className="px-3 py-1.5 rounded-full text-[10px] font-bold tracking-[0.2em] uppercase border"
+                                            className="px-3 py-1.5 rounded-full text-xs font-bold tracking-[0.2em] uppercase border"
                                             style={{
                                                 background: `${pillar.accentHex}12`,
                                                 borderColor: `${pillar.accentHex}35`,
@@ -274,7 +274,7 @@ export const TriPillarShowcase = ({ onNavigate }: TriPillarShowcaseProps) => {
                                                 >
                                                     {stat.value}
                                                 </div>
-                                                <div className="text-[10px] text-[#795548] uppercase tracking-wider font-semibold mt-1">
+                                                <div className="text-xs text-[#795548] uppercase tracking-wider font-semibold mt-1">
                                                     {stat.label}
                                                 </div>
                                             </div>

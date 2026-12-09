@@ -233,7 +233,7 @@ export const FestivalCalendar = ({ t, language = Language.EN, onBookPooja, onSta
                                 <h4 className="font-cormorant text-2xl sm:text-3xl font-bold text-[#3B0F0F]">
                                     {MONTH_NAMES[currentMonth]} {currentYear}
                                 </h4>
-                                <p className="text-[11px] font-serif font-semibold text-[#8C6D35] uppercase tracking-wider">
+                                <p className="text-xs font-serif font-semibold text-[#8C6D35] uppercase tracking-wider">
                                     Vedic Month: {HINDU_MASA_NAMES[currentMonth]}
                                 </p>
                             </div>
@@ -269,9 +269,9 @@ export const FestivalCalendar = ({ t, language = Language.EN, onBookPooja, onSta
                         <div className="grid grid-cols-7 gap-1.5 text-center mb-2">
                             {WEEKDAY_HEADERS.map((w, idx) => (
                                 <div key={idx} className="py-1">
-                                    <span className="text-[10px] text-amber-700 block">{w.icon}</span>
+                                    <span className="text-xs text-amber-700 block">{w.icon}</span>
                                     <span className="text-xs font-serif font-bold text-[#3B0F0F] block">{w.en}</span>
-                                    <span className="text-[9px] text-[#8C6D35] block font-light">{w.hi}</span>
+                                    <span className="text-xs text-[#8C6D35] block font-light">{w.hi}</span>
                                 </div>
                             ))}
                         </div>
@@ -306,7 +306,7 @@ export const FestivalCalendar = ({ t, language = Language.EN, onBookPooja, onSta
                                                 {day.dayNumber}
                                             </span>
                                             {day.isToday && (
-                                                <span className={`text-[8px] font-bold uppercase tracking-wider px-1 py-0.2 rounded-full ${
+                                                <span className={`text-xs font-bold uppercase tracking-wider px-1 py-0.2 rounded-full ${
                                                     isSelected ? 'bg-amber-400 text-[#3E1212]' : 'bg-[#6B1717] text-white'
                                                 }`}>
                                                     Today
@@ -316,7 +316,7 @@ export const FestivalCalendar = ({ t, language = Language.EN, onBookPooja, onSta
 
                                         {/* Tithi name and Vrata badge */}
                                         <div className="mt-1">
-                                            <p className={`text-[9px] line-clamp-1 leading-tight ${
+                                            <p className={`text-xs line-clamp-1 leading-tight ${
                                                 isSelected ? 'text-amber-100 font-medium' : 'text-[#7D5A50]'
                                             }`}>
                                                 {day.tithiName.split(' ')[0]}
@@ -324,7 +324,7 @@ export const FestivalCalendar = ({ t, language = Language.EN, onBookPooja, onSta
                                             {day.isSpecialVrata && (
                                                 <div className="flex items-center gap-0.5 mt-0.5">
                                                     <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                                                    <span className={`text-[8px] font-bold line-clamp-1 ${
+                                                    <span className={`text-xs font-bold line-clamp-1 ${
                                                         isSelected ? 'text-yellow-300' : 'text-amber-700'
                                                     }`}>
                                                         {day.vrataBadge?.split(' ')[1] || 'Vrata'}
@@ -365,7 +365,7 @@ export const FestivalCalendar = ({ t, language = Language.EN, onBookPooja, onSta
 
                             {/* Header: Special Day Badge & Date */}
                             <div className="flex items-center justify-between gap-2 mb-4">
-                                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#6B1717] text-white text-[10px] font-bold uppercase tracking-widest shadow-sm">
+                                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#6B1717] text-white text-xs font-bold uppercase tracking-widest shadow-sm">
                                     <span>🪔</span>
                                     <span>{selectedDayDetails.isToday ? "Today's Sacred Dossier" : "Sacred Day Dossier"}</span>
                                 </div>
@@ -406,13 +406,13 @@ export const FestivalCalendar = ({ t, language = Language.EN, onBookPooja, onSta
                                     <Icon name={selectedDayDetails.deityIcon as IconName} className="w-6 h-6" />
                                 </div>
                                 <div>
-                                    <span className="text-[10px] uppercase font-bold tracking-widest text-[#8C6D35] block">
+                                    <span className="text-xs uppercase font-bold tracking-widest text-[#8C6D35] block">
                                         Presiding Divine Energy
                                     </span>
                                     <h4 className="font-serif font-bold text-base text-[#3B0F0F] leading-tight">
                                         {selectedDayDetails.rulingDeity}
                                     </h4>
-                                    <p className="text-[11px] text-[#6D4C41] mt-0.5 line-clamp-1">
+                                    <p className="text-xs text-[#6D4C41] mt-0.5 line-clamp-1">
                                         {selectedDayDetails.rulingDeityTitle}
                                     </p>
                                 </div>
@@ -444,49 +444,49 @@ export const FestivalCalendar = ({ t, language = Language.EN, onBookPooja, onSta
                                 </div>
 
                                 <div>
-                                    <span className="text-[10px] uppercase font-bold text-[#8C6D35] block mb-0.5">Mantra of the Day</span>
+                                    <span className="text-xs uppercase font-bold text-[#8C6D35] block mb-0.5">Mantra of the Day</span>
                                     <p className="font-scripture text-sm sm:text-base text-[#6B1717] font-semibold leading-relaxed">
                                         {selectedDayDetails.recommendedSadhana.mantra}
                                     </p>
-                                    <p className="text-[11px] text-[#795548] italic mt-0.5">
+                                    <p className="text-xs text-[#795548] italic mt-0.5">
                                         &ldquo;{selectedDayDetails.recommendedSadhana.mantraMeaning}&rdquo;
                                     </p>
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-amber-200/60 text-xs">
                                     <div>
-                                        <span className="text-[10px] font-bold text-[#8C6D35] uppercase block">Sacred Offering:</span>
-                                        <span className="text-[#3B0F0F] text-[11px] font-medium">{selectedDayDetails.recommendedSadhana.sacredOffering}</span>
+                                        <span className="text-xs font-bold text-[#8C6D35] uppercase block">Sacred Offering:</span>
+                                        <span className="text-[#3B0F0F] text-xs font-medium">{selectedDayDetails.recommendedSadhana.sacredOffering}</span>
                                     </div>
                                     <div>
-                                        <span className="text-[10px] font-bold text-[#8C6D35] uppercase block">Practice:</span>
-                                        <span className="text-[#3B0F0F] text-[11px] font-medium">{selectedDayDetails.recommendedSadhana.spiritualPractice}</span>
+                                        <span className="text-xs font-bold text-[#8C6D35] uppercase block">Practice:</span>
+                                        <span className="text-[#3B0F0F] text-xs font-medium">{selectedDayDetails.recommendedSadhana.spiritualPractice}</span>
                                     </div>
                                 </div>
                             </div>
 
                             {/* AUSPICIOUS MUHURAT TIMINGS */}
                             <div className="mb-6">
-                                <h5 className="text-[11px] font-serif font-bold uppercase tracking-wider text-[#8C6D35] mb-2 flex items-center gap-1.5">
+                                <h5 className="text-xs font-serif font-bold uppercase tracking-wider text-[#8C6D35] mb-2 flex items-center gap-1.5">
                                     <Icon name="clock" className="w-3.5 h-3.5 text-[#6B1717]" />
                                     <span>Muhurats for {selectedDayDetails.date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
                                 </h5>
 
-                                <div className="grid grid-cols-2 gap-2 text-[11px]">
+                                <div className="grid grid-cols-2 gap-2 text-xs">
                                     <div className="p-2.5 rounded-xl bg-white/80 border border-[#E8DFC9]">
-                                        <span className="text-[9px] uppercase font-bold text-emerald-800 block">Brahma Muhurta (ध्यान)</span>
+                                        <span className="text-xs uppercase font-bold text-emerald-800 block">Brahma Muhurta (ध्यान)</span>
                                         <span className="font-bold text-[#3B0F0F]">{selectedDayDetails.muhurats.brahmaMuhurta}</span>
                                     </div>
                                     <div className="p-2.5 rounded-xl bg-white/80 border border-[#E8DFC9]">
-                                        <span className="text-[9px] uppercase font-bold text-amber-800 block">Abhijit Muhurat (शुभ कार्य)</span>
+                                        <span className="text-xs uppercase font-bold text-amber-800 block">Abhijit Muhurat (शुभ कार्य)</span>
                                         <span className="font-bold text-[#3B0F0F]">{selectedDayDetails.muhurats.abhijitMuhurat}</span>
                                     </div>
                                     <div className="p-2.5 rounded-xl bg-white/80 border border-[#E8DFC9]">
-                                        <span className="text-[9px] uppercase font-bold text-red-700 block">Rahu Kaalam (अशुभ)</span>
+                                        <span className="text-xs uppercase font-bold text-red-700 block">Rahu Kaalam (अशुभ)</span>
                                         <span className="font-bold text-red-600">{selectedDayDetails.muhurats.rahuKaal}</span>
                                     </div>
                                     <div className="p-2.5 rounded-xl bg-white/80 border border-[#E8DFC9]">
-                                        <span className="text-[9px] uppercase font-bold text-[#8C6D35] block">Sunrise / Sunset</span>
+                                        <span className="text-xs uppercase font-bold text-[#8C6D35] block">Sunrise / Sunset</span>
                                         <span className="font-bold text-[#3B0F0F]">{selectedDayDetails.muhurats.sunrise} • {selectedDayDetails.muhurats.sunset}</span>
                                     </div>
                                 </div>
@@ -556,11 +556,11 @@ export const FestivalCalendar = ({ t, language = Language.EN, onBookPooja, onSta
                                     >
                                         <div>
                                             <div className="flex items-center justify-between mb-2">
-                                                <span className="text-[10px] font-bold uppercase tracking-widest text-[#8C6D35] bg-[#FAF5ED] px-2.5 py-1 rounded-full border border-amber-300/40">
+                                                <span className="text-xs font-bold uppercase tracking-widest text-[#8C6D35] bg-[#FAF5ED] px-2.5 py-1 rounded-full border border-amber-300/40">
                                                     {festival.date}
                                                 </span>
                                                 {isNext && (
-                                                    <span className="text-[9px] font-bold uppercase tracking-widest text-white bg-[#6B1717] px-2.5 py-1 rounded-full animate-pulse">
+                                                    <span className="text-xs font-bold uppercase tracking-widest text-white bg-[#6B1717] px-2.5 py-1 rounded-full animate-pulse">
                                                         Next Utsava
                                                     </span>
                                                 )}
@@ -596,7 +596,7 @@ export const FestivalCalendar = ({ t, language = Language.EN, onBookPooja, onSta
                                                         window.location.hash = '/poojas';
                                                         window.scrollTo({ top: 0, behavior: 'smooth' });
                                                     }}
-                                                    className="text-[11px] font-bold text-amber-800 hover:text-amber-900 border-b border-amber-400 pb-0.5"
+                                                    className="text-xs font-bold text-amber-800 hover:text-amber-900 border-b border-amber-400 pb-0.5"
                                                 >
                                                     Book Special Seva &rarr;
                                                 </button>

@@ -112,7 +112,7 @@ export const QRShareModal = ({ isOpen, onClose }: QRShareModalProps) => {
 
                                 {/* URL Copy Section */}
                                 <div className="w-full">
-                                    <label className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-2 block text-center">Share Link</label>
+                                    <label className="text-xs font-bold uppercase tracking-widest text-stone-500 mb-2 block text-center">Share Link</label>
                                     <div className="flex items-center gap-2 bg-stone-50 rounded-xl border border-stone-200 p-1.5">
                                         <input
                                             ref={inputRef}
@@ -137,7 +137,7 @@ export const QRShareModal = ({ isOpen, onClose }: QRShareModalProps) => {
                                 </div>
 
                                 {/* Tip */}
-                                <p className="text-[11px] text-stone-500 mt-4 text-center leading-relaxed">
+                                <p className="text-xs text-stone-500 mt-4 text-center leading-relaxed">
                                     <span className="font-semibold text-stone-500">Tip:</span> Both devices must be on the same WiFi network, or deploy to share globally.
                                 </p>
                             </div>
