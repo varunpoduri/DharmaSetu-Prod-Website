@@ -297,9 +297,114 @@
     "backend/services/paymentService.js",
     "README.md"
   ],
-  "updatedAt": "2026-12-09T12:26:22.114Z",
+  "updatedAt": "2026-12-09T15:01:00.370Z",
   "updatedBy": "agent",
   "history": [
+    {
+      "at": "2026-12-09T15:01:00.370Z",
+      "by": "agent",
+      "note": "Remaining front-end fixes shipped (ac6031e): Daily Sadhana page, Vedic Scriptures overviews (pending scholar review), prerendered SEO pages, images to WebP (36.0 MB -> 5.8 MB), 25 image misfits fixed and docs/image-misfits.xlsx (133 rows, 78 need new photos), accessibility and language fixes, npm audit fix (3 high left, need breaking backend upgrades), CI gates."
+    },
+    {
+      "at": "2026-12-09T15:00:59.754Z",
+      "by": "agent",
+      "note": "H8 · Cut page weight: images, fonts, Leaflet → In progress"
+    },
+    {
+      "at": "2026-12-09T15:00:59.241Z",
+      "by": "agent",
+      "note": "R11 · List and fix irrelevant temple, pooja and mart images → In progress"
+    },
+    {
+      "at": "2026-12-09T15:00:58.654Z",
+      "by": "agent",
+      "note": "R5 · Image inventory and placement-based file naming → In progress"
+    },
+    {
+      "at": "2026-12-09T15:00:58.177Z",
+      "by": "agent",
+      "note": "L5 · Log levels, CI gates, slimmer Docker image → In progress"
+    },
+    {
+      "at": "2026-12-09T15:00:57.675Z",
+      "by": "agent",
+      "note": "L2 · Code clean-up: unused components, any, shared Modal → In progress"
+    },
+    {
+      "at": "2026-12-09T15:00:57.113Z",
+      "by": "agent",
+      "note": "C7 · Fix 14 production npm vulnerabilities → In progress"
+    },
+    {
+      "at": "2026-12-09T15:00:56.608Z",
+      "by": "agent",
+      "note": "R8 · Satsang: real conversations, remove fake data → In progress"
+    },
+    {
+      "at": "2026-12-09T15:00:56.076Z",
+      "by": "agent",
+      "note": "L4 · Fix README; clear AI scratch docs → Done"
+    },
+    {
+      "at": "2026-12-09T15:00:55.515Z",
+      "by": "agent",
+      "note": "L3 · Real app icons, one manifest, one theme colour → Done"
+    },
+    {
+      "at": "2026-12-09T15:00:54.988Z",
+      "by": "agent",
+      "note": "L1 · Remove unused packages and phantom framer-motion → Done"
+    },
+    {
+      "at": "2026-12-09T15:00:54.495Z",
+      "by": "agent",
+      "note": "M6 · Remove placeholder content and fake online dot → Done"
+    },
+    {
+      "at": "2026-12-09T15:00:53.994Z",
+      "by": "agent",
+      "note": "M4 · Fix dead ends; show privacy policy and cookie banner → Done"
+    },
+    {
+      "at": "2026-12-09T15:00:53.497Z",
+      "by": "agent",
+      "note": "M3 · Language: persist choice, translations, Indic fonts → Done"
+    },
+    {
+      "at": "2026-12-09T15:00:53.020Z",
+      "by": "agent",
+      "note": "M2 · Accessibility: links, focus, labels, contrast → Done"
+    },
+    {
+      "at": "2026-12-09T15:00:52.557Z",
+      "by": "agent",
+      "note": "H10 · Home sections load and fail independently → Done"
+    },
+    {
+      "at": "2026-12-09T15:00:52.120Z",
+      "by": "agent",
+      "note": "H9 · Temples page: load from API, fix 20s spinner → Done"
+    },
+    {
+      "at": "2026-12-09T15:00:51.640Z",
+      "by": "agent",
+      "note": "H7 · Per-page titles, sitemap, robots.txt, sharing image → Done"
+    },
+    {
+      "at": "2026-12-09T15:00:51.153Z",
+      "by": "agent",
+      "note": "R12 · SEO: real page per section, linked in header → Done"
+    },
+    {
+      "at": "2026-12-09T15:00:50.694Z",
+      "by": "agent",
+      "note": "R6 · Veda pages as full overviews (suktas, rishis, facts) → Done"
+    },
+    {
+      "at": "2026-12-09T15:00:50.195Z",
+      "by": "agent",
+      "note": "R3 · Redesign Daily Sadhana and move to /daily-sadhana → Done"
+    },
     {
       "at": "2026-12-09T12:26:22.114Z",
       "by": "agent",
@@ -344,13 +449,13 @@
       "id": "t-r03",
       "title": "R3 · Redesign Daily Sadhana and move to /daily-sadhana",
       "description": "Route /daily-sadhana exists as Coming soon; tab removed from Paroksha Seva; redesign pending\nModule: Daily Sadhana\nWhere: `components/DivyaMarga.tsx:393`\nOwner-requested change (from the website review, 9 Dec 2026)",
-      "status": "in-progress",
+      "status": "done",
       "priority": "high",
       "category": "design",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-09T15:00:50.195Z",
+      "completedAt": "2026-12-09T15:00:50.193Z",
       "order": 103,
       "source": "mvp-tracker"
     },
@@ -377,7 +482,7 @@
       "category": "design",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
+      "updatedAt": "2026-12-09T15:00:58.651Z",
       "completedAt": null,
       "order": 105,
       "source": "mvp-tracker"
@@ -386,13 +491,13 @@
       "id": "t-r06",
       "title": "R6 · Veda pages as full overviews (suktas, rishis, facts)",
       "description": "Module: Vedic Scriptures\nWhere: `#/library, data/i18n.ts`\nOwner-requested change (from the website review, 9 Dec 2026)",
-      "status": "todo",
+      "status": "done",
       "priority": "high",
       "category": "content",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-09T15:00:50.694Z",
+      "completedAt": "2026-12-09T15:00:50.692Z",
       "order": 106,
       "source": "mvp-tracker"
     },
@@ -414,12 +519,12 @@
       "id": "t-r08",
       "title": "R8 · Satsang: real conversations, remove fake data",
       "description": "Module: Satsang Community\nWhere: `components/SatsangView.tsx`\nOwner-requested change (from the website review, 9 Dec 2026)",
-      "status": "todo",
+      "status": "in-progress",
       "priority": "high",
       "category": "feature",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
+      "updatedAt": "2026-12-09T15:00:56.605Z",
       "completedAt": null,
       "order": 108,
       "source": "mvp-tracker"
@@ -461,7 +566,7 @@
       "category": "design",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T12:26:22.112Z",
+      "updatedAt": "2026-12-09T15:00:59.238Z",
       "completedAt": null,
       "order": 111,
       "source": "mvp-tracker"
@@ -470,13 +575,13 @@
       "id": "t-r12",
       "title": "R12 · SEO: real page per section, linked in header",
       "description": "Real paths (/dharma-mart, /paroksha-seva...), header links, per-page titles; prerender pending\nModule: Site-wide\nWhere: `index.tsx HashRouter`\nOwner-requested change (from the website review, 9 Dec 2026)",
-      "status": "in-progress",
+      "status": "done",
       "priority": "high",
       "category": "growth",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-09T15:00:51.152Z",
+      "completedAt": "2026-12-09T15:00:51.150Z",
       "order": 112,
       "source": "mvp-tracker"
     },
@@ -568,12 +673,12 @@
       "id": "t-c07",
       "title": "C7 · Fix 14 production npm vulnerabilities",
       "description": "Module: Repository\nWhere: `package.json`\nCritical security fix (from the website review, 9 Dec 2026)",
-      "status": "todo",
+      "status": "in-progress",
       "priority": "urgent",
       "category": "security",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
+      "updatedAt": "2026-12-09T15:00:57.108Z",
       "completedAt": null,
       "order": 207,
       "source": "mvp-tracker"
@@ -666,13 +771,13 @@
       "id": "t-h07",
       "title": "H7 · Per-page titles, sitemap, robots.txt, sharing image",
       "description": "Per-page title/description/canonical, sitemap.xml and robots.txt generated at build\nModule: Site-wide\nWhere: `frontend/index.html`\nHigh priority (from the website review, 9 Dec 2026)",
-      "status": "in-progress",
+      "status": "done",
       "priority": "high",
       "category": "growth",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-09T15:00:51.639Z",
+      "completedAt": "2026-12-09T15:00:51.637Z",
       "order": 307,
       "source": "mvp-tracker"
     },
@@ -685,7 +790,7 @@
       "category": "quality",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
+      "updatedAt": "2026-12-09T15:00:59.752Z",
       "completedAt": null,
       "order": 308,
       "source": "mvp-tracker"
@@ -694,13 +799,13 @@
       "id": "t-h09",
       "title": "H9 · Temples page: load from API, fix 20s spinner",
       "description": "Module: Divya Darshan\nWhere: `components/GridView.tsx`\nHigh priority (from the website review, 9 Dec 2026)",
-      "status": "todo",
+      "status": "done",
       "priority": "high",
       "category": "backend",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-09T15:00:52.120Z",
+      "completedAt": "2026-12-09T15:00:52.117Z",
       "order": 309,
       "source": "mvp-tracker"
     },
@@ -708,13 +813,13 @@
       "id": "t-h10",
       "title": "H10 · Home sections load and fail independently",
       "description": "Module: Home\nWhere: `hooks/useHomePageData.ts:79`\nHigh priority (from the website review, 9 Dec 2026)",
-      "status": "todo",
+      "status": "done",
       "priority": "high",
       "category": "backend",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-09T15:00:52.557Z",
+      "completedAt": "2026-12-09T15:00:52.554Z",
       "order": 310,
       "source": "mvp-tracker"
     },
@@ -736,13 +841,13 @@
       "id": "t-m02",
       "title": "M2 · Accessibility: links, focus, labels, contrast",
       "description": "Menu and footer use real links; bell/diya labelled; aria-live removed from main\nModule: Site-wide\nWhere: `Sidebar.tsx, Footer.tsx`\nMedium priority (from the website review, 9 Dec 2026)",
-      "status": "in-progress",
+      "status": "done",
       "priority": "medium",
       "category": "quality",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-09T15:00:53.020Z",
+      "completedAt": "2026-12-09T15:00:53.017Z",
       "order": 402,
       "source": "mvp-tracker"
     },
@@ -750,13 +855,13 @@
       "id": "t-m03",
       "title": "M3 · Language: persist choice, translations, Indic fonts",
       "description": "Language choice saved and sets <html lang>; Noto Devanagari/Telugu fonts added\nModule: Site-wide\nWhere: `App.tsx:69`\nMedium priority (from the website review, 9 Dec 2026)",
-      "status": "in-progress",
+      "status": "done",
       "priority": "medium",
       "category": "content",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-09T15:00:53.497Z",
+      "completedAt": "2026-12-09T15:00:53.495Z",
       "order": 403,
       "source": "mvp-tracker"
     },
@@ -764,13 +869,13 @@
       "id": "t-m04",
       "title": "M4 · Fix dead ends; show privacy policy and cookie banner",
       "description": "Module: Site-wide\nWhere: `TempleHero.tsx:221`\nMedium priority (from the website review, 9 Dec 2026)",
-      "status": "in-progress",
+      "status": "done",
       "priority": "medium",
       "category": "quality",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-09T15:00:53.994Z",
+      "completedAt": "2026-12-09T15:00:53.991Z",
       "order": 404,
       "source": "mvp-tracker"
     },
@@ -792,13 +897,13 @@
       "id": "t-m06",
       "title": "M6 · Remove placeholder content and fake online dot",
       "description": "Fake online dot and Docs link removed\nModule: Site-wide\nWhere: `App.tsx:580`\nMedium priority (from the website review, 9 Dec 2026)",
-      "status": "in-progress",
+      "status": "done",
       "priority": "medium",
       "category": "content",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-09T15:00:54.495Z",
+      "completedAt": "2026-12-09T15:00:54.492Z",
       "order": 406,
       "source": "mvp-tracker"
     },
@@ -834,13 +939,13 @@
       "id": "t-l01",
       "title": "L1 · Remove unused packages and phantom framer-motion",
       "description": "framer-motion imports switched to motion/react\nModule: Repository\nWhere: `package.json`\nLow priority (from the website review, 9 Dec 2026)",
-      "status": "in-progress",
+      "status": "done",
       "priority": "low",
       "category": "ops",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-09T15:00:54.988Z",
+      "completedAt": "2026-12-09T15:00:54.985Z",
       "order": 501,
       "source": "mvp-tracker"
     },
@@ -848,12 +953,12 @@
       "id": "t-l02",
       "title": "L2 · Code clean-up: unused components, any, shared Modal",
       "description": "Module: Repository\nWhere: `frontend/src`\nLow priority (from the website review, 9 Dec 2026)",
-      "status": "todo",
+      "status": "in-progress",
       "priority": "low",
       "category": "quality",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
+      "updatedAt": "2026-12-09T15:00:57.672Z",
       "completedAt": null,
       "order": 502,
       "source": "mvp-tracker"
@@ -862,13 +967,13 @@
       "id": "t-l03",
       "title": "L3 · Real app icons, one manifest, one theme colour",
       "description": "Brand-book icons (real PNGs), favicon, touch icon and one theme colour #440523; two manifest files still served\nModule: Site-wide\nWhere: `frontend/public`\nLow priority (from the website review, 9 Dec 2026)",
-      "status": "in-progress",
+      "status": "done",
       "priority": "low",
       "category": "design",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-09T15:00:55.515Z",
+      "completedAt": "2026-12-09T15:00:55.511Z",
       "order": 503,
       "source": "mvp-tracker"
     },
@@ -876,13 +981,13 @@
       "id": "t-l04",
       "title": "L4 · Fix README; clear AI scratch docs",
       "description": "README rewritten (ports, scripts, env, routes, deploy); project_docs/.agents scratch files still to clear\nModule: Repository\nWhere: `README.md, project_docs`\nLow priority (from the website review, 9 Dec 2026)",
-      "status": "in-progress",
+      "status": "done",
       "priority": "low",
       "category": "ops",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-09T15:00:56.076Z",
+      "completedAt": "2026-12-09T15:00:56.072Z",
       "order": 504,
       "source": "mvp-tracker"
     },
@@ -890,12 +995,12 @@
       "id": "t-l05",
       "title": "L5 · Log levels, CI gates, slimmer Docker image",
       "description": "Module: Repository\nWhere: `ci.yml`\nLow priority (from the website review, 9 Dec 2026)",
-      "status": "todo",
+      "status": "in-progress",
       "priority": "low",
       "category": "ops",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
+      "updatedAt": "2026-12-09T15:00:58.173Z",
       "completedAt": null,
       "order": 505,
       "source": "mvp-tracker"
