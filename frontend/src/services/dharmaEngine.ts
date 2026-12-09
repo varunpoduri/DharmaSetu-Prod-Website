@@ -18,7 +18,21 @@ import { levenshteinDistance } from '../utils/strings';
 interface KnowledgeTopic {
   keywords: string[];
   responses: string[];
+  /** Pre-redesign wording, shown when the Old / New switch is on Old. */
+  responses_old?: string[];
 }
+
+/** Old / New content switch: 'Old' answers use the restored pre-redesign wording (responses_old) where present. */
+const isOldContent = (): boolean => {
+  try {
+    const v = document.documentElement.dataset.contentVersion;
+    return v ? v === 'old' : localStorage.getItem('dharmasetu_content_version') === 'old';
+  } catch {
+    return false;
+  }
+};
+const topicResponses = (topic: KnowledgeTopic): string[] =>
+  isOldContent() && topic.responses_old?.length ? topic.responses_old : topic.responses;
 
 interface KnowledgeBase {
   greetings: string[];
@@ -336,11 +350,11 @@ const generateResponse = async (query: string): Promise<string> => {
 
   if (scoredTopics.length > 0) {
     // Primary response from best topic
-    parts.push(pickRandom(scoredTopics[0].topic.responses));
+    parts.push(pickRandom(topicResponses(scoredTopics[0].topic)));
 
     // Add second topic if relevant and different enough
     if (scoredTopics.length > 1 && scoredTopics[1].score >= 8) {
-      const secondResp = pickRandom(scoredTopics[1].topic.responses);
+      const secondResp = pickRandom(topicResponses(scoredTopics[1].topic));
       // Remove title from second response to avoid duplicating structure
       const trimmed = secondResp.replace(/^\*\*[^*]+\*\*\n*/m, '');
       if (trimmed.length > 100) {

@@ -3,6 +3,7 @@ import { I18nContent, View } from '../types';
 import { navigate, routeToPath } from '../routes';
 import { VEDAS, getVeda, Veda, VedaStructure, VedaSukta } from '../data/vedas';
 import { SectionHeading as KitHeading, IconMedallion, type SacredIconName } from './sacred';
+import { useContentVersion } from '../contexts/ContentVersion';
 
 interface VedasViewProps {
   t: I18nContent;
@@ -106,7 +107,9 @@ const StatRow = ({ stats, size = 'lg' }: { stats: Veda['headline']; size?: 'lg' 
 /* Index                                                                    */
 /* ------------------------------------------------------------------------ */
 
-const VedaIndex = ({ t, onGo }: { t: I18nContent; onGo: (view: View, id?: string) => void }) => (
+const VedaIndex = ({ t, onGo }: { t: I18nContent; onGo: (view: View, id?: string) => void }) => {
+  const { isOld } = useContentVersion();
+  return (
   <div className="mx-auto max-w-6xl px-4 pt-8 pb-32 sm:px-8 md:pb-16 animate-fade-in">
     <header className="mx-auto max-w-3xl text-center">
       <KitHeading
@@ -180,7 +183,16 @@ const VedaIndex = ({ t, onGo }: { t: I18nContent; onGo: (view: View, id?: string
       ))}
     </ul>
 
-    <aside aria-labelledby="vedas-heritage" className="mx-auto mt-12 flex max-w-2xl flex-col items-center gap-3 rounded-2xl border border-[#E8DFC9] bg-white p-6 text-center">
+    {/* Restored (Old): the general trivia box the redesign replaced */}
+    {isOld && (
+      <aside aria-labelledby="vedas-trivia" className="mx-auto mt-12 flex max-w-2xl flex-col items-center gap-3 rounded-2xl border border-[#E8DFC9] bg-white p-6 text-center">
+        <IconMedallion icon="sparkle" size="sm" />
+        <h2 id="vedas-trivia" className="font-cormorant text-2xl font-bold text-[#3B0F0F]">{t.spiritualTriviaTitle}</h2>
+        <p className="text-sm text-[#5C4A3A] leading-relaxed">{t.spiritualTriviaContent}</p>
+      </aside>
+    )}
+
+    <aside aria-labelledby="vedas-heritage" className={`mx-auto ${isOld ? 'mt-6' : 'mt-12'} flex max-w-2xl flex-col items-center gap-3 rounded-2xl border border-[#E8DFC9] bg-white p-6 text-center`}>
       <IconMedallion icon="nada" size="sm" />
       <h2 id="vedas-heritage" className="font-cormorant text-2xl font-bold text-[#3B0F0F]">A living oral tradition</h2>
       <p className="text-sm text-[#5C4A3A] leading-relaxed">
@@ -188,7 +200,8 @@ const VedaIndex = ({ t, onGo }: { t: I18nContent; onGo: (view: View, id?: string
       </p>
     </aside>
   </div>
-);
+  );
+};
 
 /* ------------------------------------------------------------------------ */
 /* Detail                                                                   */

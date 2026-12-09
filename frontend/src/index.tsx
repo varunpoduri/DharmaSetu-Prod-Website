@@ -11,6 +11,7 @@ import { NotificationProvider } from './contexts/NotificationContext';
 import { YatraPlannerProvider } from './contexts/YatraPlannerContext';
 import { SpiritualJourneyProvider } from './contexts/SpiritualJourneyContext';
 import { HashRouter } from 'react-router-dom';
+import { ContentVersionProvider } from './contexts/ContentVersion';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -20,6 +21,7 @@ if (!rootElement) {
 const root = ReactDOM.createRoot(rootElement);
 root.render(
   <React.StrictMode>
+    <ContentVersionProvider>
     <ToastProvider>
       <AuthProvider>
         <ModalProvider>
@@ -37,5 +39,6 @@ root.render(
         </ModalProvider>
       </AuthProvider>
     </ToastProvider>
+    </ContentVersionProvider>
   </React.StrictMode>
 );

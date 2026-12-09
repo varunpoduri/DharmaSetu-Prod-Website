@@ -4,6 +4,10 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import fs from 'fs';
+// Pure modules (no browser APIs), bundled into this config by esbuild.
+import { calculateDayDetails } from './src/utils/vedicCalendar';
+import { calculatePanchangExtras, panchangSummary } from './src/utils/panchangExtras';
+import { parseDateKey, todayKeyIST, toDateKey, panchangTitle } from './src/routes';
 
 const SITE_NAME = 'Dharma Setu';
 
@@ -24,6 +28,7 @@ const PRERENDER_PAGES: Record<string, string[]> = {
   '/vedic-scriptures/yajurveda': ['library/yajurveda'],
   '/vedic-scriptures/samaveda': ['library/samaveda'],
   '/vedic-scriptures/atharvaveda': ['library/atharvaveda'],
+  '/panchang': ['panchang'],
 };
 
 function readTemples(): any[] {
@@ -52,6 +57,48 @@ function readPageMeta(): Record<string, { title: string; description: string }> 
   const meta: Record<string, { title: string; description: string }> = {};
   for (const m of block.matchAll(entry)) meta[m[1] ?? m[2] ?? m[3]] = { title: value(m[4]), description: value(m[5]) };
   return meta;
+}
+
+/** Festival names by date ("YYYY-MM-DD") from public/data/festivals.json. */
+function readFestivalsByDate(): Record<string, string[]> {
+  try {
+    const list = JSON.parse(fs.readFileSync(path.resolve(__dirname, './public/data/festivals.json'), 'utf-8'));
+    const byDate: Record<string, string[]> = {};
+    for (const f of Array.isArray(list) ? list : []) {
+      const d = new Date(f?.date);
+      if (!f?.name || isNaN(d.getTime())) continue;
+      (byDate[toDateKey(d)] ??= []).push(String(f.name));
+    }
+    return byDate;
+  } catch { return {}; /* festivals list optional */ }
+}
+
+let panchangCache: { route: string; title: string; description: string }[] | null = null;
+
+/**
+ * Panchang day pages (/panchang/YYYY-MM-DD) pre-rendered at build time, from 30 days
+ * before to 365 days after the build date in India, with that day's tithi and nakshatra
+ * in the description.
+ */
+function panchangPages() {
+  if (panchangCache) return panchangCache;
+  const start = parseDateKey(todayKeyIST());
+  const festivals = readFestivalsByDate();
+  const pages: { route: string; title: string; description: string }[] = [];
+  for (let i = -30; start && i <= 365; i++) {
+    const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i, 12);
+    const key = toDateKey(date);
+    let description: string;
+    try {
+      description = panchangSummary(calculateDayDetails(date), calculatePanchangExtras(date));
+    } catch {
+      description = 'Tithi, nakshatra, yoga, karana, sunrise and sunset, Rahu kaal and Abhijit muhurat for New Delhi (IST).';
+    }
+    const fest = festivals[key];
+    pages.push({ route: `/panchang/${key}`, title: panchangTitle(date), description: fest ? `${fest.join(', ')}. ${description}` : description });
+  }
+  panchangCache = pages;
+  return pages;
 }
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -115,6 +162,7 @@ function prerenderPages(siteUrl: string) {
         if (!m) { this.warn?.(`prerender: no PAGE_META for ${route}`); continue; }
         write(route, { title: pageTitle(m.title), description: m.description });
       }
+      for (const p of panchangPages()) write(p.route, { title: p.title, description: p.description });
       for (const t of readTemples()) {
         const name = String(t.name || 'Temple').trim();
         const text = String(t.history || t.description || meta.templeDetail?.description || '');
@@ -141,6 +189,7 @@ function seoFiles(siteUrl: string) {
       const base = siteUrl.replace(/\/+$/, '');
       const pages = ['/', ...Object.keys(PRERENDER_PAGES)];
       for (const t of readTemples()) pages.push(`/temple/${encodeURIComponent(String(t.id))}`);
+      for (const p of panchangPages()) pages.push(p.route);
       const today = new Date().toISOString().slice(0, 10);
       const urls = pages.map(p => `  <url><loc>${base}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n');
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n` });

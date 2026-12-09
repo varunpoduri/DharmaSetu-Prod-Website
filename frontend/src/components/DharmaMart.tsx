@@ -6,7 +6,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { Product, Language } from '../types';
 import { SacredIcon, IconMedallion, SectionHeading, Badge } from './sacred';
-import { CATEGORY_ICON, CATEGORY_ORDER, categoryOf, formatINR, iconForProduct } from './martCatalog';
+import { CATEGORY_ICON, CATEGORY_ORDER, categoryOf, formatINR, iconForProduct, withOldContent, rawTypeLabel } from './martCatalog';
+import { useContentVersion } from '../contexts/ContentVersion';
 import { pluralize } from '../utils/pluralize';
 
 interface CartItem extends Product {
@@ -81,7 +82,8 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
     const { currentUser } = useAuth();
     const { addToast } = useToast();
     const reduceMotion = useReducedMotion();
-    const [products, setProducts] = useState<Product[]>([]);
+    const { isOld } = useContentVersion();
+    const [rawProducts, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
     const [loadFailed, setLoadFailed] = useState(false);
     const [cart, setCart] = useState<CartItem[]>([]);
@@ -91,6 +93,14 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
     const [searchQuery, setSearchQuery] = useState('');
     const cartButtonRef = useRef<HTMLButtonElement>(null);
     const drawerCloseRef = useRef<HTMLButtonElement>(null);
+
+    // "Old" content switch: pre-redesign product names, copy, tags, photos and raw type values.
+    const products = useMemo(() => (isOld ? rawProducts.map(withOldContent) : rawProducts), [rawProducts, isOld]);
+    // The old filters used the raw `type` values (shown in Title Case); the new ones group them.
+    const categoryKey = (p: Product) => (isOld ? (p.type || '').trim() : categoryOf(p));
+    const categoryLabel = (cat: string) => (isOld ? rawTypeLabel(cat) : cat);
+    const categoryIcon = (cat: string) => (isOld ? CATEGORY_ICON[categoryOf({ type: cat })] : CATEGORY_ICON[cat]);
+    useEffect(() => { setSelectedCategory('All'); }, [isOld]);
 
     useEffect(() => {
         const fetchProducts = async () => {
@@ -102,13 +112,13 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
             } catch (error) {
                 console.error("Error fetching products:", error);
                 setLoadFailed(true);
-                addToast("Products could not be loaded. Please try again.", "error");
+                addToast(isOld ? "Failed to load divine products." : "Products could not be loaded. Please try again.", "error");
             } finally {
                 setLoading(false);
             }
         };
         fetchProducts();
-    }, [language, addToast]);
+    }, [language, addToast]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Cart drawer: Escape closes it, focus moves into it and back to the cart button.
     useEffect(() => {
@@ -123,7 +133,8 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
     }, [isCartOpen]);
 
     const categories = useMemo(() => {
-        const present = Array.from(new Set(products.map(categoryOf)));
+        const present = Array.from(new Set(products.map(categoryKey)));
+        if (isOld) return ['All', ...present];
         present.sort((a, b) => {
             const ia = CATEGORY_ORDER.indexOf(a);
             const ib = CATEGORY_ORDER.indexOf(b);
@@ -133,16 +144,16 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
             return ia - ib;
         });
         return ['All', ...present];
-    }, [products]);
+    }, [products, isOld]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const filteredProducts = useMemo(() => {
         const q = searchQuery.trim().toLowerCase();
         return products.filter(p => {
-            const matchesCategory = selectedCategory === 'All' || categoryOf(p) === selectedCategory;
+            const matchesCategory = selectedCategory === 'All' || categoryKey(p) === selectedCategory;
             const matchesSearch = !q || p.name.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q);
             return matchesCategory && matchesSearch;
         });
-    }, [products, selectedCategory, searchQuery]);
+    }, [products, selectedCategory, searchQuery, isOld]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const addToCart = (product: Product) => {
         setCart(prev => {
@@ -152,7 +163,12 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
             }
             return [...prev, { ...product, quantity: 1 }];
         });
-        addToast(`${product.name} added to cart.`, "success");
+        if (isOld) {
+            const already = cart.some(item => item.id === product.id);
+            addToast(already ? t.martAddedAnother.replace('{name}', product.name) : t.martAddedToCollection.replace('{name}', product.name), already ? "info" : "success");
+        } else {
+            addToast(`${product.name} added to cart.`, "success");
+        }
     };
 
     const updateQuantity = (id: string | number, delta: number) => {
@@ -172,7 +188,7 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
 
     const handleCheckout = async () => {
         if (!currentUser) {
-            addToast("Please sign in to place your order.", "error");
+            addToast(isOld ? (t.loginToBook || "Please login to complete your divine acquisition.") : "Please sign in to place your order.", "error");
             return;
         }
         setIsCheckingOut(true);
@@ -193,7 +209,7 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
             }
             setCart([]);
             setIsCartOpen(false);
-            addToast("Order placed. You can follow it in My Bookings.", "success");
+            addToast(isOld ? (t.martOrderSuccess || "Your order has been blessed! We are preparing your items.") : "Order placed. You can follow it in My Bookings.", "success");
         } catch (error) {
             addToast(t.errorTryAgain || "Something went wrong. Please try again.", "error");
         } finally {
@@ -203,6 +219,79 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
 
     const clearFilters = () => { setSearchQuery(''); setSelectedCategory('All'); };
 
+    /* "Old" content: ambient particle canvas, cursor aura and hero parallax (brand gold; off with reduced motion). */
+    const particleCanvasRef = useRef<HTMLCanvasElement>(null);
+    const auraRef = useRef<HTMLDivElement>(null);
+    const heroImgRef = useRef<HTMLDivElement>(null);
+    const ambience = isOld && !reduceMotion;
+
+    useEffect(() => {
+        if (!ambience) return;
+        const handleMove = (e: MouseEvent) => {
+            if (auraRef.current) {
+                auraRef.current.style.transform = `translate3d(${e.clientX - 300}px, ${e.clientY - 300}px, 0)`;
+            }
+            if (heroImgRef.current) {
+                const moveX = (e.clientX / window.innerWidth - 0.5) * 40;
+                const moveY = (e.clientY / window.innerHeight - 0.5) * 40;
+                heroImgRef.current.style.transform = `translate3d(${moveX}px, ${moveY}px, 0) scale(1.1)`;
+            }
+        };
+        window.addEventListener('mousemove', handleMove, { passive: true });
+        return () => window.removeEventListener('mousemove', handleMove);
+    }, [ambience]);
+
+    useEffect(() => {
+        if (!ambience) return;
+        const canvas = particleCanvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d', { alpha: true });
+        if (!ctx) return;
+
+        type Particle = { x: number; y: number; size: number; speedX: number; speedY: number; opacity: number };
+        let particles: Particle[] = [];
+        let animationFrameId = 0;
+
+        const resize = () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        };
+        const init = () => {
+            const count = window.innerWidth < 768 ? 15 : 40;
+            particles = Array.from({ length: count }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 1.2,
+                speedX: Math.random() * 0.3 - 0.15,
+                speedY: Math.random() * 0.3 - 0.15,
+                opacity: Math.random() * 0.2 + 0.1,
+            }));
+        };
+        const animate = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (const p of particles) {
+                p.x += p.speedX;
+                p.y += p.speedY;
+                if (p.x > canvas.width) p.x = 0; else if (p.x < 0) p.x = canvas.width;
+                if (p.y > canvas.height) p.y = 0; else if (p.y < 0) p.y = canvas.height;
+                ctx.fillStyle = `rgba(122, 92, 23, ${p.opacity})`; // brand gold-ink
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            animationFrameId = requestAnimationFrame(animate);
+        };
+
+        window.addEventListener('resize', resize);
+        resize();
+        init();
+        animate();
+        return () => {
+            window.removeEventListener('resize', resize);
+            cancelAnimationFrame(animationFrameId);
+        };
+    }, [ambience]);
+
     const chipClass = (active: boolean) =>
         `btn-unstyled ignore-theme-hover inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-maroon ${
             active
@@ -211,18 +300,91 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
         }`;
 
     return (
-        <div className="relative min-h-screen bg-ds-parchment text-ds-text">
-            {/* Header */}
-            <header className="border-b border-ds-border bg-ds-ivory">
-                <div className="mx-auto max-w-6xl px-4 pt-12 pb-10 sm:px-8 sm:pt-16">
-                    <SectionHeading
-                        as="h1"
-                        eyebrow="Dharma Mart"
-                        title="Pooja essentials for the home"
-                        subtitle="Kits, samagri, brass utensils and pantry staples for daily worship and festivals."
+        <div className={`relative min-h-screen bg-ds-parchment text-ds-text ${isOld ? 'overflow-x-hidden' : ''}`}>
+            {ambience && (
+                <>
+                    {/* Ambient particles and cursor aura (Old content) */}
+                    <canvas ref={particleCanvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 opacity-20 mix-blend-multiply" />
+                    <div
+                        ref={auraRef}
+                        aria-hidden="true"
+                        className="pointer-events-none fixed z-0 h-[600px] w-[600px] rounded-full bg-ds-gold/[0.08] blur-[120px] mix-blend-multiply will-change-transform"
+                        style={{ top: 0, left: 0 }}
                     />
-                </div>
-            </header>
+                </>
+            )}
+
+            {/* Header */}
+            {isOld ? (
+                <header className="relative overflow-hidden border-b border-ds-border bg-ds-ivory">
+                    <div ref={heroImgRef} aria-hidden="true" className="pointer-events-none absolute inset-[-10%] z-0 will-change-transform">
+                        <img
+                            src="https://images.unsplash.com/photo-1606293926075-69a00dbfde81?q=80&w=2000&auto=format&fit=crop"
+                            alt=""
+                            className="h-full w-full scale-110 object-cover opacity-[0.08] sepia-[0.3]"
+                            loading="eager"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-b from-ds-ivory/80 via-transparent to-ds-ivory" />
+                    </div>
+
+                    <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center gap-7 px-4 py-16 text-center sm:px-8 sm:py-24">
+                        <div className="flex flex-wrap items-center justify-center gap-3">
+                            <Badge tone="gold" size="md" icon="dhanya">Direct from Farmers</Badge>
+                            <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-ds-gold-ink sm:text-xs">{t.divineMarketplace}</span>
+                        </div>
+                        <h1 className="font-cormorant text-5xl font-semibold leading-[0.95] tracking-[-0.005em] text-ds-text sm:text-6xl md:text-7xl">
+                            Dharma <br />
+                            <span className="italic text-ds-maroon">Setu Mart</span>
+                        </h1>
+                        <p className="max-w-xl text-base leading-relaxed text-ds-text-muted sm:text-lg">{t.martSubTitle}</p>
+
+                        {/* Farmer Connect strip */}
+                        <ul className="flex flex-wrap items-center justify-center gap-3">
+                            {([
+                                { icon: 'dhanya', label: 'Farmer Direct' },
+                                { icon: 'kharal', label: 'Lab Tested' },
+                                { icon: 'leaf-eco', label: 'Satvik Certified' },
+                                { icon: 'gift-box', label: '₹0 Middleman' },
+                            ] as const).map((usp) => (
+                                <li key={usp.label} className="flex items-center gap-2 rounded-xl border border-ds-border bg-white/90 px-4 py-2 text-xs font-semibold text-ds-text shadow-[0_1px_2px_rgba(66,43,28,0.04)]">
+                                    <SacredIcon name={usp.icon} size={16} className="text-ds-gold-ink" />
+                                    {usp.label}
+                                </li>
+                            ))}
+                        </ul>
+
+                        <div className="flex flex-col items-center justify-center gap-6 pt-2 md:flex-row md:gap-10">
+                            <button
+                                type="button"
+                                onClick={() => document.getElementById('collection')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' })}
+                                className="btn-primary group flex items-center gap-3 px-8 py-3.5 text-sm"
+                            >
+                                {t.exploreCollection}
+                                <Icon name="arrow-right" className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                            </button>
+                            <div className="flex items-center gap-3 text-left md:border-l md:border-ds-border md:pl-8">
+                                <SacredIcon name="dhanya" size={24} className="shrink-0 text-ds-gold-ink" />
+                                <span className="text-xs font-semibold uppercase tracking-wider text-ds-text">
+                                    Direct from Indian Farmers &amp; Artisans
+                                    <br />
+                                    <span className="text-xs font-semibold normal-case tracking-normal text-ds-gold-ink">100% Satvik Certified Purity</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+            ) : (
+                <header className="border-b border-ds-border bg-ds-ivory">
+                    <div className="mx-auto max-w-6xl px-4 pt-12 pb-10 sm:px-8 sm:pt-16">
+                        <SectionHeading
+                            as="h1"
+                            eyebrow="Dharma Mart"
+                            title="Pooja essentials for the home"
+                            subtitle="Kits, samagri, brass utensils and pantry staples for daily worship and festivals."
+                        />
+                    </div>
+                </header>
+            )}
 
             {/* Filters, search and cart */}
             <div className="sticky top-0 z-[40] border-b border-ds-border bg-ds-parchment/95 backdrop-blur-sm">
@@ -236,10 +398,10 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
                                 aria-pressed={selectedCategory === cat}
                                 className={chipClass(selectedCategory === cat)}
                             >
-                                {cat !== 'All' && CATEGORY_ICON[cat] && (
-                                    <SacredIcon name={CATEGORY_ICON[cat]} size={16} className={selectedCategory === cat ? 'text-ds-gold' : 'text-ds-gold-ink'} />
+                                {cat !== 'All' && categoryIcon(cat) && (
+                                    <SacredIcon name={categoryIcon(cat)} size={16} className={selectedCategory === cat ? 'text-ds-gold' : 'text-ds-gold-ink'} />
                                 )}
-                                {cat === 'All' ? 'All products' : cat}
+                                {cat === 'All' ? (isOld ? (t.filterAll || 'All') : 'All products') : categoryLabel(cat)}
                             </button>
                         ))}
                     </div>
@@ -250,7 +412,7 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
                             <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ds-text-muted" />
                             <input
                                 type="search"
-                                placeholder="Search products"
+                                placeholder={isOld ? t.martSearchPlaceholder : 'Search products'}
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 className="h-11 w-full rounded-full border border-ds-border bg-white pl-11 pr-4 text-sm text-ds-text outline-none transition-colors placeholder:text-ds-text-muted/70 focus:border-ds-maroon focus-visible:ring-2 focus-visible:ring-ds-maroon/20"
@@ -276,11 +438,27 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
                 </div>
             </div>
 
+            {isOld && (
+                /* Sacred story (Old content) */
+                <section className="relative z-[1] py-16 sm:py-20">
+                    <div className="mx-auto max-w-3xl px-4 text-center sm:px-8">
+                        <SacredIcon name="kamal" size={40} className="mx-auto mb-4 text-ds-maroon" />
+                        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-ds-gold-ink sm:text-xs">The Tradition of Sacred Craft</p>
+                        <h2 className="mb-4 font-cormorant text-3xl font-semibold text-ds-text sm:text-4xl lg:text-5xl">
+                            Every item is a <span className="italic text-ds-maroon">Sacred Story.</span>
+                        </h2>
+                        <p className="text-base leading-relaxed text-ds-text-muted">
+                            Our artisans and farmers don't just harvest; they consecrate. Every element in the Dharma Setu Mart is certified, lab-tested, and verified to elevate your spiritual home.
+                        </p>
+                    </div>
+                </section>
+            )}
+
             {/* Catalogue */}
             <main id="collection" className="mx-auto max-w-6xl px-4 pt-8 pb-32 sm:px-8 md:pb-20">
                 {loading ? (
                     <>
-                        <p className="sr-only" role="status">Loading products</p>
+                        <p className={isOld ? 'mb-5 text-center text-xs font-semibold uppercase tracking-[0.2em] text-ds-maroon' : 'sr-only'} role="status">{isOld ? t.unveilingOfferings : 'Loading products'}</p>
                         <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                             {Array.from({ length: 8 }, (_, i) => <ProductSkeleton key={i} />)}
                         </ul>
@@ -299,7 +477,7 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
                         <IconMedallion icon="cart-thali" size="md" />
                         <h2 className="font-cormorant text-2xl font-semibold text-ds-text">No products match your search</h2>
                         <p className="text-sm leading-relaxed text-ds-text-muted">
-                            {searchQuery ? <>Nothing matches “{searchQuery}”{selectedCategory !== 'All' ? <> in {selectedCategory}</> : null}.</> : <>There is nothing in {selectedCategory} yet.</>}
+                            {searchQuery ? <>Nothing matches “{searchQuery}”{selectedCategory !== 'All' ? <> in {categoryLabel(selectedCategory)}</> : null}.</> : <>There is nothing in {categoryLabel(selectedCategory)} yet.</>}
                         </p>
                         <button type="button" onClick={clearFilters} className="btn-secondary px-6 py-2.5 text-sm">
                             Show all products
@@ -309,12 +487,12 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
                     <>
                         <p className="mb-5 text-sm text-ds-text-muted" aria-live="polite">
                             {pluralize(filteredProducts.length, 'product')}
-                            {selectedCategory !== 'All' ? <> in <span className="font-medium text-ds-text">{selectedCategory}</span></> : null}
+                            {selectedCategory !== 'All' ? <> in <span className="font-medium text-ds-text">{categoryLabel(selectedCategory)}</span></> : null}
                         </p>
                         <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                             <AnimatePresence mode="popLayout" initial={false}>
                                 {filteredProducts.map((product) => {
-                                    const category = categoryOf(product);
+                                    const category = isOld ? rawTypeLabel(product.type) : categoryOf(product);
                                     return (
                                         <motion.li
                                             layout={!reduceMotion}
@@ -346,7 +524,7 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
                                                             aria-label={`Add ${product.name} to cart`}
                                                             className="btn-primary w-full px-5 py-2.5 text-sm"
                                                         >
-                                                            Add to cart
+                                                            {isOld ? t.martAddToCart : 'Add to cart'}
                                                         </button>
                                                     </div>
                                                 </div>
@@ -385,7 +563,7 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
                         >
                             <div className="flex items-center justify-between border-b border-ds-border bg-white px-6 py-5">
                                 <h2 id="mart-cart-title" className="font-cormorant text-2xl font-semibold text-ds-text">
-                                    Your cart
+                                    {isOld ? 'Your Collection' : 'Your cart'}
                                     {cartCount > 0 && <span className="ml-2 text-base font-normal text-ds-text-muted">({pluralize(cartCount, 'item')})</span>}
                                 </h2>
                                 <button
@@ -403,10 +581,10 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
                                 {cart.length === 0 ? (
                                     <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
                                         <IconMedallion icon="cart-thali" size="md" />
-                                        <p className="font-cormorant text-2xl font-semibold text-ds-text">Your cart is empty</p>
-                                        <p className="max-w-xs text-sm text-ds-text-muted">Add pooja kits, samagri or utensils and they will appear here.</p>
+                                        <p className="font-cormorant text-2xl font-semibold text-ds-text">{isOld ? 'Your collection is empty.' : 'Your cart is empty'}</p>
+                                        {!isOld && <p className="max-w-xs text-sm text-ds-text-muted">Add pooja kits, samagri or utensils and they will appear here.</p>}
                                         <button type="button" onClick={() => setIsCartOpen(false)} className="btn-secondary px-6 py-2.5 text-sm">
-                                            Continue shopping
+                                            {isOld ? 'Continue Browsing' : 'Continue shopping'}
                                         </button>
                                     </div>
                                 ) : (
@@ -445,7 +623,14 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
                                         <span className="text-sm text-ds-text-muted">Subtotal</span>
                                         <span className="font-cormorant text-2xl font-semibold text-ds-text">{formatINR(cartTotal)}</span>
                                     </div>
-                                    <p className="mb-5 text-xs leading-relaxed text-ds-text-muted">Delivery details are confirmed with your order.</p>
+                                    {isOld ? (
+                                        <div className="mb-5 flex items-center justify-between">
+                                            <span className="text-sm text-ds-text-muted">Delivery</span>
+                                            <span className="text-sm font-semibold text-ds-success">Free</span>
+                                        </div>
+                                    ) : (
+                                        <p className="mb-5 text-xs leading-relaxed text-ds-text-muted">Delivery details are confirmed with your order.</p>
+                                    )}
                                     <button
                                         type="button"
                                         onClick={handleCheckout}
@@ -453,7 +638,7 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
                                         aria-busy={isCheckingOut}
                                         className="btn-primary w-full py-3.5 text-sm disabled:cursor-not-allowed disabled:opacity-60"
                                     >
-                                        {isCheckingOut ? 'Placing order…' : <>Proceed to checkout · {formatINR(cartTotal)}</>}
+                                        {isCheckingOut ? 'Placing order…' : isOld ? <>Proceed to Sankalpa · {formatINR(cartTotal)}</> : <>Proceed to checkout · {formatINR(cartTotal)}</>}
                                     </button>
                                 </div>
                             )}

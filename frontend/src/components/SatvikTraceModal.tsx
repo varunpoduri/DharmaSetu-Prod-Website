@@ -3,6 +3,7 @@ import { useFocusTrap } from '../hooks/useFocusTrap';
 import { Icon } from './Icon';
 import { IconMedallion } from './sacred';
 import { navigate } from '../routes';
+import { useContentVersion } from '../contexts/ContentVersion';
 
 /**
  * Product traceability is not built yet. This modal used to show a simulated
@@ -12,6 +13,7 @@ import { navigate } from '../routes';
 export const SatvikTraceModal = ({ onClose }: { onClose: () => void }) => {
     const modalRef = useRef<HTMLDivElement>(null);
     useFocusTrap(modalRef);
+    const { isOld } = useContentVersion();
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -37,9 +39,24 @@ export const SatvikTraceModal = ({ onClose }: { onClose: () => void }) => {
                 >
                     <Icon name="x" className="h-5 w-5" />
                 </button>
-                <IconMedallion icon="leaf-eco" size="lg" className="mx-auto" />
-                <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.24em] text-ds-gold-ink">In preparation</p>
-                <h2 id="trace-title" className="mt-2 font-cormorant text-3xl font-semibold text-ds-text">Product traceability</h2>
+                {isOld ? (
+                    <>
+                        {/* Old content. The simulated scan and its invented "Verification passed" result are not restored. */}
+                        <IconMedallion icon="leaf-eco" size="lg" className="mx-auto" />
+                        <h2 id="trace-title" className="mt-5 font-cormorant text-3xl font-semibold text-ds-text">Satvik-Trace</h2>
+                        <p className="mt-2 text-sm leading-relaxed text-ds-text-muted">Scan QR code on Prasad or Puja items to verify purity.</p>
+                        <div className="mx-auto mt-6 flex h-48 w-48 items-center justify-center rounded-2xl border-4 border-dashed border-ds-border bg-ds-parchment" aria-hidden="true">
+                            <Icon name="camera" className="h-20 w-20 text-ds-border" />
+                        </div>
+                        <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.24em] text-ds-gold-ink">In preparation</p>
+                    </>
+                ) : (
+                    <>
+                        <IconMedallion icon="leaf-eco" size="lg" className="mx-auto" />
+                        <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.24em] text-ds-gold-ink">In preparation</p>
+                        <h2 id="trace-title" className="mt-2 font-cormorant text-3xl font-semibold text-ds-text">Product traceability</h2>
+                    </>
+                )}
                 <p className="mt-3 text-sm leading-relaxed text-ds-text-muted">
                     We are working on a way to show where each item in Dharma Mart comes from. It is not available yet.
                 </p>

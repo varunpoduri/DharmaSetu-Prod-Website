@@ -2,7 +2,9 @@
   {
     "id": 1,
     "title": "Om Namah Shivaya",
+    "title_old": "Om Namah Shivaya – Deep Meditation",
     "artist": "Dharma Setu",
+    "artist_old": "Temple Chant Collective",
     "description": "Japa of the five-syllable Panchakshari mantra of Shiva, held over a low, steady drone.",
     "deity": "Shiva",
     "category": "mantra",
@@ -19,7 +21,9 @@
   {
     "id": 2,
     "title": "Hare Krishna Maha Mantra",
+    "title_old": "Hare Krishna Maha Mantra",
     "artist": "Dharma Setu",
+    "artist_old": "Vrindavan Bhajan Group",
     "description": "The sixteen-word maha mantra, for quiet japa or kirtan.",
     "deity": "Krishna",
     "category": "bhajan",
@@ -36,7 +40,9 @@
   {
     "id": 3,
     "title": "Gayatri Mantra, 108 recitations",
+    "title_old": "Gayatri Mantra – 108 Chant Loop",
     "artist": "Dharma Setu",
+    "artist_old": "Sacred Vedic Chants",
     "description": "The Gayatri of the Rig Veda (3.62.10), traditionally recited at sandhya, dawn and dusk.",
     "deity": "Surya",
     "category": "chant-loop",
@@ -53,7 +59,9 @@
   {
     "id": 4,
     "title": "Shiva dhyana, evening",
+    "title_old": "Rudra Veena – Himalayan Shiva Dhyana",
     "artist": "Dharma Setu",
+    "artist_old": "Himalayan Nada Ensemble",
     "description": "A slow, low drone for sitting in silence with Shiva in mind.",
     "deity": "Shiva",
     "category": "instrumental",
@@ -71,7 +79,9 @@
   {
     "id": 5,
     "title": "Hanuman Chalisa",
+    "title_old": "Hanuman Chalisa – Power Chant",
     "artist": "Dharma Setu",
+    "artist_old": "Bhakti Sangeet",
     "description": "The forty chaupais of Goswami Tulsidas in praise of Hanuman.",
     "deity": "Hanuman",
     "category": "bhajan",
@@ -88,7 +98,9 @@
   {
     "id": 6,
     "title": "Omkara, a long Om",
+    "title_old": "Om Chant 432 Hz – Deep Healing",
     "artist": "Dharma Setu",
+    "artist_old": "Sacred Frequencies",
     "description": "A sustained Om to settle the breath before or after practice.",
     "deity": "Universal",
     "category": "mantra",
@@ -106,7 +118,9 @@
   {
     "id": 7,
     "title": "Sri Rudram",
+    "title_old": "Rudram Chant – Vedic Power",
     "artist": "Dharma Setu",
+    "artist_old": "Vedic Scholars Ensemble",
     "description": "The Namakam and Chamakam from the Krishna Yajurveda, recited in honour of Rudra.",
     "deity": "Shiva",
     "category": "chant-loop",
@@ -123,7 +137,9 @@
   {
     "id": 8,
     "title": "Krishna dhyana, night",
+    "title_old": "Krishna Bansuri – Sleep Meditation",
     "artist": "Dharma Setu",
+    "artist_old": "Vrindavan Sounds",
     "description": "A quiet night sitting with Krishna in mind, over a soft drone.",
     "deity": "Krishna",
     "category": "instrumental",
@@ -140,7 +156,9 @@
   {
     "id": 9,
     "title": "Devi stuti: Ya Devi Sarvabhuteshu",
+    "title_old": "Durga Stotram – Shakti Meditation",
     "artist": "Dharma Setu",
+    "artist_old": "Devi Bhakti Group",
     "description": "Verses from the fifth chapter of the Devi Mahatmya that salute the Goddess present in all beings.",
     "deity": "Durga",
     "category": "mantra",
@@ -157,7 +175,9 @@
   {
     "id": 10,
     "title": "Ganapati Atharvashirsha",
+    "title_old": "Ganesha Atharvashirsha – Wisdom Chant",
     "artist": "Dharma Setu",
+    "artist_old": "Sacred Vedic Chants",
     "description": "The Upanishadic hymn to Ganapati, traditionally recited before study or new work.",
     "deity": "Ganesha",
     "category": "mantra",
@@ -174,7 +194,9 @@
   {
     "id": 11,
     "title": "Vishnu Sahasranama",
+    "title_old": "Vishnu Sahasranamam – Divine Names",
     "artist": "Dharma Setu",
+    "artist_old": "Temple Chant Collective",
     "description": "The thousand names of Vishnu, from the Anushasana Parva of the Mahabharata.",
     "deity": "Vishnu",
     "category": "chant-loop",
@@ -191,7 +213,9 @@
   {
     "id": 12,
     "title": "Mahalakshmi mantra",
+    "title_old": "Lakshmi Prosperity Meditation",
     "artist": "Dharma Setu",
+    "artist_old": "Divine Abundance",
     "description": "Japa of Om Shreem Mahalakshmyai Namah, often recited on Fridays.",
     "deity": "Lakshmi",
     "category": "mantra",
@@ -208,7 +232,9 @@
   {
     "id": 13,
     "title": "Silent sitting",
+    "title_old": "Himalayan Ambient – Silent Meditation",
     "artist": "Dharma Setu",
+    "artist_old": "Mountain Echoes",
     "description": "A low drone for sitting in silence. Add wind or river from the ambient layers if you like.",
     "deity": "Universal",
     "category": "instrumental",
@@ -226,7 +252,9 @@
   {
     "id": 14,
     "title": "Drone for study",
+    "title_old": "Temple Bells & River – Focus Sounds",
     "artist": "Dharma Setu",
+    "artist_old": "Sacred Ambience",
     "description": "A steady drone for reading or focused work. Temple bells and river can be layered in.",
     "deity": "Universal",
     "category": "instrumental",
@@ -243,7 +271,9 @@
   {
     "id": 15,
     "title": "Sri Ram Jai Ram dhun",
+    "title_old": "Ram Dhun – Devotional Bliss",
     "artist": "Dharma Setu",
+    "artist_old": "Bhakti Sangeet",
     "description": "The thirteen-syllable Ram mantra, Shri Ram Jai Ram Jai Jai Ram, sung as a dhun.",
     "deity": "Rama",
     "category": "bhajan",
@@ -260,7 +290,9 @@
   {
     "id": 16,
     "title": "Saraswati dhyana",
+    "title_old": "Calm Veena – Anxiety Relief",
     "artist": "Dharma Setu",
+    "artist_old": "Classical Meditation",
     "description": "A calm evening sitting for students, with Om Aim Saraswatyai Namah.",
     "deity": "Saraswati",
     "category": "instrumental",
@@ -278,7 +310,9 @@
   {
     "id": 17,
     "title": "Pranayama, paced breathing",
+    "title_old": "Pranayama Breathing Meditation",
     "artist": "Dharma Setu",
+    "artist_old": "Dharma Setu Guides",
     "description": "Breathe slowly through the nose: in for a count of four, out for a count of six.",
     "deity": "Universal",
     "category": "guided",
@@ -296,7 +330,9 @@
   {
     "id": 18,
     "title": "Mahamrityunjaya Mantra",
+    "title_old": "Maha Mrityunjaya Mantra – Healing",
     "artist": "Dharma Setu",
+    "artist_old": "Vedic Scholars Ensemble",
     "description": "The Tryambakam mantra of the Rig Veda (7.59.12), addressed to Shiva.",
     "deity": "Shiva",
     "category": "mantra",
@@ -313,7 +349,9 @@
   {
     "id": 19,
     "title": "Shani mantra",
+    "title_old": "Shani Shanti Mantra – Karmic Peace",
     "artist": "Dharma Setu",
+    "artist_old": "Vedic Scholars Ensemble",
     "description": "Japa of Om Sham Shanaishcharaya Namah, traditionally recited on Saturdays.",
     "deity": "Shani",
     "category": "mantra",
@@ -331,7 +369,9 @@
   {
     "id": 20,
     "title": "Aditya Hridayam",
+    "title_old": "Aditya Hridaya Stotram – Solar Vitality",
     "artist": "Dharma Setu",
+    "artist_old": "Sacred Vedic Chants",
     "description": "The hymn to the Sun taught by the sage Agastya to Rama, from the Yuddha Kanda of the Ramayana.",
     "deity": "Surya",
     "category": "mantra",

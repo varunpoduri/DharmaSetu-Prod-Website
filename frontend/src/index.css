@@ -173,18 +173,18 @@
   .btn-primary,
   .btn-sacred,
   .btn-temple-maroon {
-    background-color: #6B1717;
+    background-color: var(--color-ds-maroon, #6B1717);
     color: #FFFDF9;
   }
   .btn-primary:hover:not(:disabled),
   .btn-sacred:hover:not(:disabled),
   .btn-temple-maroon:hover:not(:disabled) {
-    background-color: #561212;
+    background-color: var(--color-ds-maroon-hover, #561212);
   }
 
   .btn-secondary {
     background-color: #FFFFFF;
-    color: #6B1717;
+    color: var(--color-ds-maroon, #6B1717);
     border-color: rgba(107, 23, 23, 0.35);
   }
   .btn-secondary:hover:not(:disabled) {
@@ -222,7 +222,7 @@
     padding: 0 0.25rem;
     background: transparent;
     border: 0;
-    color: #6B1717;
+    color: var(--color-ds-maroon, #6B1717);
     font-family: var(--font-sans);
     font-size: 0.875rem;
     font-weight: 600;
@@ -623,6 +623,133 @@
 }
 
 /* ── Accessibility: respect reduced-motion preferences ── */
+
+/* ═══ Restored for the "Old" content version (removed in the redesign) ═══
+   Re-toned to the brand: gold instead of orange/neon glows. */
+
+/* Chakra themes: Settings > Appearance picker. Brand is the default; a chakra theme
+   only changes the accent (maroon) colour and is applied only under "Old". */
+.theme-muladhara    { --color-primary: #9B1C1C; --color-secondary: #7F1717; --color-ds-maroon: #9B1C1C; --color-ds-maroon-hover: #7F1717; --ds-maroon: #9B1C1C; --ds-maroon-hover: #7F1717; --chakra-glow-color: rgba(155, 28, 28, 0.25); }
+.theme-swadhisthana { --color-primary: #9A3412; --color-secondary: #7C2D12; --color-ds-maroon: #9A3412; --color-ds-maroon-hover: #7C2D12; --ds-maroon: #9A3412; --ds-maroon-hover: #7C2D12; --chakra-glow-color: rgba(154, 52, 18, 0.25); }
+.theme-manipura     { --color-primary: #854D0E; --color-secondary: #713F12; --color-ds-maroon: #854D0E; --color-ds-maroon-hover: #713F12; --ds-maroon: #854D0E; --ds-maroon-hover: #713F12; --chakra-glow-color: rgba(133, 77, 14, 0.25); }
+.theme-anahata      { --color-primary: #166534; --color-secondary: #14532D; --color-ds-maroon: #166534; --color-ds-maroon-hover: #14532D; --ds-maroon: #166534; --ds-maroon-hover: #14532D; --chakra-glow-color: rgba(22, 101, 52, 0.25); }
+.theme-vishuddha    { --color-primary: #1E40AF; --color-secondary: #1E3A8A; --color-ds-maroon: #1E40AF; --color-ds-maroon-hover: #1E3A8A; --ds-maroon: #1E40AF; --ds-maroon-hover: #1E3A8A; --chakra-glow-color: rgba(30, 64, 175, 0.25); }
+.theme-ajna         { --color-primary: #3730A3; --color-secondary: #312E81; --color-ds-maroon: #3730A3; --color-ds-maroon-hover: #312E81; --ds-maroon: #3730A3; --ds-maroon-hover: #312E81; --chakra-glow-color: rgba(55, 48, 163, 0.25); }
+.theme-sahasrara    { --color-primary: #6B21A8; --color-secondary: #581C87; --color-ds-maroon: #6B21A8; --color-ds-maroon-hover: #581C87; --ds-maroon: #6B21A8; --ds-maroon-hover: #581C87; --chakra-glow-color: rgba(107, 33, 168, 0.25); }
+
+/* Temple bell and diya (header, hero, satsang) */
+@keyframes temple-bell-chime-swing {
+  0% { transform: rotate(0deg); }
+  12% { transform: rotate(24deg); }
+  26% { transform: rotate(-20deg); }
+  40% { transform: rotate(15deg); }
+  54% { transform: rotate(-11deg); }
+  68% { transform: rotate(7deg); }
+  80% { transform: rotate(-4deg); }
+  90% { transform: rotate(2deg); }
+  100% { transform: rotate(0deg); }
+}
+.animate-bell-ring {
+  display: inline-block;
+  transform-origin: 50% 0%;
+  animation: temple-bell-chime-swing 1.35s cubic-bezier(0.33, 0.82, 0.45, 1) both;
+}
+@keyframes temple-bell-sway {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(2.5deg); }
+  75% { transform: rotate(-2.5deg); }
+}
+.animate-bell-sway {
+  display: inline-block;
+  transform-origin: 50% 0%;
+  animation: temple-bell-sway 5s ease-in-out infinite;
+}
+@keyframes bell-shake {
+  0%, 100% { transform: rotate(0); }
+  10%, 30%, 50%, 70%, 90% { transform: rotate(-10deg); }
+  20%, 40%, 60%, 80% { transform: rotate(10deg); }
+}
+.animate-bell-shake {
+  animation: bell-shake 1s ease-in-out infinite;
+}
+@keyframes bell-resonance-rings {
+  0% { transform: scale(0.85); opacity: 0.9; }
+  60% { opacity: 0.45; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+.animate-bell-resonance {
+  animation: bell-resonance-rings 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes diya-flame-organic {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); }
+  20% { transform: scale(1.05, 0.96) skewX(2deg); }
+  40% { transform: scale(0.96, 1.05) skewX(-1.8deg); }
+  65% { transform: scale(1.04, 0.98) skewX(1.5deg); }
+  85% { transform: scale(0.98, 1.02) skewX(-1deg); }
+}
+.animate-diya-flame {
+  display: inline-block;
+  transform-origin: 50% 90%;
+  animation: diya-flame-organic 2.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+@keyframes diya-light-bloom {
+  0% { transform: scale(1); }
+  28% { transform: scale(1.3); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.animate-diya-bloom {
+  display: inline-block;
+  transform-origin: 50% 85%;
+  animation: diya-light-bloom 1.4s ease-out forwards;
+}
+@keyframes golden-aarti-aura {
+  0% { transform: scale(0.8); opacity: 0.9; }
+  50% { transform: scale(1.6); opacity: 0.5; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.animate-aarti-aura {
+  background: radial-gradient(circle, rgba(231, 192, 86, 0.4) 0%, rgba(231, 192, 86, 0.15) 50%, transparent 75%);
+  animation: golden-aarti-aura 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Mandala and loader motion */
+@keyframes sacred-mandala-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-mandala-slow {
+  animation: sacred-mandala-spin 16s linear infinite;
+}
+.animate-mandala-reverse {
+  animation: sacred-mandala-spin 24s linear infinite reverse;
+}
+.animate-sacred-mandala {
+  animation: sacred-mandala-spin 30s linear infinite;
+}
+@keyframes sacred-aura-pulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.35; }
+  50% { transform: scale(1.25); opacity: 0.85; }
+}
+.sacred-aura-pulse {
+  animation: sacred-aura-pulse 3s infinite ease-in-out;
+}
+
+/* Rising gold particles */
+@keyframes float-up {
+  0% { transform: translateY(100vh) scale(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 0.6; }
+  100% { transform: translateY(-20px) scale(1); opacity: 0; }
+}
+.particle {
+  position: absolute;
+  background: radial-gradient(circle, rgba(231, 192, 86, 0.7) 0%, rgba(231, 192, 86, 0) 100%);
+  border-radius: 50%;
+  animation: float-up linear infinite;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

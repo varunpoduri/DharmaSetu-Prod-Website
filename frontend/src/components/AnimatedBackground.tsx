@@ -5,13 +5,13 @@ const DESKTOP_PARTICLE_COUNT = 16;
 const MOBILE_PARTICLE_COUNT = 6;
 
 const DESKTOP_ORBS = [
-  { size: '60%', x: '-15%', y: '-15%', color1: 'rgba(212,175,55,0.08)', color2: 'rgba(234,88,12,0.04)', delay: 0, dur: 22 },
-  { size: '70%', x: '45%',  y: '25%',  color1: 'rgba(184,134,11,0.06)', color2: 'rgba(212,175,55,0.04)', delay: 4, dur: 28 },
-  { size: '50%', x: '15%',  y: '65%',  color1: 'rgba(107,23,23,0.04)',  color2: 'rgba(212,175,55,0.05)', delay: 8, dur: 25 },
+  { size: '60%', x: '-15%', y: '-15%', color1: 'rgba(231,192,86,0.10)', color2: 'rgba(122,92,23,0.04)', delay: 0, dur: 22 },
+  { size: '70%', x: '45%',  y: '25%',  color1: 'rgba(122,92,23,0.06)', color2: 'rgba(231,192,86,0.05)', delay: 4, dur: 28 },
+  { size: '50%', x: '15%',  y: '65%',  color1: 'rgba(107,23,23,0.04)',  color2: 'rgba(231,192,86,0.06)', delay: 8, dur: 25 },
 ];
 
 const MOBILE_ORBS = [
-  { size: '75%', x: '-10%', y: '-10%', color1: 'rgba(212,175,55,0.06)', color2: 'rgba(234,88,12,0.03)', delay: 0, dur: 30 },
+  { size: '75%', x: '-10%', y: '-10%', color1: 'rgba(231,192,86,0.08)', color2: 'rgba(122,92,23,0.03)', delay: 0, dur: 30 },
 ];
 
 export const AnimatedBackground = () => {
@@ -91,8 +91,8 @@ export const AnimatedBackground = () => {
         className="absolute inset-0 opacity-100"
         style={{
           backgroundImage:
-            `linear-gradient(rgba(184,134,11,0.03) 1px, transparent 1px),
-             linear-gradient(90deg, rgba(184,134,11,0.03) 1px, transparent 1px)`,
+            `linear-gradient(rgba(122,92,23,0.03) 1px, transparent 1px),
+             linear-gradient(90deg, rgba(122,92,23,0.03) 1px, transparent 1px)`,
           backgroundSize: '48px 48px',
         }}
       />
@@ -100,13 +100,13 @@ export const AnimatedBackground = () => {
       {/* Slow-rotating sacred geometry SVG overlay */}
       <div className="absolute inset-0 flex items-center justify-center opacity-[0.035]">
         <svg viewBox="0 0 200 200" className="w-[120%] h-[120%] animate-slow-spin" style={{ animationDuration: '120s' }}>
-          <circle cx="100" cy="100" r="95" fill="none" stroke="currentColor" strokeWidth="0.3" className="text-amber-800" />
-          <circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" strokeWidth="0.2" className="text-amber-800" strokeDasharray="2 4" />
-          <circle cx="100" cy="100" r="60" fill="none" stroke="currentColor" strokeWidth="0.2" className="text-amber-700" />
-          <polygon points="100,20 180,140 20,140" fill="none" stroke="currentColor" strokeWidth="0.3" className="text-amber-800" />
-          <polygon points="100,180 20,60 180,60" fill="none" stroke="currentColor" strokeWidth="0.3" className="text-amber-700" />
-          <line x1="100" y1="5" x2="100" y2="195" stroke="currentColor" strokeWidth="0.1" className="text-amber-800" opacity="0.5" />
-          <line x1="5" y1="100" x2="195" y2="100" stroke="currentColor" strokeWidth="0.1" className="text-amber-800" opacity="0.5" />
+          <circle cx="100" cy="100" r="95" fill="none" stroke="currentColor" strokeWidth="0.3" className="text-ds-gold-ink" />
+          <circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" strokeWidth="0.2" className="text-ds-gold-ink" strokeDasharray="2 4" />
+          <circle cx="100" cy="100" r="60" fill="none" stroke="currentColor" strokeWidth="0.2" className="text-ds-gold-ink" />
+          <polygon points="100,20 180,140 20,140" fill="none" stroke="currentColor" strokeWidth="0.3" className="text-ds-gold-ink" />
+          <polygon points="100,180 20,60 180,60" fill="none" stroke="currentColor" strokeWidth="0.3" className="text-ds-gold-ink" />
+          <line x1="100" y1="5" x2="100" y2="195" stroke="currentColor" strokeWidth="0.1" className="text-ds-gold-ink" opacity="0.5" />
+          <line x1="5" y1="100" x2="195" y2="100" stroke="currentColor" strokeWidth="0.1" className="text-ds-gold-ink" opacity="0.5" />
         </svg>
       </div>
 
@@ -151,16 +151,16 @@ export const AnimatedBackground = () => {
       >
         {particles.map(({ i, size, dur, delay, left, type, opacity }) => {
           const isGold = type > 0.4;
-          const isSaffron = type > 0.15 && type <= 0.4;
+          const isOchre = type > 0.15 && type <= 0.4;
           const color = isGold
-            ? `rgba(212,175,55,${opacity * 0.7})`
-            : isSaffron
-              ? `rgba(234,88,12,${opacity * 0.6})`
+            ? `rgba(231,192,86,${opacity * 0.7})`
+            : isOchre
+              ? `rgba(122,92,23,${opacity * 0.6})`
               : `rgba(107,23,23,${opacity * 0.4})`;
           const glowColor = isGold
-            ? `rgba(212,175,55,${opacity * 0.4})`
-            : isSaffron
-              ? `rgba(234,88,12,${opacity * 0.3})`
+            ? `rgba(231,192,86,${opacity * 0.4})`
+            : isOchre
+              ? `rgba(122,92,23,${opacity * 0.3})`
               : `rgba(107,23,23,${opacity * 0.2})`;
 
           return (
@@ -199,7 +199,7 @@ export const AnimatedBackground = () => {
           style={{
             width: '40vw',
             height: '40vw',
-            background: 'radial-gradient(circle, rgba(245,158,11,0.02) 0%, transparent 60%)',
+            background: 'radial-gradient(circle, rgba(231,192,86,0.03) 0%, transparent 60%)',
             filter: 'blur(40px)',
           }}
           animate={{
@@ -213,13 +213,13 @@ export const AnimatedBackground = () => {
       {/* Top subtle vignette */}
       <div
         className="absolute inset-x-0 top-0 h-28 pointer-events-none"
-        style={{ background: 'linear-gradient(to bottom, rgba(8,8,16,0.5), transparent)' }}
+        style={{ background: 'linear-gradient(to bottom, rgba(66,43,28,0.05), transparent)' }}
       />
 
       {/* Bottom vignette */}
       <div
         className="absolute inset-x-0 bottom-0 h-28 pointer-events-none"
-        style={{ background: 'linear-gradient(to top, rgba(8,8,16,0.5), transparent)' }}
+        style={{ background: 'linear-gradient(to top, rgba(66,43,28,0.05), transparent)' }}
       />
     </div>
   );

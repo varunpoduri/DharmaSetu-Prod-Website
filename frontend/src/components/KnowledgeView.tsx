@@ -8,6 +8,8 @@ import { SLOKA_DATA } from '../constants';
 import { navigate, routeToPath } from '../routes';
 import { SacredIcon, IconMedallion, SectionHeading, OrnamentDivider, Badge, type SacredIconName } from './sacred';
 import { pluralize } from '../utils/pluralize';
+import { useContentVersion } from '../contexts/ContentVersion';
+import { KnowledgeViewOld } from './KnowledgeViewOld';
 
 // ─── LIBRARY CATEGORIES ─────────────────────────────────────────────────────
 
@@ -135,7 +137,13 @@ const BookList = ({ books }: { books: Book[] }) => (
 
 // ─── COMPONENT ──────────────────────────────────────────────────────────────
 
-export const KnowledgeView = ({ t, language }: { t: I18nContent, language: Language }) => {
+/** Old / New switch: "Old" shows the restored pre-redesign Gurukul, "New" the redesign below. */
+export const KnowledgeView = (props: { t: I18nContent, language: Language }) => {
+  const { isOld } = useContentVersion();
+  return isOld ? <KnowledgeViewOld {...props} /> : <KnowledgeViewNew {...props} />;
+};
+
+const KnowledgeViewNew = ({ t, language }: { t: I18nContent, language: Language }) => {
   const [books, setBooks] = useState<Book[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);

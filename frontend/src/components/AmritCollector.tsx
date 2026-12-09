@@ -57,14 +57,14 @@ export const AmritCollector = () => {
     };
 
     return (
-        <div className="fixed bottom-6 right-6 z-50 flex flex-col items-center">
+        <div className="fixed bottom-[76px] right-4 z-30 flex flex-col items-center md:bottom-32 md:right-6">
             <AnimatePresence>
                 {isFull && (
                     <motion.div
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.5 }}
-                        className="mb-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold tracking-widest uppercase px-3 py-1 rounded-full shadow-[0_0_15px_rgba(245,158,11,0.6)] animate-pulse"
+                        className="mb-2 rounded-full bg-ds-maroon px-3 py-1 text-xs font-semibold uppercase tracking-widest text-ds-ivory shadow-ds-2"
                     >
                         Collect Now
                     </motion.div>
@@ -72,25 +72,27 @@ export const AmritCollector = () => {
             </AnimatePresence>
 
             <button
+                type="button"
                 onClick={handleCollect}
-                className={`relative w-16 h-16 rounded-full flex items-center justify-center border-2 shadow-lg transition-all duration-300 ${isFull
-                    ? 'bg-amber-100 border-amber-400 shadow-[0_0_30px_rgba(245,158,11,0.5)] hover:scale-110'
-                    : 'bg-white border-stone-200 opacity-80 hover:opacity-100'
+                aria-label={isFull ? 'Collect Amrit' : `Amrit is brewing, ${energy}% full`}
+                className={`relative w-14 h-14 rounded-full flex items-center justify-center border-2 shadow-ds-2 transition-colors duration-300 ${isFull
+                    ? 'bg-ds-parchment border-ds-gold'
+                    : 'bg-white border-ds-border hover:border-ds-gold'
                     }`}
             >
                 {/* Water level fill background */}
                 <div
-                    className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-amber-400 to-amber-200 rounded-b-full rounded-t-[40%] transition-all duration-1000 ease-in-out"
-                    style={{ height: `${energy}%`, opacity: 0.8 }}
+                    className="absolute bottom-0 left-0 right-0 bg-ds-gold rounded-b-full rounded-t-[40%] transition-all duration-1000 ease-in-out"
+                    style={{ height: `${energy}%`, opacity: 0.55 }}
                 />
 
                 {/* Glass reflection */}
-                <div className="absolute inset-0 rounded-full border-[3px] border-white/40 shadow-inner z-10" />
+                <div className="absolute inset-0 rounded-full border-[3px] border-white/40 z-10" />
 
                 {/* Icon mapping */}
                 <Icon
                     name="droplet"
-                    className={`w-8 h-8 relative z-20 transition-all ${isFull ? 'text-amber-600 animate-bounce' : 'text-stone-500 grayscale'}`}
+                    className={`w-7 h-7 relative z-20 transition-colors ${isFull ? 'text-ds-maroon' : 'text-ds-text-muted'}`}
                 />
 
                 {showRewardParticles && (
@@ -106,7 +108,7 @@ export const AmritCollector = () => {
                                     y: (Math.random() - 0.5) * 100 - 50
                                 }}
                                 transition={{ duration: 1, ease: 'easeOut' }}
-                                className="absolute top-1/2 left-1/2 w-3 h-3 bg-yellow-400 rounded-full shadow-[0_0_10px_#facc15]"
+                                className="absolute top-1/2 left-1/2 w-3 h-3 bg-ds-gold rounded-full"
                             />
                         ))}
                     </div>
@@ -114,14 +116,14 @@ export const AmritCollector = () => {
             </button>
 
             {/* Quick progress bar below */}
-            <div className="w-12 h-1.5 bg-stone-200 rounded-full mt-2 overflow-hidden shadow-inner">
+            <div className="w-12 h-1.5 bg-ds-border rounded-full mt-2 overflow-hidden">
                 <div
-                    className={`h-full transition-all duration-1000 ${isFull ? 'bg-amber-500' : 'bg-primary'}`}
+                    className={`h-full transition-all duration-1000 ${isFull ? 'bg-ds-gold' : 'bg-ds-maroon'}`}
                     style={{ width: `${energy}%` }}
                 />
             </div>
             {!isFull && (
-                <span className="text-xs text-stone-500 font-bold mt-1 uppercase tracking-wider">{energy}%</span>
+                <span className="mt-1 text-xs font-semibold uppercase tracking-wider text-ds-text-muted">{energy}%</span>
             )}
         </div>
     );

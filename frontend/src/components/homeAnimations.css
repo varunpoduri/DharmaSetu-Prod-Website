@@ -1,0 +1,125 @@
+/* Home page motion: temple bell, diya and mandala animations used by the Home hero
+   and its sections. Restored from the pre-redesign stylesheet (commit 957575a).
+   Global reduced-motion rules in index.css still apply. */
+
+@keyframes temple-bell-sway {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(2.5deg); }
+  75% { transform: rotate(-2.5deg); }
+}
+
+.animate-bell-sway {
+  display: inline-block;
+  transform-origin: 50% 0%;
+  animation: temple-bell-sway 5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes temple-bell-chime-swing {
+  0% { transform: rotate(0deg); }
+  12% { transform: rotate(24deg); }
+  26% { transform: rotate(-20deg); }
+  40% { transform: rotate(15deg); }
+  54% { transform: rotate(-11deg); }
+  68% { transform: rotate(7deg); }
+  80% { transform: rotate(-4deg); }
+  90% { transform: rotate(2deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.animate-bell-ring {
+  display: inline-block !important;
+  transform-origin: 50% 0% !important;
+  animation: temple-bell-chime-swing 1.35s cubic-bezier(0.33, 0.82, 0.45, 1) both;
+  will-change: transform;
+}
+
+@keyframes bell-resonance-ripple {
+  0% { transform: scale(0.85); opacity: 0.9; }
+  50% { opacity: 0.45; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+.animate-bell-resonance {
+  animation: bell-resonance-ripple 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes diya-flame-organic {
+  0%, 100% {
+    transform: scale(1, 1) skewX(0deg);
+    filter: drop-shadow(0 0 10px rgba(255, 170, 0, 0.9)) drop-shadow(0 0 20px rgba(255, 80, 0, 0.65));
+  }
+  20% {
+    transform: scale(1.05, 0.96) skewX(2deg);
+    filter: drop-shadow(0 0 14px rgba(255, 190, 40, 1)) drop-shadow(0 0 26px rgba(255, 100, 0, 0.8));
+  }
+  40% {
+    transform: scale(0.96, 1.05) skewX(-1.8deg);
+    filter: drop-shadow(0 0 9px rgba(255, 150, 20, 0.85)) drop-shadow(0 0 18px rgba(230, 70, 0, 0.6));
+  }
+  65% {
+    transform: scale(1.04, 0.98) skewX(1.5deg);
+    filter: drop-shadow(0 0 15px rgba(255, 200, 50, 0.95)) drop-shadow(0 0 28px rgba(255, 110, 0, 0.75));
+  }
+  85% {
+    transform: scale(0.98, 1.02) skewX(-1deg);
+    filter: drop-shadow(0 0 11px rgba(255, 170, 30, 0.88)) drop-shadow(0 0 22px rgba(240, 85, 0, 0.68));
+  }
+}
+
+.animate-diya-flame {
+  display: inline-block;
+  transform-origin: 50% 90%;
+  animation: diya-flame-organic 2.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  will-change: transform, filter;
+}
+
+@keyframes diya-light-bloom {
+  0% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(255, 170, 0, 0.6)); }
+  28% { transform: scale(1.38); filter: drop-shadow(0 0 26px rgba(255, 215, 0, 1)) drop-shadow(0 0 45px rgba(255, 120, 0, 0.95)); }
+  60% { transform: scale(1.15); filter: drop-shadow(0 0 18px rgba(255, 195, 30, 0.9)) drop-shadow(0 0 32px rgba(255, 95, 0, 0.75)); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(255, 170, 0, 0.8)); }
+}
+
+.animate-diya-bloom {
+  display: inline-block !important;
+  transform-origin: 50% 85% !important;
+  animation: diya-light-bloom 1.4s ease-out forwards;
+  will-change: transform, filter;
+}
+
+@keyframes golden-aarti-aura {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.95;
+    background: radial-gradient(circle, rgba(255, 215, 0, 0.45) 0%, rgba(245, 158, 11, 0.25) 50%, transparent 75%);
+  }
+  50% { transform: scale(1.6); opacity: 0.55; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+.animate-aarti-aura {
+  animation: golden-aarti-aura 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes sacred-mandala-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-sacred-mandala {
+  animation: sacred-mandala-spin 30s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bell-sway,
+  .animate-bell-ring,
+  .animate-bell-resonance,
+  .animate-diya-flame,
+  .animate-diya-bloom,
+  .animate-aarti-aura,
+  .animate-sacred-mandala {
+    animation: none !important;
+  }
+}

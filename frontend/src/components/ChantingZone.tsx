@@ -2,6 +2,7 @@ import React from 'react';
 import { ChantingZone as BaseChantingZone } from './SlokaWidget';
 import { I18nContent } from '../types';
 import { SacredIcon } from './sacred';
+import { useContentVersion } from '../contexts/ContentVersion';
 
 interface ChantingZoneProps {
   t: I18nContent;
@@ -12,6 +13,7 @@ interface ChantingZoneProps {
  * A dedicated, standalone sanctuary feature for all ages (Kids & Adults).
  */
 export const ChantingZone: React.FC<ChantingZoneProps> = ({ t }) => {
+  const { isOld } = useContentVersion();
   return (
     <div className="w-full min-h-screen bg-[#FAF5ED] text-[#3B0F0F]">
       {/* Header Banner */}
@@ -20,14 +22,16 @@ export const ChantingZone: React.FC<ChantingZoneProps> = ({ t }) => {
         
         <div className="relative z-10 max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-[#E7C056]/20 border border-[#E7C056]/40 text-[#FFFDF9] text-xs font-serif font-bold uppercase tracking-wider mb-3">
-            <SacredIcon name="kamal" size={14} /> Mantra sadhana and learning
+            <SacredIcon name="kamal" size={14} /> {isOld ? 'Sacred Mantra Sadhana & Learning' : 'Mantra sadhana and learning'}
           </div>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-[#FFFDF9] drop-shadow-sm flex items-center justify-center gap-3">
             <span>Divya Jaap Arena</span>
             <span className="text-2xl text-[#E7C056]">ॐ</span>
           </h1>
           <p className="mt-2 text-[#E8DFC9] text-xs sm:text-sm font-serif max-w-xl mx-auto">
-            Learn the words and meaning of each mantra, then count your japa on a 108-bead mala.
+            {isOld
+              ? 'Gamified sacred chanting for kids and adults. Master ancient mantras, track 108 Japa Malas, build daily streaks, and earn Punya XP.'
+              : 'Learn the words and meaning of each mantra, then count your japa on a 108-bead mala.'}
           </p>
         </div>
       </div>

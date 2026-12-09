@@ -117,6 +117,7 @@ export const MVP_LIVE_VIEWS = new Set<string>([
   'dashboard',
   'explore',
   'privacy',
+  'panchang',        // Panchang day pages (owner request): /panchang and /panchang/YYYY-MM-DD
 ]);
 
 /** Sub-routes of live views that are not live yet. */
@@ -202,7 +203,50 @@ export const PAGE_META: Record<string, PageMeta> = {
     title: 'Privacy Policy',
     description: 'How Dharma Setu collects, uses and protects your personal and spiritual data.',
   },
+  panchang: {
+    title: 'Today’s Panchang — tithi, nakshatra, muhurat',
+    description: 'Daily panchang for New Delhi (IST): tithi, nakshatra, yoga, karana, sunrise and sunset, Rahu kaal, Abhijit muhurat and the vrata of the day.',
+  },
 };
+
+// ---------------------------------------------------------------------------
+// Panchang day pages (/panchang/YYYY-MM-DD). Pure helpers, also used by vite.config.ts.
+// ---------------------------------------------------------------------------
+
+const WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** Local calendar date -> "YYYY-MM-DD". */
+export const toDateKey = (date: Date): string =>
+  `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+
+/** "YYYY-MM-DD" -> local noon on that date, or null if it isn't a real date (1900–2100). */
+export const parseDateKey = (key?: string | null): Date | null => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key ?? '');
+  if (!m) return null;
+  const y = Number(m[1]);
+  const mo = Number(m[2]) - 1;
+  const d = Number(m[3]);
+  if (y < 1900 || y > 2100) return null;
+  const date = new Date(y, mo, d, 12, 0, 0, 0);
+  return date.getFullYear() === y && date.getMonth() === mo && date.getDate() === d ? date : null;
+};
+
+/** Today's date in India (IST) as "YYYY-MM-DD", whatever the visitor's time zone. */
+export const todayKeyIST = (now: Date = new Date()): string => {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
+  const get = (type: string) => parts.find(p => p.type === type)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')}`;
+};
+
+/** "Thursday, 10 December 2026". */
+export const formatLongDate = (date: Date): string =>
+  `${WEEKDAYS_EN[date.getDay()]}, ${date.getDate()} ${MONTHS_EN[date.getMonth()]} ${date.getFullYear()}`;
+
+/** Page title for one day's panchang. */
+export const panchangTitle = (date: Date): string =>
+  `Panchang for ${formatLongDate(date)} — tithi, nakshatra, muhurat | ${SITE}`;
 
 /** Human names for modules, used on the "Coming soon" page. */
 export const MODULE_NAMES: Record<string, string> = {
@@ -225,6 +269,10 @@ export const MODULE_NAMES: Record<string, string> = {
 };
 
 export const getPageMeta = (view: string, id?: string | null): PageMeta => {
+  if (view === 'panchang') {
+    const date = parseDateKey(id ?? todayKeyIST());
+    if (date) return { title: panchangTitle(date), description: PAGE_META.panchang.description };
+  }
   const key = id && PAGE_META[`${view}/${id}`] ? `${view}/${id}` : view;
   const meta = PAGE_META[key];
   if (meta) return meta;

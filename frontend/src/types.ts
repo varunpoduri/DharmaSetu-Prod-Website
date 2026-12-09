@@ -14,6 +14,16 @@ export interface Product {
     imageUrl: string;
     tag?: string | null;
     featured?: boolean;
+    detailedDesc?: string;
+    image?: string;
+    /* Pre-redesign values, shown with the "Old" content switch. */
+    name_old?: string;
+    desc_old?: string;
+    type_old?: string;
+    detailedDesc_old?: string;
+    tag_old?: string | null;
+    imageUrl_old?: string;
+    image_old?: string;
 }
 
 export type Role = 'devotee' | 'admin';
@@ -86,6 +96,8 @@ export interface Temple {
     name: string;
     location: string;
     history: string;
+    /** Pre-redesign text, shown when the Old content version is selected. */
+    history_old?: string;
     sthalaPurana?: string;
     historicalAttacks?: string[];
     imageUrl: string;
@@ -149,6 +161,9 @@ export interface Pooja {
     samagri?: string;
     procedure?: string;
     isOnline?: boolean;
+    /** Pre-redesign text, shown when the Old content version is selected. */
+    description_old?: string;
+    benefits_old?: string;
 }
 
 export interface YatraTier {
@@ -368,7 +383,7 @@ export interface Task {
     categoryId?: number;
 }
 
-export type View = 'home' | 'dashboard' | 'templeDetail' | 'temples' | 'poojas' | 'yatras' | 'knowledge' | 'events' | 'eventDetail' | 'profile' | 'bookReader' | 'search' | 'chantingZone' | 'settings' | 'chakraSanctuary' | 'yatraPlanner' | 'satsang' | 'savedInsights' | 'stateSanctuary' | 'restorationSanctuary' | 'restorationSubmission' | 'divyaMarga' | 'meditationZone' | 'library' | 'sevaDIP' | 'mart' | 'cosmos' | 'explore' | 'nearby' | 'docs' | 'privacy' | 'dailySadhana';
+export type View = 'home' | 'dashboard' | 'templeDetail' | 'temples' | 'poojas' | 'yatras' | 'knowledge' | 'events' | 'eventDetail' | 'profile' | 'bookReader' | 'search' | 'chantingZone' | 'settings' | 'chakraSanctuary' | 'yatraPlanner' | 'satsang' | 'savedInsights' | 'stateSanctuary' | 'restorationSanctuary' | 'restorationSubmission' | 'divyaMarga' | 'meditationZone' | 'library' | 'sevaDIP' | 'mart' | 'cosmos' | 'explore' | 'nearby' | 'docs' | 'privacy' | 'dailySadhana' | 'panchang';
 
 export interface RemoteSeva {
     id: number;
@@ -387,6 +402,12 @@ export interface RemoteSeva {
     imageUrl: string;
     videoUrl?: string;
     liveFeedUrl?: string;
+    /** Pre-redesign values, shown when the Old content version is selected. */
+    name_old?: string;
+    description_old?: string;
+    isRuralTemple_old?: boolean;
+    deliverables_old?: string[];
+    imageUrl_old?: string;
 }
 
 export interface Sankalpa {

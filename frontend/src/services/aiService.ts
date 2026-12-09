@@ -10,7 +10,21 @@ import { levenshteinDistance } from '../utils/strings';
 interface KnowledgeTopic {
     keywords: string[];
     responses: string[];
+    /** Pre-redesign wording, shown when the Old / New switch is on Old. */
+    responses_old?: string[];
 }
+
+/** Old / New content switch: 'Old' answers use the restored pre-redesign wording (responses_old) where present. */
+const isOldContent = (): boolean => {
+    try {
+        const v = document.documentElement.dataset.contentVersion;
+        return v ? v === 'old' : localStorage.getItem('dharmasetu_content_version') === 'old';
+    } catch {
+        return false;
+    }
+};
+const topicResponses = (topic: KnowledgeTopic): string[] =>
+    isOldContent() && topic.responses_old?.length ? topic.responses_old : topic.responses;
 
 interface KnowledgeBase {
     greetings: string[];
@@ -963,11 +977,11 @@ const generateLocalResponse = async (
     const matchedTopics = findTopTopicsMatch(query, kb.topics);
     if (matchedTopics.length > 0) {
         if (matchedTopics.length === 1) {
-            return wrapWithGuruji(pickRandom(matchedTopics[0].responses), responseLocale);
+            return wrapWithGuruji(pickRandom(topicResponses(matchedTopics[0])), responseLocale);
         } else {
             // Combine wisdom from 2 topics
-            const resp1 = pickRandom(matchedTopics[0].responses);
-            const resp2 = pickRandom(matchedTopics[1].responses).replace(/^\*\*[^*]+\*\*\n*/, ''); // Strip title from second
+            const resp1 = pickRandom(topicResponses(matchedTopics[0]));
+            const resp2 = pickRandom(topicResponses(matchedTopics[1])).replace(/^\*\*[^*]+\*\*\n*/, ''); // Strip title from second
             return wrapWithGuruji(`${resp1}\n\nFurthermore, consider this related wisdom:\n\n${resp2}`, responseLocale);
         }
     }
@@ -1034,7 +1048,7 @@ export const explainScripture = async (topic: string): Promise<string> => {
     const matchedTopics = findTopTopicsMatch(topic, kb.topics, 1);
     if (matchedTopics.length > 0) {
         // Strip markdown for cleaner explanation format
-        return pickRandom(matchedTopics[0].responses).replace(/\*\*/g, '').replace(/\*/g, '');
+        return pickRandom(topicResponses(matchedTopics[0])).replace(/\*\*/g, '').replace(/\*/g, '');
     }
 
     return `${topic} is an important aspect of Sanatana Dharma's vast spiritual heritage. It represents part of the ancient wisdom tradition that has guided seekers for thousands of years. The study and contemplation of such subjects deepens our understanding of Dharma and brings us closer to spiritual realization. Explore our Knowledge Hub for detailed texts and readings on this topic.`;

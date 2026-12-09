@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Icon } from './Icon';
+import { useContentVersion } from '../contexts/ContentVersion';
 
 /** Thin bar at the top of the page when the connection drops or returns. */
 export const NetworkStatus = () => {
     const [isOnline, setIsOnline] = useState(navigator.onLine);
     const [showBanner, setShowBanner] = useState(false);
     const reduceMotion = useReducedMotion();
+    const { isOld } = useContentVersion();
 
     useEffect(() => {
         let hideTimer: ReturnType<typeof setTimeout> | undefined;
@@ -49,7 +51,9 @@ export const NetworkStatus = () => {
                     }`}
                 >
                     <Icon name={isOnline ? 'wifi' : 'wifi-off'} className="h-4 w-4" />
-                    {isOnline ? 'You are back online.' : 'You are offline. Some sections may not load until the connection returns.'}
+                    {isOld
+                        ? (isOnline ? 'Back online' : 'You are offline. Some features may not work.')
+                        : (isOnline ? 'You are back online.' : 'You are offline. Some sections may not load until the connection returns.')}
                 </motion.div>
             )}
         </AnimatePresence>

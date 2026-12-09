@@ -20,6 +20,10 @@ import { Header } from './components/Header';
 import { Icon } from './components/Icon';
 import { FloatingDock } from './components/FloatingDock';
 import { Footer } from './components/Footer';
+import { AnimatedBackground } from './components/AnimatedBackground';
+import { AmritCollector } from './components/AmritCollector';
+import { useTheme } from './contexts/ThemeContext';
+import { useContentVersion, ContentVersionToggle } from './contexts/ContentVersion';
 import { SacredIcon } from './components/sacred';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SplashScreen } from './components/SplashScreen';
@@ -58,6 +62,7 @@ const DharmaMart = React.lazy(() => import('./components/DharmaMart').then(m => 
 const VedasView = React.lazy(() => import('./components/VedasView').then(m => ({ default: m.VedasView })));
 const ExploreView = React.lazy(() => import('./components/ExploreView').then(m => ({ default: m.ExploreView })));
 const PrivacyPolicy = React.lazy(() => import('./components/PrivacyPolicy').then(m => ({ default: m.PrivacyPolicy })));
+const PanchangPage = React.lazy(() => import('./components/PanchangPage').then(m => ({ default: m.PanchangPage })));
 // Dev-only design-kit gallery at /design-kit (dropped from production builds).
 const SacredGallery = import.meta.env.DEV ? React.lazy(() => import('./components/sacred/SacredGallery').then(m => ({ default: m.SacredGallery }))) : null;
 
@@ -97,6 +102,8 @@ export const App = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [showWelcome, setShowWelcome] = useState(() => !localStorage.getItem('dharmasetu_onboarded'));
   const { addNotification } = useNotifications();
+  const { isOld } = useContentVersion();
+  const { themeClassName } = useTheme();
 
   const [showDevataModal, setShowDevataModal] = useState(false);
   // Don't stack the deity picker straight after the welcome tour: offer it on a later visit.
@@ -192,7 +199,7 @@ export const App = () => {
   const handleLogout = () => {
     logout();
     setView('home');
-    addToast('Signed out.', 'info');
+    addToast(isOld ? "You've been logged out." : 'Signed out.', 'info');
   };
 
 
@@ -451,6 +458,8 @@ export const App = () => {
         return <VedasView t={t} id={id} onNavigate={setView} />;
       case 'explore':
         return <ExploreView t={t} />;
+      case 'panchang':
+        return <PanchangPage id={id} />;
       case 'privacy':
         return <PrivacyPolicy t={t} language={language} />;
       case 'nearby':
@@ -467,13 +476,15 @@ export const App = () => {
   const isHomeView = view === 'home' || (view as string) === '';
 
   return (
-    <div className="relative flex h-screen flex-col bg-ds-parchment">
+    <div className={`relative flex h-screen flex-col bg-ds-parchment ${themeClassName}`}>
       {/* Skip to main content link for keyboard/screen reader users */}
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[200] focus:bg-ds-maroon focus:text-ds-ivory focus:px-4 focus:py-2 focus:rounded-full focus:font-semibold focus:text-sm">
         Skip to main content
       </a>
       <NetworkStatus />
       <CookieConsent hidden={showWelcome || showDevataModal} />
+      {/* Restored under the Old content version (removed in the redesign). */}
+      {isOld && <AnimatedBackground />}
       <Sidebar
         currentLang={language}
         setLang={setLanguage}
@@ -507,10 +518,10 @@ export const App = () => {
           onLoginClick={() => openModal('login')}
           isHomeOnDesktop={isHomeView}
         />
-        <main id="main-content" className="flex-1 overflow-y-auto bg-ds-parchment pb-[60px] md:pb-0" aria-busy={userLoading}>
+        <main id="main-content" className={`flex-1 overflow-y-auto ${isOld ? 'bg-transparent' : 'bg-ds-parchment'} pb-[60px] md:pb-0`} aria-busy={userLoading}>
           {userLoading ? (
             <div role="status" className="flex justify-center items-center h-full min-h-[60vh]" aria-label={t.festivalsLoading}>
-              <DharmaLoader size="lg" />
+              {isOld ? <DharmaLoader text="Awakening Dharma Setu..." subtext="धर्मो रक्षति रक्षितः" size="lg" /> : <DharmaLoader size="lg" />}
             </div>
           ) : (
             <ErrorBoundary key={view}>
@@ -554,7 +565,7 @@ export const App = () => {
             aria-label={`Open your yatra plan, ${yatraPlan.length} ${yatraPlan.length === 1 ? 'temple' : 'temples'}`}
           >
             <SacredIcon name="compass-mandala" size={18} />
-            <span>Yatra plan</span>
+            <span>{isOld ? 'Sacred Yatra Plan' : 'Yatra plan'}</span>
             <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-ds-maroon px-1.5 text-[11px] font-semibold text-ds-ivory">
               {yatraPlan.length}
             </span>
@@ -581,13 +592,15 @@ export const App = () => {
         onUpdateCategory={updateCategory}
       />
 
+      {isOld && currentUser && <AmritCollector />}
       <FloatingDock />
+      <ContentVersionToggle />
 
       {/* Quick tools: labelled Panchang and AI Guru buttons, grouped together on desktop.
           On mobile they live in the bottom bar (FloatingDock) so nothing covers page content. */}
       {view !== 'satsang' && (
         <nav aria-label="Quick tools" className="fixed bottom-6 right-6 z-30 hidden flex-col items-end gap-2 md:flex">
-          <button type="button" onClick={() => openModal('panchang')} className="btn-secondary btn-sm shadow-ds-2">
+          <button type="button" onClick={() => navigate('panchang')} className="btn-secondary btn-sm shadow-ds-2">
             <SacredIcon name="calendar-panchang" size={18} />
             <span>Today's Panchang</span>
           </button>

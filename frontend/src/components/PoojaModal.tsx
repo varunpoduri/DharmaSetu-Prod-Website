@@ -4,6 +4,7 @@ import { I18nContent, Pooja, Temple, Language } from '../types';
 import { SevaModalFrame, FIELD_CLASS, LABEL_CLASS, HINT_CLASS } from './SevaModalFrame';
 import { ImageUpload } from './ImageUpload';
 import * as api from '../services/apiService';
+import { useContentVersion } from '../contexts/ContentVersion';
 
 export interface PoojaModalProps {
     onSubmit: (data: Partial<Pooja>) => Promise<void>;
@@ -29,6 +30,9 @@ export const PoojaModal = ({ onClose, onSubmit, initialData, t, preselectedTempl
     const [formData, setFormData] = useState(defaultFormState);
     const [isLoading, setIsLoading] = useState(false);
     const { addToast } = useToast();
+    const { isOld } = useContentVersion();
+    /** Old version copy (pre-redesign) when Old is selected, otherwise the redesign copy. */
+    const v = (oldText: string, newText: string) => (isOld ? oldText : newText);
 
     const [allTemples, setAllTemples] = useState<Temple[]>([]);
     const [isLoadingTemples, setIsLoadingTemples] = useState(true);
@@ -160,6 +164,7 @@ export const PoojaModal = ({ onClose, onSubmit, initialData, t, preselectedTempl
             eyebrow="Admin"
             title={title || (isEditMode ? 'Edit pooja' : 'Add a pooja')}
             icon="kalash"
+            subtitle={isOld ? 'Manage divine poojas.' : undefined}
             onClose={onClose}
             size="lg"
             footer={
@@ -172,28 +177,28 @@ export const PoojaModal = ({ onClose, onSubmit, initialData, t, preselectedTempl
             }
         >
             <form id="pooja-admin-form" onSubmit={handleSubmit} className="space-y-5">
-                {field('pm-name', 'Name', <input id="pm-name" type="text" name="name" value={formData.name} onChange={handleChange} className={FIELD_CLASS} required />)}
-                {field('pm-description', 'Short description', <textarea id="pm-description" name="description" value={formData.description} onChange={handleChange} className={FIELD_CLASS} rows={4} required />, 'Plain, factual sentences. No promises of results.')}
+                {field('pm-name', v('Pooja Name', 'Name'), <input id="pm-name" type="text" name="name" value={formData.name} onChange={handleChange} placeholder={isOld ? 'Pooja Name' : undefined} className={FIELD_CLASS} required />)}
+                {field('pm-description', v('Short Description', 'Short description'), <textarea id="pm-description" name="description" value={formData.description} onChange={handleChange} placeholder={isOld ? 'Short Description' : undefined} className={FIELD_CLASS} rows={isOld ? 5 : 4} required />, isOld ? undefined : 'Plain, factual sentences. No promises of results.')}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {field('pm-cost', 'Cost (₹)', <input id="pm-cost" type="number" min={0} name="cost" value={formData.cost} onChange={handleChange} className={FIELD_CLASS} required />)}
-                    {field('pm-duration', 'Duration', <input id="pm-duration" type="text" name="duration" value={formData.duration} onChange={handleChange} placeholder="For example, about 1.5 hours" className={FIELD_CLASS} required />)}
+                    {field('pm-duration', 'Duration', <input id="pm-duration" type="text" name="duration" value={formData.duration} onChange={handleChange} placeholder={v('Duration (e.g., Approx 1.5 hours)', 'For example, about 1.5 hours')} className={FIELD_CLASS} required />)}
                 </div>
-                {field('pm-deity', 'Deity', <input id="pm-deity" type="text" name="deity" value={formData.deity} onChange={handleChange} className={FIELD_CLASS} />)}
-                {field('pm-benefits', 'Why it is performed', <textarea id="pm-benefits" name="benefits" value={formData.benefits} onChange={handleChange} className={FIELD_CLASS} rows={3} />)}
-                {field('pm-samagri', 'Samagri', <textarea id="pm-samagri" name="samagri" value={formData.samagri} onChange={handleChange} className={FIELD_CLASS} rows={3} />)}
-                {field('pm-procedure', 'Vidhi (procedure)', <textarea id="pm-procedure" name="procedure" value={formData.procedure} onChange={handleChange} className={FIELD_CLASS} rows={4} />)}
+                {field('pm-deity', v('Primary Deity', 'Deity'), <input id="pm-deity" type="text" name="deity" value={formData.deity} onChange={handleChange} className={FIELD_CLASS} />)}
+                {field('pm-benefits', v('Benefits of the Pooja', 'Why it is performed'), <textarea id="pm-benefits" name="benefits" value={formData.benefits} onChange={handleChange} className={FIELD_CLASS} rows={3} />)}
+                {field('pm-samagri', v('Materials Required (Samagri)', 'Samagri'), <textarea id="pm-samagri" name="samagri" value={formData.samagri} onChange={handleChange} className={FIELD_CLASS} rows={3} />)}
+                {field('pm-procedure', v('Brief Procedure (Vidhi)', 'Vidhi (procedure)'), <textarea id="pm-procedure" name="procedure" value={formData.procedure} onChange={handleChange} className={FIELD_CLASS} rows={4} />)}
 
                 {!preselectedTempleId && (
                     <fieldset>
-                        <legend className={LABEL_CLASS}>Temples (optional)</legend>
-                        <p className={`${HINT_CLASS} mb-2 mt-0`}>Leave empty for a pooja that can be performed anywhere.</p>
+                        <legend className={LABEL_CLASS}>{v('Available at Temples (optional)', 'Temples (optional)')}</legend>
+                        <p className={`${HINT_CLASS} mb-2 mt-0`}>{v('If no temples are selected, this will be a general pooja service.', 'Leave empty for a pooja that can be performed anywhere.')}</p>
                         <label htmlFor="pm-temple-filter" className="sr-only">Search temples</label>
                         <input
                             id="pm-temple-filter"
                             type="text"
                             value={templeFilter}
                             onChange={(e) => setTempleFilter(e.target.value)}
-                            placeholder="Search temples"
+                            placeholder={v('Search temples...', 'Search temples')}
                             className={`${FIELD_CLASS} mb-2`}
                         />
                         <div className="max-h-44 space-y-2 overflow-y-auto rounded-xl border border-ds-border bg-white p-3">
@@ -213,7 +218,7 @@ export const PoojaModal = ({ onClose, onSubmit, initialData, t, preselectedTempl
                                     </div>
                                 ))
                             ) : (
-                                <p className="text-sm text-ds-text-muted">No temples match.</p>
+                                <p className="text-sm text-ds-text-muted">{v('No temples found.', 'No temples match.')}</p>
                             )}
                         </div>
                     </fieldset>

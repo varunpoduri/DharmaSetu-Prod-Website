@@ -1,47 +1,96 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import * as api from '../services/apiService';
-import { Language, RemoteSeva } from '../types';
+import { Temple, Pooja, Yatra, Book, MajorEvent, Testimonial, Language, Pandit, RemoteSeva } from '../types';
 import { dataCache } from '../services/dataCache';
 
 /**
- * Data for the Home page. Home only shows content from live modules, so it
- * loads just the Paroksha Seva catalogue. Each key carries its own loading
- * and error flag so a section can show a skeleton, an error with retry, or
- * an empty state independently.
+ * Data for the Home page. Each section loads independently (Promise.allSettled):
+ * a section that fails shows its own error with retry, the rest still render.
  */
 interface HomePageData {
+    temples: Temple[];
+    poojas: Pooja[];
+    yatras: Yatra[];
+    books: Book[];
+    events: MajorEvent[];
+    testimonials: Testimonial[];
+    pandits: Pandit[];
+    /** Paroksha Seva catalogue, for the "Sevas open for booking" section. */
     sevas: RemoteSeva[];
 }
 
-type Flags = Record<keyof HomePageData, boolean>;
-export type SectionErrors = Flags;
+type LoadingStates = Record<keyof HomePageData, boolean>;
 
-const NO_ERRORS: Flags = { sevas: false };
-const ALL_LOADING: Flags = { sevas: true };
-const NONE_LOADING: Flags = { sevas: false };
+export type SectionErrors = Record<keyof HomePageData, boolean>;
 
-const getInitialState = (): { data: HomePageData; loading: Flags } => {
+const KEYS: (keyof HomePageData)[] = ['temples', 'poojas', 'yatras', 'books', 'events', 'testimonials', 'pandits', 'sevas'];
+
+const allFlags = (value: boolean) => Object.fromEntries(KEYS.map(k => [k, value])) as Record<keyof HomePageData, boolean>;
+
+const NO_ERRORS: SectionErrors = allFlags(false);
+
+const getInitialDataAndLoading = (): { data: HomePageData; loading: LoadingStates } => {
+    const temples = dataCache.peek<Temple>('temples') || [];
+    const poojas = dataCache.peek<Pooja>('poojas') || [];
+    const yatras = dataCache.peek<Yatra>('yatras') || [];
+    const books = dataCache.peek<Book>('books') || [];
+    const events = dataCache.peek<MajorEvent>('events') || [];
+    const pandits = dataCache.peek<Pandit>('pandits') || [];
     const sevas = dataCache.peek<RemoteSeva>('remote_sevas') || [];
-    return { data: { sevas }, loading: { sevas: sevas.length === 0 } };
+
+    const hasAny = temples.length > 0;
+
+    return {
+        data: {
+            temples,
+            poojas,
+            yatras,
+            books,
+            events,
+            testimonials: [],
+            pandits,
+            sevas,
+        },
+        loading: {
+            temples: temples.length === 0,
+            poojas: poojas.length === 0,
+            yatras: yatras.length === 0,
+            books: books.length === 0,
+            events: events.length === 0,
+            testimonials: !hasAny,
+            pandits: pandits.length === 0,
+            sevas: sevas.length === 0,
+        }
+    };
 };
 
 export const useHomePageData = (language: Language) => {
-    const [initialState] = useState(getInitialState);
+    const [initialState] = useState(getInitialDataAndLoading);
     const [data, setData] = useState<HomePageData>(initialState.data);
-    const [isLoading, setIsLoading] = useState<Flags>(initialState.loading);
-    const [errors, setErrors] = useState<Flags>(NO_ERRORS);
-    const hasLoadedRef = useRef(initialState.data.sevas.length > 0);
+    const [isLoading, setIsLoading] = useState<LoadingStates>(initialState.loading);
+    const [errors, setErrors] = useState<SectionErrors>(NO_ERRORS);
+    const hasLoadedRef = useRef(initialState.data.temples.length > 0);
 
     const fetchData = useCallback(async (isSilent = false) => {
-        if (!isSilent && !hasLoadedRef.current) setIsLoading(ALL_LOADING);
-        const keys: (keyof HomePageData)[] = ['sevas'];
-        const results = await Promise.allSettled([api.getRemoteSevas(language)]);
+        if (!isSilent && !hasLoadedRef.current) {
+            setIsLoading(allFlags(true));
+        }
+        const results = await Promise.allSettled<unknown>([
+            api.getTemples(language),
+            api.getPoojas(language),
+            api.getYatras(language),
+            api.getBooks(language),
+            api.getMajorEvents(language),
+            api.getTestimonials(),
+            api.getPandits(language),
+            api.getRemoteSevas(language),
+        ]);
         const nextErrors = { ...NO_ERRORS };
         const fulfilled: Partial<HomePageData> = {};
         results.forEach((result, i) => {
-            const key = keys[i];
+            const key = KEYS[i];
             if (result.status === 'fulfilled') {
-                fulfilled[key] = result.value;
+                (fulfilled as Record<string, unknown>)[key] = result.value;
             } else {
                 nextErrors[key] = true;
                 console.error(`Failed to load home section "${key}":`, result.reason);
@@ -51,22 +100,29 @@ export const useHomePageData = (language: Language) => {
         setData(prev => ({ ...prev, ...fulfilled }));
         setErrors(nextErrors);
         if (results.some(r => r.status === 'fulfilled')) hasLoadedRef.current = true;
-        setIsLoading(NONE_LOADING);
+        setIsLoading(allFlags(false));
     }, [language]);
 
     useEffect(() => {
-        // With cached data, refresh in the background without a skeleton flicker.
+        // If data is already in cache, perform background fetch without skeleton flicker
         fetchData(hasLoadedRef.current);
 
         const handleDataUpdate = (e: Event) => {
-            const key = (e as CustomEvent).detail?.key;
-            if (key === 'remote_sevas') fetchData(true);
+            const customEvent = e as CustomEvent;
+            const relevantKeys = ['temples', 'poojas', 'yatras', 'books', 'events', 'pandits', 'remote_sevas'];
+            if (relevantKeys.includes(customEvent.detail?.key)) {
+                fetchData(true);
+            }
         };
+
         window.addEventListener(api.DATA_UPDATED_EVENT, handleDataUpdate);
-        return () => window.removeEventListener(api.DATA_UPDATED_EVENT, handleDataUpdate);
+
+        return () => {
+            window.removeEventListener(api.DATA_UPDATED_EVENT, handleDataUpdate);
+        };
     }, [fetchData]);
 
-    /** Re-fetch; failed sections show their skeleton again while retrying. */
+    // Re-fetch; failed sections show their skeleton again while retrying.
     const retry = useCallback(() => {
         setIsLoading(prev => {
             const next = { ...prev };

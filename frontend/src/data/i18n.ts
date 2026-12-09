@@ -922,3 +922,19 @@ export const I18N_DATA: Record<Language, I18nContent> = {
     [Language.HI]: I18N_HI,
     [Language.TE]: I18N_TE,
 };
+
+/**
+ * Old / New content comparison: the redesign reworded a few strings above. Under "Old"
+ * (see contexts/ContentVersion) components pass a translated string through
+ * `oldWording` to show the pre-redesign wording again. New wording is unchanged.
+ */
+export const OLD_WORDING: Record<string, string> = {
+    'Sign in': 'Login',
+    'Sign out': 'Logout',
+    'Create account': 'Sign Up',
+    'or continue with': 'or continue with email',
+    'या इसके साथ जारी रखें': 'या ईमेल के साथ जारी रखें',
+};
+
+export const oldWording = (text: string, isOld: boolean): string =>
+    isOld ? OLD_WORDING[text] ?? text : text;

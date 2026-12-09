@@ -4,6 +4,7 @@ import { Icon } from './Icon';
 import { useToast } from '../contexts/ToastContext';
 import * as api from '../services/apiService';
 import { SevaModalFrame, FIELD_CLASS, LABEL_CLASS, HINT_CLASS } from './SevaModalFrame';
+import { useContentVersion } from '../contexts/ContentVersion';
 
 interface ChangeTempleImageModalProps {
     temple?: Temple;
@@ -126,12 +127,17 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
     onClose,
     onSuccess
 }) => {
+    const { isOld } = useContentVersion();
     const activeType = itemType || (pooja ? 'pooja' : yatra ? 'yatra' : 'temple');
     const targetItem = (temple || pooja || yatra) as (Temple | Pooja | Yatra | undefined);
     const initialUrl = targetItem?.imageUrl || '';
 
-    const itemName = targetItem?.name || (activeType === 'pooja' ? 'Pooja' : activeType === 'yatra' ? 'Yatra' : 'Temple');
-    const headerTitle = activeType === 'pooja' ? 'Change pooja photo' : activeType === 'yatra' ? 'Change yatra photo' : 'Change temple photo';
+    const itemName = targetItem?.name || (isOld
+        ? (activeType === 'pooja' ? 'Sacred Pooja' : activeType === 'yatra' ? 'Sacred Pilgrimage' : 'Sacred Temple')
+        : (activeType === 'pooja' ? 'Pooja' : activeType === 'yatra' ? 'Yatra' : 'Temple'));
+    const headerTitle = isOld
+        ? (activeType === 'pooja' ? 'Change Pooja Photo' : activeType === 'yatra' ? 'Change Pilgrimage Photo' : 'Change Temple Photo')
+        : (activeType === 'pooja' ? 'Change pooja photo' : activeType === 'yatra' ? 'Change yatra photo' : 'Change temple photo');
     const subtitle = temple ? `${temple.location || 'Bharat'}`
         : pooja ? `Duration: ${pooja.duration || 'Daily'} • ₹${(pooja.cost || 0).toLocaleString()}`
         : yatra ? `Duration: ${yatra.durationDays ? `${yatra.durationDays} Days` : 'Sacred Pilgrimage'}`
@@ -193,7 +199,7 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
                         ctx.drawImage(img, 0, 0, width, height);
                         const compressed = canvas.toDataURL('image/jpeg', 0.85);
                         setSelectedImage(compressed);
-                        addToast('Photo ready to save.', 'success');
+                        addToast(isOld ? 'Image uploaded and optimized successfully!' : 'Photo ready to save.', 'success');
                     } else {
                         setSelectedImage(result);
                     }
@@ -202,7 +208,7 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
             };
             reader.readAsDataURL(file);
         } catch {
-            addToast('The photo could not be read. Try another file.', 'error');
+            addToast(isOld ? 'Failed to process image file.' : 'The photo could not be read. Try another file.', 'error');
         }
     };
 
@@ -233,7 +239,7 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
             return;
         }
         setSelectedImage(trimmed);
-        addToast('Preview updated.', 'info');
+        addToast(isOld ? 'Preview updated with your image URL!' : 'Preview updated.', 'info');
     };
 
     const handleSave = async () => {
@@ -246,20 +252,20 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
         try {
             if (pooja) {
                 const updated = await api.updatePoojaImage(pooja.id, selectedImage);
-                addToast(`Photo updated for ${pooja.name}.`, 'success');
+                addToast(isOld ? `Photo updated successfully for ${pooja.name}!` : `Photo updated for ${pooja.name}.`, 'success');
                 onSuccess?.(updated);
             } else if (yatra) {
                 const updated = await api.updateYatraImage(yatra.id, selectedImage);
-                addToast(`Photo updated for ${yatra.name}.`, 'success');
+                addToast(isOld ? `Photo updated successfully for ${yatra.name}!` : `Photo updated for ${yatra.name}.`, 'success');
                 onSuccess?.(updated);
             } else if (temple) {
                 const updated = await api.updateTempleImage(temple.id, selectedImage);
-                addToast(`Photo updated for ${temple.name}.`, 'success');
+                addToast(isOld ? `Photo updated successfully for ${temple.name}!` : `Photo updated for ${temple.name}.`, 'success');
                 onSuccess?.(updated);
             }
             onClose();
         } catch (err: any) {
-            addToast(err.message || 'The photo could not be saved.', 'error');
+            addToast(err.message || (isOld ? 'Failed to update photo.' : 'The photo could not be saved.'), 'error');
         } finally {
             setIsSaving(false);
         }
@@ -275,7 +281,7 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
             titleId="change-image-title"
             eyebrow="Admin"
             title={headerTitle}
-            subtitle={`${itemName}${subtitle ? ` · ${subtitle}` : ''}`}
+            subtitle={isOld ? `Customize image for ${itemName} (${subtitle})` : `${itemName}${subtitle ? ` · ${subtitle}` : ''}`}
             icon="gopuram"
             onClose={onClose}
             size="lg"
@@ -283,7 +289,7 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
                 <div className="flex items-center justify-end gap-3">
                     <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
                     <button type="button" onClick={handleSave} disabled={isSaving || !selectedImage} className="btn-primary disabled:cursor-not-allowed disabled:opacity-50">
-                        {isSaving ? 'Saving…' : 'Save photo'}
+                        {isSaving ? (isOld ? 'Saving to Website...' : 'Saving…') : (isOld ? 'Save & Apply Image' : 'Save photo')}
                     </button>
                 </div>
             }
@@ -291,13 +297,13 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
             <div className="space-y-6">
                 <div role="tablist" aria-label="Photo source" className="flex items-center gap-1 rounded-xl border border-ds-border bg-ds-parchment p-1">
                     <button type="button" role="tab" aria-selected={activeTab === 'upload'} onClick={() => setActiveTab('upload')} className={tabClass(activeTab === 'upload')}>
-                        <Icon name="upload" className="h-4 w-4" /> Upload
+                        <Icon name="upload" className="h-4 w-4" /> {isOld ? 'Upload from Computer' : 'Upload'}
                     </button>
                     <button type="button" role="tab" aria-selected={activeTab === 'url'} onClick={() => setActiveTab('url')} className={tabClass(activeTab === 'url')}>
-                        <Icon name="globe" className="h-4 w-4" /> Web link
+                        <Icon name="globe" className="h-4 w-4" /> {isOld ? 'Image Web Link (URL)' : 'Web link'}
                     </button>
                     <button type="button" role="tab" aria-selected={activeTab === 'presets'} onClick={() => setActiveTab('presets')} className={tabClass(activeTab === 'presets')}>
-                        <Icon name="image" className="h-4 w-4" /> Library
+                        <Icon name="image" className="h-4 w-4" /> {isOld ? 'Sacred Presets Gallery' : 'Library'}
                     </button>
                 </div>
 
@@ -316,32 +322,32 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
                     >
                         <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/jpeg,image/png,image/webp" className="hidden" />
                         <Icon name="upload" className="mx-auto mb-3 h-7 w-7 text-ds-gold-ink" />
-                        <p className="text-sm font-semibold text-ds-text">Choose a photo or drop it here</p>
-                        <p className="mt-1 text-xs text-ds-text-muted">JPG, PNG or WebP. Large photos are resized automatically.</p>
+                        <p className="text-sm font-semibold text-ds-text">{isOld ? 'Click to browse or drag & drop photo here' : 'Choose a photo or drop it here'}</p>
+                        <p className="mt-1 text-xs text-ds-text-muted">{isOld ? 'Supports high-resolution JPG, PNG, or WebP. Automatically optimized.' : 'JPG, PNG or WebP. Large photos are resized automatically.'}</p>
                     </div>
                 )}
 
                 {activeTab === 'url' && (
                     <div className="space-y-2">
-                        <label htmlFor="change-image-url" className={LABEL_CLASS}>Image link</label>
+                        <label htmlFor="change-image-url" className={LABEL_CLASS}>{isOld ? 'Paste Photo Web Link' : 'Image link'}</label>
                         <div className="flex gap-2">
                             <input
                                 id="change-image-url"
                                 type="url"
                                 value={imageUrlInput}
                                 onChange={(e) => setImageUrlInput(e.target.value)}
-                                placeholder="https://"
+                                placeholder={isOld ? 'https://images.unsplash.com/photo-... or any image link' : 'https://'}
                                 className={`${FIELD_CLASS} flex-1`}
                             />
-                            <button type="button" onClick={handleUrlApply} className="btn-secondary shrink-0">Preview</button>
+                            <button type="button" onClick={handleUrlApply} className="btn-secondary shrink-0">{isOld ? 'Apply Preview' : 'Preview'}</button>
                         </div>
-                        <p className={HINT_CLASS}>Use a photograph of this temple that you have the right to publish.</p>
+                        <p className={HINT_CLASS}>{isOld ? 'Tip: You can paste direct links from Unsplash, Wikimedia Commons, or any HTTPS image source.' : 'Use a photograph of this temple that you have the right to publish.'}</p>
                     </div>
                 )}
 
                 {activeTab === 'presets' && (
                     <fieldset>
-                        <legend className={LABEL_CLASS}>Photo library</legend>
+                        <legend className={LABEL_CLASS}>{isOld ? 'Pick from Sacred Curated Presets' : 'Photo library'}</legend>
                         <div className="grid max-h-56 grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-4">
                             {presetsList.map((preset, idx) => {
                                 const isSelected = selectedImage === preset.url;
@@ -386,12 +392,16 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
                                 }}
                             />
                         ) : (
-                            <div className="flex h-full w-full items-center justify-center text-xs text-[#EADFCB]">No photo selected</div>
+                            <div className="flex h-full w-full items-center justify-center text-xs text-[#EADFCB]">{isOld ? 'No Image Selected' : 'No photo selected'}</div>
+                        )}
+                        {isOld && (
+                            <div className="absolute left-1.5 top-1.5 rounded-md bg-[#1E0711]/75 px-2 py-0.5 text-xs font-semibold uppercase text-ds-gold">Live Preview</div>
                         )}
                     </div>
                     <div className="min-w-0 flex-1 space-y-1 text-center sm:text-left">
-                        <p className="text-sm font-semibold text-ds-text">Preview</p>
-                        <p className="text-xs text-ds-text-muted">Saving replaces the photo everywhere this {activeType === 'pooja' ? 'pooja' : activeType === 'yatra' ? 'yatra' : 'temple'} appears.</p>
+                        <p className="text-sm font-semibold text-ds-text">{isOld ? `Selected Image for ${itemName}` : 'Preview'}</p>
+                        {isOld && <p className="truncate text-xs font-semibold text-ds-text">{subtitle}</p>}
+                        <p className="text-xs text-ds-text-muted">{isOld ? 'Changes will be saved to the database and will update throughout the website immediately.' : `Saving replaces the photo everywhere this ${activeType === 'pooja' ? 'pooja' : activeType === 'yatra' ? 'yatra' : 'temple'} appears.`}</p>
                     </div>
                 </div>
             </div>

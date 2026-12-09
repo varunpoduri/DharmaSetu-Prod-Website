@@ -3,6 +3,7 @@ import { I18nContent, Temple, Pooja } from '../types';
 import * as aiService from '../services/aiService';
 import { SevaModalFrame, formatINR } from './SevaModalFrame';
 import { CrowdLevelIndicator } from './CrowdLevelIndicator';
+import { useContentVersion } from '../contexts/ContentVersion';
 
 export interface CrowdAlertModalProps {
     onProceed: () => void;
@@ -27,6 +28,7 @@ export const CrowdAlertModal = ({
     alternativePoojas,
     t
 }: CrowdAlertModalProps) => {
+    const { isOld } = useContentVersion();
     const [comparison, setComparison] = useState('');
     const [isLoadingComparison, setIsLoadingComparison] = useState(true);
 
@@ -37,11 +39,13 @@ export const CrowdAlertModal = ({
         aiService.generateTempleComparison(originalTemple, alternativeTemple)
             .then(text => { if (!isCancelled) setComparison(text); })
             .catch(() => {
-                if (!isCancelled) setComparison(`${alternativeTemple.name} is usually less crowded than ${originalTemple.name}.`);
+                if (!isCancelled) setComparison(isOld
+                    ? `Discover the unique spiritual energies of both ${originalTemple.name} and ${alternativeTemple.name}. Each holds a special place in the hearts of devotees.`
+                    : `${alternativeTemple.name} is usually less crowded than ${originalTemple.name}.`);
             })
             .finally(() => { if (!isCancelled) setIsLoadingComparison(false); });
         return () => { isCancelled = true; };
-    }, [isOpen, originalTemple, alternativeTemple]);
+    }, [isOpen, originalTemple, alternativeTemple, isOld]);
 
     if (!isOpen) return null;
 
@@ -89,7 +93,7 @@ export const CrowdAlertModal = ({
 
                 {alternativePoojas.length > 0 && (
                     <div>
-                        <h3 className="mb-2 text-sm font-semibold text-ds-text">Poojas at {alternativeTemple.name}</h3>
+                        <h3 className="mb-2 text-sm font-semibold text-ds-text">{isOld ? 'Available Poojas at' : 'Poojas at'} {alternativeTemple.name}</h3>
                         <ul className="divide-y divide-ds-border rounded-xl border border-ds-border bg-white">
                             {alternativePoojas.map(pooja => (
                                 <li key={pooja.id} className="flex items-center justify-between gap-3 px-4 py-3">
@@ -98,7 +102,7 @@ export const CrowdAlertModal = ({
                                         <span className="block text-xs text-ds-text-muted">{formatINR(pooja.cost)}</span>
                                     </span>
                                     <button type="button" onClick={() => onBookPooja(pooja)} className="shrink-0 rounded-md text-sm font-semibold text-ds-maroon hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon/40">
-                                        Book
+                                        {isOld ? 'Book Now' : 'Book'}
                                     </button>
                                 </li>
                             ))}

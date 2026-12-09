@@ -4,6 +4,7 @@ import * as api from '../services/apiService';
 import { SearchResults, Language } from '../types';
 import { SacredIcon } from './sacred';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useContentVersion } from '../contexts/ContentVersion';
 
 interface CommandPaletteModalProps {
     onClose: () => void;
@@ -20,6 +21,7 @@ export const CommandPaletteModal = ({ onClose, language }: CommandPaletteModalPr
     const inputRef = useRef<HTMLInputElement>(null);
     const modalRef = useRef<HTMLDivElement>(null);
     useFocusTrap(modalRef, true, { initialFocus: 'input' });
+    const { isOld } = useContentVersion();
 
     useEffect(() => {
         inputRef.current?.focus();
@@ -88,7 +90,7 @@ export const CommandPaletteModal = ({ onClose, language }: CommandPaletteModalPr
                             ref={inputRef}
                             type="search"
                             className="w-full border-none bg-transparent px-2 py-4 text-lg text-ds-text placeholder:text-[#8A7868] focus:outline-none focus:ring-0"
-                            placeholder="Search temples, texts and events"
+                            placeholder={isOld ? 'Search Temples, Texts, Events... (Press Enter to view all)' : 'Search temples, texts and events'}
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                         />
@@ -101,7 +103,7 @@ export const CommandPaletteModal = ({ onClose, language }: CommandPaletteModalPr
                             className="rounded-md border border-ds-border bg-white px-2 py-1 text-xs font-medium text-ds-text-muted hover:text-ds-text"
                             aria-label="Close search"
                         >
-                            Esc
+                            {isOld ? 'ESC' : 'Esc'}
                         </button>
                     </div>
                 </div>
@@ -110,14 +112,14 @@ export const CommandPaletteModal = ({ onClose, language }: CommandPaletteModalPr
                     <div className="max-h-[50vh] overflow-y-auto bg-ds-parchment p-2">
                         {noResults ? (
                             <div className="p-8 text-center text-ds-text-muted">
-                                <p>No results for &ldquo;{query}&rdquo;.</p>
-                                <p className="mt-1 text-sm">Press Enter to search every section.</p>
+                                <p>{isOld ? 'No results found for' : 'No results for'} &ldquo;{query}&rdquo;.</p>
+                                <p className="mt-1 text-sm">{isOld ? 'Press Enter to do a full search.' : 'Press Enter to search every section.'}</p>
                             </div>
                         ) : (
                             <div className="space-y-4 p-2">
                                 {results?.temples.length ? (
                                     <div>
-                                        <h3 className={GROUP_HEADING}>Temples</h3>
+                                        <h3 className={GROUP_HEADING}>{isOld ? 'Temples & Spaces' : 'Temples'}</h3>
                                         <div className="space-y-1">
                                             {results.temples.slice(0, 4).map(t => (
                                                 <button key={t.id} type="button" onClick={() => navigateTo(`templeDetail/${t.id}`)} className={RESULT_ROW}>

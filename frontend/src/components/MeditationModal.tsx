@@ -3,6 +3,7 @@ import { I18nContent } from '../types';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { Icon } from './Icon';
 import { IconMedallion } from './sacred';
+import { useContentVersion } from '../contexts/ContentVersion';
 
 interface MeditationModalProps {
     onClose: () => void;
@@ -13,6 +14,7 @@ interface MeditationModalProps {
 const MEDITATION_DURATION_SECONDS = 300; // 5 minutes
 
 export const MeditationModal = ({ onClose, onComplete, t }: MeditationModalProps) => {
+    const { isOld } = useContentVersion();
     const [timeRemaining, setTimeRemaining] = useState(MEDITATION_DURATION_SECONDS);
     const [isActive, setIsActive] = useState(false);
     const [isMuted, setIsMuted] = useState(true); // Muted by default so it's not disturbing
@@ -108,8 +110,8 @@ export const MeditationModal = ({ onClose, onComplete, t }: MeditationModalProps
                 </button>
 
                 <IconMedallion icon="meditation" size="lg" className="mb-4" />
-                <h2 id="meditation-title" className="font-cormorant text-3xl font-semibold text-ds-text">A moment of stillness</h2>
-                <p className="mt-1 mb-8 text-ds-text-muted">Sit comfortably, close your eyes and breathe slowly for five minutes.</p>
+                <h2 id="meditation-title" className="font-cormorant text-3xl font-semibold text-ds-text">{isOld ? 'A Moment of Peace' : 'A moment of stillness'}</h2>
+                <p className="mt-1 mb-8 text-ds-text-muted">{isOld ? 'Close your eyes, breathe deeply.' : 'Sit comfortably, close your eyes and breathe slowly for five minutes.'}</p>
 
                 <div className="relative mb-8 flex h-48 w-48 items-center justify-center">
                     <svg className="absolute h-full w-full" viewBox="0 0 100 100" aria-hidden="true">

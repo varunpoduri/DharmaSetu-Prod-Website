@@ -6,6 +6,7 @@ import { Book, I18nContent } from '../types';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { ImageUpload } from './ImageUpload';
 import { IconMedallion } from './sacred';
+import { useContentVersion } from '../contexts/ContentVersion';
 
 export interface BookModalProps {
     onSubmit: (data: Partial<Book>) => Promise<void>;
@@ -22,6 +23,7 @@ const defaultFormState = {
 };
 
 export const BookModal = ({ onClose, onSubmit, initialData, t }: BookModalProps) => {
+    const { isOld } = useContentVersion();
     const [formData, setFormData] = useState(defaultFormState);
     const [isLoading, setIsLoading] = useState(false);
     const { addToast } = useToast();
@@ -99,7 +101,7 @@ export const BookModal = ({ onClose, onSubmit, initialData, t }: BookModalProps)
                 <div className="text-center mb-6">
                     <IconMedallion icon="palm-leaf-manuscript" size="md" className="mx-auto mb-3" />
                     <h2 id="book-modal-title" className="font-cormorant text-3xl font-semibold text-ds-text">{title}</h2>
-                    <p className="text-sm text-ds-text-muted">Details shown in Dharma Gurukul.</p>
+                    <p className="text-sm text-ds-text-muted">{isOld ? 'Update the knowledge base.' : 'Details shown in Dharma Gurukul.'}</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-4">

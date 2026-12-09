@@ -1,72 +1,151 @@
 import React from 'react';
-import { IconMedallion, SectionHeading, type SacredIconName } from './sacred';
-import { CONTAINER, SECTION_PAD, linkTo } from './Section';
+import { motion } from 'motion/react';
+import { SacredIcon, type SacredIconName } from './sacred';
 
-interface Step {
+interface HowItWorksProps {
+    onNavigate: (path: string) => void;
+    onOpenAuth?: () => void;
+}
+
+interface StepItem {
+    step: number;
     title: string;
     description: string;
     icon: SacredIconName;
+    action?: string;
 }
 
-/* The Paroksha Seva booking flow, in the order a devotee goes through it. */
-const STEPS: Step[] = [
+const STEPS: StepItem[] = [
     {
-        title: 'Choose a seva',
-        description: 'Browse abhishekams, homas and archanas by temple or by purpose, and pick a date.',
-        icon: 'temple',
-    },
-    {
-        title: 'Give your sankalpa',
-        description: 'Share the name, gotra and nakshatra the priest will recite during the ritual.',
-        icon: 'sankalpa',
-    },
-    {
-        title: 'The seva is performed',
-        description: 'A priest at the temple performs the seva in your name on the chosen day.',
+        step: 1,
+        title: 'Create Your Profile',
+        description: 'Tell us what you seek, your kuladevata, and spiritual interests.',
         icon: 'pandit',
+        action: 'auth',
     },
     {
-        title: 'Follow it in My bookings',
-        description: 'See each stage as it happens, including prasad dispatch where the seva includes it.',
-        icon: 'prasad',
+        step: 2,
+        title: 'Explore',
+        description: 'Discover remote temples, farmer-direct produce, and sacred courses.',
+        icon: 'compass-mandala',
+        action: '/divyaMarga',
+    },
+    {
+        step: 3,
+        title: 'Save & Follow',
+        description: 'Revive ancient rural temples, book campus sessions, and order pure satvik essentials.',
+        icon: 'scroll',
+        action: '/mart',
+    },
+    {
+        step: 4,
+        title: 'Grow',
+        description: 'Live with more clarity, inner peace, satvik vitality, and sacred purpose.',
+        icon: 'kamal',
+        action: '/knowledge',
     },
 ];
 
-/** "How Paroksha Seva works": a real four-step sequence on the dark pink band. */
-export const HowItWorks: React.FC = () => (
-    <section id="how-it-works" aria-labelledby="how-it-works-title" className={`relative overflow-hidden bg-ds-darkpink ${SECTION_PAD}`}>
-        <div className={CONTAINER}>
-            <SectionHeading
-                id="how-it-works-title"
-                tone="dark"
-                eyebrow="How it works"
-                title="How a seva reaches the temple"
-                subtitle="Paroksha means beyond sight. You take part in a temple ritual from wherever you are."
-            />
-
-            <ol className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-                {STEPS.map((step, i) => (
-                    <li key={step.title} className="relative flex flex-col items-center text-center">
-                        {/* Thin connecting rule between steps on wide screens */}
-                        {i < STEPS.length - 1 ? (
-                            <span aria-hidden="true" className="absolute left-[calc(50%+48px)] top-8 hidden h-px w-[calc(100%-64px)] bg-ds-gold/30 lg:block" />
-                        ) : null}
-                        <IconMedallion icon={step.icon} tone="darkpink" size="md" />
-                        <p className="mt-5 text-xs font-semibold uppercase tracking-[0.24em] text-ds-gold">Step {i + 1}</p>
-                        <h3 className="mt-2 font-cormorant text-2xl font-semibold leading-tight text-ds-ivory">{step.title}</h3>
-                        <p className="mt-2 max-w-[16rem] text-[15px] leading-relaxed text-[#EADFCB]">{step.description}</p>
-                    </li>
-                ))}
-            </ol>
-
-            <div className="mt-14 flex justify-center">
-                <a
-                    {...linkTo('divyaMarga')}
-                    className="inline-flex min-h-11 items-center justify-center rounded-full bg-ds-parchment px-8 text-[15px] font-semibold text-ds-maroon transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-gold"
-                >
-                    Book a seva
-                </a>
+export const HowItWorks: React.FC<HowItWorksProps> = ({ onNavigate, onOpenAuth }) => {
+    return (
+        <section id="how-it-works" className="py-24 sm:py-32 bg-temple-maroon text-[#FFF8E7] relative overflow-hidden">
+            {/* Sacred Kolam / Mandala Watermarks in Background */}
+            <div className="absolute top-0 left-0 w-96 h-96 opacity-10 pointer-events-none -translate-x-1/3 -translate-y-1/3">
+                <svg viewBox="0 0 200 200" className="w-full h-full text-amber-300 animate-sacred-mandala">
+                    <circle cx="100" cy="100" r="90" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" />
+                    <circle cx="100" cy="100" r="60" fill="none" stroke="currentColor" strokeWidth="0.8" />
+                    <circle cx="100" cy="100" r="30" fill="none" stroke="currentColor" strokeWidth="0.5" />
+                    {[0, 45, 90, 135, 180, 225, 270, 315].map((angle, i) => (
+                        <line
+                            key={i}
+                            x1="100"
+                            y1="10"
+                            x2="100"
+                            y2="190"
+                            stroke="currentColor"
+                            strokeWidth="0.5"
+                            transform={`rotate(${angle} 100 100)`}
+                        />
+                    ))}
+                </svg>
             </div>
-        </div>
-    </section>
-);
+
+            <div className="absolute bottom-0 right-0 w-96 h-96 opacity-10 pointer-events-none translate-x-1/3 translate-y-1/3">
+                <svg viewBox="0 0 200 200" className="w-full h-full text-amber-300 animate-sacred-mandala" style={{ animationDirection: 'reverse' }}>
+                    <circle cx="100" cy="100" r="85" fill="none" stroke="currentColor" strokeWidth="1" />
+                    <path d="M 100 15 L 120 70 L 180 70 L 130 110 L 150 170 L 100 135 L 50 170 L 70 110 L 20 70 L 80 70 Z" fill="none" stroke="currentColor" strokeWidth="0.8" />
+                </svg>
+            </div>
+
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                {/* Header matching reference image */}
+                <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
+                    {/* Eyebrow: — HOW IT WORKS — */}
+                    <div className="flex items-center justify-center gap-3 mb-4">
+                        <div className="w-8 sm:w-16 h-px bg-amber-400/50"></div>
+                        <span className="text-xs sm:text-sm font-semibold tracking-[0.25em] text-amber-300 uppercase font-serif">
+                            HOW IT WORKS
+                        </span>
+                        <div className="w-8 sm:w-16 h-px bg-amber-400/50"></div>
+                    </div>
+
+                    {/* Headline */}
+                    <h2 className="font-cormorant text-3xl sm:text-5xl lg:text-6xl font-bold text-[#FFF8E7] tracking-tight mb-4 drop-shadow-sm">
+                        Your Path, Your Pace
+                    </h2>
+                </div>
+
+                {/* 4 Connected Circular Step Badges */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 relative">
+                    {STEPS.map((step, idx) => (
+                        <div key={step.step} className="flex flex-col items-center text-center relative group">
+                            {/* Connecting Arrow between items on large screens */}
+                            {idx < STEPS.length - 1 && (
+                                <div className="hidden lg:block absolute top-10 left-[68%] w-[64%] h-px border-t border-dashed border-amber-400/30 z-0 pointer-events-none">
+                                    <span className="absolute right-0 -top-1.5 text-amber-400/60 text-xs">›</span>
+                                </div>
+                            )}
+
+                            {/* Circular Icon with Thin Golden Ring matching reference image */}
+                            <motion.div
+                                initial={{ opacity: 0, scale: 0.8 }}
+                                whileInView={{ opacity: 1, scale: 1 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.5, delay: idx * 0.15 }}
+                                onClick={() => {
+                                    if (step.action === 'auth' && onOpenAuth) {
+                                        onOpenAuth();
+                                    } else if (step.action) {
+                                        onNavigate(step.action);
+                                    }
+                                }}
+                                className="cursor-pointer relative z-10 w-20 h-20 sm:w-22 sm:h-22 rounded-full border border-amber-400/40 hover:border-amber-300 flex items-center justify-center p-1.5 mb-6 group-hover:scale-105 transition-all duration-300 shadow-[0_0_15px_rgba(212,175,55,0.15)] group-hover:shadow-[0_0_25px_rgba(212,175,55,0.4)] bg-[#240606]"
+                            >
+                                <div className="w-full h-full rounded-full bg-gradient-to-br from-[#4A0E0E] to-[#2E0707] flex items-center justify-center text-2xl sm:text-3xl text-amber-200">
+                                    <span className="inline-flex transform group-hover:scale-115 transition-transform duration-300">
+                                        <SacredIcon name={step.icon} size={32} />
+                                    </span>
+                                </div>
+
+                                {/* Step numbering pill */}
+                                <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-amber-400 text-[#3B0F0F] text-xs font-bold flex items-center justify-center shadow-md">
+                                    {step.step}
+                                </span>
+                            </motion.div>
+
+                            {/* Step Title */}
+                            <h3 className="font-cormorant text-xl sm:text-2xl font-bold text-[#FFF8E7] mb-2 group-hover:text-amber-300 transition-colors">
+                                {step.title}
+                            </h3>
+
+                            {/* Step Description */}
+                            <p className="text-xs sm:text-sm text-[#D7CCC8] leading-relaxed max-w-[220px]">
+                                {step.description}
+                            </p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </section>
+    );
+};

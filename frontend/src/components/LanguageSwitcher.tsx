@@ -1,5 +1,6 @@
 import React from 'react';
 import { Language } from '../types';
+import { useContentVersion } from '../contexts/ContentVersion';
 
 interface LanguageSwitcherProps {
     currentLang: Language;
@@ -8,12 +9,14 @@ interface LanguageSwitcherProps {
 
 /** Each language is labelled in its own script, never with a flag or symbol. */
 const LANGUAGES = [
-    { id: Language.EN, label: 'EN', name: 'English', lang: 'en' },
-    { id: Language.HI, label: 'हिं', name: 'हिन्दी (Hindi)', lang: 'hi' },
-    { id: Language.TE, label: 'తె', name: 'తెలుగు (Telugu)', lang: 'te' },
+    { id: Language.EN, label: 'EN', oldLabel: 'EN', name: 'English', lang: 'en' },
+    { id: Language.HI, label: 'हिं', oldLabel: 'HI', name: 'हिन्दी (Hindi)', lang: 'hi' },
+    { id: Language.TE, label: 'తె', oldLabel: 'TE', name: 'తెలుగు (Telugu)', lang: 'te' },
 ];
 
-export const LanguageSwitcher = ({ currentLang, setLang }: LanguageSwitcherProps) => (
+export const LanguageSwitcher = ({ currentLang, setLang }: LanguageSwitcherProps) => {
+    const { isOld } = useContentVersion();
+    return (
     <div
         role="group"
         aria-label="Choose language"
@@ -34,10 +37,11 @@ export const LanguageSwitcher = ({ currentLang, setLang }: LanguageSwitcherProps
                         isActive ? 'bg-ds-maroon text-ds-ivory' : 'text-ds-text-muted hover:bg-ds-parchment hover:text-ds-text'
                     }`}
                 >
-                    <span aria-hidden="true">{lang.label}</span>
+                    <span aria-hidden="true">{isOld ? lang.oldLabel : lang.label}</span>
                     <span className="sr-only">{lang.name}</span>
                 </button>
             );
         })}
     </div>
 );
+};

@@ -3,7 +3,7 @@
     "id": 1,
     "name": "Kumbh Mela",
     "description": "The Kumbh Mela is a major pilgrimage and festival in Hinduism, and one of the largest peaceful gatherings in the world. Devotees believe that bathing in sacred rivers during this time cleanses them of all sins.",
-    "dates": "About every 12 years at each of the four sites",
+    "dates": "Next: 2025 at Prayagraj",
     "location": "Prayagraj, Haridwar, Nashik, Ujjain",
     "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp",
     "crowdLevel": "Very High"
@@ -20,7 +20,7 @@
   {
     "id": 7,
     "name": "Ganga Aarti",
-    "description": "A daily evening ritual on the banks of the Ganga. Priests offer aarti with large brass lamps, chanting and incense.",
+    "description": "A breathtaking daily ritual on the banks of the sacred Ganges river. Priests perform an elaborate 'aarti' with large fire lamps, chants, and incense, creating a deeply spiritual and mesmerizing atmosphere.",
     "dates": "Daily at Sunset",
     "location": "Varanasi & Haridwar",
     "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp",
@@ -46,8 +46,8 @@
   },
   {
     "id": 12,
-    "name": "Art of Living Maha Shivaratri",
-    "description": "A global event of meditation, music, and wisdom celebrating Maha Shivaratri at the Art of Living International Center, led by Sri Sri Ravi Shankar.",
+    "name": "Art of Living Mahashivratri",
+    "description": "A global event of meditation, music, and wisdom celebrating Mahashivratri at the Art of Living International Center, led by Sri Sri Ravi Shankar.",
     "dates": "Varies (Feb - Mar)",
     "location": "Bengaluru, Karnataka",
     "imageUrl": "/images/deities/deity_shiva.png",

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Icon } from './Icon';
+import { useContentVersion } from '../contexts/ContentVersion';
 
 interface QRShareModalProps {
     isOpen: boolean;
@@ -8,6 +9,7 @@ interface QRShareModalProps {
 }
 
 export const QRShareModal = ({ isOpen, onClose }: QRShareModalProps) => {
+    const { isOld } = useContentVersion();
     const [copied, setCopied] = useState(false);
     const [shareUrl, setShareUrl] = useState('');
     const inputRef = useRef<HTMLInputElement>(null);
@@ -131,7 +133,7 @@ export const QRShareModal = ({ isOpen, onClose }: QRShareModalProps) => {
                                             }`}
                                         >
                                             <Icon name={copied ? 'shield-check' : 'clipboard-list'} className="w-4 h-4" />
-                                            {copied ? 'Copied' : 'Copy'}
+                                            {copied ? (isOld ? 'Copied!' : 'Copied') : 'Copy'}
                                         </button>
                                     </div>
                                 </div>

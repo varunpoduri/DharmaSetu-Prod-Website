@@ -5,6 +5,9 @@ import { Icon } from './Icon';
 import { getDailySloka } from '../services/aiService';
 import { calculateDayDetails, type MoonPhase } from '../utils/vedicCalendar';
 import { SacredIcon, IconMedallion, Badge, type SacredIconName } from './sacred';
+import { useContentVersion } from '../contexts/ContentVersion';
+import { oldDayCopy } from '../utils/vedicCalendarOldCopy';
+import { navigate, toDateKey } from '../routes';
 
 interface PanchangModalProps {
     onClose: () => void;
@@ -40,8 +43,11 @@ export const PanchangModal = ({ onClose, language }: PanchangModalProps) => {
     const [sloka, setSloka] = useState<DailySloka | null>(null);
     const [loadingSloka, setLoadingSloka] = useState(true);
 
+    const { isOld } = useContentVersion();
     const today = useMemo(() => calculateDayDetails(new Date()), []);
-    const mantra = splitMantra(today.recommendedSadhana.mantra);
+    // Old / New comparison: the original descriptive copy, built on the same (corrected) tithi and nakshatra
+    const old = useMemo(() => oldDayCopy(today), [today]);
+    const mantra = splitMantra(isOld ? old.mantra : today.recommendedSadhana.mantra);
     const dateLabel = today.date.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     const pakshaShort = today.tithiNumber <= 15 ? 'Shukla' : 'Krishna';
 
@@ -59,6 +65,13 @@ export const PanchangModal = ({ onClose, language }: PanchangModalProps) => {
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
     }, [onClose]);
+
+    const oldFacts: { label: string; icon: SacredIconName; value: string; detail: string }[] = [
+        { label: 'Tithi & Paksha', icon: MOON_ICON[today.moonPhase], value: today.tithiName, detail: today.paksha },
+        { label: 'Nakshatra', icon: 'navagraha', value: today.nakshatra, detail: 'Cosmic Constellation' },
+        { label: 'Brahma & Abhijit', icon: 'sunrise', value: `Abhijit: ${today.muhurats.abhijitMuhurat}`, detail: `Brahma: ${today.muhurats.brahmaMuhurta}` },
+        { label: 'Rahu Kaalam (अशुभ)', icon: 'hourglass-muhurat', value: today.muhurats.rahuKaal, detail: 'Avoid starting key tasks' },
+    ];
 
     const facts: { label: string; icon: SacredIconName; value: string; detail: string }[] = [
         { label: 'Tithi', icon: MOON_ICON[today.moonPhase], value: `${pakshaShort} ${today.tithiNameEn}`, detail: `Until ${today.tithiEndsAt}` },
@@ -98,15 +111,25 @@ export const PanchangModal = ({ onClose, language }: PanchangModalProps) => {
                 {/* Header */}
                 <header className="flex flex-col items-center gap-3 border-b border-ds-border px-6 pb-6 pt-8 text-center sm:px-10">
                     <IconMedallion icon="calendar-panchang" size="md" />
-                    <p className={EYEBROW}>
-                        Panchang <span aria-hidden="true">·</span>{' '}
-                        <span lang="hi" style={DEVANAGARI} className="text-sm normal-case tracking-normal">{today.weekdaySanskrit}</span>
-                    </p>
+                    {isOld ? (
+                        <p className={EYEBROW}>
+                            <span lang="hi" style={DEVANAGARI} className="text-sm normal-case tracking-normal">{old.weekdaySanskrit} <span aria-hidden="true">·</span> दैनिक पञ्चाङ्ग</span>
+                        </p>
+                    ) : (
+                        <p className={EYEBROW}>
+                            Panchang <span aria-hidden="true">·</span>{' '}
+                            <span lang="hi" style={DEVANAGARI} className="text-sm normal-case tracking-normal">{today.weekdaySanskrit}</span>
+                        </p>
+                    )}
                     <h2 id="panchang-modal-title" className="font-cormorant text-3xl font-semibold leading-tight text-ds-text sm:text-4xl">
-                        Today&rsquo;s panchang
+                        {isOld ? 'Daily Vedic Panchang & Auspicious Times' : <>Today&rsquo;s panchang</>}
                     </h2>
                     <p className="text-sm text-ds-text-muted">{dateLabel}</p>
-                    {today.isSpecialVrata && today.vrataName ? (
+                    {isOld ? (
+                        old.isSpecialVrata ? (
+                            <Badge tone="gold" size="md" icon={MOON_ICON[today.moonPhase]}>{old.vrataBadge || 'Special Vrata'}</Badge>
+                        ) : null
+                    ) : today.isSpecialVrata && today.vrataName ? (
                         <Badge tone="gold" size="md" icon={MOON_ICON[today.moonPhase]}>{today.vrataName}</Badge>
                     ) : null}
                 </header>
@@ -116,7 +139,7 @@ export const PanchangModal = ({ onClose, language }: PanchangModalProps) => {
                     <section aria-labelledby="panchang-facts">
                         <h3 id="panchang-facts" className="sr-only">Tithi, nakshatra, vara and sun times</h3>
                         <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            {facts.map(f => (
+                            {(isOld ? oldFacts : facts).map(f => (
                                 <div key={f.label} className="flex items-start gap-3 rounded-xl border border-ds-border bg-white p-4">
                                     <SacredIcon name={f.icon} size={24} className="mt-0.5 shrink-0 text-ds-gold-ink" />
                                     <div className="min-w-0">
@@ -156,30 +179,39 @@ export const PanchangModal = ({ onClose, language }: PanchangModalProps) => {
 
                     {/* Significance */}
                     <section aria-labelledby="panchang-today" className="rounded-xl border border-ds-border bg-ds-parchment p-5">
+                        {isOld ? (
+                            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                                <p className={`${EYEBROW} flex items-center gap-2`}>
+                                    <SacredIcon name="diya" size={16} /> Why Today is Special <span lang="hi" style={DEVANAGARI} className="normal-case tracking-normal">(आज का विशेष महत्व)</span>
+                                </p>
+                                {old.isSpecialVrata ? <span className="rounded-full bg-ds-maroon px-2.5 py-0.5 text-xs font-semibold text-ds-ivory">{old.vrataName}</span> : null}
+                            </div>
+                        ) : null}
                         <div className="flex items-center gap-4">
                             <IconMedallion icon={today.sacredIcon} size="sm" />
                             <div className="min-w-0">
-                                <h3 id="panchang-today" className="font-cormorant text-2xl font-semibold leading-tight text-ds-text">{today.rulingDeity}</h3>
-                                <p className="text-sm text-ds-text-muted">{today.rulingDeityTitle}</p>
+                                {isOld ? <p className={EYEBROW}>Ruling Divine Energy</p> : null}
+                                <h3 id="panchang-today" className="font-cormorant text-2xl font-semibold leading-tight text-ds-text">{isOld ? old.rulingDeity : today.rulingDeity}</h3>
+                                <p className="text-sm text-ds-text-muted">{isOld ? old.rulingDeityTitle : today.rulingDeityTitle}</p>
                             </div>
                         </div>
-                        <p className="mt-4 leading-relaxed text-ds-text">{today.whySpecial}</p>
-                        <p lang="hi" style={DEVANAGARI} className="mt-2 leading-relaxed text-ds-text-muted">{today.spiritualSignificanceHindi}</p>
+                        <p className="mt-4 leading-relaxed text-ds-text">{isOld ? old.whySpecial : today.whySpecial}</p>
+                        <p lang="hi" style={DEVANAGARI} className={`mt-2 leading-relaxed text-ds-text-muted ${isOld ? 'italic' : ''}`}>{isOld ? old.spiritualSignificanceHindi : today.spiritualSignificanceHindi}</p>
 
                         <div className="mt-5 border-t border-ds-border pt-4">
-                            <p className={EYEBROW}>Mantra for the day</p>
+                            <p className={EYEBROW}>{isOld ? 'Prescribed Mantra of the Day' : 'Mantra for the day'}</p>
                             <p lang="sa" style={DEVANAGARI} className="mt-2 text-xl font-semibold text-ds-maroon">{mantra.script}</p>
                             {mantra.roman ? <p className="text-sm text-ds-text">{mantra.roman}</p> : null}
-                            <p className="mt-1 text-sm text-ds-text-muted">{today.recommendedSadhana.mantraMeaning}</p>
+                            <p className="mt-1 text-sm text-ds-text-muted">{isOld ? <>&ldquo;{old.mantraMeaning}&rdquo;</> : today.recommendedSadhana.mantraMeaning}</p>
                         </div>
                         <dl className="mt-4 grid grid-cols-1 gap-4 border-t border-ds-border pt-4 sm:grid-cols-2">
                             <div>
                                 <dt className={EYEBROW}>Offering</dt>
-                                <dd className="mt-1 text-sm leading-relaxed text-ds-text">{today.recommendedSadhana.sacredOffering}</dd>
+                                <dd className="mt-1 text-sm leading-relaxed text-ds-text">{isOld ? old.sacredOffering : today.recommendedSadhana.sacredOffering}</dd>
                             </div>
                             <div>
                                 <dt className={EYEBROW}>Practice</dt>
-                                <dd className="mt-1 text-sm leading-relaxed text-ds-text">{today.recommendedSadhana.spiritualPractice}</dd>
+                                <dd className="mt-1 text-sm leading-relaxed text-ds-text">{isOld ? old.spiritualPractice : today.recommendedSadhana.spiritualPractice}</dd>
                             </div>
                         </dl>
                     </section>
@@ -187,7 +219,7 @@ export const PanchangModal = ({ onClose, language }: PanchangModalProps) => {
                     {/* Verse of the day */}
                     <section aria-labelledby="panchang-verse">
                         <h3 id="panchang-verse" className="mb-3 flex items-center gap-2 font-cormorant text-2xl font-semibold text-ds-text">
-                            <SacredIcon name="scroll" size={20} className="text-ds-gold-ink" /> Verse of the day
+                            <SacredIcon name="scroll" size={20} className="text-ds-gold-ink" /> {isOld ? 'Daily Sloka of Wisdom' : 'Verse of the day'}
                         </h3>
                         <div className="rounded-xl border border-ds-border bg-white p-5 text-center">
                             {loadingSloka ? (
@@ -200,19 +232,32 @@ export const PanchangModal = ({ onClose, language }: PanchangModalProps) => {
                                     <p className="text-sm leading-relaxed text-ds-text">{sloka.meaning}</p>
                                 </div>
                             ) : (
-                                <p className="text-sm text-ds-text-muted">Today&rsquo;s verse is not available right now.</p>
+                                <p className="text-sm text-ds-text-muted">{isOld ? 'Daily scripture contemplation.' : <>Today&rsquo;s verse is not available right now.</>}</p>
                             )}
                         </div>
                     </section>
                 </div>
 
-                <footer className="flex justify-end border-t border-ds-border px-6 py-4 sm:px-10">
+                <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-ds-border px-6 py-4 sm:px-10">
+                    {/* The full day page, with every limb, the muhurta timeline and the days around it. */}
+                    <a
+                        href={`/panchang/${toDateKey(today.date)}`}
+                        onClick={e => {
+                            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                            e.preventDefault();
+                            onClose();
+                            navigate('panchang', toDateKey(today.date));
+                        }}
+                        className="btn-tertiary"
+                    >
+                        Open full Panchang
+                    </a>
                     <button
                         type="button"
                         onClick={onClose}
                         className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-ds-maroon px-6 py-2.5 text-sm font-semibold text-ds-ivory hover:bg-[#801C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon focus-visible:ring-offset-2"
                     >
-                        Close
+                        {isOld ? <span className="inline-flex items-center gap-2">Understood <span aria-hidden="true">·</span> Pranam <SacredIcon name="pranam" size={16} /></span> : 'Close'}
                     </button>
                 </footer>
             </div>

@@ -7,6 +7,7 @@ import { useModal } from '../contexts/ModalContext';
 import { useAuth } from '../contexts/AuthContext';
 import { IconMedallion } from './sacred';
 import { navigate } from '../routes';
+import { useContentVersion } from '../contexts/ContentVersion';
 
 interface AIGuruModalProps {
     onClose: () => void;
@@ -22,6 +23,7 @@ export const AIGuruModal = ({ onClose, t, temple, book, pooja, pillar }: AIGuruM
     useFocusTrap(modalRef, true, { initialFocus: '#ai-guru-input' });
     const { openModal } = useModal();
     const { currentUser } = useAuth();
+    const { isOld } = useContentVersion();
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -29,7 +31,7 @@ export const AIGuruModal = ({ onClose, t, temple, book, pooja, pillar }: AIGuruM
         return () => window.removeEventListener('keydown', onKey);
     }, [onClose]);
 
-    let title = 'Ask the AI Guru';
+    let title = isOld ? 'Ask Deva-GPT' : 'Ask the AI Guru';
     if (temple) title = `Ask about ${temple.name}`;
     if (book) title = `Ask about ${book.name}`;
     if (pooja) title = `Ask about ${pooja.name}`;
@@ -73,6 +75,13 @@ export const AIGuruModal = ({ onClose, t, temple, book, pooja, pillar }: AIGuruM
                         <h2 id="ai-guru-modal-title" className="truncate font-cormorant text-2xl font-semibold leading-tight text-ds-text">
                             {title}
                         </h2>
+                        {isOld && (
+                            <div className="my-0.5 flex items-center gap-1.5" aria-hidden="true">
+                                <span className="h-px w-5 bg-ds-gold/60" />
+                                <span className="font-deva text-xs text-ds-gold-ink">ॐ</span>
+                                <span className="h-px w-5 bg-ds-gold/60" />
+                            </div>
+                        )}
                         <p id="ai-guru-modal-desc" className="text-xs text-ds-text-muted">
                             Questions on scripture, festivals, rituals and temples
                         </p>

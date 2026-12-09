@@ -75,3 +75,22 @@ export const iconForProduct = (p: Product): SacredIconName => {
 };
 
 export const formatINR = (n: number) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
+
+/* ------------------------------------------------------------------------ */
+/* Old / New content switch                                                  */
+/* ------------------------------------------------------------------------ */
+
+/** A product with its pre-redesign values (the `_old` fields in products.json) applied. */
+export const withOldContent = (p: Product): Product => ({
+    ...p,
+    name: p.name_old ?? p.name,
+    desc: p.desc_old ?? p.desc,
+    type: p.type_old ?? p.type,
+    detailedDesc: p.detailedDesc_old ?? p.detailedDesc,
+    tag: p.tag_old !== undefined ? p.tag_old : p.tag,
+    imageUrl: p.imageUrl_old ?? p.imageUrl,
+    image: p.image_old ?? p.image,
+});
+
+/** Display label for a raw product `type` (the old filters used the raw values). */
+export const rawTypeLabel = (type: string) => (type ? toTitleCase(type.trim()) : 'Other');

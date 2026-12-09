@@ -6,6 +6,7 @@ import { useModal } from '../contexts/ModalContext';
 import { useAuth } from '../contexts/AuthContext';
 import { SacredImage } from './SacredImage';
 import { navigate } from '../routes';
+import { useContentVersion } from '../contexts/ContentVersion';
 
 interface ProductRecommendationCardProps {
     recommendation: ShoppingRecommendation;
@@ -19,6 +20,7 @@ interface ProductRecommendationCardProps {
 export const ProductRecommendationCard = ({ recommendation, allPoojas, t, onBookPooja, onViewImage, onBuyItem }: ProductRecommendationCardProps) => {
     const { openModal } = useModal();
     const { currentUser } = useAuth();
+    const { isOld } = useContentVersion();
 
     const handleBookClick = () => {
         if (!currentUser) {
@@ -52,8 +54,9 @@ export const ProductRecommendationCard = ({ recommendation, allPoojas, t, onBook
             return (
                 <button
                     onClick={handleBookClick}
-                    className="btn-primary px-4 py-2 text-sm"
+                    className={`btn-primary px-4 py-2 text-sm ${isOld ? 'inline-flex items-center gap-2' : ''}`}
                 >
+                    {isOld && <Icon name="bell" className="h-4 w-4" />}
                     {t.bookPooja}
                 </button>
             );
@@ -64,18 +67,20 @@ export const ProductRecommendationCard = ({ recommendation, allPoojas, t, onBook
                     href={recommendation.purchaseUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-secondary px-4 py-2 text-sm"
+                    className={`btn-secondary px-4 py-2 text-sm ${isOld ? 'inline-flex items-center gap-2' : ''}`}
                 >
-                    Buy now
+                    {isOld && <Icon name="shopping-bag" className="h-4 w-4" />}
+                    {isOld ? 'Buy Now' : 'Buy now'}
                 </a>
             );
         }
         return (
             <button
                 onClick={handleBuyClick}
-                className="btn-secondary px-4 py-2 text-sm"
+                className={`btn-secondary px-4 py-2 text-sm ${isOld ? 'inline-flex items-center gap-2' : ''}`}
             >
-                View in Mart
+                {isOld && <Icon name="shopping-bag" className="h-4 w-4" />}
+                {isOld ? 'Buy Now' : 'View in Mart'}
             </button>
         );
     };

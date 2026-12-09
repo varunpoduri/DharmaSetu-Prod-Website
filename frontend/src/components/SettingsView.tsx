@@ -9,6 +9,9 @@ import { ImageUpload } from './ImageUpload';
 import { useSpiritualJourney } from '../contexts/SpiritualJourneyContext';
 import { IconMedallion, OrnamentDivider, SacredIcon, type SacredIconName } from './sacred';
 import { routeToPath, navigate } from '../routes';
+import { useContentVersion } from '../contexts/ContentVersion';
+import { useTheme, type SiteThemeName } from '../contexts/ThemeContext';
+import { CHAKRA_DATA } from '../constants';
 
 interface SettingsViewProps {
     user: User;
@@ -76,6 +79,8 @@ export const SettingsView = ({ user, t, currentLang, setLang }: SettingsViewProp
     const { updateUser, deleteAccount, isLoading } = useAuth();
     const { addToast } = useToast();
     const { openModal, closeModal } = useModal();
+    const { isOld } = useContentVersion();
+    const { siteTheme, setSiteTheme } = useTheme();
     const [name, setName] = useState(user.name);
     const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl || '');
     const [activeCategoryFilter, setActiveCategoryFilter] = useState<number | 'all' | 'uncategorized'>('all');
@@ -92,7 +97,7 @@ export const SettingsView = ({ user, t, currentLang, setLang }: SettingsViewProp
             if (hasAvatarChanged) updates.avatarUrl = avatarUrl;
 
             await updateUser(updates);
-            addToast('Profile saved.', 'success');
+            addToast(isOld ? 'Profile updated successfully!' : 'Profile saved.', 'success');
         } catch (error) {
             if (error instanceof Error) addToast(error.message, 'error');
         }
@@ -105,7 +110,7 @@ export const SettingsView = ({ user, t, currentLang, setLang }: SettingsViewProp
             onConfirm: async () => {
                 try {
                     await deleteAccount();
-                    addToast('Account deleted.', 'success');
+                    addToast(isOld ? 'Account deleted successfully.' : 'Account deleted.', 'success');
                 } catch (error) {
                     if (error instanceof Error) addToast(error.message, 'error');
                 }
@@ -136,6 +141,7 @@ export const SettingsView = ({ user, t, currentLang, setLang }: SettingsViewProp
         const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({
             profile: { id: user.id, name: user.name, email: user.email, role: user.role },
             language: currentLang,
+            ...(isOld ? { theme: siteTheme } : {}),
             categories,
             tasks,
             exportedAt: new Date().toISOString(),
@@ -146,7 +152,7 @@ export const SettingsView = ({ user, t, currentLang, setLang }: SettingsViewProp
         document.body.appendChild(downloadAnchor);
         downloadAnchor.click();
         downloadAnchor.remove();
-        addToast('Your data file has been downloaded.', 'success');
+        addToast(isOld ? 'Personal data archive downloaded.' : 'Your data file has been downloaded.', 'success');
     };
 
     const hasChanges = name !== user.name || avatarUrl !== (user.avatarUrl || '');
@@ -170,7 +176,7 @@ export const SettingsView = ({ user, t, currentLang, setLang }: SettingsViewProp
                 <header className="mb-10">
                     <p className="ds-eyebrow">Your account</p>
                     <h1 className="mt-2 font-cormorant text-4xl font-semibold text-ds-text md:text-5xl">{t.settingsTitle}</h1>
-                    <p className="mt-2 text-ds-text-muted">Manage your profile, language and reminders.</p>
+                    <p className="mt-2 text-ds-text-muted">{isOld ? 'Manage your profile and preferences' : 'Manage your profile, language and reminders.'}</p>
                 </header>
 
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -183,7 +189,7 @@ export const SettingsView = ({ user, t, currentLang, setLang }: SettingsViewProp
                                     <ImageUpload initialImage={avatarUrl} onImageUpload={setAvatarUrl} />
                                 </div>
                                 <div>
-                                    <label htmlFor="settings-name" className={LABEL}>Full name</label>
+                                    <label htmlFor="settings-name" className={LABEL}>{isOld ? 'Full Name' : 'Full name'}</label>
                                     <input id="settings-name" type="text" value={name} onChange={(e) => setName(e.target.value)} className="ds-input" autoComplete="name" />
                                 </div>
                                 <div>
@@ -191,7 +197,7 @@ export const SettingsView = ({ user, t, currentLang, setLang }: SettingsViewProp
                                     <p className="rounded-xl border border-ds-border bg-ds-parchment px-4 py-2.5 text-sm text-ds-text-muted">{user.email}</p>
                                 </div>
                                 <button type="submit" disabled={isLoading || !hasChanges} className="btn-primary w-full">
-                                    {isLoading ? 'Saving' : t.saveChanges}
+                                    {isLoading ? (isOld ? 'Saving...' : 'Saving') : t.saveChanges}
                                 </button>
                             </form>
                         </SettingsCard>
@@ -200,10 +206,51 @@ export const SettingsView = ({ user, t, currentLang, setLang }: SettingsViewProp
                             <p className="text-sm text-ds-text-muted">Choose the language for menus and pages.</p>
                             <LanguageSwitcher currentLang={currentLang} setLang={setLang} />
                         </SettingsCard>
+
+                        {isOld && (
+                            <SettingsCard title="Brand Assets" icon="kamal">
+                                <p className="text-sm text-ds-text-muted">The official Dharma Setu primary logo, from the brand book.</p>
+                                <div className="overflow-hidden rounded-xl border border-ds-border">
+                                    <img src="/brand/dharmasetu-primary-logo.png" alt="Dharma Setu primary logo" className="h-40 w-full bg-ds-darkpink object-contain" />
+                                </div>
+                                <a
+                                    href="/brand/dharmasetu-primary-logo.png"
+                                    download="DharmaSetu_Primary_Logo.png"
+                                    className="btn-primary w-full"
+                                >
+                                    <Icon name="download" className="h-4 w-4" />
+                                    Download Logo
+                                </a>
+                            </SettingsCard>
+                        )}
                     </div>
 
                     {/* Column 2 */}
                     <div className="space-y-6">
+                        {isOld && (
+                            <SettingsCard title={t.appearanceSettings} icon="mandala">
+                                <p className="text-sm text-ds-text-muted">The brand theme is the default. A chakra theme changes the accent colour.</p>
+                                <div className="grid grid-cols-3 gap-3" role="radiogroup" aria-label={t.appearanceSettings}>
+                                    {([{ name: 'brand' as SiteThemeName, label: 'Brand', color: '#6B1717' }, ...CHAKRA_DATA.map(c => ({ name: c.name as SiteThemeName, label: c.name, color: c.color }))]).map(option => {
+                                        const selected = siteTheme === option.name;
+                                        return (
+                                            <button
+                                                key={option.name}
+                                                type="button"
+                                                role="radio"
+                                                aria-checked={selected}
+                                                onClick={() => setSiteTheme(option.name)}
+                                                className={`rounded-xl border p-3 text-center transition-colors ${selected ? 'border-ds-maroon bg-ds-parchment' : 'border-ds-border bg-white hover:border-ds-gold'}`}
+                                            >
+                                                <span className="mx-auto mb-1 block h-10 w-10 rounded-full border border-ds-border" style={{ backgroundColor: option.color }} aria-hidden="true" />
+                                                <span className="text-xs font-semibold text-ds-text">{option.label}</span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </SettingsCard>
+                        )}
+
                         <SettingsCard
                             title={t.manageCategories}
                             icon="sankalpa"
@@ -238,28 +285,32 @@ export const SettingsView = ({ user, t, currentLang, setLang }: SettingsViewProp
                             </ul>
                         </SettingsCard>
 
-                        <SettingsCard title="Privacy and your data" icon="shanti">
+                        <SettingsCard title={isOld ? 'Privacy & Data Ethics' : 'Privacy and your data'} icon="shanti">
                             <p className="text-sm leading-relaxed text-ds-text-muted">
-                                You can download a copy of your profile, reminders and categories at any time.
+                                {isOld
+                                    ? 'Your spiritual profile, gotra, and ritual history are strictly confidential under DPDP Act 2023 guidelines.'
+                                    : 'You can download a copy of your profile, reminders and categories at any time.'}
                             </p>
                             <div className="flex flex-col gap-2 pt-1">
                                 <button type="button" onClick={handleExport} className="btn-secondary w-full">
                                     <Icon name="download" className="h-4 w-4" />
-                                    Download my data
+                                    {isOld ? 'Export My Data (JSON)' : 'Download my data'}
                                 </button>
                                 <a
                                     href={routeToPath('privacy')}
                                     onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); navigate('privacy'); }}
                                     className="btn-tertiary self-center"
                                 >
-                                    Read the privacy policy
+                                    {isOld ? 'Read Full Privacy Policy' : 'Read the privacy policy'}
                                 </a>
                             </div>
                         </SettingsCard>
 
-                        <SettingsCard title="Delete account" icon="diya" tone="caution">
+                        <SettingsCard title={isOld ? 'Danger Zone' : 'Delete account'} icon="diya" tone="caution">
                             <p className="text-sm leading-relaxed text-ds-text-muted">
-                                Deleting your account removes your Dharma Setu profile. This cannot be undone.
+                                {isOld
+                                    ? 'Once you delete your account, there is no going back. Please be certain.'
+                                    : 'Deleting your account removes your Dharma Setu profile. This cannot be undone.'}
                             </p>
                             <button
                                 type="button"
@@ -308,7 +359,7 @@ export const SettingsView = ({ user, t, currentLang, setLang }: SettingsViewProp
                                                     <Icon name="trash" className="h-4 w-4" />
                                                 </button>
                                             </div>
-                                            {task.note && <p className="mt-1 text-sm italic text-ds-text-muted">{task.note}</p>}
+                                            {task.note && <p className="mt-1 text-sm italic text-ds-text-muted">{isOld ? `"${task.note}"` : task.note}</p>}
                                             {category && (
                                                 <span className="mt-2 inline-flex items-center gap-2 rounded-full border border-ds-border bg-white px-2.5 py-0.5 text-xs font-medium text-ds-text-muted">
                                                     <span className="h-2 w-2 rounded-full" style={{ backgroundColor: category.color }} aria-hidden="true" />

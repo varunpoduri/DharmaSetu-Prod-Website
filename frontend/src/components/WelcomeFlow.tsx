@@ -4,6 +4,7 @@ import { I18nContent, Language, View } from '../types';
 import { IconMedallion, SacredIcon, OrnamentDivider, type SacredIconName } from './sacred';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useContentVersion } from '../contexts/ContentVersion';
 
 interface WelcomeFlowProps {
     t: I18nContent;
@@ -26,6 +27,8 @@ const PILLARS: { icon: SacredIconName; name: string; line: string; view: View }[
 interface Step {
     icon: SacredIconName;
     title: string;
+    /** Short gold line under the title (restored original tour only). */
+    subtitle?: string;
     body: string;
     content?: 'pillars' | 'language';
 }
@@ -51,11 +54,52 @@ const STEPS: Step[] = [
 ];
 
 /**
+ * The original five-step tour (before the redesign), restored for Content: Old.
+ * Copy is unchanged; the gradient headers became the brand band and medallion.
+ * The language step is kept at the end so the language choice still works.
+ */
+const OLD_STEPS: Step[] = [
+    {
+        icon: 'om',
+        title: 'Welcome to Dharma Setu',
+        subtitle: 'The distance between you and the Divine is now zero',
+        body: 'Explore ancient temples, book poojas, join yatras, and grow spiritually — all from one place.',
+    },
+    {
+        icon: 'temple',
+        title: 'Discover Temples',
+        subtitle: '150+ sacred temples across India',
+        body: 'Browse temples by state, check live crowd levels, book darshan, and view 360° virtual tours.',
+    },
+    {
+        icon: 'diya',
+        title: 'Book Poojas & Sevas',
+        subtitle: 'Remote poojas at rural temples',
+        body: 'Book poojas performed by verified pandits. Receive geotagged video proof and prasad delivered home.',
+    },
+    {
+        icon: 'compass-mandala',
+        title: 'Plan Sacred Yatras',
+        subtitle: 'AI-powered pilgrimage planner',
+        body: 'Build custom pilgrimage itineraries with route planning, accommodation, and group bookings.',
+    },
+    {
+        icon: 'book-open-ornate',
+        title: 'Sacred Knowledge',
+        subtitle: '190+ spiritual texts & scriptures',
+        body: 'Read the Vedas, Upanishads, Bhagavad Gita, and more in your language. Chant mantras with AI guidance.',
+    },
+    STEPS[2],
+];
+
+/**
  * First-visit tour, shown once. Parchment card, dark pink band with a gold
  * medallion, plain copy about what is live today. Skip is always available.
  */
 export const WelcomeFlow: React.FC<WelcomeFlowProps> = ({ onComplete, onNavigate, currentLang, setLang }) => {
     const [step, setStep] = useState(0);
+    const { isOld } = useContentVersion();
+    const steps = isOld ? OLD_STEPS : STEPS;
     const dialogRef = useRef<HTMLDivElement>(null);
     const reduceMotion = useReducedMotion();
     useFocusTrap(dialogRef, true, { initialFocus: '[data-autofocus]' });
@@ -72,8 +116,9 @@ export const WelcomeFlow: React.FC<WelcomeFlowProps> = ({ onComplete, onNavigate
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const isLast = step === STEPS.length - 1;
-    const current = STEPS[step];
+    const stepIndex = Math.min(step, steps.length - 1);
+    const isLast = stepIndex === steps.length - 1;
+    const current = steps[stepIndex];
     const next = () => (isLast ? finish() : setStep(s => s + 1));
 
     return (
@@ -100,7 +145,7 @@ export const WelcomeFlow: React.FC<WelcomeFlowProps> = ({ onComplete, onNavigate
                         </motion.div>
                     </AnimatePresence>
                     <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-ds-gold">
-                        Step {step + 1} of {STEPS.length}
+                        Step {stepIndex + 1} of {steps.length}
                     </p>
                 </div>
                 <div className="min-h-0 flex-1 overflow-y-auto">
@@ -111,7 +156,7 @@ export const WelcomeFlow: React.FC<WelcomeFlowProps> = ({ onComplete, onNavigate
                 {/* Content */}
                 <AnimatePresence mode="wait" initial={false}>
                     <motion.div
-                        key={step}
+                        key={`${isOld ? 'old' : 'new'}-${stepIndex}`}
                         initial={{ opacity: 0, y: reduceMotion ? 0 : 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
@@ -121,6 +166,9 @@ export const WelcomeFlow: React.FC<WelcomeFlowProps> = ({ onComplete, onNavigate
                         <h2 id="welcome-title" className="font-cormorant text-[1.85rem] font-semibold leading-tight text-ds-text">
                             {current.title}
                         </h2>
+                        {current.subtitle && (
+                            <p className="mt-1 text-sm font-semibold text-ds-gold-ink">{current.subtitle}</p>
+                        )}
                         <p id="welcome-body" className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-ds-text-muted">
                             {current.body}
                         </p>
@@ -155,18 +203,18 @@ export const WelcomeFlow: React.FC<WelcomeFlowProps> = ({ onComplete, onNavigate
 
                 {/* Progress */}
                 <div className="mt-4 flex justify-center gap-2" aria-label="Tour progress">
-                    {STEPS.map((s, i) => (
+                    {steps.map((s, i) => (
                         <button
                             key={s.title}
                             type="button"
                             onClick={() => setStep(i)}
                             aria-label={`Step ${i + 1}: ${s.title}`}
-                            aria-current={i === step ? 'step' : undefined}
+                            aria-current={i === stepIndex ? 'step' : undefined}
                             className="flex h-6 cursor-pointer items-center px-0.5"
                         >
                             <span
                                 className={`block h-2 rounded-full transition-all duration-200 ${
-                                    i === step ? 'w-6 bg-ds-darkpink' : 'w-2 bg-ds-gold/70 hover:bg-ds-gold'
+                                    i === stepIndex ? 'w-6 bg-ds-darkpink' : 'w-2 bg-ds-gold/70 hover:bg-ds-gold'
                                 }`}
                             />
                         </button>
@@ -177,7 +225,7 @@ export const WelcomeFlow: React.FC<WelcomeFlowProps> = ({ onComplete, onNavigate
 
                 {/* Actions */}
                 <div className="flex shrink-0 items-center justify-between gap-3 px-6 pb-6 pt-4 sm:px-8">
-                    {isLast ? (
+                    {isLast && !isOld ? (
                         <button type="button" onClick={() => setStep(s => s - 1)} className="btn-tertiary">
                             Back
                         </button>
@@ -187,7 +235,7 @@ export const WelcomeFlow: React.FC<WelcomeFlowProps> = ({ onComplete, onNavigate
                         </button>
                     )}
                     <button type="button" data-autofocus onClick={next} className="btn-primary min-w-[8.5rem]">
-                        {isLast ? 'Start exploring' : 'Next'}
+                        {isLast ? (isOld ? 'Get Started' : 'Start exploring') : 'Next'}
                     </button>
                 </div>
             </div>

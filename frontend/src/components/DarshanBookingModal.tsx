@@ -4,6 +4,7 @@ import { Icon } from './Icon';
 import { DARSHAN_TIERS, DARSHAN_TIME_SLOTS } from '../constants';
 import * as api from '../services/apiService';
 import { useToast } from '../contexts/ToastContext';
+import { useContentVersion } from '../contexts/ContentVersion';
 import { SevaModalFrame, SevaCalendar, SummaryList, formatINR, formatSlot, choiceClass, BACK_LINK_CLASS } from './SevaModalFrame';
 import { CROWD_SCALE } from './CrowdLevelIndicator';
 
@@ -27,6 +28,7 @@ const tierPrice = (cost: number) => (cost > 0 ? formatINR(cost) : 'Free');
 
 export const DarshanBookingModal = ({ temple, onClose, onConfirm, t }: DarshanBookingModalProps) => {
     const { addToast } = useToast();
+    const { isOld } = useContentVersion();
     const [step, setStep] = useState<Step>('date');
     const [currentDate, setCurrentDate] = useState(new Date());
     const [selectedDate, setSelectedDate] = useState<Date | null>(null);
@@ -44,7 +46,7 @@ export const DarshanBookingModal = ({ temple, onClose, onConfirm, t }: DarshanBo
                 setAvailability(data);
             })
             .catch(() => {
-                addToast('Typical crowd levels could not be loaded. You can still choose a date.', 'error');
+                addToast(isOld ? 'Could not load temple availability. You can still proceed.' : 'Typical crowd levels could not be loaded. You can still choose a date.', 'error');
             })
             .finally(() => {
                 setIsAvailabilityLoading(false);
@@ -60,10 +62,10 @@ export const DarshanBookingModal = ({ temple, onClose, onConfirm, t }: DarshanBo
                     timeSlot: selectedTime,
                     tier: selectedTier
                 });
-                addToast('Darshan booked.', 'success');
+                addToast(isOld ? 'Darshan booked successfully! May the deity bless you.' : 'Darshan booked.', 'success');
                 onClose();
             } catch (err) {
-                addToast('The darshan could not be booked. Please try again.', 'error');
+                addToast(isOld ? 'Failed to book Darshan. Please try again.' : 'The darshan could not be booked. Please try again.', 'error');
             } finally {
                 setIsLoading(false);
             }
@@ -76,7 +78,7 @@ export const DarshanBookingModal = ({ temple, onClose, onConfirm, t }: DarshanBo
     const renderDateStep = () => (
         <div className="space-y-4">
             {isAvailabilityLoading ? (
-                <p className="py-12 text-center text-sm text-ds-text-muted" role="status">Loading dates…</p>
+                <p className="py-12 text-center text-sm text-ds-text-muted" role="status">{isOld ? 'Checking Darshan Slots...' : 'Loading dates…'}</p>
             ) : (
                 <SevaCalendar
                     month={currentDate}
@@ -105,7 +107,7 @@ export const DarshanBookingModal = ({ temple, onClose, onConfirm, t }: DarshanBo
         <div className="space-y-6">
             <fieldset>
                 <legend className="mb-3 text-sm text-ds-text-muted">
-                    Time on <span className="font-semibold text-ds-text">{selectedDate?.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+                    {isOld ? 'Select Time Slot for ' : 'Time on '}<span className="font-semibold text-ds-text">{selectedDate?.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
                 </legend>
                 <div className="grid grid-cols-2 gap-2">
                     {DARSHAN_TIME_SLOTS.map(slot => (
@@ -141,13 +143,14 @@ export const DarshanBookingModal = ({ temple, onClose, onConfirm, t }: DarshanBo
 
     const renderConfirmStep = () => (
         <div className="space-y-4">
+            {isOld && <h3 className="text-center font-cormorant text-xl font-semibold text-ds-text">Confirm Your Booking</h3>}
             <p className="text-sm text-ds-text-muted">Please check the details before you confirm.</p>
             <SummaryList
                 rows={[
                     { label: 'Temple', value: temple.name },
                     { label: 'Date', value: selectedDate?.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) },
-                    { label: 'Time', value: formatSlot(selectedTime) },
-                    { label: 'Darshan', value: selectedTier.name },
+                    { label: isOld ? 'Time slot' : 'Time', value: formatSlot(selectedTime) },
+                    { label: isOld ? 'Tier' : 'Darshan', value: selectedTier.name },
                 ]}
                 total={{ label: 'Total', value: tierPrice(selectedTier.cost) }}
             />
@@ -156,7 +159,7 @@ export const DarshanBookingModal = ({ temple, onClose, onConfirm, t }: DarshanBo
 
     const back = stepIndex > 0 ? (
         <button type="button" onClick={() => setStep(STEPS[stepIndex - 1])} className={BACK_LINK_CLASS}>
-            <Icon name="chevron-left" className="h-4 w-4" /> Back
+            <Icon name="chevron-left" className="h-4 w-4" /> {isOld ? (step === 'time' ? 'Back to Calendar' : 'Change Time/Tier') : 'Back'}
         </button>
     ) : <span />;
 
@@ -164,7 +167,9 @@ export const DarshanBookingModal = ({ temple, onClose, onConfirm, t }: DarshanBo
         <div className="flex items-center justify-between gap-4">
             {back}
             <button type="button" onClick={handleSubmit} disabled={isLoading} className="btn-primary disabled:cursor-not-allowed disabled:opacity-60">
-                {isLoading ? 'Booking…' : `${t.confirmBooking || 'Confirm booking'} · ${tierPrice(selectedTier.cost)}`}
+                {isLoading
+                    ? (isOld ? 'Reserving Darshan...' : 'Booking…')
+                    : isOld ? `${t.confirmBooking || 'Confirm booking'} (${formatINR(selectedTier.cost)})` : `${t.confirmBooking || 'Confirm booking'} · ${tierPrice(selectedTier.cost)}`}
             </button>
         </div>
     ) : step === 'time' ? (
@@ -193,6 +198,19 @@ export const DarshanBookingModal = ({ temple, onClose, onConfirm, t }: DarshanBo
             currentStep={stepIndex}
             footer={footer}
         >
+            {isOld && (
+                <div className="mb-5 space-y-3">
+                    {t.darshanBookingDesc && (
+                        <p className="text-sm text-ds-text-muted">{t.darshanBookingDesc} for <span className="font-semibold text-ds-text">{temple.name}</span>.</p>
+                    )}
+                    {step !== 'date' && (
+                        <p className="flex items-center justify-center gap-2 rounded-xl border border-ds-border bg-ds-parchment px-3 py-2 text-sm text-ds-text-muted">
+                            <Icon name="clock" className="h-4 w-4 text-ds-gold-ink" />
+                            Timings: {temple.darshanTimings}
+                        </p>
+                    )}
+                </div>
+            )}
             {step === 'date' && renderDateStep()}
             {step === 'time' && renderTimeStep()}
             {step === 'confirm' && renderConfirmStep()}
