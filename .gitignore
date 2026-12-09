@@ -47,3 +47,8 @@ backend/backups/
 *.tsbuildinfo
 frontend/tsconfig.tsbuildinfo
 
+
+.vercel
+
+.vercel
+.env*

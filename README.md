@@ -1,5 +1,7 @@
 # Dharma Setu
 
+Live site: https://dharmasetu-prod-website.vercel.app (deploys automatically from `main`).
+
 Dharma Setu is a Sanatana Dharma platform that brings temple services, sacred commerce, learning and practice online. The MVP launches with four modules:
 
 - **Paroksha Seva** - remote poojas and sevas at temples
@@ -14,7 +16,7 @@ All other modules show a "Coming soon" page until temples and partners are onboa
 The site deploys on Vercel from this repository. An internal **MVP Launch Control dashboard** is served at `/mvp-dashboard`:
 
 - Local: `http://localhost:3000/mvp-dashboard`
-- Vercel: `https://<deployment>/mvp-dashboard`
+- Vercel: `https://dharmasetu-prod-website.vercel.app/mvp-dashboard`
 
 It is a read-only snapshot, sent with `X-Robots-Tag: noindex, nofollow` and disallowed in `robots.txt`. It has no backend; it reads two static files:
 
