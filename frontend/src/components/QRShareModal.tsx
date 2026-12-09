@@ -126,12 +126,12 @@ export const QRShareModal = ({ isOpen, onClose }: QRShareModalProps) => {
                                             onClick={handleCopy}
                                             className={`flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold transition-all duration-300 flex items-center gap-1.5 ${
                                                 copied
-                                                    ? 'bg-green-500 text-white shadow-[0_0_15px_rgba(34,197,94,0.4)]'
-                                                    : 'bg-ink text-white hover:bg-primary hover:shadow-[0_0_15px_rgba(234,88,12,0.4)]'
+                                                    ? 'bg-ds-success text-white'
+                                                    : 'bg-ds-maroon text-white hover:bg-ds-maroon-hover'
                                             }`}
                                         >
                                             <Icon name={copied ? 'shield-check' : 'clipboard-list'} className="w-4 h-4" />
-                                            {copied ? 'Copied!' : 'Copy'}
+                                            {copied ? 'Copied' : 'Copy'}
                                         </button>
                                     </div>
                                 </div>

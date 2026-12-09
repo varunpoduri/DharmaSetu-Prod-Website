@@ -15,11 +15,11 @@ const taskConfig: Record<TaskType, {
     icon: React.ReactNode;
     isManual: boolean;
 }> = {
-    meditate: { labelKey: 'taskMeditate', icon: <Icon name="meditate" className="w-6 h-6 text-purple-600"/>, isManual: false },
-    seva: { labelKey: 'taskSeva', icon: <Icon name="heart-hand" className="w-6 h-6 text-red-600"/>, isManual: false },
-    shloka: { labelKey: 'taskShloka', icon: <Icon name="book-open" className="w-6 h-6 text-blue-600"/>, isManual: true },
-    darshan: { labelKey: 'taskDarshan', icon: <Icon name="camera" className="w-6 h-6 text-teal-600"/>, isManual: false },
-    chant: { labelKey: 'taskChant', icon: <Icon name="om" className="w-6 h-6 text-orange-600"/>, isManual: false },
+    meditate: { labelKey: 'taskMeditate', icon: <Icon name="meditate" className="w-6 h-6 text-ds-gold-ink"/>, isManual: false },
+    seva: { labelKey: 'taskSeva', icon: <Icon name="heart-hand" className="w-6 h-6 text-ds-gold-ink"/>, isManual: false },
+    shloka: { labelKey: 'taskShloka', icon: <Icon name="book-open" className="w-6 h-6 text-ds-gold-ink"/>, isManual: true },
+    darshan: { labelKey: 'taskDarshan', icon: <Icon name="camera" className="w-6 h-6 text-ds-gold-ink"/>, isManual: false },
+    chant: { labelKey: 'taskChant', icon: <Icon name="om" className="w-6 h-6 text-ds-gold-ink"/>, isManual: false },
 };
 
 export const DailyTasks = ({ tasks, onToggleTask, t }: DailyTasksProps) => {
@@ -47,12 +47,12 @@ export const DailyTasks = ({ tasks, onToggleTask, t }: DailyTasksProps) => {
                     disabled={task.isCompleted || !taskConfig[task.type].isManual && task.type !== 'meditate'}
                     className={`w-full flex items-center p-3 rounded-lg transition-all duration-200 text-left ${
                         task.isCompleted
-                            ? 'bg-green-100 border-l-4 border-green-500'
-                            : 'bg-stone-50 hover:bg-stone-100 border-l-4 border-stone-300'
+                            ? 'bg-[#EEF5EC] border-l-4 border-ds-success'
+                            : 'bg-ds-parchment hover:bg-white border-l-4 border-ds-border'
                     } disabled:cursor-not-allowed`}
                 >
                     <div className="flex-shrink-0 mr-3">
-                        {task.isCompleted ? <Icon name="check-circle" className="w-7 h-7 text-green-500" /> : <Icon name="circle" className="w-7 h-7 text-stone-500" />}
+                        {task.isCompleted ? <Icon name="check-circle" className="w-7 h-7 text-ds-success" /> : <Icon name="circle" className="w-7 h-7 text-stone-500" />}
                     </div>
                     <div className="flex-grow flex items-center gap-3">
                          {taskConfig[task.type].icon}

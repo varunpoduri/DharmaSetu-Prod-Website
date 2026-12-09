@@ -8,6 +8,7 @@ import { useToast } from '../contexts/ToastContext';
 import * as api from '../services/apiService';
 import { ProductRecommendationCard } from './ProductRecommendationCard';
 import { useModal } from '../contexts/ModalContext';
+import { IconMedallion } from './sacred';
 
 interface AIGuruProps {
     t: I18nContent;
@@ -34,23 +35,26 @@ export const AIGuru = ({ t, temple, book, pooja, pillar, onBookPooja, onBuyItem,
     const { openModal } = useModal();
 
     const getGreeting = () => {
-        const name = currentUser?.name.split(' ')[0] || 'Bhakta';
-        const greetingPrefix = language === Language.TE ? '🙏 స్వాగతం!' : language === Language.HI ? '🙏 स्वागतम!' : '🙏 Swagatam!';
-        const sevakText = language === Language.TE ? 'నేను మీ డిజిటల్ సేవకుడిని, దేవా-జిపిటి.' : language === Language.HI ? 'मैं आपका डिजिटल सेवक, देवा-जीपीटी हूँ।' : 'I am Deva-GPT, your digital sevak.';
-        
+        const firstName = currentUser?.name?.split(' ')[0];
+        const hello = language === Language.TE ? 'నమస్తే.' : language === Language.HI ? 'नमस्ते।' : 'Namaste.';
         if (pillar) {
-            return `${greetingPrefix} I can assist you with ${pillar.title}. ${pillar.details}`;
+            return `${hello} I can help with ${pillar.title}. ${pillar.details}`;
         }
         if (temple) {
-            return `${greetingPrefix} ${sevakText} Ask me anything about ${temple.name}.`;
+            return `${hello} Ask me anything about ${temple.name}: its history, deity, festivals or how to visit.`;
         }
         if (book) {
-            return `${greetingPrefix} ${name}ji! ${sevakText} How may I assist you with your reading of ${book.name}?`;
+            return `${hello}${firstName ? ` ${firstName},` : ''} what would you like to understand in ${book.name}?`;
         }
         if (pooja) {
-            return `🙏 Pranam! I can provide more details about the ${pooja.name} ritual. What would you like to know?`;
+            return `${hello} What would you like to know about the ${pooja.name}?`;
         }
-        return `${greetingPrefix} ${sevakText}\n\nI can also set your **Spiritual Task Plan** in this app.\nTell me:\n1) How many minutes you want to meditate daily\n2) Whether you want to learn slokas/padyas\n3) Morning or evening preference\n\nI will generate your personalized routine.`;
+        const intro = language === Language.TE
+            ? 'గ్రంథాలు, పండుగలు, పూజలు లేదా ఆలయాల గురించి అడగండి.'
+            : language === Language.HI
+                ? 'शास्त्र, त्योहार, पूजा या मंदिरों के बारे में पूछें।'
+                : 'Ask me about the scriptures, festivals, rituals or temples.';
+        return `${hello} ${intro}\n\nI can also suggest a daily practice. Tell me how many minutes you have each day, whether you would like to learn shlokas, and whether you prefer mornings or evenings.`;
     };
 
     const [messages, setMessages] = useState<Message[]>([]);
@@ -217,71 +221,73 @@ export const AIGuru = ({ t, temple, book, pooja, pillar, onBookPooja, onBuyItem,
     };
 
     return (
-        <div className="flex flex-col h-full bg-[#FFFDF9] relative overflow-hidden font-sans rounded-3xl border border-[#E8DFC9] shadow-[0_8px_30px_rgba(140,109,53,0.08)]">
-            {/* Subtle ambient glows for warm effect */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/5 rounded-full blur-[100px] pointer-events-none" />
-
-            <div ref={chatContainerRef} className="flex-grow overflow-y-auto mb-4 p-4 relative z-10 custom-scrollbar">
-                {messages.map((msg, index) => (
-                    <div key={index} className={`flex items-start gap-3 my-4 animate-message-arrive ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                        {msg.role === 'guru' && (
-                            <div className={`w-9 h-9 rounded-full bg-gradient-to-br from-[#801C1C] to-[#4A0E0E] flex items-center justify-center flex-shrink-0 mt-1 shadow-sm border border-amber-400/40 text-amber-300 text-sm transition-all ${
-                                isLoading && index === messages.length - 1 ? 'ring-2 ring-amber-400/70 animate-celestial-halo' : ''
-                            }`}>
-                                🪷
-                            </div>
-                        )}
-                        <div className={`max-w-[85%] sm:max-w-md ${msg.role === 'user' ? 'order-2' : ''} group relative`}>
-                            <div className={`p-4 shadow-xs relative leading-relaxed ${
-                                msg.role === 'user' 
-                                ? 'bg-[#6B1717] text-white rounded-[22px] rounded-br-sm shadow-md font-serif text-sm' 
-                                : 'bg-[#FAF5ED] text-[#3B0F0F] rounded-[22px] rounded-bl-sm border border-[#E8DFC9] font-serif shadow-xs'
-                            }`}>
-                                <p className="whitespace-pre-wrap text-[15px]">
-                                    {msg.text}
-                                    {isLoading && msg.role === 'guru' && index === messages.length - 1 && <span className="inline-block w-1.5 h-4 ml-1 bg-[#6B1717] animate-pulse"></span>}
-                                </p>
-                                {msg.role === 'guru' && !isLoading && (
+        <div className="relative flex h-full flex-col overflow-hidden bg-ds-parchment">
+            <div
+                ref={chatContainerRef}
+                className="relative flex-grow overflow-y-auto px-4 py-2 sm:px-6"
+                role="log"
+                aria-live="polite"
+                aria-relevant="additions text"
+                aria-busy={isLoading}
+            >
+                {messages.map((msg, index) => {
+                    const isGuru = msg.role === 'guru';
+                    const isStreamingThis = isLoading && isGuru && index === messages.length - 1;
+                    const isSaved = (bookmarks || []).some(b => b.text === msg.text);
+                    return (
+                        <div key={index} className={`my-4 flex items-start gap-3 ${isGuru ? 'justify-start' : 'justify-end'}`}>
+                            {isGuru && <IconMedallion icon="guru" size="sm" className="mt-0.5" />}
+                            <div className={`group relative max-w-[85%] sm:max-w-md ${isGuru ? '' : 'order-2'}`}>
+                                <span className="sr-only">{isGuru ? 'AI Guru:' : 'You:'}</span>
+                                <div className={`px-4 py-3 text-[15px] leading-relaxed ${
+                                    isGuru
+                                        ? 'rounded-2xl rounded-tl-md border border-ds-border bg-white text-ds-text'
+                                        : 'rounded-2xl rounded-tr-md bg-ds-maroon text-white'
+                                }`}>
+                                    <p className="whitespace-pre-wrap">
+                                        {msg.text}
+                                        {isStreamingThis && <span aria-hidden="true" className="ml-1 inline-block h-4 w-1.5 translate-y-0.5 bg-ds-gold-ink/60" />}
+                                    </p>
+                                </div>
+                                {isGuru && !isLoading && index > 0 && msg.text && (
                                     <button
+                                        type="button"
                                         onClick={() => handleBookmark(msg.text)}
-                                        className="absolute -right-3 -bottom-3 p-2 bg-white rounded-full shadow-md border border-[#E8DFC9] text-[#8C6D35] opacity-0 group-hover:opacity-100 transition-all duration-300 hover:scale-110 active:scale-95 hover:text-[#6B1717] cursor-pointer"
-                                        title="Save this divine insight"
+                                        aria-label={isSaved ? 'Saved to your insights' : 'Save this answer'}
+                                        aria-pressed={isSaved}
+                                        className="btn-unstyled ignore-theme-hover mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs text-ds-text-muted transition-colors hover:text-ds-maroon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-maroon"
                                     >
-                                        <Icon name={(bookmarks || []).some(b => b.text === msg.text) ? "heart-filled" : "heart"} className="w-4 h-4" />
+                                        <Icon name={isSaved ? 'heart-filled' : 'heart'} className="h-3.5 w-3.5" />
+                                        {isSaved ? 'Saved' : 'Save'}
                                     </button>
                                 )}
                             </div>
+                            {!isGuru && (
+                                <span className="order-3 mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ds-border bg-white" aria-hidden="true">
+                                    <Icon name="user-circle" className="h-5 w-5 text-ds-gold-ink" />
+                                </span>
+                            )}
                         </div>
-                        {msg.role === 'user' && (
-                            <div className="w-9 h-9 rounded-full bg-amber-100 border border-amber-300/80 flex items-center justify-center flex-shrink-0 mt-1 shadow-xs">
-                                <Icon name="user-circle" className="w-5 h-5 text-[#8C6D35]" />
-                            </div>
-                        )}
-                    </div>
-                ))}
+                    );
+                })}
                 {isLoading && messages[messages.length - 1]?.role === 'user' && (
-                    <div className="flex justify-start animate-message-arrive">
-                        <div className="max-w-sm p-3.5 rounded-[22px] rounded-bl-sm mb-2 bg-[#FAF5ED] border border-[#E8DFC9] shadow-xs">
-                            <div className="flex gap-2 items-center px-1 py-0.5">
-                                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-amber-600 to-[#6B1717] animate-typing-dot" style={{ animationDelay: '0ms' }} />
-                                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-amber-500 to-[#801C1C] animate-typing-dot" style={{ animationDelay: '180ms' }} />
-                                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-yellow-500 to-amber-600 animate-typing-dot" style={{ animationDelay: '360ms' }} />
-                            </div>
-                        </div>
+                    <div className="my-4 flex items-center gap-3" role="status">
+                        <IconMedallion icon="guru" size="sm" />
+                        <span className="text-sm text-ds-text-muted">Writing a reply…</span>
                     </div>
                 )}
                 {error && (
-                    <div className="text-center text-rose-700 p-3 bg-rose-50 border border-rose-200 rounded-2xl text-sm font-serif mt-2">
+                    <p role="alert" className="mt-2 rounded-xl border border-[#8B1E1E]/25 bg-white p-3 text-center text-sm text-[#8B1E1E]">
                         {error}
-                    </div>
+                    </p>
                 )}
                 <div ref={messagesEndRef} />
             </div>
 
             {recommendations.length > 0 && (
-                <div className="flex-shrink-0 mt-2 border-t border-[#E8DFC9] pt-4 relative z-10 px-4 bg-[#FAF5ED]/50">
-                    <h4 className="font-serif text-xs font-bold tracking-widest uppercase mb-3 text-[#8C6D35]">Divine Recommendations</h4>
-                    <div className="flex overflow-x-auto space-x-4 pb-3 custom-scrollbar">
+                <div className="relative shrink-0 border-t border-ds-border bg-ds-ivory px-4 pt-4 sm:px-6">
+                    <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-ds-gold-ink">Suggested items</h3>
+                    <div className="flex space-x-4 overflow-x-auto pb-3">
                         {recommendations.map((rec, index) => (
                             <ProductRecommendationCard
                                 key={index}
@@ -297,27 +303,33 @@ export const AIGuru = ({ t, temple, book, pooja, pillar, onBookPooja, onBuyItem,
                 </div>
             )}
 
-            <div className="flex-shrink-0 relative z-10 p-4 border-t border-[#E8DFC9] bg-[#FAF5ED]/80 backdrop-blur-md">
+            <div className="relative shrink-0 border-t border-ds-border bg-white px-4 pt-3 pb-4 sm:px-6">
                 <form onSubmit={handleFormSubmit} className="flex items-center gap-3">
-                    <div className="relative flex-grow">
-                        <input
-                            type="text"
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            placeholder={t.aiGuruPlaceholder}
-                            className="w-full py-3 px-5 bg-white border border-[#E8DFC9] rounded-full focus:ring-2 focus:ring-[#6B1717]/20 focus:border-[#6B1717] outline-none transition-all text-[#3B0F0F] placeholder:text-[#8D6E63] text-sm font-serif shadow-xs"
-                            disabled={isLoading}
-                        />
-                    </div>
+                    <label htmlFor="ai-guru-input" className="sr-only">Your question</label>
+                    <input
+                        id="ai-guru-input"
+                        type="text"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder={t.aiGuruPlaceholder || 'Ask a question'}
+                        autoComplete="off"
+                        maxLength={1000}
+                        className="h-12 w-full flex-grow rounded-full border border-ds-border bg-ds-parchment px-5 text-[15px] text-ds-text outline-none transition-colors placeholder:text-ds-text-muted/70 focus:border-ds-maroon focus:bg-white focus-visible:ring-2 focus-visible:ring-ds-maroon/20 disabled:opacity-60"
+                        disabled={isLoading}
+                    />
                     <button
                         id="ai-guru-submit"
                         type="submit"
                         disabled={isLoading || !query.trim()}
-                        className="flex-shrink-0 bg-[#6B1717] hover:bg-[#801C1C] text-white w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 shadow-md hover:shadow-lg disabled:opacity-40 active:scale-95 border border-amber-400/30 cursor-pointer"
+                        aria-label="Send question"
+                        className="btn-unstyled ignore-theme-hover flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ds-maroon text-white transition-colors hover:bg-[#561212] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-maroon disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                        <Icon name="play" className="w-4 h-4 rotate-90 ml-0.5 text-amber-200" />
+                        <Icon name="arrow-right" className="h-5 w-5" />
                     </button>
                 </form>
+                <p className="mt-2 text-center text-[11px] leading-snug text-ds-text-muted">
+                    Answers are generated by AI and can be wrong. They are not a substitute for a guru or pandit.
+                </p>
             </div>
         </div>
     );

@@ -1,17 +1,18 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Icon } from './Icon';
 import { I18nContent } from '../types';
-import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { MeditationAudioEngine } from '../utils/meditationAudio';
-import { FloatingLotus, BreathingOrb } from './ChakraVisualizer';
+import { pluralize } from '../utils/pluralize';
+import { SacredIcon, IconMedallion, SectionHeading, Badge, type SacredIconName } from './sacred';
 
 // --- Types ---
 interface MeditationTrack {
     id: number;
     title: string;
     artist: string;
+    description?: string;
     deity: string;
     category: string;
     purpose: string[];
@@ -23,80 +24,158 @@ interface MeditationTrack {
 }
 
 type MeditationPurpose = 'anxiety-relief' | 'deep-sleep' | 'morning-energy' | 'focus' | 'stress-relief' | 'inner-peace' | 'heart-healing' | 'positive-energy';
+type Section = 'home' | 'day' | 'deity' | 'purpose' | 'festival' | 'player' | 'timer' | 'personal';
 
 interface DayWise {
     day: string;
     deity: string;
-    theme: string;
-    gradient: string;
-    iconBg: string;
-    symbol: string;
+    icon: SacredIconName;
 }
 
 interface FestivalPlaylist {
     id: string;
     name: string;
-    emoji: string;
-    gradient: string;
+    icon: SacredIconName;
     tracks: number[];
 }
 
-// --- Constants ---
+// --- Data ---
+/** Monday first, as in the Indian week used by most panchangs. */
 const DAY_WISE_DATA: DayWise[] = [
-    { day: 'Monday', deity: 'Shiva', theme: 'Trident & Moon', gradient: 'from-[#3B0F0F] to-[#5A1515]', iconBg: 'bg-[#6B1717]/10', symbol: '🔱' },
-    { day: 'Tuesday', deity: 'Hanuman', theme: 'Mace & Fire', gradient: 'from-[#7A2000] to-[#992B00]', iconBg: 'bg-[#992B00]/10', symbol: '🚩' },
-    { day: 'Wednesday', deity: 'Ganesha', theme: 'Modak & Lotus', gradient: 'from-[#6E3C00] to-[#8C4D00]', iconBg: 'bg-[#8C4D00]/10', symbol: '🐘' },
-    { day: 'Thursday', deity: 'Vishnu', theme: 'Chakra & Gold', gradient: 'from-[#5C4500] to-[#7A5C00]', iconBg: 'bg-[#7A5C00]/10', symbol: '🐚' },
-    { day: 'Friday', deity: 'Lakshmi', theme: 'Lotus & Pink', gradient: 'from-[#6B1740] to-[#8A1E53]', iconBg: 'bg-[#8A1E53]/10', symbol: '🌸' },
-    { day: 'Saturday', deity: 'Shani', theme: 'Dark & Deep', gradient: 'from-[#2B2340] to-[#3B3058]', iconBg: 'bg-[#3B3058]/10', symbol: '🪐' },
-    { day: 'Sunday', deity: 'Surya', theme: 'Golden Sun', gradient: 'from-[#784000] to-[#965200]', iconBg: 'bg-[#965200]/10', symbol: '☀️' },
+    { day: 'Monday', deity: 'Shiva', icon: 'trishul' },
+    { day: 'Tuesday', deity: 'Hanuman', icon: 'gada' },
+    { day: 'Wednesday', deity: 'Ganesha', icon: 'ganesha' },
+    { day: 'Thursday', deity: 'Vishnu', icon: 'shankha' },
+    { day: 'Friday', deity: 'Lakshmi', icon: 'kamal' },
+    { day: 'Saturday', deity: 'Shani', icon: 'shani' },
+    { day: 'Sunday', deity: 'Surya', icon: 'sun' },
 ];
 
-const PURPOSE_DATA: { id: MeditationPurpose; label: string; emoji: string; gradient: string; desc: string }[] = [
-    { id: 'anxiety-relief', label: 'Anxiety Relief', emoji: '🕊️', gradient: 'from-[#004D40] to-[#00695C]', desc: 'Calm your mind' },
-    { id: 'deep-sleep', label: 'Deep Sleep', emoji: '🌙', gradient: 'from-[#1A237E] to-[#283593]', desc: 'Restful night' },
-    { id: 'morning-energy', label: 'Morning Energy', emoji: '🌅', gradient: 'from-[#BF360C] to-[#D84315]', desc: 'Energize your day' },
-    { id: 'focus', label: 'Study / Focus', emoji: '🎯', gradient: 'from-[#0D47A1] to-[#1565C0]', desc: 'Sharpen concentration' },
-    { id: 'stress-relief', label: 'Stress Relief', emoji: '🌿', gradient: 'from-[#1B5E20] to-[#2E7D32]', desc: 'Release tension' },
-    { id: 'inner-peace', label: 'Inner Peace', emoji: '🧘', gradient: 'from-[#4A148C] to-[#6A1B9A]', desc: 'Find serenity' },
-    { id: 'heart-healing', label: 'Heart Healing', emoji: '💖', gradient: 'from-[#880E4F] to-[#AD1457]', desc: 'Emotional balance' },
-    { id: 'positive-energy', label: 'Positive Energy', emoji: '✨', gradient: 'from-[#B78103] to-[#D49B00]', desc: 'Uplift your spirit' },
+const PURPOSE_DATA: { id: MeditationPurpose; label: string; icon: SacredIconName; desc: string }[] = [
+    { id: 'anxiety-relief', label: 'Anxiety relief', icon: 'shanti', desc: 'Settle a restless mind' },
+    { id: 'deep-sleep', label: 'Deep sleep', icon: 'moon-sleep', desc: 'Wind down before bed' },
+    { id: 'morning-energy', label: 'Morning energy', icon: 'sunrise', desc: 'Begin the day with intent' },
+    { id: 'focus', label: 'Study and focus', icon: 'focus', desc: 'Steady attention for work' },
+    { id: 'stress-relief', label: 'Stress relief', icon: 'pranayama', desc: 'Slow the breath, release tension' },
+    { id: 'inner-peace', label: 'Inner peace', icon: 'meditation', desc: 'Sit quietly with a mantra' },
+    { id: 'heart-healing', label: 'Emotional balance', icon: 'heart-lotus', desc: 'Steadiness through hard days' },
+    { id: 'positive-energy', label: 'Uplift', icon: 'diya', desc: 'Devotional chants to lift the mood' },
 ];
 
-const DEITY_DATA = [
-    { deity: 'Shiva', emoji: '🔱', gradient: 'from-[#2D1B4E] to-[#3E2768]', label: 'Shiva Meditation' },
-    { deity: 'Krishna', emoji: '🪈', gradient: 'from-[#0E3A53] to-[#165070]', label: 'Krishna Bhajans' },
-    { deity: 'Rama', emoji: '🏹', gradient: 'from-[#6E3000] to-[#8C3E00]', label: 'Ram Bhakti Music' },
-    { deity: 'Durga', emoji: '🦁', gradient: 'from-[#631010] to-[#831818]', label: 'Shakti Mantras' },
-    { deity: 'Ganesha', emoji: '🐘', gradient: 'from-[#6E4200] to-[#8C5500]', label: 'Ganesha Meditation' },
-    { deity: 'Vishnu', emoji: '🐚', gradient: 'from-[#102A45] to-[#193F66]', label: 'Narayana Chants' },
-    { deity: 'Hanuman', emoji: '🚩', gradient: 'from-[#701E03] to-[#912806]', label: 'Hanuman Meditation' },
-    { deity: 'Lakshmi', emoji: '🌸', gradient: 'from-[#6B173B] to-[#8C1E4E]', label: 'Prosperity Meditation' },
-    { deity: 'Surya', emoji: '☀️', gradient: 'from-[#784000] to-[#965200]', label: 'Surya Energy' },
-    { deity: 'Saraswati', emoji: '🪕', gradient: 'from-[#543005] to-[#784508]', label: 'Saraswati Wisdom' },
-    { deity: 'Shani', emoji: '🪐', gradient: 'from-[#2B2340] to-[#3B3058]', label: 'Shani Shanti' },
-    { deity: 'Universal', emoji: '🕉️', gradient: 'from-[#3B1700] to-[#5C2400]', label: 'Cosmic & Ambient' },
+const DEITY_DATA: { deity: string; label: string; icon: SacredIconName; desc: string }[] = [
+    { deity: 'Shiva', label: 'Shiva', icon: 'trishul', desc: 'Panchakshari, Rudram, Mahamrityunjaya' },
+    { deity: 'Krishna', label: 'Krishna', icon: 'flute', desc: 'Maha mantra and night dhyana' },
+    { deity: 'Rama', label: 'Rama', icon: 'bow-arrow', desc: 'Sri Ram Jai Ram dhun' },
+    { deity: 'Durga', label: 'Durga', icon: 'trident-lotus', desc: 'Devi stuti from the Devi Mahatmya' },
+    { deity: 'Ganesha', label: 'Ganesha', icon: 'ganesha', desc: 'Ganapati Atharvashirsha' },
+    { deity: 'Vishnu', label: 'Narayana', icon: 'shankha', desc: 'Vishnu Sahasranama' },
+    { deity: 'Hanuman', label: 'Hanuman', icon: 'gada', desc: 'Hanuman Chalisa' },
+    { deity: 'Lakshmi', label: 'Lakshmi', icon: 'kamal', desc: 'Mahalakshmi mantra' },
+    { deity: 'Surya', label: 'Surya', icon: 'sun', desc: 'Gayatri and Aditya Hridayam' },
+    { deity: 'Saraswati', label: 'Saraswati', icon: 'veena', desc: 'A calm sitting for students' },
+    { deity: 'Shani', label: 'Shani', icon: 'shani', desc: 'Shani mantra for Saturdays' },
+    { deity: 'Universal', label: 'Om and ambient', icon: 'nada', desc: 'Omkara, silence and breath' },
 ];
 
 const FESTIVAL_PLAYLISTS: FestivalPlaylist[] = [
-    { id: 'shivratri', name: 'Maha Shivratri', emoji: '🔱', gradient: 'from-[#2D1836] to-[#4A2659]', tracks: [1, 4, 7, 18] },
-    { id: 'diwali', name: 'Diwali Bhajans', emoji: '🪔', gradient: 'from-[#6B3B00] to-[#8C4E00]', tracks: [12, 11, 15] },
-    { id: 'navratri', name: 'Navratri Devi Chants', emoji: '🦁', gradient: 'from-[#6B1414] to-[#8C1B1B]', tracks: [9, 12, 16] },
-    { id: 'janmashtami', name: 'Krishna Janmashtami', emoji: '🪈', gradient: 'from-[#0B3550] to-[#124B70]', tracks: [2, 8] },
-    { id: 'ramnavami', name: 'Ram Navami', emoji: '🏹', gradient: 'from-[#6B2F00] to-[#8C3F00]', tracks: [15, 5] },
-    { id: 'ganesh', name: 'Ganesh Chaturthi', emoji: '🐘', gradient: 'from-[#6B4000] to-[#8C5500]', tracks: [10] },
+    { id: 'shivaratri', name: 'Maha Shivaratri', icon: 'shivling', tracks: [1, 4, 7, 18] },
+    { id: 'diwali', name: 'Diwali', icon: 'diya', tracks: [12, 11, 15] },
+    { id: 'navaratri', name: 'Navaratri', icon: 'kalash', tracks: [9, 12, 16] },
+    { id: 'janmashtami', name: 'Janmashtami', icon: 'peacock-feather', tracks: [2, 8] },
+    { id: 'ramnavami', name: 'Rama Navami', icon: 'bow-arrow', tracks: [15, 5] },
+    { id: 'ganesh', name: 'Ganesh Chaturthi', icon: 'modak', tracks: [10] },
 ];
 
-const AMBIENT_SOUNDS = [
-    { id: 'bells', label: 'Temple Bells', emoji: '🔔' },
-    { id: 'river', label: 'River Flow', emoji: '🌊' },
-    { id: 'wind', label: 'Mountain Wind', emoji: '💨' },
-    { id: 'om', label: 'Om Vibration', emoji: 'ॐ' },
-    { id: 'rain', label: 'Sacred Rain', emoji: '🌧️' },
-    { id: 'birds', label: 'Forest Birds', emoji: '🐦' },
+const AMBIENT_SOUNDS: { id: string; label: string; icon: SacredIconName }[] = [
+    { id: 'bells', label: 'Temple bells', icon: 'bell' },
+    { id: 'river', label: 'River', icon: 'river' },
+    { id: 'wind', label: 'Mountain wind', icon: 'mountain' },
+    { id: 'om', label: 'Om', icon: 'om' },
+    { id: 'rain', label: 'Rain', icon: 'sprout' },
+    { id: 'birds', label: 'Birdsong', icon: 'shanti' },
 ];
+
+const CATEGORY_LABEL: Record<string, string> = {
+    mantra: 'Mantra',
+    bhajan: 'Bhajan',
+    'chant-loop': 'Chant',
+    instrumental: 'Drone',
+    guided: 'Breath practice',
+};
 
 const TIMER_OPTIONS = [5, 10, 20, 30, 60];
+
+const TIMER_MODES: { id: 'silent' | 'bell' | 'mantra'; label: string; desc: string; icon: SacredIconName }[] = [
+    { id: 'silent', label: 'Silent', desc: 'No sound until the closing bowl', icon: 'meditation' },
+    { id: 'bell', label: 'Bowl at start and end', desc: 'A singing bowl opens and closes the sitting', icon: 'bell' },
+    { id: 'mantra', label: 'With a drone', desc: 'A soft drone plays throughout', icon: 'om' },
+];
+
+// --- Helpers ---
+const FOCUS_RING = 'ignore-theme-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon focus-visible:ring-offset-2 focus-visible:ring-offset-ds-parchment';
+const CARD_SHADOW = 'shadow-[0_1px_2px_rgba(66,43,28,0.04),0_10px_28px_-16px_rgba(66,43,28,0.18)]';
+const CARD = `rounded-2xl border border-ds-border bg-white ${CARD_SHADOW}`;
+const BTN_PRIMARY = `inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full bg-ds-maroon hover:bg-[#801C1C] text-ds-ivory text-sm font-semibold transition-colors cursor-pointer ${FOCUS_RING}`;
+const BTN_SECONDARY = `inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-white hover:bg-ds-parchment text-ds-maroon border border-ds-border hover:border-[#D9C48E] text-sm font-semibold transition-colors cursor-pointer ${FOCUS_RING}`;
+const EYEBROW = 'text-xs font-semibold uppercase tracking-[0.2em] text-ds-gold-ink';
+
+/** Local calendar date as YYYY-MM-DD (not UTC, so early-morning sessions count for the right day). */
+const localDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const durationToSeconds = (duration: string) => {
+    const [m, s] = duration.split(':').map(n => parseInt(n, 10) || 0);
+    return m * 60 + s;
+};
+
+const formatClock = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+};
+
+const minutesLabel = (duration: string) => `${Math.round(durationToSeconds(duration) / 60)} min`;
+
+// --- Shared card: every deity, purpose, weekday and festival tile uses this ---
+interface PracticeCardProps {
+    icon: SacredIconName;
+    title: string;
+    description?: string;
+    meta?: string;
+    onClick: () => void;
+    active?: boolean;
+    activeLabel?: string;
+    compact?: boolean;
+}
+
+const PracticeCard = ({ icon, title, description, meta, onClick, active = false, activeLabel, compact = false }: PracticeCardProps) => (
+    <button
+        type="button"
+        onClick={onClick}
+        aria-current={active ? 'date' : undefined}
+        className={`group relative flex h-full w-full flex-col items-center text-center rounded-2xl border bg-white ${CARD_SHADOW} transition-[border-color,box-shadow] duration-200 hover:border-[#D9C48E] hover:shadow-[0_2px_4px_rgba(66,43,28,0.05),0_16px_32px_-18px_rgba(66,43,28,0.28)] cursor-pointer ${compact ? 'px-3 py-4 gap-2' : 'px-4 py-6 gap-3'} ${active ? 'border-ds-maroon ring-1 ring-ds-maroon' : 'border-ds-border'} ${FOCUS_RING}`}
+    >
+        {active && activeLabel ? (
+            <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-ds-maroon px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ds-ivory">
+                {activeLabel}
+            </span>
+        ) : null}
+        <IconMedallion icon={icon} size={compact ? 'sm' : 'md'} tone="gold" />
+        <span className={`font-cormorant font-semibold leading-tight text-ds-text ${compact ? 'text-lg' : 'text-xl'}`}>{title}</span>
+        {description ? <span className="text-[13px] leading-snug text-ds-text-muted">{description}</span> : null}
+        {meta ? <span className={`mt-auto pt-1 text-xs font-semibold text-ds-gold-ink ${compact ? '' : 'tracking-wide'}`}>{meta}</span> : null}
+    </button>
+);
+
+/** Section label for the home view: an eyebrow-sized heading with a short description. */
+const SectionLabel = ({ id, title, description, action }: { id: string; title: string; description?: string; action?: React.ReactNode }) => (
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <h2 id={id} className="font-cormorant text-2xl sm:text-3xl font-semibold text-ds-text leading-tight">{title}</h2>
+            {description ? <p className="mt-1 text-sm text-ds-text-muted">{description}</p> : null}
+        </div>
+        {action}
+    </div>
+);
 
 // --- Main Component ---
 interface MeditationZoneProps {
@@ -104,13 +183,14 @@ interface MeditationZoneProps {
 }
 
 export const MeditationZone = ({ t: _t }: MeditationZoneProps) => {
-    const { currentUser: _currentUser } = useAuth();
     const { addToast } = useToast();
+    const reduceMotion = useReducedMotion();
 
     // State
     const [tracks, setTracks] = useState<MeditationTrack[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [activeSection, setActiveSection] = useState<'home' | 'day' | 'deity' | 'purpose' | 'festival' | 'player' | 'timer' | 'personal'>('home');
+    const [loadError, setLoadError] = useState(false);
+    const [activeSection, setActiveSection] = useState<Section>('home');
     const [currentTrack, setCurrentTrack] = useState<MeditationTrack | null>(null);
     const [isPlaying, setIsPlaying] = useState(false);
     const [selectedDay, setSelectedDay] = useState<DayWise | null>(null);
@@ -145,9 +225,9 @@ export const MeditationZone = ({ t: _t }: MeditationZoneProps) => {
     // Ambient Mix
     const [activeAmbients, setActiveAmbients] = useState<string[]>([]);
 
-    // Player state
-    const [playerProgress, setPlayerProgress] = useState(0);
-    const playerIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+    // Player: seconds listened in the current session
+    const [elapsed, setElapsed] = useState(0);
+    const loggedSecondsRef = useRef(0);
     const scrollRef = useRef<HTMLDivElement>(null);
 
     // Audio engine
@@ -157,7 +237,6 @@ export const MeditationZone = ({ t: _t }: MeditationZoneProps) => {
     const [searchQuery, setSearchQuery] = useState('');
     const [showAllTracks, setShowAllTracks] = useState(false);
 
-    // Initialize audio engine
     useEffect(() => {
         audioEngineRef.current = new MeditationAudioEngine();
         return () => {
@@ -166,51 +245,57 @@ export const MeditationZone = ({ t: _t }: MeditationZoneProps) => {
         };
     }, []);
 
-    // Load data
     useEffect(() => {
         fetch('/data/meditation.json')
-            .then(r => r.json())
+            .then(r => {
+                if (!r.ok) throw new Error(String(r.status));
+                return r.json();
+            })
             .then(data => {
                 setTracks(data);
                 setIsLoading(false);
             })
             .catch(() => {
-                addToast('Could not load meditation tracks.', 'error');
+                setLoadError(true);
                 setIsLoading(false);
             });
-    }, [addToast]);
+    }, []);
 
-    // Save favorites
     useEffect(() => {
         localStorage.setItem('dharma-meditation-favorites', JSON.stringify(favorites));
     }, [favorites]);
 
-    // Save history
     useEffect(() => {
         localStorage.setItem('dharma-meditation-history', JSON.stringify(meditationHistory));
     }, [meditationHistory]);
 
-    // Save streak
     useEffect(() => {
         localStorage.setItem('dharma-meditation-streak', JSON.stringify(dailyStreak));
     }, [dailyStreak]);
 
-    const logMeditationSession = useCallback((minutes: number) => {
-        if (currentTrack) {
-            const today = new Date().toISOString().split('T')[0];
-            setMeditationHistory(prev => [...prev, { trackId: currentTrack.id, date: today, minutes }]);
-            setDailyStreak(prev => {
-                if (prev.lastDate === today) return prev;
-                const yesterday = new Date();
-                yesterday.setDate(yesterday.getDate() - 1);
-                const yStr = yesterday.toISOString().split('T')[0];
-                const newCount = prev.lastDate === yStr ? prev.count + 1 : 1;
-                return { count: newCount, lastDate: today };
-            });
-        }
+    const logMeditationSession = useCallback((minutes: number, trackId?: number) => {
+        if (minutes < 1) return;
+        const today = localDate();
+        setMeditationHistory(prev => [...prev, { trackId: trackId ?? currentTrack?.id ?? 0, date: today, minutes }]);
+        setDailyStreak(prev => {
+            if (prev.lastDate === today) return prev;
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            const newCount = prev.lastDate === localDate(yesterday) ? prev.count + 1 : 1;
+            return { count: newCount, lastDate: today };
+        });
     }, [currentTrack]);
 
-    // Timer logic
+    /** Records the listened minutes of the current track that have not been logged yet. */
+    const flushListening = useCallback(() => {
+        const unlogged = elapsed - loggedSecondsRef.current;
+        if (currentTrack && unlogged >= 60) {
+            logMeditationSession(Math.floor(unlogged / 60), currentTrack.id);
+            loggedSecondsRef.current = elapsed;
+        }
+    }, [elapsed, currentTrack, logMeditationSession]);
+
+    // Timer countdown
     useEffect(() => {
         if (!timerActive || timerSecondsLeft <= 0) return;
         const interval = setInterval(() => {
@@ -219,7 +304,7 @@ export const MeditationZone = ({ t: _t }: MeditationZoneProps) => {
                     setTimerActive(false);
                     setIsPlaying(false);
                     audioEngineRef.current?.playSingingBowl();
-                    addToast('🧘 Meditation timer complete. Namaste! 🪷', 'success');
+                    addToast('Meditation complete.', 'success');
                     logMeditationSession(timerMinutes);
                     return 0;
                 }
@@ -229,788 +314,743 @@ export const MeditationZone = ({ t: _t }: MeditationZoneProps) => {
         return () => clearInterval(interval);
     }, [timerActive, timerSecondsLeft, timerMinutes, addToast, logMeditationSession]);
 
-    // Audio playback & progress sync
+    // Drone playback
     useEffect(() => {
         const engine = audioEngineRef.current;
         if (isPlaying && currentTrack) {
             engine?.playTrackDrone(currentTrack.deity, currentTrack.purpose);
-            playerIntervalRef.current = setInterval(() => {
-                setPlayerProgress(prev => (prev >= 100 ? 0 : prev + 0.1));
-            }, 100);
         } else {
             engine?.stopTrackDrone();
-            if (playerIntervalRef.current) {
-                clearInterval(playerIntervalRef.current);
-            }
         }
-        return () => {
-            if (playerIntervalRef.current) clearInterval(playerIntervalRef.current);
-        };
+    }, [isPlaying, currentTrack]);
+
+    // Elapsed time while playing; stops at the suggested length
+    useEffect(() => {
+        if (!isPlaying || !currentTrack) return;
+        const total = durationToSeconds(currentTrack.duration);
+        const interval = setInterval(() => {
+            setElapsed(prev => {
+                if (prev + 1 >= total) {
+                    setIsPlaying(false);
+                    audioEngineRef.current?.playSingingBowl();
+                    return total;
+                }
+                return prev + 1;
+            });
+        }, 1000);
+        return () => clearInterval(interval);
     }, [isPlaying, currentTrack]);
 
     const toggleFavorite = useCallback((id: number) => {
         setFavorites(prev => {
             if (prev.includes(id)) {
-                addToast('Removed from favorites.', 'info');
+                addToast('Removed from saved tracks.', 'info');
                 return prev.filter(f => f !== id);
             }
-            addToast('Added to favorites! 🪷', 'success');
+            addToast('Saved to your tracks.', 'success');
             return [...prev, id];
         });
     }, [addToast]);
 
     const toggleAmbient = useCallback((id: string) => {
-        const engine = audioEngineRef.current;
-        if (engine) {
-            engine.toggleAmbient(id);
-        }
+        audioEngineRef.current?.toggleAmbient(id);
         setActiveAmbients(prev => prev.includes(id) ? prev.filter(a => a !== id) : [...prev, id]);
     }, []);
 
+    const goTo = useCallback((section: Section) => {
+        setActiveSection(section);
+        scrollRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    }, [reduceMotion]);
+
     const playTrack = useCallback((track: MeditationTrack) => {
+        flushListening();
         setCurrentTrack(track);
+        setElapsed(0);
+        loggedSecondsRef.current = 0;
         setIsPlaying(true);
-        setPlayerProgress(0);
-        setActiveSection('player');
-        scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-    }, []);
+        goTo('player');
+    }, [flushListening, goTo]);
 
-    const playPreviousTrack = useCallback(() => {
+    const togglePlay = useCallback(() => {
+        if (isPlaying) flushListening();
+        if (!isPlaying && currentTrack && elapsed >= durationToSeconds(currentTrack.duration)) {
+            setElapsed(0);
+            loggedSecondsRef.current = 0;
+        }
+        setIsPlaying(p => !p);
+    }, [isPlaying, flushListening, currentTrack, elapsed]);
+
+    const stepTrack = useCallback((direction: 1 | -1) => {
         if (!currentTrack || tracks.length === 0) return;
-        const currentIndex = tracks.findIndex(t => t.id === currentTrack.id);
-        const prevIndex = currentIndex > 0 ? currentIndex - 1 : tracks.length - 1;
-        playTrack(tracks[prevIndex]);
+        const i = tracks.findIndex(tr => tr.id === currentTrack.id);
+        const next = (i + direction + tracks.length) % tracks.length;
+        playTrack(tracks[next]);
     }, [currentTrack, tracks, playTrack]);
 
-    const playNextTrack = useCallback(() => {
-        if (!currentTrack || tracks.length === 0) return;
-        const currentIndex = tracks.findIndex(t => t.id === currentTrack.id);
-        const nextIndex = currentIndex < tracks.length - 1 ? currentIndex + 1 : 0;
-        playTrack(tracks[nextIndex]);
-    }, [currentTrack, tracks, playTrack]);
+    const isMorning = new Date().getHours() < 12;
+    const recommendation = useMemo((): MeditationTrack | null => {
+        const timeOfDay = isMorning ? 'morning' : 'night';
+        return tracks.find(tr => tr.timeOfDay === timeOfDay && tr.isFeatured) || tracks.find(tr => tr.isFeatured) || null;
+    }, [tracks, isMorning]);
 
-    const getTimeRecommendation = useMemo((): MeditationTrack | null => {
-        const hour = new Date().getHours();
-        const timeOfDay = hour < 12 ? 'morning' : 'night';
-        const recommended = tracks.filter(t => t.timeOfDay === timeOfDay && t.isFeatured);
-        return recommended.length > 0 ? recommended[0] : tracks.find(t => t.isFeatured) || null;
-    }, [tracks]);
-
-    const filteredTracksByDeity = useMemo(() => tracks.filter(t => t.deity === selectedDeity), [tracks, selectedDeity]);
-    const filteredTracksByPurpose = useMemo(() => tracks.filter(t => selectedPurpose && t.purpose.includes(selectedPurpose)), [tracks, selectedPurpose]);
-    const filteredTracksByDay = useMemo(() => {
-        if (!selectedDay) return [];
-        return tracks.filter(t => t.deity === selectedDay.deity || t.deity === 'Universal');
-    }, [tracks, selectedDay]);
+    const tracksForDeity = useCallback((deity: string) => tracks.filter(tr => tr.deity === deity), [tracks]);
+    const filteredTracksByDeity = useMemo(() => (selectedDeity ? tracksForDeity(selectedDeity) : []), [tracksForDeity, selectedDeity]);
+    const filteredTracksByPurpose = useMemo(() => tracks.filter(tr => selectedPurpose && tr.purpose.includes(selectedPurpose)), [tracks, selectedPurpose]);
+    const tracksForDay = useCallback((day: DayWise) => tracks.filter(tr => tr.deity === day.deity || tr.deity === 'Universal'), [tracks]);
     const filteredTracksByFestival = useMemo(() => {
         if (!selectedFestival) return [];
-        return tracks.filter(t => selectedFestival.tracks.includes(t.id));
+        return selectedFestival.tracks.map(id => tracks.find(tr => tr.id === id)).filter((tr): tr is MeditationTrack => Boolean(tr));
     }, [tracks, selectedFestival]);
-    const favoriteTracks = useMemo(() => tracks.filter(t => favorites.includes(t.id)), [tracks, favorites]);
+    const favoriteTracks = useMemo(() => tracks.filter(tr => favorites.includes(tr.id)), [tracks, favorites]);
 
     const searchResults = useMemo(() => {
-        if (!searchQuery.trim()) return [];
-        const q = searchQuery.toLowerCase();
-        return tracks.filter(t =>
-            t.title.toLowerCase().includes(q) ||
-            t.deity.toLowerCase().includes(q) ||
-            t.artist.toLowerCase().includes(q) ||
-            t.category.toLowerCase().includes(q)
+        const q = searchQuery.trim().toLowerCase();
+        if (!q) return [];
+        return tracks.filter(tr =>
+            tr.title.toLowerCase().includes(q) ||
+            tr.deity.toLowerCase().includes(q) ||
+            (tr.description || '').toLowerCase().includes(q) ||
+            (CATEGORY_LABEL[tr.category] || tr.category).toLowerCase().includes(q)
         );
     }, [tracks, searchQuery]);
 
-    const totalMeditationMinutes = useMemo(() =>
-        meditationHistory.reduce((sum, h) => sum + h.minutes, 0),
-        [meditationHistory]
-    );
+    const totalMeditationMinutes = useMemo(() => meditationHistory.reduce((sum, h) => sum + h.minutes, 0), [meditationHistory]);
 
     const todayIndex = new Date().getDay();
     const todayDayWise = DAY_WISE_DATA[todayIndex === 0 ? 6 : todayIndex - 1];
 
-    const formatTime = (seconds: number) => {
-        const m = Math.floor(seconds / 60);
-        const s = seconds % 60;
-        return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-    };
-
-    // --- Track Card ---
-    const TrackCard = ({ track, compact = false }: { track: MeditationTrack; compact?: boolean }) => (
-        <motion.div
-            role="button"
-            tabIndex={0}
-            onClick={() => playTrack(track)}
-            onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    playTrack(track);
-                }
-            }}
-            className={`group relative overflow-hidden rounded-2xl border border-[#E8DFC9] bg-[#FFFDF9] hover:border-[#D4AF37] hover:shadow-md transition-all duration-300 text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50 ${compact ? 'flex items-center gap-3 p-3' : 'p-0 flex flex-col'}`}
-            whileHover={{ scale: 1.01 }}
-            whileTap={{ scale: 0.99 }}
-        >
-            {compact ? (
-                <>
-                    <img src={track.imageUrl} alt={track.title} className="w-12 h-12 rounded-xl object-cover flex-shrink-0" loading="lazy" />
-                    <div className="flex-1 min-w-0">
-                        <p className="font-serif font-bold text-[#2D0B0E] text-sm truncate">{track.title}</p>
-                        <p className="text-xs text-[#7A5B3E] font-serif truncate">{track.artist} • {track.duration}</p>
-                    </div>
-                    <div className="flex items-center gap-2 flex-shrink-0">
-                        <button
-                            type="button"
-                            onClick={(e) => { e.stopPropagation(); toggleFavorite(track.id); }}
-                            className="p-1.5 rounded-full hover:bg-[#FAF5ED] transition-colors cursor-pointer"
-                            aria-label={favorites.includes(track.id) ? 'Remove favorite' : 'Add favorite'}
-                        >
-                            <Icon name={favorites.includes(track.id) ? 'heart-filled' : 'heart'} className={`w-4 h-4 ${favorites.includes(track.id) ? 'text-rose-600' : 'text-[#9E8E7A]'}`} />
+    // --- Track card (grid) ---
+    const renderTrackCard = (track: MeditationTrack) => {
+        const saved = favorites.includes(track.id);
+        return (
+            <article className={`${CARD} group relative flex h-full flex-col overflow-hidden transition-[border-color,box-shadow] duration-200 hover:border-[#D9C48E]`}>
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-ds-parchment">
+                    <img src={track.imageUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
+                </div>
+                <div className="flex flex-1 flex-col gap-2 p-5">
+                    <p className={EYEBROW}>{CATEGORY_LABEL[track.category] || track.category}</p>
+                    <h3 className="font-cormorant text-xl font-semibold leading-snug text-ds-text">
+                        <button type="button" onClick={() => playTrack(track)} className={`text-left after:absolute after:inset-0 after:content-[''] cursor-pointer rounded ${FOCUS_RING}`}>
+                            {track.title}
                         </button>
-                        <div className="w-8 h-8 rounded-full bg-[#FAF5ED] border border-[#E8DFC9] flex items-center justify-center group-hover:bg-[#6B1717] group-hover:text-white transition-colors">
-                            <Icon name="play" className="w-3 h-3 text-[#6B1717] group-hover:text-white ml-0.5" />
-                        </div>
-                    </div>
-                </>
-            ) : (
-                <>
-                    <div className="relative aspect-[16/10] overflow-hidden rounded-t-2xl w-full">
-                        <img src={track.imageUrl} alt={track.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-                        <div className="absolute bottom-3 left-3 right-3">
-                            <p className="font-serif font-bold text-white text-base drop-shadow-md">{track.title}</p>
-                            <p className="text-xs text-white/80 font-serif">{track.artist}</p>
-                        </div>
-                        <div className="absolute top-3 right-3 flex gap-2">
+                    </h3>
+                    {track.description ? <p className="text-sm leading-relaxed text-ds-text-muted line-clamp-2">{track.description}</p> : null}
+                    <div className="mt-auto flex items-center justify-between pt-3">
+                        <span className="text-xs font-semibold text-ds-gold-ink">{minutesLabel(track.duration)}</span>
+                        <div className="relative z-10 flex items-center gap-2">
                             <button
                                 type="button"
-                                onClick={(e) => { e.stopPropagation(); toggleFavorite(track.id); }}
-                                className="w-8 h-8 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center hover:bg-black/60 transition-colors cursor-pointer"
-                                aria-label={favorites.includes(track.id) ? 'Remove favorite' : 'Add favorite'}
+                                onClick={() => toggleFavorite(track.id)}
+                                aria-pressed={saved}
+                                aria-label={saved ? `Remove ${track.title} from saved tracks` : `Save ${track.title}`}
+                                className={`flex h-10 w-10 items-center justify-center rounded-full border border-ds-border bg-white text-ds-maroon hover:bg-ds-parchment cursor-pointer ${FOCUS_RING}`}
                             >
-                                <Icon name={favorites.includes(track.id) ? 'heart-filled' : 'heart'} className={`w-4 h-4 ${favorites.includes(track.id) ? 'text-rose-400' : 'text-white/80'}`} />
+                                <Icon name={saved ? 'heart-filled' : 'heart'} className="h-4 w-4" />
                             </button>
-                        </div>
-                        <div className="absolute bottom-3 right-3">
-                            <span className="text-xs text-white/90 bg-black/40 backdrop-blur-sm px-2 py-0.5 rounded-full font-serif">{track.duration}</span>
-                        </div>
-                    </div>
-                    <div className="p-3.5 bg-[#FFFDF9] flex items-center justify-between w-full border-t border-[#E8DFC9]">
-                        <span className="text-xs text-[#6B1717] font-serif font-bold uppercase tracking-wider">{track.category.replace('-', ' ')}</span>
-                        <div className="w-8 h-8 rounded-full bg-[#6B1717] text-white flex items-center justify-center shadow-sm group-hover:bg-[#851D1D] transition-colors">
-                            <Icon name="play" className="w-3.5 h-3.5 ml-0.5" />
+                            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ds-maroon text-ds-ivory" aria-hidden="true">
+                                <Icon name="play" className="ml-0.5 h-4 w-4" />
+                            </span>
                         </div>
                     </div>
-                </>
-            )}
-        </motion.div>
+                </div>
+            </article>
+        );
+    };
+
+    // --- Track row (lists) ---
+    const renderTrackRow = (track: MeditationTrack) => {
+        const saved = favorites.includes(track.id);
+        return (
+            <li key={track.id} className={`${CARD} relative flex items-center gap-4 p-3 pr-4 transition-colors hover:border-[#D9C48E]`}>
+                <img src={track.imageUrl} alt="" className="h-14 w-14 flex-shrink-0 rounded-xl object-cover bg-ds-parchment" loading="lazy" />
+                <div className="min-w-0 flex-1">
+                    <button type="button" onClick={() => playTrack(track)} className={`block max-w-full truncate text-left font-cormorant text-lg font-semibold text-ds-text after:absolute after:inset-0 after:content-[''] cursor-pointer rounded ${FOCUS_RING}`}>
+                        {track.title}
+                    </button>
+                    <p className="truncate text-xs text-ds-text-muted">{CATEGORY_LABEL[track.category] || track.category} · {minutesLabel(track.duration)}</p>
+                </div>
+                <div className="relative z-10 flex flex-shrink-0 items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() => toggleFavorite(track.id)}
+                        aria-pressed={saved}
+                        aria-label={saved ? `Remove ${track.title} from saved tracks` : `Save ${track.title}`}
+                        className={`flex h-10 w-10 items-center justify-center rounded-full text-ds-maroon hover:bg-ds-parchment cursor-pointer ${FOCUS_RING}`}
+                    >
+                        <Icon name={saved ? 'heart-filled' : 'heart'} className="h-4 w-4" />
+                    </button>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-ds-border bg-ds-parchment text-ds-maroon" aria-hidden="true">
+                        <Icon name="play" className="ml-0.5 h-3.5 w-3.5" />
+                    </span>
+                </div>
+            </li>
+        );
+    };
+
+    const renderBackButton = (label = 'Back to Meditation Zone') => (
+        <button type="button" onClick={() => goTo('home')} className={`inline-flex items-center gap-2 min-h-[44px] rounded-full px-1 text-sm font-semibold text-ds-maroon hover:underline underline-offset-4 cursor-pointer ${FOCUS_RING}`}>
+            <Icon name="arrow-left" className="h-4 w-4" /> {label}
+        </button>
     );
 
-    // --- Section Header ---
-    const SectionHeader = ({ title, emoji, onBack }: { title: string; emoji?: string; onBack?: () => void }) => (
-        <div className="flex items-center gap-3 mb-6">
-            {onBack && (
-                <button onClick={onBack} className="p-2 rounded-xl bg-[#FFFDF9] border border-[#E8DFC9] hover:bg-[#FAF5ED] text-[#6B1717] transition-colors cursor-pointer">
-                    <Icon name="arrow-left" className="w-5 h-5" />
-                </button>
-            )}
-            <h2 className="text-2xl md:text-3xl font-bold text-[#2D0B0E] font-serif">
-                {emoji && <span className="mr-2">{emoji}</span>}
-                {title}
-            </h2>
+    const renderSubviewHeader = (title: string, icon?: SacredIconName, subtitle?: string) => (
+        <div className="mb-8">
+            {renderBackButton()}
+            <div className="mt-4 flex items-center gap-4">
+                {icon ? <IconMedallion icon={icon} size="md" /> : null}
+                <div>
+                    <h1 className="font-cormorant text-3xl sm:text-4xl font-semibold leading-tight text-ds-text">{title}</h1>
+                    {subtitle ? <p className="mt-1 text-sm text-ds-text-muted">{subtitle}</p> : null}
+                </div>
+            </div>
         </div>
     );
 
     if (isLoading) {
         return (
-            <div className="min-h-screen bg-[#FAF5ED] flex flex-col items-center justify-center gap-4">
-                <motion.div animate={{ rotate: 360 }} transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}>
-                    <Icon name="lotus" className="w-16 h-16 text-[#D4AF37]" />
-                </motion.div>
-                <p className="font-serif text-[#5C3A21] text-sm">Loading Divine Melodies...</p>
+            <div className="min-h-screen bg-ds-parchment flex flex-col items-center justify-center gap-4" role="status">
+                <IconMedallion icon="meditation" size="lg" />
+                <p className="text-sm text-ds-text-muted">Loading tracks</p>
             </div>
         );
     }
 
-    // --- Full Screen Player ---
+    if (loadError) {
+        return (
+            <div className="min-h-screen bg-ds-parchment flex items-center justify-center px-4">
+                <div className={`${CARD} max-w-md p-8 text-center`}>
+                    <IconMedallion icon="meditation" size="md" className="mx-auto" />
+                    <h1 className="mt-4 font-cormorant text-2xl font-semibold text-ds-text">The track list could not be loaded</h1>
+                    <p className="mt-2 text-sm text-ds-text-muted">Check your connection and try again. The meditation timer works offline.</p>
+                    <div className="mt-6 flex flex-wrap justify-center gap-3">
+                        <button type="button" onClick={() => window.location.reload()} className={BTN_PRIMARY}>Try again</button>
+                        <button type="button" onClick={() => { setLoadError(false); setActiveSection('timer'); }} className={BTN_SECONDARY}>Open the timer</button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    // --- Player ---
     const renderPlayer = () => {
         if (!currentTrack) return null;
+        const total = durationToSeconds(currentTrack.duration);
+        const progress = total > 0 ? Math.min(elapsed / total, 1) : 0;
+        const saved = favorites.includes(currentTrack.id);
+        const deityLabel = DEITY_DATA.find(d => d.deity === currentTrack.deity)?.label ?? currentTrack.deity;
+        const deityIcon = DEITY_DATA.find(d => d.deity === currentTrack.deity)?.icon ?? 'om';
         return (
-            <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="relative min-h-[85vh] flex flex-col rounded-3xl overflow-hidden my-4 border border-[#D4AF37]/30 shadow-2xl"
-            >
-                {/* Background Image with Temple Maroon Gradient */}
-                <div className="absolute inset-0 z-0">
-                    <img src={currentTrack.imageUrl} alt="" className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#2D0B0E] via-[#2D0B0E]/90 to-[#2D0B0E]/70" />
-                </div>
-
-                <div className="relative z-10 flex-1 flex flex-col items-center justify-center p-6 max-w-lg mx-auto w-full text-white">
-                    <button onClick={() => setActiveSection('home')} className="absolute top-4 left-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-colors border border-white/10 cursor-pointer">
-                        <Icon name="arrow-left" className="w-5 h-5 text-white" />
-                    </button>
-
-                    {/* Mandala Animation */}
-                    <motion.div
-                        className="w-48 h-48 md:w-60 md:h-60 rounded-full overflow-hidden border-4 border-[#D4AF37]/50 shadow-[0_0_50px_rgba(212,175,55,0.35)] mb-6"
-                        animate={isPlaying ? { rotate: 360 } : {}}
-                        transition={{ duration: 35, repeat: Infinity, ease: 'linear' }}
-                    >
-                        <img src={currentTrack.imageUrl} alt={currentTrack.title} className="w-full h-full object-cover" />
-                    </motion.div>
-
-                    {/* Track Info */}
-                    <h2 className="text-2xl md:text-3xl font-bold text-white font-serif text-center mb-1">{currentTrack.title}</h2>
-                    <p className="text-[#D4AF37] font-serif text-sm mb-6">{currentTrack.artist}</p>
-
-                    {/* Progress Bar */}
-                    <div className="w-full mb-4">
-                        <div className="h-1.5 bg-white/20 rounded-full overflow-hidden">
-                            <motion.div
-                                className="h-full bg-gradient-to-r from-[#D4AF37] to-[#F59E0B] rounded-full"
-                                style={{ width: `${playerProgress}%` }}
-                            />
-                        </div>
-                        <div className="flex justify-between mt-1.5 text-xs text-white/60 font-serif">
-                            <span>{currentTrack.duration}</span>
-                            <span>{timerActive ? formatTime(timerSecondsLeft) : currentTrack.duration}</span>
+            <motion.section key="player" initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }} aria-labelledby="player-title" className="px-4 py-8 sm:px-6 md:py-12">
+                {renderBackButton()}
+                <div className={`${CARD} mt-4 grid grid-cols-1 gap-8 p-6 sm:p-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-10 md:p-10`}>
+                    {/* Framed image: still, with a slow gold ring that breathes while playing */}
+                    <div className="relative mx-auto w-full max-w-[320px] self-center">
+                        <span
+                            aria-hidden="true"
+                            className={`pointer-events-none absolute -inset-2 rounded-[1.4rem] border border-ds-gold/70 ${isPlaying ? 'motion-safe:animate-[ds-breathe_8s_ease-in-out_infinite]' : 'opacity-60'}`}
+                        />
+                        <div className="relative aspect-square overflow-hidden rounded-2xl border border-ds-border bg-ds-parchment">
+                            <img src={currentTrack.imageUrl} alt={`${deityLabel}: ${currentTrack.title}`} className="h-full w-full object-cover" />
                         </div>
                     </div>
 
-                    {/* Controls */}
-                    <div className="flex items-center gap-6 mb-6">
-                        <button
-                            type="button"
-                            onClick={playPreviousTrack}
-                            aria-label="Previous Track"
-                            className="p-3 rounded-full hover:bg-white/10 active:scale-95 transition-all text-white/70 hover:text-white cursor-pointer"
-                        >
-                            <Icon name="chevron-left" className="w-6 h-6" />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setIsPlaying(!isPlaying)}
-                            className="w-16 h-16 rounded-full bg-gradient-to-br from-[#6B1717] to-[#8B2020] border border-[#D4AF37]/60 flex items-center justify-center shadow-[0_0_30px_rgba(107,23,23,0.7)] hover:scale-105 active:scale-95 transition-transform cursor-pointer"
-                        >
-                            <Icon name={isPlaying ? 'pause' : 'play'} className={`w-7 h-7 text-white ${!isPlaying ? 'ml-1' : ''}`} />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={playNextTrack}
-                            aria-label="Next Track"
-                            className="p-3 rounded-full hover:bg-white/10 active:scale-95 transition-all text-white/70 hover:text-white cursor-pointer"
-                        >
-                            <Icon name="chevron-right" className="w-6 h-6" />
-                        </button>
-                    </div>
-
-                    {/* Extra Controls Row */}
-                    <div className="flex items-center gap-6 mb-6">
-                        <button
-                            onClick={() => toggleFavorite(currentTrack.id)}
-                            className="flex flex-col items-center gap-1 cursor-pointer"
-                        >
-                            <Icon name={favorites.includes(currentTrack.id) ? 'heart-filled' : 'heart'} className={`w-5 h-5 ${favorites.includes(currentTrack.id) ? 'text-rose-400' : 'text-white/60'}`} />
-                            <span className="text-xs text-white/60 font-serif">Save</span>
-                        </button>
-                        <button
-                            onClick={() => {
-                                if (!timerActive) {
-                                    setTimerSecondsLeft(timerMinutes * 60);
-                                    setTimerActive(true);
-                                    addToast(`Timer set for ${timerMinutes} minutes.`, 'success');
-                                } else {
-                                    setTimerActive(false);
-                                    addToast('Timer stopped.', 'info');
-                                }
-                            }}
-                            className="flex flex-col items-center gap-1 cursor-pointer"
-                        >
-                            <Icon name="clock" className={`w-5 h-5 ${timerActive ? 'text-[#D4AF37]' : 'text-white/60'}`} />
-                            <span className="text-xs text-white/60 font-serif">{timerActive ? formatTime(timerSecondsLeft) : 'Timer'}</span>
-                        </button>
-                    </div>
-
-                    {/* Ambient Mix */}
-                    <div className="w-full">
-                        <p className="text-xs text-[#D4AF37] uppercase tracking-widest mb-3 text-center font-bold font-serif">Sacred Ambient Mix</p>
-                        <div className="flex flex-wrap justify-center gap-2">
-                            {AMBIENT_SOUNDS.map(amb => (
-                                <button
-                                    key={amb.id}
-                                    onClick={() => toggleAmbient(amb.id)}
-                                    className={`px-3.5 py-1.5 rounded-full text-xs font-serif font-medium transition-all cursor-pointer ${activeAmbients.includes(amb.id) ? 'bg-[#6B1717] text-white border border-[#D4AF37] shadow-sm' : 'bg-white/10 text-white/70 border border-white/10 hover:bg-white/20'}`}
-                                >
-                                    {amb.emoji} {amb.label}
-                                </button>
-                            ))}
+                    <div className="flex min-w-0 flex-col">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Badge tone="gold" icon={deityIcon}>{deityLabel}</Badge>
+                            <Badge>{CATEGORY_LABEL[currentTrack.category] || currentTrack.category}</Badge>
                         </div>
+                        <h1 id="player-title" className="mt-4 font-cormorant text-3xl sm:text-4xl font-semibold leading-tight text-ds-text">{currentTrack.title}</h1>
+                        {currentTrack.description ? <p className="mt-3 leading-relaxed text-ds-text-muted">{currentTrack.description}</p> : null}
+
+                        {/* Progress */}
+                        <div className="mt-8">
+                            <div
+                                className="h-1.5 w-full overflow-hidden rounded-full bg-[#F1E8D6]"
+                                role="progressbar"
+                                aria-label="Session progress"
+                                aria-valuemin={0}
+                                aria-valuemax={total}
+                                aria-valuenow={elapsed}
+                                aria-valuetext={`${formatClock(elapsed)} of ${formatClock(total)}`}
+                            >
+                                <div className="h-full rounded-full bg-ds-maroon transition-[width] duration-1000 ease-linear" style={{ width: `${progress * 100}%` }} />
+                            </div>
+                            <div className="mt-2 flex justify-between text-xs tabular-nums text-ds-text-muted">
+                                <span>{formatClock(elapsed)}</span>
+                                <span>{formatClock(total)}</span>
+                            </div>
+                        </div>
+
+                        {/* Controls */}
+                        <div className="mt-6 flex items-center justify-center gap-4 sm:justify-start">
+                            <button type="button" onClick={() => stepTrack(-1)} aria-label="Previous track" className={`flex h-11 w-11 items-center justify-center rounded-full border border-ds-border bg-white text-ds-maroon hover:bg-ds-parchment cursor-pointer ${FOCUS_RING}`}>
+                                <Icon name="chevron-left" className="h-5 w-5" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={togglePlay}
+                                aria-label={isPlaying ? 'Pause' : 'Play'}
+                                className={`flex h-16 w-16 items-center justify-center rounded-full bg-ds-maroon text-ds-ivory hover:bg-[#801C1C] cursor-pointer ${FOCUS_RING}`}
+                            >
+                                <Icon name={isPlaying ? 'pause' : 'play'} className={`h-7 w-7 ${!isPlaying ? 'ml-1' : ''}`} />
+                            </button>
+                            <button type="button" onClick={() => stepTrack(1)} aria-label="Next track" className={`flex h-11 w-11 items-center justify-center rounded-full border border-ds-border bg-white text-ds-maroon hover:bg-ds-parchment cursor-pointer ${FOCUS_RING}`}>
+                                <Icon name="chevron-right" className="h-5 w-5" />
+                            </button>
+                            <span className="mx-1 h-8 w-px bg-ds-border" aria-hidden="true" />
+                            <button
+                                type="button"
+                                onClick={() => toggleFavorite(currentTrack.id)}
+                                aria-pressed={saved}
+                                className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-3 text-sm font-semibold text-ds-maroon hover:bg-ds-parchment cursor-pointer ${FOCUS_RING}`}
+                            >
+                                <Icon name={saved ? 'heart-filled' : 'heart'} className="h-4 w-4" /> {saved ? 'Saved' : 'Save'}
+                            </button>
+                        </div>
+
+                        {/* Ambient layers */}
+                        <div className="mt-8 border-t border-ds-border pt-6">
+                            <p className={EYEBROW}>Ambient layers</p>
+                            <p className="mt-1 text-sm text-ds-text-muted">Add a soft background sound. Each one plays until you turn it off.</p>
+                            <div className="mt-3 flex flex-wrap gap-2">
+                                {AMBIENT_SOUNDS.map(amb => {
+                                    const on = activeAmbients.includes(amb.id);
+                                    return (
+                                        <button
+                                            key={amb.id}
+                                            type="button"
+                                            onClick={() => toggleAmbient(amb.id)}
+                                            aria-pressed={on}
+                                            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors cursor-pointer ${on ? 'border-ds-maroon bg-ds-maroon text-ds-ivory' : 'border-ds-border bg-white text-ds-text hover:border-[#D9C48E]'} ${FOCUS_RING}`}
+                                        >
+                                            <SacredIcon name={amb.icon} size={16} /> {amb.label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        <p className="mt-6 flex items-start gap-2 text-xs leading-relaxed text-ds-text-muted">
+                            <SacredIcon name="nada" size={16} className="mt-0.5 shrink-0 text-ds-gold-ink" />
+                            <span>The sound is a gentle drone generated on your device, not a recording. Recite the mantra softly along with it, or simply listen. Use headphones at a low volume.</span>
+                        </p>
                     </div>
                 </div>
-            </motion.div>
+            </motion.section>
         );
     };
 
-    // --- Timer View ---
-    const renderTimer = () => (
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="p-6">
-            <SectionHeader title="Meditation Timer" emoji="⏱️" onBack={() => setActiveSection('home')} />
-            <div className="max-w-md mx-auto bg-[#FFFDF9] border border-[#E8DFC9] rounded-3xl p-6 sm:p-8 shadow-sm">
-                {/* Timer Display */}
-                <div className="relative flex items-center justify-center my-8">
-                    <motion.div
-                        className="w-56 h-56 rounded-full border-4 border-[#E8DFC9] flex items-center justify-center relative bg-[#FAF5ED]"
-                        animate={timerActive ? { boxShadow: ['0 0 20px rgba(212,175,55,0.2)', '0 0 40px rgba(212,175,55,0.4)', '0 0 20px rgba(212,175,55,0.2)'] } : {}}
-                        transition={{ duration: 4, repeat: Infinity }}
-                    >
-                        {timerActive && (
-                            <svg className="absolute inset-0 w-full h-full -rotate-90">
-                                <circle cx="50%" cy="50%" r="48%" fill="none" stroke="rgba(232,223,201,0.5)" strokeWidth="5" />
-                                <motion.circle
-                                    cx="50%" cy="50%" r="48%" fill="none" stroke="url(#timerGrad)" strokeWidth="5" strokeLinecap="round"
-                                    strokeDasharray={`${2 * Math.PI * 112}`}
-                                    strokeDashoffset={`${2 * Math.PI * 112 * (1 - timerSecondsLeft / (timerMinutes * 60))}`}
-                                    style={{ transition: 'stroke-dashoffset 1s linear' }}
-                                />
-                                <defs>
-                                    <linearGradient id="timerGrad"><stop offset="0%" stopColor="#D4AF37" /><stop offset="100%" stopColor="#6B1717" /></linearGradient>
-                                </defs>
-                            </svg>
-                        )}
-                        <div className="text-center">
-                            <p className="text-5xl font-bold text-[#2D0B0E] font-serif">{timerActive ? formatTime(timerSecondsLeft) : `${timerMinutes}:00`}</p>
-                            <p className="text-xs text-[#7A5B3E] font-serif mt-1">{timerActive ? 'remaining' : 'minutes'}</p>
+    // --- Timer ---
+    const renderTimer = () => {
+        const total = timerMinutes * 60;
+        const remaining = timerActive ? timerSecondsLeft : total;
+        const R = 108;
+        const circ = 2 * Math.PI * R;
+        const fraction = timerActive ? timerSecondsLeft / total : 1;
+        return (
+            <motion.section key="timer" initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="px-4 py-8 sm:px-6 md:py-12">
+                {renderSubviewHeader("Meditation timer", "hourglass-muhurat", "Choose a length, sit comfortably and close your eyes.")}
+                <div className={`${CARD} mx-auto max-w-md p-6 sm:p-8`}>
+                    <div className="relative mx-auto my-2 h-60 w-60">
+                        <svg viewBox="0 0 240 240" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
+                            <circle cx="120" cy="120" r={R} fill="none" stroke="#F1E8D6" strokeWidth="6" />
+                            <circle
+                                cx="120" cy="120" r={R} fill="none" stroke="#6B1717" strokeWidth="6" strokeLinecap="round"
+                                strokeDasharray={circ}
+                                strokeDashoffset={circ * (1 - fraction)}
+                                style={{ transition: reduceMotion ? 'none' : 'stroke-dashoffset 1s linear' }}
+                            />
+                        </svg>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center" role="timer" aria-live="off">
+                            <p className="font-cormorant text-6xl font-semibold tabular-nums text-ds-text">{formatClock(remaining)}</p>
+                            <p className="mt-1 text-xs uppercase tracking-[0.2em] text-ds-text-muted">{timerActive ? 'remaining' : 'minutes'}</p>
                         </div>
-                    </motion.div>
-                </div>
+                    </div>
 
-                {/* Timer Options */}
-                {!timerActive && (
-                    <>
-                        <div className="flex justify-center gap-2 sm:gap-3 mb-6">
-                            {TIMER_OPTIONS.map(min => (
-                                <button
-                                    key={min}
-                                    onClick={() => setTimerMinutes(min)}
-                                    className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl font-serif font-bold text-sm transition-all cursor-pointer ${timerMinutes === min ? 'bg-[#6B1717] text-white shadow-md' : 'bg-[#FAF5ED] text-[#3B0F0F] border border-[#E8DFC9] hover:bg-[#F2E8D5]'}`}
-                                >
-                                    {min}m
-                                </button>
-                            ))}
-                        </div>
+                    {!timerActive && (
+                        <>
+                            <fieldset className="mt-6">
+                                <legend className={`${EYEBROW} mb-3`}>Length</legend>
+                                <div className="grid grid-cols-5 gap-2">
+                                    {TIMER_OPTIONS.map(min => (
+                                        <button
+                                            key={min}
+                                            type="button"
+                                            onClick={() => setTimerMinutes(min)}
+                                            aria-pressed={timerMinutes === min}
+                                            aria-label={`${min} minutes`}
+                                            className={`min-h-[48px] rounded-xl text-sm font-semibold transition-colors cursor-pointer ${timerMinutes === min ? 'bg-ds-maroon text-ds-ivory' : 'border border-ds-border bg-ds-parchment text-ds-text hover:border-[#D9C48E]'} ${FOCUS_RING}`}
+                                        >
+                                            {min} min
+                                        </button>
+                                    ))}
+                                </div>
+                            </fieldset>
 
-                        {/* Mode Selection */}
-                        <div className="space-y-2 mb-6">
-                            <p className="text-xs text-[#7A5B3E] uppercase tracking-widest font-serif font-bold">Session Mode</p>
-                            {([
-                                { id: 'silent' as const, label: 'Silent Meditation', icon: '🧘' },
-                                { id: 'bell' as const, label: 'Temple Bell Start / End', icon: '🔔' },
-                                { id: 'mantra' as const, label: 'Background Om Mantra', icon: 'ॐ' },
-                            ]).map(mode => (
-                                <button
-                                    key={mode.id}
-                                    onClick={() => setTimerMode(mode.id)}
-                                    className={`w-full flex items-center gap-3 p-3 rounded-xl transition-all cursor-pointer ${timerMode === mode.id ? 'bg-[#FAF5ED] border-2 border-[#6B1717] text-[#6B1717] font-bold' : 'bg-[#FAF5ED] border border-[#E8DFC9] text-[#5C3A21] hover:border-[#D4AF37]'}`}
-                                >
-                                    <span className="text-lg">{mode.icon}</span>
-                                    <span className="font-serif text-sm">{mode.label}</span>
-                                </button>
-                            ))}
-                        </div>
-                    </>
-                )}
+                            <fieldset className="mt-6">
+                                <legend className={`${EYEBROW} mb-3`}>Sound</legend>
+                                <div className="space-y-2" role="radiogroup" aria-label="Sound">
+                                    {TIMER_MODES.map(mode => {
+                                        const checked = timerMode === mode.id;
+                                        return (
+                                            <button
+                                                key={mode.id}
+                                                type="button"
+                                                role="radio"
+                                                aria-checked={checked}
+                                                onClick={() => setTimerMode(mode.id)}
+                                                className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors cursor-pointer ${checked ? 'border-ds-maroon bg-ds-parchment ring-1 ring-ds-maroon' : 'border-ds-border bg-white hover:border-[#D9C48E]'} ${FOCUS_RING}`}
+                                            >
+                                                <IconMedallion icon={mode.icon} size="sm" />
+                                                <span className="min-w-0">
+                                                    <span className="block text-sm font-semibold text-ds-text">{mode.label}</span>
+                                                    <span className="block text-xs text-ds-text-muted">{mode.desc}</span>
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </fieldset>
+                        </>
+                    )}
 
-                {/* Start/Stop */}
-                <button
-                    onClick={() => {
-                        if (timerActive) {
-                            setTimerActive(false);
-                            setIsPlaying(false);
-                            audioEngineRef.current?.playSingingBowl();
-                            logMeditationSession(Math.round((timerMinutes * 60 - timerSecondsLeft) / 60));
-                            addToast('Session ended. Peace be with you. 🪷', 'info');
-                        } else {
-                            setTimerSecondsLeft(timerMinutes * 60);
-                            setTimerActive(true);
-                            if (timerMode === 'bell') {
+                    <button
+                        type="button"
+                        onClick={() => {
+                            if (timerActive) {
+                                setTimerActive(false);
+                                setIsPlaying(false);
                                 audioEngineRef.current?.playSingingBowl();
-                            } else if (timerMode === 'mantra') {
-                                if (currentTrack) {
-                                    setIsPlaying(true);
-                                } else {
-                                    const defaultTrack = tracks[0] || null;
-                                    if (defaultTrack) {
-                                        setCurrentTrack(defaultTrack);
+                                logMeditationSession(Math.round((total - timerSecondsLeft) / 60));
+                                addToast('Session ended.', 'info');
+                            } else {
+                                setTimerSecondsLeft(total);
+                                setTimerActive(true);
+                                if (timerMode === 'bell') {
+                                    audioEngineRef.current?.playSingingBowl();
+                                } else if (timerMode === 'mantra') {
+                                    if (currentTrack) {
+                                        setIsPlaying(true);
+                                    } else if (tracks[0]) {
+                                        setCurrentTrack(tracks[0]);
                                         setIsPlaying(true);
                                     } else {
                                         audioEngineRef.current?.playTrackDrone('Universal', ['inner-peace']);
                                     }
                                 }
                             }
-                        }
-                    }}
-                    className={`w-full py-3.5 rounded-full font-serif font-bold text-sm tracking-wide transition-all shadow-md cursor-pointer ${timerActive ? 'bg-[#FFFDF9] border border-[#E8DFC9] text-[#6B1717] hover:bg-rose-50' : 'bg-[#6B1717] hover:bg-[#851D1D] text-white'}`}
-                >
-                    {timerActive ? '⏹️ End Session' : '▶️ Begin Meditation'}
-                </button>
-            </div>
-        </motion.div>
-    );
-
-    // --- Personal Space ---
-    const renderPersonal = () => (
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="p-6">
-            <SectionHeader title="Spiritual Space" emoji="🪷" onBack={() => setActiveSection('home')} />
-
-            {/* Stats Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-                {[
-                    { label: 'Saved Bhajans', value: favoriteTracks.length, emoji: '❤️ ' },
-                    { label: 'Sessions', value: meditationHistory.length, emoji: '🧘 ' },
-                    { label: 'Daily Streak', value: `${dailyStreak.count} 🔥`, emoji: '' },
-                    { label: 'Total Time', value: `${totalMeditationMinutes}m`, emoji: '⏳ ' },
-                ].map(stat => (
-                    <div key={stat.label} className="bg-[#FFFDF9] border border-[#E8DFC9] rounded-2xl p-4 text-center shadow-xs">
-                        <p className="text-2xl font-bold font-serif text-[#2D0B0E]">{stat.emoji}{stat.value}</p>
-                        <p className="text-xs text-[#7A5B3E] font-serif mt-1">{stat.label}</p>
-                    </div>
-                ))}
-            </div>
-
-            {/* Daily Streak Banner */}
-            {dailyStreak.count > 0 && (
-                <div className="bg-[#FAF5ED] border border-[#D4AF37]/50 rounded-2xl p-4 mb-8 text-center">
-                    <p className="text-lg font-serif font-bold text-[#6B1717]">🔥 You meditated {dailyStreak.count} day{dailyStreak.count > 1 ? 's' : ''} in a row!</p>
-                    <p className="text-xs text-[#7A5B3E] font-serif mt-1">Total: {Math.floor(totalMeditationMinutes / 60)}h {totalMeditationMinutes % 60}m of sacred mindfulness</p>
+                        }}
+                        className={`${timerActive ? BTN_SECONDARY : BTN_PRIMARY} mt-8 w-full`}
+                    >
+                        <Icon name={timerActive ? 'stop-circle' : 'play'} className="h-4 w-4" />
+                        {timerActive ? 'End session' : 'Begin meditation'}
+                    </button>
                 </div>
-            )}
+            </motion.section>
+        );
+    };
 
-            {/* Favorites */}
-            <div className="mb-8">
-                <h3 className="text-lg font-serif font-bold text-[#2D0B0E] mb-3">❤️ Saved Bhajans</h3>
-                {favoriteTracks.length > 0 ? (
-                    <div className="space-y-2">
-                        {favoriteTracks.map(t => <TrackCard key={t.id} track={t} compact />)}
-                    </div>
-                ) : (
-                    <div className="bg-[#FFFDF9] border border-[#E8DFC9] rounded-2xl p-8 text-center">
-                        <p className="text-[#7A5B3E] font-serif text-sm">No favorites yet. Tap the ❤️ on any track to save it.</p>
-                    </div>
-                )}
-            </div>
+    // --- Personal space ---
+    const renderPersonal = () => {
+        const stats: { label: string; value: string; icon: SacredIconName }[] = [
+            { label: 'Saved tracks', value: String(favoriteTracks.length), icon: 'heart-lotus' },
+            { label: 'Sessions', value: String(meditationHistory.length), icon: 'meditation' },
+            { label: 'Days in a row', value: String(dailyStreak.count), icon: 'diya' },
+            { label: 'Total time', value: `${totalMeditationMinutes} min`, icon: 'hourglass-muhurat' },
+        ];
+        return (
+            <motion.section key="personal" initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="px-4 py-8 sm:px-6 md:py-12">
+                {renderSubviewHeader("Your practice", "kamal", "Saved on this device only.")}
 
-            {/* Recent Sessions */}
-            <div>
-                <h3 className="text-lg font-serif font-bold text-[#2D0B0E] mb-3">📜 Recent Sessions</h3>
-                {meditationHistory.length > 0 ? (
-                    <div className="space-y-2">
-                        {meditationHistory.slice(-5).reverse().map((h, i) => {
-                            const track = tracks.find(t => t.id === h.trackId);
-                            return (
-                                <div key={i} className="flex items-center gap-3 p-3 bg-[#FFFDF9] border border-[#E8DFC9] rounded-xl">
-                                    <div className="w-10 h-10 rounded-xl bg-[#FAF5ED] border border-[#E8DFC9] flex items-center justify-center text-sm">🎵</div>
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-sm font-serif font-bold text-[#2D0B0E] truncate">{track?.title || 'Meditation'}</p>
-                                        <p className="text-xs text-[#7A5B3E] font-serif">{h.date} • {h.minutes} min</p>
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                ) : (
-                    <div className="bg-[#FFFDF9] border border-[#E8DFC9] rounded-2xl p-8 text-center">
-                        <p className="text-[#7A5B3E] font-serif text-sm">Start meditating to build your spiritual history.</p>
-                    </div>
-                )}
-            </div>
-        </motion.div>
-    );
+                <dl className="mb-10 grid grid-cols-2 gap-3 md:grid-cols-4">
+                    {stats.map(stat => (
+                        <div key={stat.label} className={`${CARD} flex flex-col items-center gap-2 p-5 text-center`}>
+                            <SacredIcon name={stat.icon} size={24} className="text-ds-gold-ink" />
+                            <dt className="order-last text-xs text-ds-text-muted">{stat.label}</dt>
+                            <dd className="font-cormorant text-3xl font-semibold tabular-nums text-ds-text">{stat.value}</dd>
+                        </div>
+                    ))}
+                </dl>
 
-    // --- Track List View (for day/deity/purpose/festival sub-views) ---
-    const renderTrackList = (trackList: MeditationTrack[], title: string, emoji: string) => (
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="p-6">
-            <SectionHeader title={title} emoji={emoji} onBack={() => setActiveSection('home')} />
+                <section aria-labelledby="saved-heading" className="mb-10">
+                    <h2 id="saved-heading" className="mb-4 font-cormorant text-2xl font-semibold text-ds-text">Saved tracks</h2>
+                    {favoriteTracks.length > 0 ? (
+                        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                            {favoriteTracks.map(tr => renderTrackRow(tr))}
+                        </ul>
+                    ) : (
+                        <div className={`${CARD} p-8 text-center`}>
+                            <p className="text-sm text-ds-text-muted">Nothing saved yet. Use the heart on any track to keep it here.</p>
+                        </div>
+                    )}
+                </section>
+
+                <section aria-labelledby="recent-heading">
+                    <h2 id="recent-heading" className="mb-4 font-cormorant text-2xl font-semibold text-ds-text">Recent sessions</h2>
+                    {meditationHistory.length > 0 ? (
+                        <ul className="space-y-2">
+                            {meditationHistory.slice(-5).reverse().map((h, i) => {
+                                const track = tracks.find(tr => tr.id === h.trackId);
+                                return (
+                                    <li key={`${h.date}-${i}`} className={`${CARD} flex items-center gap-4 p-3`}>
+                                        <IconMedallion icon="meditation" size="sm" />
+                                        <div className="min-w-0 flex-1">
+                                            <p className="truncate text-sm font-semibold text-ds-text">{track?.title || 'Timed meditation'}</p>
+                                            <p className="text-xs text-ds-text-muted">{new Date(`${h.date}T12:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · {h.minutes} min</p>
+                                        </div>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    ) : (
+                        <div className={`${CARD} p-8 text-center`}>
+                            <p className="text-sm text-ds-text-muted">Sessions of a minute or longer appear here.</p>
+                            <button type="button" onClick={() => goTo('timer')} className={`${BTN_SECONDARY} mt-4`}>
+                                <Icon name="clock" className="h-4 w-4" /> Start with the timer
+                            </button>
+                        </div>
+                    )}
+                </section>
+            </motion.section>
+        );
+    };
+
+    // --- Track list sub-view ---
+    const renderTrackList = (key: string, trackList: MeditationTrack[], title: string, icon?: SacredIconName) => (
+        <motion.section key={key} initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="px-4 py-8 sm:px-6 md:py-12">
+            {renderSubviewHeader(title, icon, pluralize(trackList.length, 'track'))}
             {trackList.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {trackList.map(t => <TrackCard key={t.id} track={t} compact />)}
-                </div>
+                <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    {trackList.map(tr => renderTrackRow(tr))}
+                </ul>
             ) : (
-                <div className="bg-[#FFFDF9] border border-[#E8DFC9] rounded-2xl p-12 text-center">
-                    <p className="text-[#7A5B3E] font-serif text-base">No tracks found for this section.</p>
+                <div className={`${CARD} p-10 text-center`}>
+                    <p className="text-ds-text-muted">No tracks here yet.</p>
+                    <button type="button" onClick={() => goTo('home')} className={`${BTN_SECONDARY} mt-4`}>Browse all tracks</button>
                 </div>
             )}
-        </motion.div>
+        </motion.section>
     );
 
-    // --- HOME VIEW ---
+    // --- Home ---
     const renderHome = () => (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-6 space-y-10">
-
-            {/* === HEADER === */}
-            <header className="text-center pt-4 pb-2">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFFDF9] border border-[#E8DFC9] text-[#6B1717] text-xs font-serif font-bold mb-3 shadow-xs">
-                    <span>🪷</span> Dhyana & Shanti • Sacred Sound
-                </div>
-                <h1 className="text-4xl md:text-5xl font-bold text-[#2D0B0E] font-serif mb-2">Meditation Zone</h1>
-                <p className="text-[#7A5B3E] font-serif text-sm italic">"Find Peace Through Divine Sound"</p>
-
-                {/* Quick Actions */}
-                <div className="flex justify-center gap-3 mt-5">
-                    <button
-                        onClick={() => setActiveSection('personal')}
-                        className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#FFFDF9] border border-[#E8DFC9] text-[#3B0F0F] font-serif text-xs font-semibold hover:bg-[#FAF5ED] transition-all shadow-xs cursor-pointer"
-                    >
-                        <Icon name="heart" className="w-3.5 h-3.5 text-[#6B1717]" /> Saved Bhajans
-                    </button>
-                    <button
-                        onClick={() => setActiveSection('timer')}
-                        className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#FFFDF9] border border-[#E8DFC9] text-[#3B0F0F] font-serif text-xs font-semibold hover:bg-[#FAF5ED] transition-all shadow-xs cursor-pointer"
-                    >
-                        <Icon name="clock" className="w-3.5 h-3.5 text-[#6B1717]" /> Meditation Timer
-                    </button>
-                </div>
-            </header>
-
-            {/* === SEARCH BAR === */}
-            <div className="relative max-w-md mx-auto">
-                <Icon name="search" className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9E8E7A]" />
-                <input
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search mantras, deities, bhajans..."
-                    className="w-full pl-11 pr-10 py-2.5 rounded-full bg-[#FFFDF9] border border-[#E8DFC9] text-[#2D0B0E] placeholder-[#9E8E7A] font-serif text-sm focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-all shadow-xs"
+        <motion.div key="home" initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }} className="space-y-16 px-4 py-10 sm:px-6 md:py-14">
+            <div className="flex flex-col items-center">
+                <SectionHeading
+                    as="h1"
+                    eyebrow="Dhyana"
+                    title="Meditation Zone"
+                    subtitle="Sit with a mantra, a soft drone or silence. Choose by deity, by the day of the week, or by what you need today."
                 />
-                {searchQuery && (
-                    <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-[#FAF5ED] text-[#9E8E7A] cursor-pointer">
-                        <Icon name="x" className="w-4 h-4" />
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                    <button type="button" onClick={() => goTo('timer')} className={BTN_SECONDARY}>
+                        <Icon name="clock" className="h-4 w-4" /> Meditation timer
                     </button>
-                )}
+                    <button type="button" onClick={() => goTo('personal')} className={BTN_SECONDARY}>
+                        <Icon name="heart" className="h-4 w-4" /> Your practice
+                    </button>
+                </div>
+                <div className="relative mt-6 w-full max-w-md">
+                    <label htmlFor="meditation-search" className="sr-only">Search tracks</label>
+                    <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ds-text-muted" />
+                    <input
+                        id="meditation-search"
+                        type="search"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search by mantra or deity"
+                        className="w-full min-h-[44px] rounded-full border border-ds-border bg-white py-2.5 pl-11 pr-11 text-sm text-ds-text placeholder:text-[#8C7A66] focus:border-ds-maroon focus:outline-none focus:ring-1 focus:ring-ds-maroon"
+                    />
+                    {searchQuery && (
+                        <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search" className={`absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-ds-text-muted hover:bg-ds-parchment cursor-pointer ${FOCUS_RING}`}>
+                            <Icon name="x" className="h-4 w-4" />
+                        </button>
+                    )}
+                </div>
             </div>
 
-            {/* Search Results */}
-            {searchQuery && (
-                <div>
-                    <p className="text-xs font-serif text-[#7A5B3E] mb-3">{searchResults.length} results for "{searchQuery}"</p>
-                    <div className="space-y-2">
-                        {searchResults.map(t => <TrackCard key={t.id} track={t} compact />)}
-                    </div>
-                </div>
-            )}
-
-            {/* === FEATURED / RECOMMENDATION === */}
-            {!searchQuery && getTimeRecommendation && (
-                <section>
-                    <p className="text-xs text-[#6B1717] uppercase tracking-widest font-serif font-bold mb-3">
-                        {new Date().getHours() < 12 ? '🌅 Morning Recommendation' : '🌙 Evening Recommendation'}
-                    </p>
-                    <motion.button
-                        onClick={() => playTrack(getTimeRecommendation)}
-                        className="w-full relative overflow-hidden rounded-3xl group border border-[#E8DFC9] shadow-sm cursor-pointer"
-                        whileHover={{ scale: 1.01 }}
-                    >
-                        <div className="relative aspect-[2.2/1] overflow-hidden rounded-3xl">
-                            <img src={getTimeRecommendation.imageUrl} alt={getTimeRecommendation.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
-                            <div className="absolute bottom-0 left-0 right-0 p-6 text-left">
-                                <p className="text-2xl md:text-3xl font-bold text-white font-serif mb-1 drop-shadow-md">{getTimeRecommendation.title}</p>
-                                <p className="text-sm text-white/80 font-serif mb-4">{getTimeRecommendation.artist}</p>
-                                <div className="flex items-center gap-3">
-                                    <div className="w-11 h-11 rounded-full bg-[#6B1717] hover:bg-[#851D1D] text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
-                                        <Icon name="play" className="w-5 h-5 ml-0.5" />
-                                    </div>
-                                    <div className="flex gap-2">
-                                        {[10, 20, 30].map(min => (
-                                            <span key={min} className="px-3 py-1 rounded-full bg-black/40 backdrop-blur-sm text-xs text-white/90 border border-white/20 font-serif">⏱️ {min} min</span>
-                                        ))}
+            {searchQuery.trim() ? (
+                <section aria-labelledby="search-heading">
+                    <h2 id="search-heading" className="mb-4 text-sm text-ds-text-muted" aria-live="polite">
+                        {pluralize(searchResults.length, 'result')} for &ldquo;{searchQuery.trim()}&rdquo;
+                    </h2>
+                    {searchResults.length > 0 ? (
+                        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                            {searchResults.map(tr => renderTrackRow(tr))}
+                        </ul>
+                    ) : (
+                        <div className={`${CARD} p-8 text-center text-sm text-ds-text-muted`}>No tracks match. Try a deity name such as Shiva or Lakshmi.</div>
+                    )}
+                </section>
+            ) : (
+                <>
+                    {/* Recommendation */}
+                    {recommendation && (
+                        <section aria-labelledby="recommended-heading">
+                            <div className={`${CARD} grid grid-cols-1 overflow-hidden md:grid-cols-2`}>
+                                <div className="relative aspect-[16/10] bg-ds-parchment md:aspect-auto md:min-h-[300px]">
+                                    <img src={recommendation.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                                </div>
+                                <div className="flex flex-col justify-center gap-3 p-6 sm:p-10">
+                                    <p className={`${EYEBROW} flex items-center gap-2`}>
+                                        <SacredIcon name={isMorning ? 'sunrise' : 'moon-sleep'} size={16} />
+                                        {isMorning ? 'For this morning' : 'For this evening'}
+                                    </p>
+                                    <h2 id="recommended-heading" className="font-cormorant text-3xl sm:text-4xl font-semibold leading-tight text-ds-text">{recommendation.title}</h2>
+                                    {recommendation.description ? <p className="leading-relaxed text-ds-text-muted">{recommendation.description}</p> : null}
+                                    <div className="mt-3 flex flex-wrap items-center gap-4">
+                                        <button type="button" onClick={() => playTrack(recommendation)} className={BTN_PRIMARY}>
+                                            <Icon name="play" className="h-4 w-4" /> Begin
+                                        </button>
+                                        <span className="text-sm text-ds-text-muted">{minutesLabel(recommendation.duration)}</span>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </motion.button>
-                </section>
-            )}
+                        </section>
+                    )}
 
-            {!searchQuery && (
-                <>
-                    {/* === TODAY'S DEITY === */}
-                    <section>
-                        <p className="text-xs text-[#6B1717] uppercase tracking-widest font-serif font-bold mb-3">✨ Today's Divine Energy</p>
-                        <button
-                            onClick={() => {
-                                setSelectedDay(todayDayWise);
-                                setActiveSection('day');
-                            }}
-                            className="w-full bg-gradient-to-r from-[#3B0F0F] to-[#6B1717] border border-[#D4AF37]/40 rounded-2xl p-6 text-left group hover:shadow-lg transition-all relative overflow-hidden text-white cursor-pointer"
-                        >
-                            <div className="absolute top-0 right-0 text-8xl opacity-10 -mr-4 -mt-4">{todayDayWise.symbol}</div>
-                            <p className="text-[#D4AF37] text-xs font-serif font-bold uppercase tracking-wider">{todayDayWise.day}</p>
-                            <p className="text-2xl font-bold font-serif mt-1">{todayDayWise.symbol} {todayDayWise.deity} Meditation</p>
-                            <p className="text-white/80 font-serif text-xs sm:text-sm mt-1">Tap to explore {todayDayWise.deity} bhajans, mantras & meditation</p>
-                        </button>
+                    {/* By day of the week */}
+                    <section aria-labelledby="weekday-heading">
+                        <SectionLabel id="weekday-heading" title="By day of the week" description={`Each day is traditionally dedicated to a deity. Today is ${todayDayWise.day}, the day of ${todayDayWise.deity}.`} />
+                        <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 pt-3 hide-scrollbar lg:mx-0 lg:grid lg:grid-cols-7 lg:overflow-visible lg:px-0">
+                            {DAY_WISE_DATA.map(day => {
+                                const isToday = day.day === todayDayWise.day;
+                                return (
+                                    <li key={day.day} className="w-[8.5rem] flex-shrink-0 snap-start lg:w-auto">
+                                        <PracticeCard
+                                            compact
+                                            icon={day.icon}
+                                            title={day.day}
+                                            description={day.deity}
+                                            meta={pluralize(tracksForDay(day).length, 'track')}
+                                            active={isToday}
+                                            activeLabel="Today"
+                                            onClick={() => { setSelectedDay(day); goTo('day'); }}
+                                        />
+                                    </li>
+                                );
+                            })}
+                        </ul>
                     </section>
 
-                    {/* === DAY-WISE BHAJANS === */}
-                    <section>
-                        <p className="text-xs text-[#6B1717] uppercase tracking-widest font-serif font-bold mb-3">🎵 Day-Wise Divine Bhajans</p>
-                        <div className="flex gap-3 overflow-x-auto pb-2 -mx-2 px-2 hide-scrollbar">
-                            {DAY_WISE_DATA.map((day, i) => (
-                                <motion.button
-                                    key={day.day}
-                                    onClick={() => { setSelectedDay(day); setActiveSection('day'); }}
-                                    className={`flex-shrink-0 w-28 bg-[#FFFDF9] border rounded-2xl p-4 text-center transition-all cursor-pointer shadow-xs ${todayIndex === (i === 6 ? 0 : i + 1) ? 'border-[#6B1717] ring-2 ring-[#6B1717]/20 bg-[#FAF5ED]' : 'border-[#E8DFC9] hover:border-[#D4AF37]'}`}
-                                    whileHover={{ y: -3 }}
-                                >
-                                    <span className="text-3xl block mb-2">{day.symbol}</span>
-                                    <p className="text-[#2D0B0E] font-serif font-bold text-sm">{day.day.slice(0, 3)}</p>
-                                    <p className="text-[#7A5B3E] font-serif text-xs">{day.deity}</p>
-                                </motion.button>
-                            ))}
-                        </div>
-                    </section>
-
-                    {/* === GOD-WISE LIBRARY === */}
-                    <section>
-                        <p className="text-xs text-[#6B1717] uppercase tracking-widest font-serif font-bold mb-3">🪷 God-Wise Meditation Library</p>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    {/* By deity */}
+                    <section aria-labelledby="deity-heading">
+                        <SectionLabel id="deity-heading" title="Meditation by deity" description="Mantras, stotras and quiet sittings, gathered by the deity they honour." />
+                        <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
                             {DEITY_DATA.map(d => (
-                                <motion.button
-                                    key={d.deity}
-                                    onClick={() => { setSelectedDeity(d.deity); setActiveSection('deity'); }}
-                                    className="bg-[#FFFDF9] border border-[#E8DFC9] hover:border-[#D4AF37] rounded-2xl p-4 text-left group hover:shadow-md transition-all cursor-pointer shadow-xs"
-                                    whileHover={{ scale: 1.02 }}
-                                >
-                                    <span className="text-3xl block mb-2">{d.emoji}</span>
-                                    <p className="text-[#2D0B0E] font-serif font-bold text-sm">{d.label}</p>
-                                    <p className="text-[#7A5B3E] font-serif text-xs mt-0.5">{tracks.filter(t => t.deity === d.deity).length} tracks</p>
-                                </motion.button>
+                                <li key={d.deity}>
+                                    <PracticeCard
+                                        icon={d.icon}
+                                        title={d.label}
+                                        description={d.desc}
+                                        meta={pluralize(tracksForDeity(d.deity).length, 'track')}
+                                        onClick={() => { setSelectedDeity(d.deity); goTo('deity'); }}
+                                    />
+                                </li>
                             ))}
-                        </div>
+                        </ul>
                     </section>
 
-                    {/* === PURPOSE-BASED === */}
-                    <section>
-                        <p className="text-xs text-[#6B1717] uppercase tracking-widest font-serif font-bold mb-3">🌿 Purpose-Based Meditation</p>
-                        <div className="flex gap-3 overflow-x-auto pb-2 -mx-2 px-2 hide-scrollbar">
+                    {/* By purpose */}
+                    <section aria-labelledby="purpose-heading">
+                        <SectionLabel id="purpose-heading" title="Meditation by purpose" description="Start from what you need today." />
+                        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                             {PURPOSE_DATA.map(p => (
-                                <motion.button
-                                    key={p.id}
-                                    onClick={() => { setSelectedPurpose(p.id); setActiveSection('purpose'); }}
-                                    className="flex-shrink-0 w-36 bg-[#FFFDF9] border border-[#E8DFC9] hover:border-[#D4AF37] rounded-2xl p-4 text-left hover:shadow-md transition-all cursor-pointer shadow-xs"
-                                    whileHover={{ y: -3 }}
-                                >
-                                    <span className="text-3xl block mb-2">{p.emoji}</span>
-                                    <p className="text-[#2D0B0E] font-serif font-bold text-sm">{p.label}</p>
-                                    <p className="text-[#7A5B3E] font-serif text-xs mt-1">{p.desc}</p>
-                                </motion.button>
+                                <li key={p.id}>
+                                    <PracticeCard
+                                        icon={p.icon}
+                                        title={p.label}
+                                        description={p.desc}
+                                        meta={pluralize(tracks.filter(tr => tr.purpose.includes(p.id)).length, 'track')}
+                                        onClick={() => { setSelectedPurpose(p.id); goTo('purpose'); }}
+                                    />
+                                </li>
                             ))}
-                        </div>
+                        </ul>
                     </section>
 
-                    {/* === FESTIVAL MUSIC === */}
-                    <section>
-                        <p className="text-xs text-[#6B1717] uppercase tracking-widest font-serif font-bold mb-3">🪔 Festival & Occasion Music</p>
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    {/* Festivals */}
+                    <section aria-labelledby="festival-heading">
+                        <SectionLabel id="festival-heading" title="Festivals and occasions" description="Short collections for the major observances." />
+                        <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
                             {FESTIVAL_PLAYLISTS.map(f => (
-                                <motion.button
-                                    key={f.id}
-                                    onClick={() => { setSelectedFestival(f); setActiveSection('festival'); }}
-                                    className="bg-[#FFFDF9] border border-[#E8DFC9] hover:border-[#D4AF37] rounded-2xl p-4 text-left group hover:shadow-md transition-all cursor-pointer shadow-xs"
-                                    whileHover={{ scale: 1.02 }}
-                                >
-                                    <span className="text-3xl block mb-2">{f.emoji}</span>
-                                    <p className="text-[#2D0B0E] font-serif font-bold text-sm">{f.name}</p>
-                                    <p className="text-[#7A5B3E] font-serif text-xs mt-1">{f.tracks.length} sacred tracks</p>
-                                </motion.button>
+                                <li key={f.id}>
+                                    <PracticeCard
+                                        icon={f.icon}
+                                        title={f.name}
+                                        meta={pluralize(f.tracks.length, 'track')}
+                                        onClick={() => { setSelectedFestival(f); goTo('festival'); }}
+                                    />
+                                </li>
                             ))}
-                        </div>
+                        </ul>
                     </section>
 
-                    {/* === ALL TRACKS === */}
-                    <section>
-                        <div className="flex items-center justify-between mb-3">
-                            <p className="text-xs text-[#6B1717] uppercase tracking-widest font-serif font-bold">🎶 All Tracks ({tracks.length})</p>
-                            {tracks.length > 6 && (
-                                <button
-                                    type="button"
-                                    onClick={() => setShowAllTracks(!showAllTracks)}
-                                    className="text-xs text-[#6B1717] hover:text-[#851D1D] font-serif font-semibold underline underline-offset-4 cursor-pointer"
-                                >
-                                    {showAllTracks ? 'Show less ↑' : `Show all ${tracks.length} ↓`}
-                                </button>
-                            )}
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {(showAllTracks ? tracks : tracks.slice(0, 6)).map(t => <TrackCard key={t.id} track={t} />)}
-                        </div>
+                    {/* All tracks */}
+                    <section aria-labelledby="all-tracks-heading">
+                        <SectionLabel
+                            id="all-tracks-heading"
+                            title="All tracks"
+                            description={pluralize(tracks.length, 'track')}
+                        />
+                        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            {(showAllTracks ? tracks : tracks.slice(0, 6)).map(tr => <li key={tr.id}>{renderTrackCard(tr)}</li>)}
+                        </ul>
                         {tracks.length > 6 && (
-                            <div className="mt-6 text-center">
-                                <button
-                                    type="button"
-                                    onClick={() => setShowAllTracks(!showAllTracks)}
-                                    className="px-6 py-2.5 rounded-full bg-[#FFFDF9] border border-[#E8DFC9] text-[#6B1717] hover:bg-[#FAF5ED] font-serif text-xs font-semibold shadow-xs transition-all cursor-pointer hover:border-[#D4AF37]"
-                                >
-                                    {showAllTracks ? 'Show less tracks ↑' : `View all ${tracks.length} tracks ↓`}
+                            <div className="mt-8 text-center">
+                                <button type="button" onClick={() => setShowAllTracks(s => !s)} aria-expanded={showAllTracks} className={BTN_SECONDARY}>
+                                    {showAllTracks ? 'Show fewer tracks' : `Show all ${pluralize(tracks.length, 'track')}`}
+                                    <Icon name="chevron-right" className={`h-4 w-4 transition-transform ${showAllTracks ? '-rotate-90' : 'rotate-90'}`} />
                                 </button>
                             </div>
                         )}
                     </section>
-
-                    {/* === FLOATING MINI PLAYER === */}
-                    {currentTrack && activeSection === 'home' && (
-                        <motion.div
-                            initial={{ y: 80, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            className="fixed bottom-24 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-3rem)] max-w-lg"
-                        >
-                            <button
-                                onClick={() => setActiveSection('player')}
-                                className="w-full flex items-center gap-3 p-3 bg-[#FFFDF9]/95 backdrop-blur-xl border border-[#E8DFC9] rounded-2xl shadow-xl hover:border-[#D4AF37] transition-all cursor-pointer"
-                            >
-                                <img src={currentTrack.imageUrl} alt="" className="w-12 h-12 rounded-xl object-cover" />
-                                <div className="flex-1 min-w-0 text-left">
-                                    <p className="text-sm font-serif font-bold text-[#2D0B0E] truncate">{currentTrack.title}</p>
-                                    <p className="text-xs text-[#7A5B3E] font-serif truncate">{currentTrack.artist}</p>
-                                </div>
-                                <button
-                                    onClick={(e) => { e.stopPropagation(); setIsPlaying(!isPlaying); }}
-                                    className="w-10 h-10 rounded-full bg-[#6B1717] hover:bg-[#851D1D] text-white flex items-center justify-center flex-shrink-0 cursor-pointer shadow-md"
-                                >
-                                    <Icon name={isPlaying ? 'pause' : 'play'} className={`w-4 h-4 ${!isPlaying ? 'ml-0.5' : ''}`} />
-                                </button>
-                            </button>
-                        </motion.div>
-                    )}
                 </>
             )}
         </motion.div>
     );
 
-    return (
-        <div ref={scrollRef} className="min-h-screen bg-[#FAF5ED] text-[#2D0B0E] relative overflow-hidden font-serif">
-            {/* Ambient Visual Effects */}
-            <div className="absolute inset-0 pointer-events-none overflow-hidden">
-                <BreathingOrb />
-                {[0, 3, 7, 11, 16].map((d, i) => <FloatingLotus key={i} delay={d} />)}
-                {/* Subtle mandala warmth */}
-                <div className="absolute inset-0 opacity-[0.03]" style={{
-                    backgroundImage: 'radial-gradient(circle at center, rgba(212,175,55,0.4) 1px, transparent 1px)',
-                    backgroundSize: '32px 32px',
-                }} />
-            </div>
+    const selectedDeityData = DEITY_DATA.find(d => d.deity === selectedDeity);
+    const selectedPurposeData = PURPOSE_DATA.find(p => p.id === selectedPurpose);
 
-            {/* Content */}
-            <div className="relative z-10 max-w-6xl mx-auto">
+    return (
+        <div ref={scrollRef} className="relative min-h-screen scroll-mt-20 bg-ds-parchment text-ds-text">
+            <style>{`@keyframes ds-breathe { 0%, 100% { opacity: .45; transform: scale(1); } 50% { opacity: 1; transform: scale(1.015); } }`}</style>
+            <div className="relative mx-auto max-w-6xl pb-28">
                 <AnimatePresence mode="wait">
                     {activeSection === 'player' && renderPlayer()}
                     {activeSection === 'timer' && renderTimer()}
                     {activeSection === 'personal' && renderPersonal()}
-                    {activeSection === 'day' && selectedDay && renderTrackList(filteredTracksByDay, `${selectedDay.symbol} ${selectedDay.day} • ${selectedDay.deity}`, '')}
-                    {activeSection === 'deity' && selectedDeity && renderTrackList(filteredTracksByDeity, `${DEITY_DATA.find(d => d.deity === selectedDeity)?.emoji || ''} ${selectedDeity} Meditation`, '')}
-                    {activeSection === 'purpose' && selectedPurpose && renderTrackList(filteredTracksByPurpose, PURPOSE_DATA.find(p => p.id === selectedPurpose)?.label || '', PURPOSE_DATA.find(p => p.id === selectedPurpose)?.emoji || '')}
-                    {activeSection === 'festival' && selectedFestival && renderTrackList(filteredTracksByFestival, selectedFestival.name, selectedFestival.emoji)}
+                    {activeSection === 'day' && selectedDay && renderTrackList('day', tracksForDay(selectedDay), `${selectedDay.day}: ${selectedDay.deity}`, selectedDay.icon)}
+                    {activeSection === 'deity' && selectedDeityData && renderTrackList('deity', filteredTracksByDeity, selectedDeityData.label, selectedDeityData.icon)}
+                    {activeSection === 'purpose' && selectedPurposeData && renderTrackList('purpose', filteredTracksByPurpose, selectedPurposeData.label, selectedPurposeData.icon)}
+                    {activeSection === 'festival' && selectedFestival && renderTrackList('festival', filteredTracksByFestival, selectedFestival.name, selectedFestival.icon)}
                     {activeSection === 'home' && renderHome()}
                 </AnimatePresence>
             </div>
+
+            {/* Mini player, shown away from the full player while a track is loaded */}
+            {currentTrack && activeSection !== 'player' && (
+                <div className="fixed bottom-24 left-1/2 z-30 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 md:bottom-6">
+                    <div className={`${CARD} flex items-center gap-3 p-2.5 pr-3`}>
+                        <button type="button" onClick={() => goTo('player')} className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl text-left cursor-pointer ${FOCUS_RING}`}>
+                            <img src={currentTrack.imageUrl} alt="" className="h-12 w-12 flex-shrink-0 rounded-xl object-cover" />
+                            <span className="min-w-0">
+                                <span className="block truncate text-sm font-semibold text-ds-text">{currentTrack.title}</span>
+                                <span className="block text-xs tabular-nums text-ds-text-muted">{formatClock(elapsed)} of {formatClock(durationToSeconds(currentTrack.duration))}</span>
+                            </span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={togglePlay}
+                            aria-label={isPlaying ? 'Pause' : 'Play'}
+                            className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-ds-maroon text-ds-ivory hover:bg-[#801C1C] cursor-pointer ${FOCUS_RING}`}
+                        >
+                            <Icon name={isPlaying ? 'pause' : 'play'} className={`h-4 w-4 ${!isPlaying ? 'ml-0.5' : ''}`} />
+                        </button>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

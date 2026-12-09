@@ -1,15 +1,14 @@
-import React, { useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import type { User, I18nContent, View, Language, IconName } from '../types';
 import { Icon } from './Icon';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { NotificationBell } from './NotificationBell';
-import { useTheme } from '../contexts/ThemeContext';
-
 import { useModal } from '../contexts/ModalContext';
-import { DharmaLogo, BrandWordmark, BRAND_TAGLINE } from './DharmaLogo';
-import { routeToPath, isLive } from '../routes';
+import { DharmaLogo, BrandWordmark } from './DharmaLogo';
+import { routeToPath } from '../routes';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { SacredIcon, type SacredIconName } from './sacred';
+import { avatarFallbackUrl } from './Header';
 
 interface SidebarProps {
     currentLang: Language;
@@ -19,7 +18,8 @@ interface SidebarProps {
     currentView: View;
     onSetView: (view: any, id?: string | number) => void;
     onLoginClick: () => void;
-    onSevaClick: () => void;
+    /** Kept for compatibility; the menu's main action now opens Paroksha Seva. */
+    onSevaClick?: () => void;
     logout: () => void;
     isOpen: boolean;
     setIsOpen: (open: boolean) => void;
@@ -28,40 +28,11 @@ interface SidebarProps {
 interface NavItem {
     id: string;
     label: string;
-    icon: IconName;
+    sacred?: SacredIconName;
+    icon?: IconName;
     adminOnly?: boolean;
-    isModal?: boolean;
     modalType?: string;
 }
-
-const staggerParent = {
-    hidden: {},
-    show: {
-        transition: {
-            staggerChildren: 0.055,
-            delayChildren: 0.1,
-        },
-    },
-};
-
-const navItemVariant = {
-    hidden: { opacity: 0, x: -18 },
-    show: { opacity: 1, x: 0, transition: { type: 'spring' as const, stiffness: 400, damping: 28 } },
-};
-
-const sidebarVariant = {
-    hidden: { x: '-100%', opacity: 0.6 },
-    show: {
-        x: 0,
-        opacity: 1,
-        transition: { type: 'spring' as const, stiffness: 320, damping: 32, mass: 0.8 },
-    },
-    exit: {
-        x: '-100%',
-        opacity: 0,
-        transition: { type: 'spring' as const, stiffness: 400, damping: 38, mass: 0.6 },
-    },
-};
 
 export const Sidebar = ({
     currentLang,
@@ -71,14 +42,13 @@ export const Sidebar = ({
     currentView,
     onSetView,
     onLoginClick,
-    onSevaClick,
     logout,
     isOpen,
     setIsOpen,
 }: SidebarProps) => {
-    const { theme } = useTheme();
     const { openModal } = useModal();
     const asideRef = useRef<HTMLElement>(null);
+    const reduceMotion = useReducedMotion();
     // Trap Tab inside the open menu, focus the first menu link, and return focus to the menu button on close.
     useFocusTrap(asideRef, isOpen, { initialFocus: 'nav a[href], nav button' });
 
@@ -90,45 +60,43 @@ export const Sidebar = ({
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [isOpen, setIsOpen]);
 
-    // Live MVP modules first; the rest show a "Coming soon" page until partners are onboarded.
-    const navItems: NavItem[] = [
-        { id: 'home', label: t.navHome, icon: 'home' },
-        { id: 'divyaMarga', label: t.menuParokshaSeva, icon: 'diya' },
-        { id: 'mart', label: t.menuDharmaMart, icon: 'shopping-bag' },
-        { id: 'knowledge', label: t.menuDharmaGurukul, icon: 'book-open' },
-        { id: 'meditationZone', label: t.menuMeditationZone, icon: 'lotus' },
-        { id: 'panchang', label: t.menuPanchang, icon: 'calendar', isModal: true, modalType: 'panchang' },
-        { id: 'temples', label: t.menuDivyaDarshan, icon: 'temple' },
-        { id: 'poojas', label: t.menuPoojaServices, icon: 'diya' },
-        { id: 'dailySadhana', label: t.menuDailySadhana, icon: 'flame' },
-        { id: 'library', label: t.menuVedicScriptures, icon: 'om' },
-        { id: 'stateSanctuary', label: t.menuStateSanctuary, icon: 'map-pin' },
-        { id: 'cosmos', label: t.menuCosmicAlignment, icon: 'compass' },
-        { id: 'restorationSanctuary', label: t.menuTempleRestoration, icon: 'heart-hand' },
-        { id: 'ecoInnovation', label: t.menuEcoDharma, icon: 'leaf' },
-        { id: 'chakraSanctuary', label: t.menuChakraSanctuary, icon: 'chakra' },
-        { id: 'satsang', label: t.menuSatsang, icon: 'users-group' },
-        { id: 'yatraPlanner', label: t.menuYatraPlanner, icon: 'compass' },
-        { id: 'settings', label: t.navSettings, icon: 'settings' },
-        { id: 'dashboard', label: t.navDashboard, icon: 'layout-dashboard', adminOnly: true },
+    // Live sections, in the order a first-time visitor is likely to need them.
+    const liveItems: NavItem[] = [
+        { id: 'home', label: t.navHome || 'Home', sacred: 'griha' },
+        { id: 'divyaMarga', label: t.menuParokshaSeva || 'Paroksha Seva', sacred: 'diya' },
+        { id: 'mart', label: t.menuDharmaMart || 'Dharma Mart', sacred: 'cart-thali' },
+        { id: 'knowledge', label: t.menuDharmaGurukul || 'Dharma Gurukul', sacred: 'palm-leaf-manuscript' },
+        { id: 'meditationZone', label: t.menuMeditationZone || 'Meditation Zone', sacred: 'meditation' },
+        { id: 'chantingZone', label: t.chantingZoneTitle || 'Chanting Zone', sacred: 'mala' },
+        { id: 'dailySadhana', label: t.menuDailySadhana || 'Daily Sadhana', sacred: 'sunrise' },
+        { id: 'library', label: t.menuVedicScriptures || 'Vedic Scriptures', sacred: 'scroll' },
+        { id: 'panchang', label: t.menuPanchang || 'Panchang', sacred: 'calendar-panchang', modalType: 'panchang' },
     ];
 
+    const accountItems: NavItem[] = [
+        { id: 'settings', label: t.navSettings || 'Settings', icon: 'settings' },
+        { id: 'dashboard', label: t.navDashboard || 'Dashboard', icon: 'layout-dashboard', adminOnly: true },
+    ].filter(item => !item.adminOnly || currentUser?.role === 'admin') as NavItem[];
+
+    // Not open yet: listed as plain text so the menu never leads to a dead end.
+    const comingSoon: string[] = [
+        t.menuDivyaDarshan, t.menuPoojaServices, t.menuYatraPlanner, t.menuSatsang,
+        t.menuTempleRestoration, t.menuStateSanctuary,
+    ].filter(Boolean);
+
     const handleNavClick = (item: NavItem) => {
-        if (item.isModal && item.modalType) {
+        if (item.modalType) {
             openModal(item.modalType as any);
         } else {
-            const route = item.id === 'home' ? '' : item.id;
-            onSetView(route);
+            onSetView(item.id === 'home' ? '' : item.id);
         }
         setIsOpen(false);
     };
 
     const isActive = (id: string) => {
-        if (id === 'home') return currentView === 'home' || currentView === '' as any;
+        if (id === 'home') return currentView === 'home' || (currentView as string) === '';
         return currentView === id;
     };
-
-    const filteredItems = navItems.filter(item => !item.adminOnly || currentUser?.role === 'admin');
 
     return (
         <AnimatePresence>
@@ -136,240 +104,131 @@ export const Sidebar = ({
                 <motion.aside
                     ref={asideRef}
                     role="navigation"
-                    aria-label="Sacred navigation menu"
-                    variants={sidebarVariant}
-                    initial="hidden"
-                    animate="show"
-                    exit="exit"
-                    className="fixed top-0 left-0 z-50 h-screen w-80 max-w-[85vw] text-[#3B0F0F] flex flex-col overflow-hidden bg-[#FAF5ED] border-r border-[#E8DFC9] shadow-[12px_0_50px_rgba(59,15,15,0.25)]"
+                    aria-label="Site menu"
+                    initial={reduceMotion ? { opacity: 0 } : { x: '-100%' }}
+                    animate={reduceMotion ? { opacity: 1 } : { x: 0 }}
+                    exit={reduceMotion ? { opacity: 0 } : { x: '-100%' }}
+                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                    className="fixed left-0 top-0 z-50 flex h-[100dvh] w-80 max-w-[86vw] flex-col overflow-hidden border-r border-ds-border bg-ds-parchment text-ds-text shadow-ds-2"
                 >
-                    <SidebarInner
-                        currentLang={currentLang}
-                        setLang={setLang}
-                        t={t}
-                        currentUser={currentUser}
-                        filteredItems={filteredItems}
-                        isActive={isActive}
-                        handleNavClick={handleNavClick}
-                        onLoginClick={onLoginClick}
-                        onSevaClick={onSevaClick}
-                        logout={logout}
-                        setIsOpen={setIsOpen}
-                        onSetView={onSetView}
-                        animateItems={true}
-                        showClose
-                    />
+                    {/* Brand */}
+                    <div className="flex shrink-0 items-center gap-3 border-b border-ds-border px-5 py-4">
+                        <a
+                            href="/"
+                            onClick={e => { e.preventDefault(); onSetView(''); setIsOpen(false); }}
+                            className="flex min-w-0 flex-1 items-center gap-3 rounded-md"
+                            aria-label="Dharma Setu home"
+                        >
+                            <DharmaLogo size="md" />
+                            <BrandWordmark height={18} />
+                        </a>
+                        <button
+                            type="button"
+                            onClick={() => setIsOpen(false)}
+                            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ds-text-muted transition-colors hover:bg-[#F3EAD8] hover:text-ds-text"
+                            aria-label="Close menu"
+                        >
+                            <Icon name="x" className="h-5 w-5" />
+                        </button>
+                    </div>
+
+                    {/* Navigation */}
+                    <nav className="flex-1 overflow-y-auto px-3 py-4">
+                        <ul className="space-y-0.5">
+                            {liveItems.map(item => (
+                                <li key={item.id}>
+                                    <NavRow item={item} active={isActive(item.id)} onClick={() => handleNavClick(item)} />
+                                </li>
+                            ))}
+                        </ul>
+
+                        <div className="mx-3 my-4 h-px bg-ds-border" />
+
+                        <ul className="space-y-0.5">
+                            {accountItems.map(item => (
+                                <li key={item.id}>
+                                    <NavRow item={item} active={isActive(item.id)} onClick={() => handleNavClick(item)} />
+                                </li>
+                            ))}
+                        </ul>
+
+                        {comingSoon.length > 0 && <ComingSoonGroup heading={t.menuComingSoon || 'Coming soon'} items={comingSoon} />}
+                    </nav>
+
+                    {/* Footer: main action, language, account */}
+                    <div className="shrink-0 space-y-3 border-t border-ds-border px-4 py-4">
+                        <a
+                            href={routeToPath('divyaMarga')}
+                            onClick={e => { e.preventDefault(); onSetView('divyaMarga'); setIsOpen(false); }}
+                            className="btn-primary w-full"
+                        >
+                            <SacredIcon name="diya" size={18} />
+                            {t.menuBookSeva || 'Book a seva'}
+                        </a>
+
+                        <div className="flex items-center justify-between gap-3 px-1">
+                            <span className="text-xs font-medium text-ds-text-muted">{t.languageLabel || 'Language'}</span>
+                            <LanguageSwitcher currentLang={currentLang} setLang={setLang} />
+                        </div>
+
+                        {currentUser ? (
+                            <div className="flex items-center gap-3 rounded-2xl border border-ds-border bg-white p-3">
+                                <img
+                                    src={currentUser.avatarUrl || avatarFallbackUrl(currentUser.name)}
+                                    alt=""
+                                    className="h-9 w-9 shrink-0 rounded-full border border-ds-gold object-cover"
+                                />
+                                <div className="min-w-0 flex-1">
+                                    <p className="truncate text-sm font-semibold text-ds-text">{currentUser.name}</p>
+                                    <p className="truncate text-xs text-ds-text-muted">{currentUser.email}</p>
+                                </div>
+                                <button type="button" onClick={logout} className="btn-tertiary btn-sm shrink-0 px-2">
+                                    {t.logout || 'Sign out'}
+                                </button>
+                            </div>
+                        ) : (
+                            <button type="button" onClick={onLoginClick} className="btn-secondary w-full">
+                                {t.login || 'Sign in'}
+                            </button>
+                        )}
+                    </div>
                 </motion.aside>
             )}
         </AnimatePresence>
     );
 };
 
-/* ─── Shared inner content ─────────────────────────────────────────────── */
+/* ─── One menu row ─────────────────────────────────────────────────────── */
 
-interface InnerProps {
-    currentLang: Language;
-    setLang: (lang: Language) => void;
-    t: I18nContent;
-    currentUser: User | null;
-    filteredItems: NavItem[];
-    isActive: (id: string) => boolean;
-    handleNavClick: (item: NavItem) => void;
-    onLoginClick: () => void;
-    onSevaClick: () => void;
-    logout: () => void;
-    setIsOpen: (open: boolean) => void;
-    onSetView: (view: string) => void;
-    animateItems?: boolean;
-    showClose?: boolean;
-}
-
-const SidebarInner = ({
-    currentLang, setLang, t, currentUser, filteredItems,
-    isActive, handleNavClick, onLoginClick, onSevaClick,
-    logout, setIsOpen, onSetView, animateItems, showClose,
-}: InnerProps) => {
-    return (
-        <>
-            {/* Logo Area */}
-            <div className="p-5 flex items-center gap-3 flex-shrink-0 border-b border-[#E8DFC9] bg-[#FAF5ED]">
-                <div
-                    onClick={() => { onSetView(''); setIsOpen(false); }}
-                    className="cursor-pointer flex-shrink-0"
-                    title="Dharma Setu — Home"
-                >
-                    <DharmaLogo size="md" />
-                </div>
-
-                <div className="min-w-0 flex-1 cursor-pointer" onClick={() => { onSetView(''); setIsOpen(false); }}>
-                    <h1 className="leading-none">
-                        <BrandWordmark height={20} />
-                    </h1>
-                    <p className="text-xs text-[#422B1C] font-serif tracking-[0.2em] uppercase truncate mt-1">
-                        {BRAND_TAGLINE}
-                    </p>
-                </div>
-
-                {showClose && (
-                    <button
-                        onClick={() => setIsOpen(false)}
-                        className="p-2 text-[#8D6E63] hover:text-[#3B0F0F] rounded-lg hover:bg-stone-200/50 transition-colors flex-shrink-0"
-                        aria-label="Close sidebar"
-                    >
-                        <Icon name="x" className="w-5 h-5" />
-                    </button>
-                )}
-            </div>
-
-            {/* Navigation */}
-            <nav className="flex-1 overflow-y-auto py-3 px-3 scrollbar-thin scrollbar-thumb-amber-700/20 scrollbar-track-transparent">
-                <motion.div
-                    className="space-y-1"
-                    variants={staggerParent}
-                    initial="hidden"
-                    animate="show"
-                >
-                    {filteredItems.map((item) => {
-                        const active = isActive(item.id);
-                        return (
-                            <motion.div key={item.id} variants={navItemVariant}>
-                                <NavButton
-                                    item={item}
-                                    soonLabel={t.menuSoon}
-                                    active={active}
-                                    onClick={() => handleNavClick(item)}
-                                />
-                            </motion.div>
-                        );
-                    })}
-                </motion.div>
-            </nav>
-
-            {/* Bottom Section */}
-            <motion.div
-                className="flex-shrink-0 p-4 space-y-3 border-t border-[#E8DFC9] bg-[#FAF5ED]"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.35, duration: 0.4 }}
-            >
-                {/* Seva Button matching reference deep maroon pill */}
-                <motion.button
-                    onClick={onSevaClick}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full text-sm font-serif font-bold text-white bg-[#6B1717] hover:bg-[#801C1C] border border-amber-400/30 shadow-md transition-all active:scale-95 cursor-pointer relative overflow-hidden"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.97 }}
-                >
-                    <Icon name="heart-hand" className="w-4 h-4 text-amber-300" />
-                    <span>{t.navSeva || 'Offer Seva'}</span>
-                </motion.button>
-
-                {/* Language Switcher */}
-                <div className="flex items-center justify-between px-1">
-                    <LanguageSwitcher currentLang={currentLang} setLang={setLang} />
-                    {currentUser && <NotificationBell />}
-                </div>
-
-                {/* User Section */}
-                <AnimatePresence mode="wait">
-                    {currentUser ? (
-                        <div className="bg-white/90 border border-[#E8DFC9] rounded-2xl p-3 shadow-xs">
-                            <div className="flex items-center gap-3 mb-3">
-                                <img
-                                    src={currentUser.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.name)}&background=random`}
-                                    alt={currentUser.name}
-                                    className="w-9 h-9 rounded-full object-cover flex-shrink-0 border-2 border-amber-400/50 shadow-xs"
-                                />
-                                <div className="min-w-0 flex-1">
-                                    <p className="text-sm font-serif font-bold text-[#3B0F0F] truncate">{currentUser.name}</p>
-                                    <p className="text-xs text-[#8D6E63] truncate">{currentUser.email}</p>
-                                </div>
-                            </div>
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={() => { onSetView('settings'); setIsOpen(false); }}
-                                    className="flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-serif font-semibold text-[#5D4037] hover:text-[#3B0F0F] bg-[#FAF5ED] hover:bg-[#F3EAD8] rounded-xl transition-colors border border-[#E8DFC9] cursor-pointer"
-                                >
-                                    <Icon name="settings" className="w-3.5 h-3.5 text-[#8C6D35]" />
-                                    <span>{t.navSettings}</span>
-                                </button>
-                                <button
-                                    onClick={logout}
-                                    className="flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-serif font-semibold text-rose-700 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors border border-rose-200 cursor-pointer"
-                                >
-                                    <Icon name="log-out" className="w-3.5 h-3.5" />
-                                    <span>{t.logout}</span>
-                                </button>
-                            </div>
-                        </div>
-                    ) : (
-                        <button
-                            onClick={onLoginClick}
-                            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full text-sm font-serif font-bold text-[#3B0F0F] bg-white border border-[#E8DFC9] hover:border-[#D4AF37]/60 hover:bg-[#FAF5ED] transition-all shadow-xs active:scale-95 cursor-pointer"
-                        >
-                            <Icon name="user-circle" className="w-4 h-4 text-[#8C6D35]" />
-                            <span>{t.login}</span>
-                        </button>
-                    )}
-                </AnimatePresence>
-            </motion.div>
-        </>
-    );
-};
-
-/* ─── Individual Nav Button ─────────────────────────────────────────────── */
-
-const NavButton = ({
-    item,
-    active,
-    onClick,
-    soonLabel,
-}: { item: NavItem; active: boolean; onClick: () => void; soonLabel: string }) => {
-    const [view, sub] = item.id.split('/');
-    const soon = !item.isModal && !isLive(view, sub ?? null);
-    const className = `w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-serif transition-all relative overflow-hidden group cursor-pointer ${
+const NavRow = ({ item, active, onClick }: { item: NavItem; active: boolean; onClick: () => void }) => {
+    const className = `group relative flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left text-[15px] transition-colors ${
         active
-            ? 'bg-[#6B1717] text-white font-bold shadow-md border border-amber-400/30'
-            : 'text-[#5D4037] hover:text-[#3B0F0F] hover:bg-[#F3EAD8]/80'
+            ? 'bg-white font-semibold text-ds-text shadow-ds-1 before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:rounded-full before:bg-ds-gold'
+            : 'text-ds-text-muted hover:bg-[#F3EAD8]/70 hover:text-ds-text'
     }`;
+    const icon = item.sacred ? (
+        <SacredIcon name={item.sacred} size={20} className={active ? 'text-ds-maroon' : 'text-ds-gold-ink'} />
+    ) : item.icon ? (
+        <Icon name={item.icon} className={`h-5 w-5 ${active ? 'text-ds-maroon' : 'text-ds-gold-ink'}`} />
+    ) : null;
     const content = (
         <>
-            <div className={`flex-shrink-0 transition-transform ${active ? 'text-amber-300 scale-110' : 'text-[#8C6D35] group-hover:scale-105'}`}>
-                <Icon
-                    name={item.icon}
-                    className="w-[18px] h-[18px]"
-                />
-            </div>
-
-            <span className="truncate relative z-10 text-[13px]">{item.label}</span>
-
-            {item.adminOnly && (
-                <span className="ml-auto text-xs bg-amber-100 text-[#8C6D35] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider border border-amber-300/40">
-                    Admin
-                </span>
-            )}
-
-            {soon && !active && (
-                <span className="ml-auto text-xs bg-[#F3EAD8] text-[#6B4F2A] px-2 py-0.5 rounded-full font-semibold tracking-wide border border-[#E8DFC9]">
-                    {soonLabel}
-                </span>
-            )}
-
-            {active && (
-                <span className="ml-auto text-amber-300 text-xs" aria-hidden="true">🪷</span>
-            )}
+            <span className="flex w-5 shrink-0 justify-center">{icon}</span>
+            <span className="truncate">{item.label}</span>
+            {item.adminOnly && <span className="ml-auto text-[11px] font-semibold uppercase tracking-[0.12em] text-ds-gold-ink">Admin</span>}
         </>
     );
 
     // Modal items are buttons; pages are real links so they can open in a new tab and be crawled.
-    if (item.isModal) {
+    if (item.modalType) {
         return (
-            <motion.button onClick={onClick} className={className} whileTap={{ scale: 0.98 }}>
+            <button type="button" onClick={onClick} className={className}>
                 {content}
-            </motion.button>
+            </button>
         );
     }
     return (
-        <motion.a
+        <a
             href={routeToPath(item.id === 'home' ? 'home' : item.id)}
             onClick={(e: React.MouseEvent) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
@@ -377,10 +236,37 @@ const NavButton = ({
                 onClick();
             }}
             className={className}
-            whileTap={{ scale: 0.98 }}
             aria-current={active ? 'page' : undefined}
         >
             {content}
-        </motion.a>
+        </a>
+    );
+};
+
+/* ─── Collapsed list of modules that are not open yet ──────────────────── */
+
+const ComingSoonGroup = ({ heading, items }: { heading: string; items: string[] }) => {
+    const [open, setOpen] = useState(false);
+    return (
+        <div className="mt-4">
+            <button
+                type="button"
+                onClick={() => setOpen(o => !o)}
+                aria-expanded={open}
+                className="flex min-h-11 w-full cursor-pointer items-center justify-between rounded-xl px-3 text-left text-xs font-semibold uppercase tracking-[0.18em] text-ds-gold-ink hover:bg-[#F3EAD8]/70"
+            >
+                {heading}
+                <Icon name="chevron-right" className={`h-4 w-4 transition-transform ${open ? 'rotate-90' : ''}`} />
+            </button>
+            {open && (
+                <ul className="mt-1 space-y-0.5 px-3 pb-2">
+                    {items.map(label => (
+                        <li key={label} className="py-1.5 pl-8 text-sm text-ds-text-muted/80">
+                            {label}
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
     );
 };

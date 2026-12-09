@@ -1,9 +1,7 @@
-
-import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Icon } from './Icon';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useToast } from '../contexts/ToastContext';
 import { I18nContent, Pooja, Temple, Language } from '../types';
-import { useFocusTrap } from '../hooks/useFocusTrap';
+import { SevaModalFrame, FIELD_CLASS, LABEL_CLASS, HINT_CLASS } from './SevaModalFrame';
 import { ImageUpload } from './ImageUpload';
 import * as api from '../services/apiService';
 
@@ -31,8 +29,6 @@ export const PoojaModal = ({ onClose, onSubmit, initialData, t, preselectedTempl
     const [formData, setFormData] = useState(defaultFormState);
     const [isLoading, setIsLoading] = useState(false);
     const { addToast } = useToast();
-    const modalRef = useRef<HTMLDivElement>(null);
-    useFocusTrap(modalRef);
 
     const [allTemples, setAllTemples] = useState<Temple[]>([]);
     const [isLoadingTemples, setIsLoadingTemples] = useState(true);
@@ -150,84 +146,81 @@ export const PoojaModal = ({ onClose, onSubmit, initialData, t, preselectedTempl
     const isEditMode = !!initialData;
     const title = isEditMode ? t.editPooja : t.addPooja;
     
-    return (
-        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 animate-fade-in" onClick={onClose}>
-            <div 
-                ref={modalRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="pooja-modal-title"
-                className="bg-amber-50 rounded-2xl shadow-2xl w-full max-w-lg p-8 relative max-h-[90vh] overflow-y-auto" 
-                onClick={(e) => e.stopPropagation()}
-            >
-                <button 
-                    onClick={onClose} 
-                    aria-label="Close"
-                    className="absolute top-4 right-4 text-stone-500 hover:text-orange-600 transition-colors text-2xl font-bold"
-                >&times;</button>
-                <div className="text-center mb-6">
-                    <Icon name="cosmic-logo" className="h-12 w-12 text-amber-600 mx-auto mb-3" />
-                    <h2 id="pooja-modal-title" className="text-3xl font-bold text-orange-900 font-serif">{title}</h2>
-                    <p className="text-stone-600">Manage divine poojas.</p>
-                </div>
-
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <input type="text" name="name" value={formData.name} onChange={handleChange} placeholder="Pooja Name" className="w-full p-3 rounded-lg border-2 border-orange-200" required />
-                    <textarea name="description" value={formData.description} onChange={handleChange} placeholder="Short Description" className="w-full p-3 rounded-lg border-2 border-orange-200" rows={5} required></textarea>
-                    <div className="grid grid-cols-2 gap-4">
-                        <input type="number" name="cost" value={formData.cost} onChange={handleChange} placeholder="Cost (?)" className="w-full p-3 rounded-lg border-2 border-orange-200" required />
-                        <input type="text" name="duration" value={formData.duration} onChange={handleChange} placeholder="Duration (e.g., Approx 1.5 hours)" className="w-full p-3 rounded-lg border-2 border-orange-200" required />
-                    </div>
-
-                    <input type="text" name="deity" value={formData.deity} onChange={handleChange} placeholder="Primary Deity" className="w-full p-3 rounded-lg border-2 border-orange-200" />
-                    <textarea name="benefits" value={formData.benefits} onChange={handleChange} placeholder="Benefits of the Pooja" className="w-full p-3 rounded-lg border-2 border-orange-200" rows={5}></textarea>
-                    <textarea name="samagri" value={formData.samagri} onChange={handleChange} placeholder="Materials Required (Samagri)" className="w-full p-3 rounded-lg border-2 border-orange-200" rows={5}></textarea>
-                    <textarea name="procedure" value={formData.procedure} onChange={handleChange} placeholder="Brief Procedure (Vidhi)" className="w-full p-3 rounded-lg border-2 border-orange-200" rows={6}></textarea>
-
-                    {!preselectedTempleId && (
-                        <div>
-                            <label className="block text-sm font-bold text-orange-800 mb-1">Available at Temples (optional)</label>
-                            <p className="text-xs text-stone-500 mb-2">If no temples are selected, this will be a general pooja service.</p>
-                            <input
-                                type="text"
-                                value={templeFilter}
-                                onChange={(e) => setTempleFilter(e.target.value)}
-                                placeholder="Search temples..."
-                                className="w-full p-2 mb-2 rounded-md border-2 border-orange-200"
-                            />
-                            <div className="max-h-40 overflow-y-auto bg-white border-2 border-orange-200 rounded-lg p-2 space-y-2">
-                                {isLoadingTemples ? (
-                                    <div className="flex justify-center items-center h-full">
-                                        <p className="text-sm text-stone-500">Loading temples...</p>
-                                    </div>
-                                ) : filteredTemples.length > 0 ? (
-                                    filteredTemples.map(temple => (
-                                        <div key={temple.id} className="flex items-center">
-                                            <input
-                                                type="checkbox"
-                                                id={`temple-${temple.id}`}
-                                                checked={selectedTempleIds.includes(temple.id)}
-                                                onChange={() => handleTempleSelectionChange(temple.id)}
-                                                className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded"
-                                            />
-                                            <label htmlFor={`temple-${temple.id}`} className="ml-3 text-sm text-stone-700 cursor-pointer">{temple.name}</label>
-                                        </div>
-                                    ))
-                                ) : (
-                                    <p className="text-sm text-stone-500 p-2">No temples found.</p>
-                                )}
-                            </div>
-                        </div>
-                    )}
-
-
-                    <ImageUpload initialImage={formData.imageUrl} onImageUpload={handleImageUpload} />
-
-                    <button type="submit" disabled={isLoading} className="w-full bg-orange-600 text-white font-bold py-3 px-8 rounded-full hover:bg-orange-700 transition-colors disabled:bg-orange-400">
-                        {isLoading ? 'Saving...' : t.saveChanges}
-                    </button>
-                </form>
-            </div>
+    const field = (id: string, label: string, control: React.ReactNode, hint?: string) => (
+        <div>
+            <label htmlFor={id} className={LABEL_CLASS}>{label}</label>
+            {control}
+            {hint ? <p className={HINT_CLASS}>{hint}</p> : null}
         </div>
+    );
+
+    return (
+        <SevaModalFrame
+            titleId="pooja-modal-title"
+            eyebrow="Admin"
+            title={title || (isEditMode ? 'Edit pooja' : 'Add a pooja')}
+            icon="kalash"
+            onClose={onClose}
+            size="lg"
+            footer={
+                <div className="flex items-center justify-end gap-3">
+                    <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
+                    <button type="submit" form="pooja-admin-form" disabled={isLoading} className="btn-primary disabled:cursor-not-allowed disabled:opacity-60">
+                        {isLoading ? 'Saving…' : (t.saveChanges || 'Save')}
+                    </button>
+                </div>
+            }
+        >
+            <form id="pooja-admin-form" onSubmit={handleSubmit} className="space-y-5">
+                {field('pm-name', 'Name', <input id="pm-name" type="text" name="name" value={formData.name} onChange={handleChange} className={FIELD_CLASS} required />)}
+                {field('pm-description', 'Short description', <textarea id="pm-description" name="description" value={formData.description} onChange={handleChange} className={FIELD_CLASS} rows={4} required />, 'Plain, factual sentences. No promises of results.')}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {field('pm-cost', 'Cost (₹)', <input id="pm-cost" type="number" min={0} name="cost" value={formData.cost} onChange={handleChange} className={FIELD_CLASS} required />)}
+                    {field('pm-duration', 'Duration', <input id="pm-duration" type="text" name="duration" value={formData.duration} onChange={handleChange} placeholder="For example, about 1.5 hours" className={FIELD_CLASS} required />)}
+                </div>
+                {field('pm-deity', 'Deity', <input id="pm-deity" type="text" name="deity" value={formData.deity} onChange={handleChange} className={FIELD_CLASS} />)}
+                {field('pm-benefits', 'Why it is performed', <textarea id="pm-benefits" name="benefits" value={formData.benefits} onChange={handleChange} className={FIELD_CLASS} rows={3} />)}
+                {field('pm-samagri', 'Samagri', <textarea id="pm-samagri" name="samagri" value={formData.samagri} onChange={handleChange} className={FIELD_CLASS} rows={3} />)}
+                {field('pm-procedure', 'Vidhi (procedure)', <textarea id="pm-procedure" name="procedure" value={formData.procedure} onChange={handleChange} className={FIELD_CLASS} rows={4} />)}
+
+                {!preselectedTempleId && (
+                    <fieldset>
+                        <legend className={LABEL_CLASS}>Temples (optional)</legend>
+                        <p className={`${HINT_CLASS} mb-2 mt-0`}>Leave empty for a pooja that can be performed anywhere.</p>
+                        <label htmlFor="pm-temple-filter" className="sr-only">Search temples</label>
+                        <input
+                            id="pm-temple-filter"
+                            type="text"
+                            value={templeFilter}
+                            onChange={(e) => setTempleFilter(e.target.value)}
+                            placeholder="Search temples"
+                            className={`${FIELD_CLASS} mb-2`}
+                        />
+                        <div className="max-h-44 space-y-2 overflow-y-auto rounded-xl border border-ds-border bg-white p-3">
+                            {isLoadingTemples ? (
+                                <p className="text-sm text-ds-text-muted">Loading temples…</p>
+                            ) : filteredTemples.length > 0 ? (
+                                filteredTemples.map(temple => (
+                                    <div key={temple.id} className="flex items-center">
+                                        <input
+                                            type="checkbox"
+                                            id={`temple-${temple.id}`}
+                                            checked={selectedTempleIds.includes(temple.id)}
+                                            onChange={() => handleTempleSelectionChange(temple.id)}
+                                            className="h-4 w-4 rounded accent-[#6B1717]"
+                                        />
+                                        <label htmlFor={`temple-${temple.id}`} className="ml-3 cursor-pointer text-sm text-ds-text">{temple.name}</label>
+                                    </div>
+                                ))
+                            ) : (
+                                <p className="text-sm text-ds-text-muted">No temples match.</p>
+                            )}
+                        </div>
+                    </fieldset>
+                )}
+
+                <ImageUpload initialImage={formData.imageUrl} onImageUpload={handleImageUpload} />
+            </form>
+        </SevaModalFrame>
     );
 };

@@ -73,7 +73,7 @@ export const EventCard = React.memo(({ event, t, onSelectEvent, isAdmin, onEdit,
                         <button onClick={handleEdit} className="bg-[#6B1717]/90 text-white p-2 rounded-full hover:bg-[#6B1717] transition-colors shadow-lg" aria-label={`Edit ${event.name}`}>
                             <Icon name="edit" className="w-4 h-4" />
                         </button>
-                        <button onClick={handleDelete} className="bg-red-600/90 text-white p-2 rounded-full hover:bg-red-700 transition-colors shadow-lg" aria-label={`Delete ${event.name}`}>
+                        <button onClick={handleDelete} className="bg-[#8B1E1E] text-white p-2 rounded-full hover:bg-[#6B1717] transition-colors shadow-lg" aria-label={`Delete ${event.name}`}>
                             <Icon name="trash" className="w-4 h-4" />
                         </button>
                     </div>
@@ -82,7 +82,7 @@ export const EventCard = React.memo(({ event, t, onSelectEvent, isAdmin, onEdit,
 
             {/* Content Column */}
             <div className="md:w-7/12 p-6 flex flex-col bg-[#FFFDF9]">
-                <h3 className="text-xl md:text-2xl font-serif font-bold text-[#3B0F0F] mb-3 leading-tight">{event.name}</h3>
+                <h3 className="text-xl md:text-2xl font-cormorant font-semibold text-ds-text mb-3 leading-tight">{event.name}</h3>
 
                 <div className="flex flex-col gap-2 mb-3">
                     <div className="flex items-center text-xs text-[#6D4C41]">

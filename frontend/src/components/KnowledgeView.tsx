@@ -1,196 +1,136 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 
 import { I18nContent, Book, Language } from '../types';
 import * as api from '../services/apiService';
 import { useToast } from '../contexts/ToastContext';
 import { Icon } from './Icon';
-import { DharmaLoader } from './DharmaLoader';
 import { SLOKA_DATA } from '../constants';
-import { DharmaGuruPanel } from './DharmaGuruPanel';
-import { navigate } from '../routes';
+import { navigate, routeToPath } from '../routes';
+import { SacredIcon, IconMedallion, SectionHeading, OrnamentDivider, Badge, type SacredIconName } from './sacred';
+import { pluralize } from '../utils/pluralize';
 
-// ─── TYPES ──────────────────────────────────────────────────────────────────
+// ─── LIBRARY CATEGORIES ─────────────────────────────────────────────────────
 
-interface CategoryItem {
-  tag: string;
+type CategoryKey = 'veda' | 'upanishad' | 'gita' | 'itihasa' | 'purana' | 'other';
+
+interface LibraryCategory {
+  key: CategoryKey;
   title: string;
-  subtitle: string;
-  count: number | 'coming_soon';
+  devanagari: string;
+  icon: SacredIconName;
+  description: string;
 }
 
-interface SectionData {
-  id: string;
-  title: string;
-  titleDev: string;
-  categories: CategoryItem[];
-}
+/** Categories that hold readable texts, in traditional order (shruti first). */
+const LIBRARY: LibraryCategory[] = [
+  { key: 'veda', title: 'Vedas', devanagari: 'वेद', icon: 'palm-leaf-manuscript', description: 'The four Samhitas: Rig, Yajur, Sama and Atharva.' },
+  { key: 'upanishad', title: 'Upanishads', devanagari: 'उपनिषद्', icon: 'om', description: 'The philosophical teachings that close each Veda.' },
+  { key: 'gita', title: 'Gitas', devanagari: 'गीता', icon: 'book-open-ornate', description: 'The Bhagavad Gita and other teachings given as dialogue.' },
+  { key: 'itihasa', title: 'Itihasas', devanagari: 'इतिहास', icon: 'bow-arrow', description: 'The Ramayana and the Mahabharata.' },
+  { key: 'purana', title: 'Puranas', devanagari: 'पुराण', icon: 'scroll', description: 'Accounts of creation, the deities, sages and devotees.' },
+  { key: 'other', title: 'Yoga and poetry', devanagari: 'अन्य ग्रन्थ', icon: 'kamal', description: 'The Yoga Sutras of Patanjali and the Gita Govinda.' },
+];
+
+/** Categories without texts yet. Shown once, quietly, so readers know what is coming. */
+const IN_PREPARATION: { title: string; icon: SacredIconName; examples: string }[] = [
+  { title: 'Stotras and Aartis', icon: 'diya', examples: 'Shiva Tandava Stotram, Ganesha Aarti' },
+  { title: 'Suktas and Sahasranamas', icon: 'mala', examples: 'Purusha Sukta, Vishnu Sahasranama' },
+  { title: 'Vrata Kathas', icon: 'guru', examples: 'Satyanarayana Katha, Ekadashi Katha' },
+  { title: 'Smritis and Sutras', icon: 'tula', examples: 'Manusmriti, Brahma Sutras' },
+  { title: 'Darshanas', icon: 'mandala', examples: 'Nyaya, Samkhya, Yoga, Vedanta' },
+  { title: 'Ayurveda and Jyotisha', icon: 'tulsi', examples: 'Charaka Samhita, Brihat Parashara Hora Shastra' },
+];
+
+const TAG_TO_CATEGORY: Record<string, CategoryKey> = {
+  veda: 'veda',
+  upanishad: 'upanishad',
+  gita: 'gita',
+  itihasa: 'itihasa',
+  ramayana: 'itihasa',
+  mahabharata: 'itihasa',
+  purana: 'purana',
+};
+
+const categoryOfBook = (book: Book): CategoryKey => {
+  for (const tag of book.tags || []) {
+    const key = TAG_TO_CATEGORY[tag];
+    if (key) return key;
+  }
+  return 'other';
+};
+
+// ─── COURSES ────────────────────────────────────────────────────────────────
 
 interface CourseData {
   id: string;
   title: string;
   subtitle: string;
-  category: string;
-  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
-  lessons: number;
-  hours: number;
-  icon: string;
-  color: string;
+  category: 'Foundation' | 'Scriptures' | 'Philosophy' | 'Practice' | 'Culture' | 'History';
+  level: 'Beginner' | 'Intermediate' | 'Advanced';
+  icon: SacredIconName;
   tags: string[];
-  description: string;
 }
 
-// ─── BOOK SECTIONS DATA ─────────────────────────────────────────────────────
-
-const BOOKS_SECTIONS: SectionData[] = [
-  {
-    id: 'shastra', title: 'Śāstra', titleDev: 'शास्त्र',
-    categories: [
-      { tag: 'gita', title: 'Gītā', subtitle: 'Bhagavad-gītā • Aṣṭāvakra Gītā • Jñāneśvarī...', count: 41 },
-      { tag: 'ramayana', title: 'Rāmāyaṇa', subtitle: 'Valmiki Ramayana • Tulasi Ramayana...', count: 17 },
-      { tag: 'mahabharata', title: 'Mahābhārata', subtitle: 'The biggest epic ever written • Harivamsa...', count: 7 },
-      { tag: 'purana', title: 'Purāṇa', subtitle: 'Srimad Bhagavatam • Shiv Puran • Agni Puran...', count: 18 },
-      { tag: 'upapurana', title: 'Upa–Purāṇa', subtitle: 'Ganesh Puran • Narsimha Puran • Kalki Puran...', count: 14 },
-      { tag: 'veda', title: 'Veda', subtitle: 'Rigveda • Yajurveda • Samaveda • Atharva Veda', count: 4 },
-      { tag: 'upanishad', title: 'Upaniṣad', subtitle: 'Brihadaranyaka • Taitariya • Mandukya...', count: 112 },
-      { tag: 'smriti', title: 'Smṛti', subtitle: 'Manusmriti • Yagyavalkya Smriti...', count: 21 },
-      { tag: 'upasmriti', title: 'Upa–Smṛti', subtitle: 'Bharadvajah Smriti • Prajapati Smriti...', count: 5 },
-      { tag: 'tantra', title: 'Tantra Śāstra', subtitle: 'Rudra Yamala • Kularnava Tantra...', count: 43 },
-      { tag: 'samhita', title: 'Saṁhitā', subtitle: 'Dhanurved Samhita • Charaka Samhita...', count: 13 },
-      { tag: 'darsana', title: 'Darśana', subtitle: 'Nyaya • Vaisheshika • Samkhya • Yoga...', count: 8 },
-      { tag: 'niti', title: 'Nīti', subtitle: 'Chanakya Niti • Vidura Niti • Sukra Niti...', count: 5 },
-      { tag: 'sutra', title: 'Sūtra', subtitle: 'Brahma Sutra • Vaisesika Sutra...', count: 17 },
-      { tag: 'agama', title: 'Āgama', subtitle: 'Shaiva Agamas • Vaishnava Pancharatra...', count: 13 },
-      { tag: 'other', title: 'Other Śāstras', subtitle: 'Vaimanika Shastra • Kautilya Arthashastra', count: 2 },
-    ],
-  },
-  {
-    id: 'teachers', title: 'Spiritual Teachers', titleDev: 'आचार्य/गुरु',
-    categories: [
-      { tag: 'gaudiya', title: 'Gaudiya Vaishnav Acharyas', subtitle: 'Srila Prabhupada • Bhaktivinoda Thakura...', count: 5 },
-      { tag: 'advaita', title: 'Advaita Vedanta Acharyas', subtitle: 'Adi Shankaracharya • Ramana Maharshi...', count: 7 },
-      { tag: 'sri_vaishnava', title: 'Sri Vaishnava Acharyas', subtitle: 'Ramanujacharya (Sri Bhashya)', count: 1 },
-      { tag: 'madhva', title: 'Madhva Acharyas', subtitle: 'Madhvacharya (Brahmasutra Bhashya)', count: 1 },
-      { tag: 'rudra', title: 'Rudra Vaishnava Acharyas', subtitle: 'Vallabhacharya (Anubhashya)', count: 1 },
-      { tag: 'kumar', title: 'Kumar Vaishnava Acharyas', subtitle: 'Nimbarkacharya (Vedanta Parijata Saurabha)', count: 1 },
-    ],
-  },
-  {
-    id: 'vedic', title: 'Vedic Studies', titleDev: 'अन्य वेदांग',
-    categories: [
-      { tag: 'ayurveda', title: 'Ayurveda', subtitle: 'Sushruta Samhita • Ashtang Hridayam...', count: 40 },
-      { tag: 'astrology', title: 'Astrology', subtitle: 'Brihat Parasara Hora Shastra...', count: 42 },
-      { tag: 'yoga_study', title: 'Yoga Texts', subtitle: 'Patanjali Yoga • Hatha Yoga Pradipika...', count: 28 },
-      { tag: 'vastu', title: 'Vastu', subtitle: 'Vastu Shastra • Manasara • Mayamatam...', count: 15 },
-      { tag: 'history', title: 'History', subtitle: 'Chhatrapati Shivaji • Maharana Pratap...', count: 55 },
-      { tag: 'samskara', title: 'Samskaras', subtitle: '16 Sanskar & Other books', count: 'coming_soon' },
-      { tag: 'vedic_maths', title: 'Vedic Maths', subtitle: 'Vedic Formulaes • Arithmetic', count: 16 },
-    ],
-  },
-  {
-    id: 'devotional', title: 'Devotional Collection', titleDev: 'पूजन संग्रह',
-    categories: [
-      { tag: 'aarati', title: 'Aaratisa', subtitle: 'Mangalaarti • Ganesh Arti • Shiv Aarati...', count: 25 },
-      { tag: 'ashtaka', title: 'Ashtakas', subtitle: 'Lingashtakam • Vishwanathashtakam...', count: 35 },
-      { tag: 'bhajan', title: 'Bhajans', subtitle: 'Vaishnav Geet • Krishna Bhajans...', count: 18 },
-      { tag: 'chalisa', title: 'Chalisas', subtitle: 'Hanuman Chalisa • Shiv Chalisa...', count: 25 },
-      { tag: 'katha', title: 'Kathaas', subtitle: 'Satyanarayan Katha • Vrat Kathayen...', count: 46 },
-      { tag: 'sukta', title: 'Suktas', subtitle: 'Purusha Sukta • Shree Sukta...', count: 32 },
-      { tag: 'stotram', title: 'Stotram', subtitle: 'Ram Raksha Stotram • Shiv Tandav Stotram...', count: 19 },
-      { tag: 'sahastranaam', title: 'Sahastranaam', subtitle: 'Vishnu Sahastranaam • Shiv Sahastranaam...', count: 9 },
-    ],
-  },
-  {
-    id: 'nonvedic', title: 'Non-Vedic', titleDev: 'अनार्य साहित्य',
-    categories: [
-      { tag: 'art', title: 'Art', subtitle: 'Art references, visual culture...', count: 'coming_soon' },
-      { tag: 'money', title: 'Money', subtitle: 'Financial wisdom from ancient Indian texts...', count: 'coming_soon' },
-      { tag: 'psychology', title: 'Psychology', subtitle: 'Psychological insights from Dharmic traditions...', count: 'coming_soon' },
-    ],
-  },
+const COURSES: CourseData[] = [
+  { id: 'intro_dharma', title: 'Introduction to Sanatana Dharma', subtitle: 'Dharma, karma, samsara and moksha', category: 'Foundation', level: 'Beginner', icon: 'om', tags: ['dharma', 'basics'] },
+  { id: 'karma_dharma', title: 'Understanding Karma and Dharma', subtitle: 'The three kinds of karma and svadharma', category: 'Foundation', level: 'Beginner', icon: 'tula', tags: ['karma', 'dharma'] },
+  { id: 'purushartha', title: 'The Four Purusharthas', subtitle: 'Dharma, artha, kama and moksha', category: 'Foundation', level: 'Beginner', icon: 'compass-mandala', tags: ['purushartha'] },
+  { id: 'gita_study', title: 'Bhagavad Gita: A Complete Study', subtitle: 'All eighteen chapters with key shlokas', category: 'Scriptures', level: 'Beginner', icon: 'book-open-ornate', tags: ['gita', 'krishna'] },
+  { id: 'upanishad_essentials', title: 'The Principal Upanishads', subtitle: 'Isha, Kena, Katha, Mundaka and the Mahavakyas', category: 'Scriptures', level: 'Intermediate', icon: 'om', tags: ['upanishad', 'vedanta'] },
+  { id: 'understanding_vedas', title: 'Understanding the Four Vedas', subtitle: 'Samhitas, Brahmanas, Aranyakas and Upanishads', category: 'Scriptures', level: 'Intermediate', icon: 'palm-leaf-manuscript', tags: ['veda', 'shruti'] },
+  { id: 'ramayana_study', title: 'Ramayana: Dharma and Values', subtitle: 'The life of Sri Rama and righteous conduct', category: 'Scriptures', level: 'Beginner', icon: 'bow-arrow', tags: ['ramayana', 'rama'] },
+  { id: 'mahabharata_study', title: 'Mahabharata: Ethics and Statecraft', subtitle: 'Hard choices in the epic and its sub-stories', category: 'Scriptures', level: 'Intermediate', icon: 'shankha', tags: ['mahabharata'] },
+  { id: 'advaita_101', title: 'Introduction to Advaita Vedanta', subtitle: 'Brahman, maya and atman in Adi Shankara’s teaching', category: 'Philosophy', level: 'Intermediate', icon: 'river', tags: ['advaita', 'vedanta'] },
+  { id: 'six_darshanas', title: 'The Six Darshanas', subtitle: 'Nyaya, Vaisheshika, Samkhya, Yoga, Mimamsa and Vedanta', category: 'Philosophy', level: 'Advanced', icon: 'mandala', tags: ['darshana', 'philosophy'] },
+  { id: 'yoga_sutras', title: 'Yoga Sutras of Patanjali', subtitle: 'The eight limbs, from yama to samadhi', category: 'Philosophy', level: 'Intermediate', icon: 'meditation', tags: ['yoga', 'patanjali'] },
+  { id: 'daily_sadhana', title: 'A Daily Sadhana', subtitle: 'Sandhyavandana, japa, dhyana and svadhyaya', category: 'Practice', level: 'Beginner', icon: 'sunrise', tags: ['sadhana', 'routine'] },
+  { id: 'mantra_japa', title: 'Mantra and Japa', subtitle: 'From the Gayatri to the Mahamrityunjaya mantra', category: 'Practice', level: 'Beginner', icon: 'mala', tags: ['mantra', 'japa'] },
+  { id: 'meditation_traditions', title: 'Traditions of Dhyana', subtitle: 'Trataka, nada yoga and soham meditation', category: 'Practice', level: 'Intermediate', icon: 'kamal', tags: ['dhyana', 'meditation'] },
+  { id: 'temple_architecture', title: 'Temple Architecture and the Agamas', subtitle: 'Nagara, Dravida and Vesara styles', category: 'Culture', level: 'Advanced', icon: 'gopuram', tags: ['architecture', 'agama'] },
+  { id: 'sanskrit_seekers', title: 'Sanskrit for Beginners', subtitle: 'The alphabet, sandhi and common shlokas', category: 'Culture', level: 'Beginner', icon: 'scroll', tags: ['sanskrit', 'language'] },
+  { id: 'vedic_maths', title: 'Vedic Mathematics', subtitle: 'The sixteen sutras and their methods', category: 'Culture', level: 'Intermediate', icon: 'yantra', tags: ['maths'] },
+  { id: 'ayurveda_fundamentals', title: 'Foundations of Ayurveda', subtitle: 'The three doshas, dinacharya and sattvic living', category: 'Culture', level: 'Beginner', icon: 'tulsi', tags: ['ayurveda', 'dosha'] },
+  { id: 'ancient_kingdoms', title: 'Kingdoms of Ancient Bharata', subtitle: 'Maurya, Gupta, Chola and Vijayanagara', category: 'History', level: 'Intermediate', icon: 'mukuta', tags: ['history', 'kingdoms'] },
+  { id: 'dharmic_leaders', title: 'Great Dharmic Leaders', subtitle: 'From Chanakya to Swami Vivekananda', category: 'History', level: 'Beginner', icon: 'guru', tags: ['leaders', 'saints'] },
 ];
 
-const ANCIENT_INDIA_SECTIONS: SectionData[] = [
-  {
-    id: 'ancient_india_core', title: 'Ancient India', titleDev: 'प्राचीन भारत',
-    categories: [
-      { tag: 'science_tech', title: 'Ancient Science & Tech', subtitle: 'Metallurgy, Architecture, Navigation...', count: 18 },
-      { tag: 'society', title: 'Society & Culture', subtitle: 'Education, Governance, Economy...', count: 24 },
-      { tag: 'geography', title: 'Sacred Geography', subtitle: 'Tirthas, Rivers, Kingdoms...', count: 12 },
-    ],
-  }
-];
+const COURSE_CATEGORIES = ['All', 'Foundation', 'Scriptures', 'Philosophy', 'Practice', 'Culture', 'History'] as const;
 
-const FACTS_SECTIONS: SectionData[] = [
-  {
-    id: 'facts_core', title: 'Interesting Facts', titleDev: 'रोचक तथ्य',
-    categories: [
-      { tag: 'scientific_facts', title: 'Scientific Facts', subtitle: 'Astronomy, Physics, Mathematics discoveries...', count: 50 },
-      { tag: 'historical_facts', title: 'Historical Facts', subtitle: 'Chronology, Kings, Empires, Battles...', count: 45 },
-      { tag: 'spiritual_facts', title: 'Spiritual Facts', subtitle: 'Deities, Temples, Rituals, Significance...', count: 108 },
-    ],
-  }
-];
+// ─── SMALL PIECES ───────────────────────────────────────────────────────────
 
-// ─── COURSES DATA ───────────────────────────────────────────────────────────
+const DEVA = 'font-sans';
 
-const COURSES_DATA: CourseData[] = [
-  { id: 'intro_dharma', title: 'Introduction to Sanatana Dharma', subtitle: 'The eternal path — core concepts and worldview', category: 'Foundation', difficulty: 'Beginner', lessons: 10, hours: 5, icon: '🕉️', color: '#C4521A', tags: ['dharma', 'purushartha', 'basics'], description: 'Discover the fundamental concepts of Sanatana Dharma including Dharma, Karma, Samsara, and Moksha.' },
-  { id: 'karma_dharma', title: 'Understanding Karma & Dharma', subtitle: 'The cosmic law of cause and effect', category: 'Foundation', difficulty: 'Beginner', lessons: 8, hours: 4, icon: '⚖️', color: '#8B4000', tags: ['karma', 'dharma', 'nishkama'], description: 'Deep dive into the three types of Karma, Svadharma, and how to live a Dharmic life.' },
-  { id: 'purushartha', title: 'The Four Purusharthas', subtitle: 'Dharma, Artha, Kama, Moksha', category: 'Foundation', difficulty: 'Beginner', lessons: 8, hours: 3, icon: '🎯', color: '#D49A36', tags: ['purushartha', 'life goals'], description: 'Master the four aims of human life as prescribed by ancient wisdom.' },
-  { id: 'gita_study', title: 'Bhagavad Gita — Complete Study', subtitle: 'The Divine Song across 18 chapters', category: 'Scriptures', difficulty: 'Beginner', lessons: 18, hours: 15, icon: '📖', color: '#2E7D32', tags: ['gita', 'krishna', 'arjuna'], description: 'Chapter-by-chapter journey through the Bhagavad Gita with key slokas and practical teachings.' },
-  { id: 'upanishad_essentials', title: 'Upanishad Essentials', subtitle: 'The 10 principal Upanishads & Mahavakyas', category: 'Scriptures', difficulty: 'Intermediate', lessons: 12, hours: 10, icon: '🔱', color: '#5C3D1E', tags: ['upanishad', 'vedanta', 'mahavakya'], description: 'Explore the core teachings of Isha, Kena, Katha, Mundaka, and other principal Upanishads.' },
-  { id: 'understanding_vedas', title: 'Understanding the Four Vedas', subtitle: 'Rig, Yajur, Sama & Atharva — the eternal knowledge', category: 'Scriptures', difficulty: 'Intermediate', lessons: 12, hours: 8, icon: '📜', color: '#1565C0', tags: ['veda', 'shruti', 'samhita'], description: 'Structure, content, and significance of each Veda — from Samhitas to Aranyakas.' },
-  { id: 'ramayana_study', title: 'Ramayana — Dharma & Values', subtitle: 'The epic of ideal life and righteous conduct', category: 'Scriptures', difficulty: 'Beginner', lessons: 10, hours: 8, icon: '🏹', color: '#E65100', tags: ['ramayana', 'rama', 'sita'], description: 'Learn timeless values through the life of Lord Rama, Sita, Hanuman, and other characters.' },
-  { id: 'mahabharata_study', title: 'Mahabharata — Ethics & Statecraft', subtitle: 'The greatest epic and its lessons', category: 'Scriptures', difficulty: 'Intermediate', lessons: 14, hours: 12, icon: '⚔️', color: '#4A148C', tags: ['mahabharata', 'kurukshetra'], description: 'Navigate complex ethical dilemmas through the Mahabharata narrative and its sub-stories.' },
-  { id: 'advaita_101', title: 'Advaita Vedanta 101', subtitle: 'Non-dualism — Shankaracharya\'s philosophy', category: 'Philosophy', difficulty: 'Intermediate', lessons: 10, hours: 8, icon: '🌊', color: '#006064', tags: ['advaita', 'shankaracharya', 'vedanta'], description: 'Understand Brahman, Maya, Atman and the grand vision of non-dual reality.' },
-  { id: 'six_darshanas', title: 'Six Darshanas (Schools)', subtitle: 'Nyaya, Vaisheshika, Samkhya, Yoga, Mimamsa, Vedanta', category: 'Philosophy', difficulty: 'Advanced', lessons: 12, hours: 10, icon: '🧠', color: '#311B92', tags: ['darshana', 'philosophy', 'schools'], description: 'Explore all six orthodox philosophical systems of Sanatana Dharma.' },
-  { id: 'yoga_sutras', title: 'Yoga Sutras of Patanjali', subtitle: 'The eight limbs and science of mind', category: 'Philosophy', difficulty: 'Intermediate', lessons: 10, hours: 7, icon: '🧘', color: '#00695C', tags: ['yoga', 'patanjali', 'ashtanga'], description: 'Systematic study of Patanjali\'s Yoga Sutras — from Yama to Samadhi.' },
-  { id: 'daily_sadhana', title: 'Daily Sadhana Guide', subtitle: 'Build your personal spiritual practice', category: 'Practice', difficulty: 'Beginner', lessons: 8, hours: 4, icon: '🌅', color: '#E65100', tags: ['sadhana', 'routine', 'practice'], description: 'Design your transformative daily routine with Sandhyavandana, Japa, Dhyana, and Svadhyaya.' },
-  { id: 'mantra_science', title: 'Mantra Science & Japa', subtitle: 'The sacred science of cosmic sound', category: 'Practice', difficulty: 'Beginner', lessons: 8, hours: 5, icon: '📿', color: '#BF360C', tags: ['mantra', 'japa', 'chanting'], description: 'Learn the theory and practice of Mantra Japa — from Gayatri to Maha Mrityunjaya.' },
-  { id: 'meditation_traditions', title: 'Meditation Traditions', subtitle: 'From Dhyana to Samadhi', category: 'Practice', difficulty: 'Intermediate', lessons: 10, hours: 6, icon: '🪷', color: '#4E342E', tags: ['dhyana', 'meditation', 'samadhi'], description: 'Explore various meditation techniques — Trataka, Nada Yoga, Soham, and Vipassana.' },
-  { id: 'temple_architecture', title: 'Temple Architecture & Agama', subtitle: 'Sacred geometry and divine engineering', category: 'Culture', difficulty: 'Advanced', lessons: 10, hours: 8, icon: '🛕', color: '#5D4037', tags: ['architecture', 'agama', 'temple'], description: 'Nagara, Dravida, and Vesara styles — the science behind temple construction.' },
-  { id: 'sanskrit_seekers', title: 'Sanskrit for Seekers', subtitle: 'The language of the gods', category: 'Culture', difficulty: 'Beginner', lessons: 12, hours: 10, icon: '🔤', color: '#1A237E', tags: ['sanskrit', 'language', 'grammar'], description: 'Learn to read and chant Sanskrit — alphabet, sandhi rules, and common slokas.' },
-  { id: 'vedic_maths_course', title: 'Vedic Mathematics', subtitle: 'Ancient computational genius', category: 'Culture', difficulty: 'Intermediate', lessons: 10, hours: 6, icon: '🔢', color: '#00838F', tags: ['maths', 'vedic', 'computation'], description: 'Master the 16 Sutras of Vedic Mathematics for lightning-fast calculations.' },
-  { id: 'ayurveda_fundamentals', title: 'Ayurveda Fundamentals', subtitle: 'The science of life and longevity', category: 'Culture', difficulty: 'Beginner', lessons: 10, hours: 7, icon: '🌿', color: '#2E7D32', tags: ['ayurveda', 'health', 'dosha'], description: 'Understand Vata, Pitta, Kapha doshas, Dinacharya, and Sattvic living.' },
-  { id: 'ancient_kingdoms', title: 'Ancient Bharata — Kingdoms & Empires', subtitle: 'Maurya, Gupta, Chola, Vijayanagara...', category: 'History', difficulty: 'Intermediate', lessons: 12, hours: 8, icon: '🏰', color: '#795548', tags: ['history', 'kingdoms', 'empires'], description: 'From the Indus-Saraswati civilization to the great Hindu empires.' },
-  { id: 'dharmic_leaders', title: 'Great Dharmic Leaders', subtitle: 'Swami Vivekananda to Chanakya', category: 'History', difficulty: 'Beginner', lessons: 10, hours: 6, icon: '👑', color: '#F57F17', tags: ['leaders', 'saints', 'reformers'], description: 'Inspiring lives of leaders who shaped and protected Dharmic civilization.' },
-];
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-maroon';
 
-const COURSE_CATEGORIES = ['All', 'Foundation', 'Scriptures', 'Philosophy', 'Practice', 'Culture', 'History'];
-const DIFFICULTY_COLORS: Record<string, string> = {
-  Beginner: '#2E7D32',
-  Intermediate: '#E65100',
-  Advanced: '#AD1457',
-};
-
-// ─── HELPERS ────────────────────────────────────────────────────────────────
-
-const bookToCategoryTag = (book: Book): string => {
-  const tags = book.tags || [];
-  const validTags = [...BOOKS_SECTIONS, ...ANCIENT_INDIA_SECTIONS, ...FACTS_SECTIONS].flatMap(s => s.categories.map(c => c.tag));
-  for (const t of tags) {
-    if (validTags.includes(t)) return t;
-    if (t === 'itihasa') return book.name.toLowerCase().includes('ram') ? 'ramayana' : 'mahabharata';
-    if (t === 'guru') return 'gaudiya';
-    if (t === 'ancient_science') return 'ayurveda';
-    if (t === 'animated_video') return 'art';
-  }
-  return 'other';
-};
-
-const BooksSVG = () => (
-  <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
-    <rect x="4" y="6" width="5" height="18" rx="1.5" fill="#C4521A" opacity="0.85" />
-    <rect x="11" y="4" width="5" height="20" rx="1.5" fill="#C4521A" opacity="0.65" />
-    <rect x="18" y="8" width="5" height="16" rx="1.5" fill="#C4521A" opacity="0.45" />
-  </svg>
+/** Crawlable link to a text in the reader that routes in-app on a plain click. */
+const ReaderLink = ({ book, className, children }: { book: Book; className?: string; children: React.ReactNode }) => (
+  <a
+    href={routeToPath('bookReader', book.contentKey)}
+    className={className}
+    onClick={(e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      navigate('bookReader', book.contentKey);
+    }}
+  >
+    {children}
+  </a>
 );
 
-const ChevronDownSVG = ({ isOpen }: { isOpen: boolean }) => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
-    style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.3s ease' }}>
-    <path d="M4 6l4 4 4-4" stroke="#9B7040" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
+const BookList = ({ books }: { books: Book[] }) => (
+  <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+    {books.map((book) => (
+      <li key={book.id}>
+        <ReaderLink
+          book={book}
+          className={`group flex h-full items-center justify-between gap-3 rounded-xl border border-ds-border bg-white px-4 py-3 text-ds-text no-underline transition-colors hover:border-ds-gold hover:bg-ds-ivory ${focusRing}`}
+        >
+          <span className="font-cormorant text-lg font-semibold leading-snug">{book.name}</span>
+          <Icon name="chevron-right" className="h-4 w-4 shrink-0 text-ds-gold-ink transition-transform group-hover:translate-x-0.5" />
+        </ReaderLink>
+      </li>
+    ))}
+  </ul>
 );
 
 // ─── COMPONENT ──────────────────────────────────────────────────────────────
@@ -198,397 +138,331 @@ const ChevronDownSVG = ({ isOpen }: { isOpen: boolean }) => (
 export const KnowledgeView = ({ t, language }: { t: I18nContent, language: Language }) => {
   const [books, setBooks] = useState<Book[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const { addToast } = useToast();
 
-  const [activeTab, setActiveTab] = useState<'books' | 'ancient_india' | 'facts' | 'courses'>('books');
-  const [courseFilter, setCourseFilter] = useState('All');
-
-  const activeSections = useMemo(() => {
-    switch (activeTab) {
-      case 'ancient_india': return ANCIENT_INDIA_SECTIONS;
-      case 'facts': return FACTS_SECTIONS;
-      default: return BOOKS_SECTIONS;
-    }
-  }, [activeTab]);
-
-  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
-    shastra: true, teachers: true, vedic: true, devotional: true, nonvedic: false,
-    ancient_india_core: true, facts_core: true,
-  });
-  const [openCategories, setOpenCategories] = useState<Record<string, boolean>>({});
-  const [explanations, setExplanations] = useState<Record<string, string>>({});
-  const [loadingExplanation, setLoadingExplanation] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'books' | 'courses'>('books');
+  const [courseFilter, setCourseFilter] = useState<(typeof COURSE_CATEGORIES)[number]>('All');
+  const [openCategory, setOpenCategory] = useState<CategoryKey | null>(null);
+  const [summaries, setSummaries] = useState<Partial<Record<CategoryKey, string>>>({});
+  const [summarising, setSummarising] = useState<CategoryKey | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    api.getBooks(language).then(setBooks).catch(() => addToast("Failed to load scriptures.", 'error')).finally(() => setIsLoading(false));
+    setIsLoading(true);
+    api.getBooks(language)
+      .then((data) => { setBooks(data); setLoadFailed(false); })
+      .catch(() => { setLoadFailed(true); addToast('The library could not be loaded. Please try again.', 'error'); })
+      .finally(() => setIsLoading(false));
   }, [addToast, language]);
 
-  const toggleSection = useCallback((id: string) => setOpenSections(prev => ({ ...prev, [id]: !prev[id] })), []);
-  const toggleCategory = useCallback((tag: string, hasBooks: boolean) => { if (hasBooks) setOpenCategories(prev => ({ ...prev, [tag]: !prev[tag] })); }, []);
+  /** Only texts that can be opened in the reader are listed, so every count is real. */
+  const readable = useMemo(() => books.filter((b) => b.contentKey), [books]);
 
-  const categorizedBooks = useMemo(() => {
-    const categories: Record<string, Book[]> = {};
-    activeSections.forEach(s => s.categories.forEach(c => categories[c.tag] = []));
-    categories['other'] = categories['other'] || [];
-    const filtered = books.filter(book => !searchQuery || book.name.toLowerCase().includes(searchQuery.toLowerCase()) || book.description?.toLowerCase().includes(searchQuery.toLowerCase()));
-    filtered.forEach(book => {
-      const tag = bookToCategoryTag(book);
-      if (categories[tag]) categories[tag].push(book);
-      else categories['other'].push(book);
-    });
-    for (const key in categories) categories[key].sort((a, b) => a.name.localeCompare(b.name));
-    return categories;
-  }, [books, searchQuery, activeSections]);
+  const byCategory = useMemo(() => {
+    const groups = Object.fromEntries(LIBRARY.map((c) => [c.key, [] as Book[]])) as Record<CategoryKey, Book[]>;
+    readable.forEach((b) => groups[categoryOfBook(b)].push(b));
+    (Object.keys(groups) as CategoryKey[]).forEach((k) => groups[k].sort((a, b) => a.name.localeCompare(b.name)));
+    return groups;
+  }, [readable]);
 
-  const dailySloka = useMemo(() => {
-    const dayOfYear = Math.floor((new Date().getTime() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
-    const slokaList = SLOKA_DATA[language] || SLOKA_DATA[Language.EN];
-    return slokaList[dayOfYear % slokaList.length];
-  }, [language]);
+  const query = searchQuery.trim().toLowerCase();
+
+  const searchResults = useMemo(() => {
+    if (!query) return [];
+    return readable
+      .filter((b) => b.name.toLowerCase().includes(query) || b.description?.toLowerCase().includes(query))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [readable, query]);
 
   const filteredCourses = useMemo(() => {
-    let courses = COURSES_DATA;
-    if (courseFilter !== 'All') courses = courses.filter(c => c.category === courseFilter);
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      courses = courses.filter(c => c.title.toLowerCase().includes(q) || c.subtitle.toLowerCase().includes(q) || c.tags.some(t => t.includes(q)));
-    }
+    let courses = COURSES;
+    if (courseFilter !== 'All') courses = courses.filter((c) => c.category === courseFilter);
+    if (query) courses = courses.filter((c) => c.title.toLowerCase().includes(query) || c.subtitle.toLowerCase().includes(query) || c.tags.some((tag) => tag.includes(query)));
     return courses;
-  }, [courseFilter, searchQuery]);
+  }, [courseFilter, query]);
 
-  const navigateTo = (path: string) => { window.location.hash = path; };
+  const dailySloka = useMemo(() => {
+    const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
+    const list = SLOKA_DATA[language] || SLOKA_DATA[Language.EN];
+    return list[dayOfYear % list.length];
+  }, [language]);
 
-  const handleExplainSection = async (e: React.MouseEvent, sectionId: string, sectionTitle: string) => {
-    e.stopPropagation();
-    if (explanations[sectionId]) return;
-    setLoadingExplanation(sectionId);
+  const readingPaths = useMemo(() => [
+    { title: 'Begin with the Gita', icon: 'book-open-ornate' as SacredIconName, desc: 'Krishna’s teaching to Arjuna on duty, devotion and the self.', books: byCategory.gita.filter((b) => /bhagavad/i.test(b.name)).concat(byCategory.gita.filter((b) => !/bhagavad/i.test(b.name))).slice(0, 3) },
+    { title: 'Read the epics', icon: 'bow-arrow' as SacredIconName, desc: 'The Ramayana and the Mahabharata, the living stories of dharma.', books: byCategory.itihasa.slice(0, 3) },
+    { title: 'Hear the Vedas', icon: 'palm-leaf-manuscript' as SacredIconName, desc: 'The oldest hymns of the tradition, and the root of everything after.', books: ['rig', 'yajur', 'sama', 'atharva'].map((v) => byCategory.veda.find((bk) => bk.name.toLowerCase().startsWith(v))).filter((bk): bk is Book => Boolean(bk)).slice(0, 3) },
+  ], [byCategory]);
+
+  const toggleCategory = (key: CategoryKey) => {
+    if (key === 'veda') { navigate('library'); return; }
+    setOpenCategory((prev) => (prev === key ? null : key));
+  };
+
+  useEffect(() => {
+    if (openCategory) panelRef.current?.scrollIntoView({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+  }, [openCategory]);
+
+  const summarise = async (cat: LibraryCategory) => {
+    if (summaries[cat.key] || summarising) return;
+    setSummarising(cat.key);
     try {
-      const result = await api.explainScripture(`the ${sectionTitle}`);
-      setExplanations(prev => ({ ...prev, [sectionId]: result }));
+      const result = await api.explainScripture(`the ${cat.title}`);
+      setSummaries((prev) => ({ ...prev, [cat.key]: result }));
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to get explanation.";
-      addToast(message, 'error');
-      setExplanations(prev => ({ ...prev, [sectionId]: "Sorry, the Guru could not provide an explanation at this time." }));
+      addToast(err instanceof Error ? err.message : 'A summary could not be generated.', 'error');
     } finally {
-      setLoadingExplanation(null);
+      setSummarising(null);
     }
   };
 
-  // ─── TAB BUTTON ─────────────────────────────────────────────────────────
+  const openCat = LIBRARY.find((c) => c.key === openCategory) ?? null;
 
-  const TabButton = ({ id, label, icon }: { id: typeof activeTab; label: string; icon: string }) => (
-    <button
-      onClick={() => setActiveTab(id)}
-      className={`px-5 py-2.5 rounded-full font-serif font-bold transition-all shadow-sm border text-sm flex items-center gap-2 cursor-pointer ${
-        activeTab === id
-          ? 'bg-[#6B1717] text-white border-[#D4AF37]/50 shadow-md scale-[1.02]'
-          : 'bg-[#FFFDF9] text-[#3B0F0F] border-[#E8DFC9] hover:bg-[#FAF5ED] hover:border-[#D4AF37]/40'
-      }`}
-    >
-      <span>{icon}</span> {label}
-    </button>
-  );
-
-  // ─── RENDER ─────────────────────────────────────────────────────────────
+  const tabClass = (active: boolean) =>
+    `btn-unstyled ignore-theme-hover relative h-11 px-5 text-sm font-semibold transition-colors ${focusRing} ${
+      active ? 'text-ds-maroon after:absolute after:inset-x-4 after:-bottom-px after:h-0.5 after:bg-ds-gold' : 'text-ds-text-muted hover:text-ds-text'
+    }`;
 
   return (
-    <div className="min-h-full animate-fade-in relative overflow-hidden bg-[#FAF5ED] text-[#3B0F0F]">
-
-      {/* Warm Background Blurs */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-amber-500/8 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#6B1717]/5 rounded-full blur-[120px]" />
-        <div className="absolute top-[30%] right-[20%] w-[25%] h-[25%] bg-yellow-500/8 rounded-full blur-[100px]" />
-      </div>
-
-      <div className="relative z-10 p-4 sm:p-8">
-        {/* Header */}
-        <header className="text-center mb-8">
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <span className="text-amber-700 text-lg">🪷</span>
-            <span className="text-[#8C6D35] font-serif font-bold tracking-[0.25em] text-xs uppercase">The Akashic Records</span>
-            <span className="text-amber-700 text-lg">🪷</span>
-          </div>
-          <h1 className="text-4xl md:text-6xl font-serif font-bold mb-4 text-[#3B0F0F]">
-            {t.knowledgeHubTitle || 'Dharma Gurukul'}
-          </h1>
-
-          {/* Search Bar */}
-          <div className="max-w-2xl mx-auto mt-6">
-            <div className="relative shadow-sm rounded-full">
-              <Icon name="search" className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#8C6D35]" />
+    <div className="min-h-full bg-ds-parchment text-ds-text">
+      {/* Header */}
+      <header className="border-b border-ds-border bg-ds-ivory">
+        <div className="mx-auto max-w-5xl px-4 pt-12 sm:px-8 sm:pt-16">
+          <SectionHeading
+            as="h1"
+            eyebrow="Learn"
+            title={t.knowledgeHubTitle || 'Dharma Gurukul'}
+            subtitle="Read the source texts of Sanatana Dharma, in Sanskrit with translation: the Vedas, Upanishads, Gitas, Itihasas and Puranas."
+          />
+          <div className="mx-auto mt-8 max-w-xl">
+            <label className="relative block">
+              <span className="sr-only">{activeTab === 'courses' ? 'Search courses' : 'Search texts'}</span>
+              <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ds-text-muted" />
               <input
-                type="text" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
-                placeholder={activeTab === 'courses' ? 'Search courses by topic...' : 'Search scriptures by name...'}
-                className="w-full pl-12 pr-6 py-3.5 rounded-full bg-[#FFFDF9] border border-[#E8DFC9] text-[#3B0F0F] placeholder-[#8D6E63] focus:outline-none focus:border-[#6B1717] focus:ring-1 focus:ring-[#6B1717] transition-all font-serif"
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={activeTab === 'courses' ? 'Search courses' : 'Search texts by name'}
+                className="h-12 w-full rounded-full border border-ds-border bg-white pl-11 pr-5 text-sm text-ds-text outline-none transition-colors placeholder:text-ds-text-muted/70 focus:border-ds-maroon focus-visible:ring-2 focus-visible:ring-ds-maroon/20"
               />
-            </div>
+            </label>
           </div>
-
-          {/* Tabs */}
-          <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mt-8">
-            <TabButton id="books" label="Sacred Books" icon="📚" />
-            <TabButton id="courses" label="Courses" icon="🎓" />
-            <TabButton id="ancient_india" label="Ancient India" icon="🏛️" />
-            <TabButton id="facts" label="Facts" icon="💡" />
-          </div>
-        </header>
-
-        {/* Daily Wisdom */}
-        <section className="mb-10 max-w-4xl mx-auto px-2">
-          <div className="p-1 bg-gradient-to-r from-[#D4AF37] via-[#6B1717] to-[#4A0E0E] rounded-[2rem] shadow-md">
-            <div className="bg-[#FFFDF9] p-6 md:p-8 rounded-[1.9rem] relative overflow-hidden text-center group border border-[#E8DFC9]">
-              <Icon name="om" className="absolute -top-10 -right-10 w-48 h-48 text-[#D4AF37]/10 -rotate-12 group-hover:rotate-0 transition-transform duration-1000" />
-              <div className="flex flex-col items-center space-y-4 relative z-10">
-                <div className="w-12 h-12 rounded-full bg-[#FAF5ED] flex items-center justify-center border border-[#E8DFC9] shadow-xs">
-                  <Icon name="lotus" className="w-6 h-6 text-[#6B1717] animate-pulse" />
-                </div>
-                <h2 className="text-[#8C6D35] font-serif font-bold tracking-[0.2em] uppercase text-xs">{t.dailyWisdom || 'Daily Wisdom'}</h2>
-                <p className="text-xl md:text-2xl font-serif italic text-[#3B0F0F] leading-relaxed max-w-2xl">
-                  "{dailySloka.meaning}"
-                </p>
-                <div className="flex items-center gap-4 pt-1">
-                  <div className="h-[1px] w-12 bg-gradient-to-r from-transparent to-[#D4AF37]/60" />
-                  <span className="text-xs text-[#8C6D35] font-serif font-bold tracking-wider uppercase">— Sacred Verses —</span>
-                  <div className="h-[1px] w-12 bg-gradient-to-l from-transparent to-[#D4AF37]/60" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Parampara Cosmos Banner */}
-        <section className="mb-10 max-w-4xl mx-auto px-2">
-          <div 
-            onClick={() => navigateTo('/cosmos')}
-            className="group relative rounded-[2rem] border border-[#D4AF37]/40 overflow-hidden shadow-lg bg-gradient-to-br from-[#2D0B0E] via-[#3B0F0F] to-[#1C0507] hover:border-[#D4AF37] hover:shadow-[0_0_35px_rgba(212,175,55,0.25)] transition-all duration-500 cursor-pointer p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6"
-          >
-            {/* Glowing cosmic blobs behind banner */}
-            <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-48 h-48 bg-amber-500/10 rounded-full blur-[80px] pointer-events-none" />
-            <div className="absolute bottom-0 right-10 w-32 h-32 bg-[#D4AF37]/10 rounded-full blur-[60px] pointer-events-none" />
-
-            <div className="flex items-center gap-5 relative z-10 text-center md:text-left flex-col md:flex-row">
-              <div className="w-16 h-16 rounded-2xl bg-amber-500/15 border border-[#D4AF37]/40 flex items-center justify-center text-amber-300 shadow-md group-hover:scale-110 transition-transform duration-500">
-                <Icon name="sudarshana-chakra" className="w-10 h-10 animate-[spin_30s_linear_infinite]" />
-              </div>
-              <div>
-                <h3 className="text-xl md:text-2xl font-serif font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-yellow-200 to-amber-100 tracking-wide">
-                  {language === Language.HI ? "परम्परा ब्रह्मांड — 3D गुरु-परम्परा अन्वेषक" : language === Language.TE ? "పరంపర బ్రహ్మాండం — 3D గురు పరంపర శోధన" : "Parampara Cosmos — 3D Lineage Explorer"}
-                </h3>
-                <p className="text-[#E8DFC9]/80 text-xs md:text-sm mt-2 leading-relaxed max-w-xl font-serif font-light">
-                  {language === Language.HI ? "सनातन धर्म के पवित्र गुरु-शिष्य परम्पराओं और सम्प्रदायों के संवादात्मक 3D ब्रह्मांड में प्रवेश करें।" : language === Language.TE ? "సనాతన ధర్మం యొక్క పవిత్ర గురు-శిష్య పరంపరలు మరియు సంప్రదాయాల ఇంటరాక్టివ్ 3D విశ్వంలోకి అడుగు పెట్టండి." : "Step into an interactive 3D universe mapping the sacred guru-shishya lineages and sampradayas of Sanatana Dharma."}
-                </p>
-              </div>
-            </div>
-
-            <button 
-              className="relative z-10 whitespace-nowrap bg-[#6B1717] hover:bg-[#801C1C] border border-[#D4AF37]/50 text-white font-serif font-bold py-3.5 px-6 rounded-full shadow-md hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300 text-sm cursor-pointer"
-            >
-              {language === Language.HI ? "3D अन्वेषक प्रारंभ करें →" : language === Language.TE ? "3D శోధనను ప్రారంభించండి →" : "Launch 3D Explorer →"}
+          <div role="tablist" aria-label="Dharma Gurukul sections" className="mt-6 flex justify-center gap-2">
+            <button type="button" role="tab" aria-selected={activeTab === 'books'} onClick={() => setActiveTab('books')} className={tabClass(activeTab === 'books')}>
+              Sacred texts
+            </button>
+            <button type="button" role="tab" aria-selected={activeTab === 'courses'} onClick={() => setActiveTab('courses')} className={tabClass(activeTab === 'courses')}>
+              Courses
             </button>
           </div>
-        </section>
+        </div>
+      </header>
 
-        {/* ─── COURSES TAB ──────────────────────────────────────────────────── */}
+      <div className="mx-auto max-w-5xl px-4 pt-10 pb-32 sm:px-8 md:pb-20">
+        {/* ─── SACRED TEXTS ─────────────────────────────────────────────── */}
+        {activeTab === 'books' && (
+          <div className="space-y-14">
+            {/* Verse of the day */}
+            {!query && dailySloka && (
+              <figure className="relative mx-auto max-w-3xl rounded-2xl border border-ds-border bg-white px-6 py-8 text-center sm:px-10">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-ds-gold-ink">{t.dailyWisdom || 'Verse of the day'}</p>
+                <blockquote className="mt-4">
+                  <p lang="sa" className={`${DEVA} whitespace-pre-line text-lg leading-relaxed text-ds-maroon sm:text-xl`}>{dailySloka.text}</p>
+                  <OrnamentDivider width={140} className="mx-auto my-4" />
+                  <p className="font-cormorant text-xl italic leading-relaxed text-ds-text sm:text-2xl">{dailySloka.translation}</p>
+                </blockquote>
+                {dailySloka.source && (
+                  <figcaption className="mt-4 text-sm font-medium text-ds-text-muted">{dailySloka.source}</figcaption>
+                )}
+              </figure>
+            )}
+
+            {isLoading ? (
+              <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+                {LIBRARY.map((c) => (
+                  <li key={c.key} className="h-44 rounded-2xl border border-ds-border bg-white" />
+                ))}
+              </ul>
+            ) : loadFailed ? (
+              <div className="mx-auto flex max-w-md flex-col items-center gap-4 rounded-2xl border border-ds-border bg-white px-6 py-12 text-center">
+                <IconMedallion icon="palm-leaf-manuscript" size="md" />
+                <h2 className="font-cormorant text-2xl font-semibold">The library could not be loaded</h2>
+                <p className="text-sm text-ds-text-muted">Check your connection and reload the page.</p>
+                <button type="button" onClick={() => window.location.reload()} className="btn-primary px-6 py-2.5 text-sm">Reload</button>
+              </div>
+            ) : query ? (
+              /* Search results */
+              <section aria-labelledby="search-results-title">
+                <h2 id="search-results-title" className="mb-5 text-sm text-ds-text-muted" aria-live="polite">
+                  {searchResults.length ? <>{pluralize(searchResults.length, 'text')} match “{searchQuery.trim()}”</> : <>No texts match “{searchQuery.trim()}”</>}
+                </h2>
+                {searchResults.length > 0 ? (
+                  <BookList books={searchResults} />
+                ) : (
+                  <button type="button" onClick={() => setSearchQuery('')} className="btn-secondary px-6 py-2.5 text-sm">Clear search</button>
+                )}
+              </section>
+            ) : (
+              <>
+                {/* Library */}
+                <section aria-labelledby="library-title">
+                  <SectionHeading id="library-title" eyebrow="Library" title="Sacred texts" subtitle={`${pluralize(readable.length, 'text')} you can read today, with Sanskrit and translation side by side.`} />
+                  <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    {LIBRARY.map((cat) => {
+                      const count = byCategory[cat.key].length;
+                      if (!count) return null;
+                      const isOpen = openCategory === cat.key;
+                      const isVedas = cat.key === 'veda';
+                      return (
+                        <li key={cat.key} className="flex">
+                          <button
+                            type="button"
+                            onClick={() => toggleCategory(cat.key)}
+                            aria-expanded={isVedas ? undefined : isOpen}
+                            aria-controls={isVedas ? undefined : 'library-panel'}
+                            className={`btn-unstyled ignore-theme-hover flex w-full flex-col items-center gap-3 rounded-2xl border bg-white p-6 text-center shadow-[0_1px_2px_rgba(66,43,28,0.04),0_10px_28px_-16px_rgba(66,43,28,0.18)] transition-[border-color,box-shadow] duration-300 hover:border-[#D9C48E] ${focusRing} ${isOpen ? 'border-ds-gold' : 'border-ds-border'}`}
+                          >
+                            <IconMedallion icon={cat.icon} size="md" />
+                            <span>
+                              <span className="block font-cormorant text-2xl font-semibold leading-tight text-ds-text">{cat.title}</span>
+                              <span lang="sa" className={`${DEVA} mt-0.5 block text-sm text-ds-gold-ink`}>{cat.devanagari}</span>
+                            </span>
+                            <span className="text-sm leading-relaxed text-ds-text-muted">{cat.description}</span>
+                            <span className="mt-auto pt-1 text-sm font-semibold text-ds-maroon">
+                              {isVedas ? <>Open Vedic Scriptures <span aria-hidden="true">→</span></> : <>{pluralize(count, 'text')}{isOpen ? ' · hide' : ''}</>}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+
+                  {openCat && (
+                    <div id="library-panel" ref={panelRef} className="mt-6 scroll-mt-24 rounded-2xl border border-ds-border bg-ds-ivory p-5 sm:p-6">
+                      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                        <h3 className="flex items-center gap-3 font-cormorant text-2xl font-semibold text-ds-text">
+                          <SacredIcon name={openCat.icon} size={22} className="text-ds-gold-ink" />
+                          {openCat.title}
+                          <span className="text-base font-normal text-ds-text-muted">({pluralize(byCategory[openCat.key].length, 'text')})</span>
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() => summarise(openCat)}
+                          disabled={summarising === openCat.key || Boolean(summaries[openCat.key])}
+                          className={`btn-unstyled ignore-theme-hover text-sm font-semibold text-ds-maroon underline-offset-4 hover:underline disabled:cursor-default disabled:no-underline disabled:opacity-60 ${focusRing}`}
+                        >
+                          {summarising === openCat.key ? 'Summarising…' : `Summarise the ${openCat.title}`}
+                        </button>
+                      </div>
+                      {summaries[openCat.key] && (
+                        <div className="mb-5 rounded-xl border border-ds-border bg-white p-4">
+                          <p className="whitespace-pre-line text-sm leading-relaxed text-ds-text">{summaries[openCat.key]}</p>
+                          <p className="mt-3 border-t border-ds-border pt-2 text-xs text-ds-text-muted">AI-generated summary. Verify with the text or a teacher.</p>
+                        </div>
+                      )}
+                      <BookList books={byCategory[openCat.key]} />
+                    </div>
+                  )}
+                </section>
+
+                {/* In preparation */}
+                <section aria-labelledby="prep-title">
+                  <SectionHeading id="prep-title" eyebrow="In preparation" title="More texts are on their way" subtitle="These collections are being prepared and checked before they are published." />
+                  <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {IN_PREPARATION.map((c) => (
+                      <li key={c.title} className="flex items-center gap-4 rounded-2xl border border-ds-border bg-white/70 p-4">
+                        <IconMedallion icon={c.icon} size="sm" />
+                        <div className="min-w-0">
+                          <p className="font-cormorant text-lg font-semibold leading-snug text-ds-text">{c.title}</p>
+                          <p className="text-xs leading-relaxed text-ds-text-muted">{c.examples}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+
+                {/* Where to begin */}
+                <section aria-labelledby="paths-title">
+                  <SectionHeading id="paths-title" eyebrow="Where to begin" title="Suggested reading" />
+                  <ul className="mt-8 grid gap-5 md:grid-cols-3">
+                    {readingPaths.map((path) => (
+                      <li key={path.title} className="flex flex-col rounded-2xl border border-ds-border bg-white p-6">
+                        <IconMedallion icon={path.icon} size="sm" />
+                        <h3 className="mt-4 font-cormorant text-2xl font-semibold leading-tight text-ds-text">{path.title}</h3>
+                        <p className="mt-2 text-sm leading-relaxed text-ds-text-muted">{path.desc}</p>
+                        <ul className="mt-auto space-y-2 pt-5">
+                          {path.books.map((book) => (
+                            <li key={book.id}>
+                              <ReaderLink
+                                book={book}
+                                className={`group flex items-center justify-between gap-2 rounded-xl border border-ds-border bg-ds-parchment px-3 py-2.5 text-sm font-medium text-ds-text no-underline transition-colors hover:border-ds-gold ${focusRing}`}
+                              >
+                                <span className="truncate">{book.name}</span>
+                                <Icon name="chevron-right" className="h-4 w-4 shrink-0 text-ds-gold-ink" />
+                              </ReaderLink>
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* ─── COURSES ─────────────────────────────────────────────────── */}
         {activeTab === 'courses' && (
-          <main className="max-w-5xl mx-auto pb-20 space-y-8">
-            {/* Category Filter */}
-            <div className="flex flex-wrap justify-center gap-2">
-              {COURSE_CATEGORIES.map(cat => (
-                <button key={cat} onClick={() => setCourseFilter(cat)}
-                  className={`px-4 py-2 rounded-full text-xs font-serif font-semibold transition-all border cursor-pointer ${
-                    courseFilter === cat
-                      ? 'bg-[#6B1717] text-white border-[#6B1717] shadow-sm'
-                      : 'bg-[#FFFDF9] text-[#3B0F0F] border-[#E8DFC9] hover:bg-[#FAF5ED]'
-                  }`}>
-                  {cat}
+          <section aria-labelledby="courses-title" className="space-y-8">
+            <SectionHeading
+              id="courses-title"
+              eyebrow="Courses"
+              title="Guided study, in preparation"
+              subtitle="Our teachers are preparing these courses. Until they open, the source texts are available under Sacred texts."
+            />
+            <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Filter courses">
+              {COURSE_CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCourseFilter(cat)}
+                  aria-pressed={courseFilter === cat}
+                  className={`btn-unstyled ignore-theme-hover h-10 rounded-full border px-4 text-sm font-medium transition-colors ${focusRing} ${
+                    courseFilter === cat ? 'border-ds-maroon bg-ds-maroon text-white' : 'border-ds-border bg-white text-ds-text hover:border-ds-gold'
+                  }`}
+                >
+                  {cat === 'All' ? 'All courses' : cat}
                 </button>
               ))}
             </div>
 
-            {/* Courses are not published yet: show an honest note instead of lesson/hour counters */}
-            <p className="text-center text-sm text-[#795548] font-serif">
-              Courses are being prepared by our teachers. Until then, read the source texts in Sacred Books.
-            </p>
-
-            {/* Course Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filteredCourses.map(course => {
-                return (
-                  <div key={course.id}
-                    className="group bg-[#FFFDF9] rounded-3xl border border-[#E8DFC9] shadow-sm hover:shadow-xl hover:border-[#D4AF37]/60 hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden">
-                    {/* Color bar */}
-                    <div className="h-1.5" style={{ background: `linear-gradient(90deg, ${course.color}, ${course.color}88)` }} />
-                    <div className="p-5 flex flex-col flex-1">
-                      <div className="flex items-start justify-between mb-3">
-                        <span className="text-3xl">{course.icon}</span>
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold text-white font-serif"
-                          style={{ backgroundColor: DIFFICULTY_COLORS[course.difficulty] }}>
-                          {course.difficulty}
-                        </span>
-                      </div>
-                      <h3 className="font-serif font-bold text-[#3B0F0F] text-base mb-1 group-hover:text-[#6B1717] transition-colors">{course.title}</h3>
-                      <p className="text-[#6D4C41] text-xs mb-3 leading-relaxed flex-1 font-light">{course.subtitle}</p>
-                      <div className="flex items-center gap-3 text-xs text-[#8D6E63] font-serif mb-3">
-                        <span className="px-2 py-0.5 rounded-full bg-[#FAF5ED] text-[#8C6D35] border border-[#E8DFC9]">{course.category}</span>
-                      </div>
-                      <span className="mt-auto w-full py-2 rounded-full font-serif font-semibold text-xs text-center text-[#6B4F2A] bg-[#F3EAD8] border border-[#E8DFC9]">
-                        Coming soon
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {filteredCourses.length === 0 && (
-              <div className="text-center py-16">
-                <Icon name="search" className="w-12 h-12 text-[#EDD9BE] mx-auto mb-4" />
-                <p className="text-[#9B7040]">No courses found for "{searchQuery}"</p>
-              </div>
-            )}
-          </main>
-        )}
-
-        {/* ─── BOOKS / ANCIENT INDIA / FACTS TABS ───────────────────────────── */}
-        {activeTab !== 'courses' && (
-          <main className="max-w-4xl mx-auto space-y-6 pb-20">
-            {isLoading ? (
-              <div className="flex justify-center items-center py-20">
-                <DharmaLoader text="Unrolling Celestial Scrolls..." subtext="ज्ञान गंगा..." />
+            {filteredCourses.length === 0 ? (
+              <div className="flex flex-col items-center gap-3 py-12 text-center">
+                <IconMedallion icon="guru" size="md" />
+                <p className="font-cormorant text-2xl font-semibold">No courses match “{searchQuery.trim()}”</p>
+                <button type="button" onClick={() => { setSearchQuery(''); setCourseFilter('All'); }} className="btn-secondary px-6 py-2.5 text-sm">Show all courses</button>
               </div>
             ) : (
-              activeSections.map(section => (
-                <div key={section.id} className="bg-[#FFFDF9] shadow-sm rounded-3xl overflow-hidden border border-[#E8DFC9]">
-                  {/* Section Header */}
-                  <button
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px', width: '100%', background: 'linear-gradient(to right, #FAF5ED, #FFFDF9)' }}
-                    onClick={() => toggleSection(section.id)}>
-                    <div className="flex items-center gap-3">
-                      <span className="text-lg font-serif font-bold text-[#3B0F0F] uppercase tracking-wide">{section.title}</span>
-                      <span className="text-[#8C6D35] font-serif text-sm">({section.titleDev})</span>
+              <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {filteredCourses.map((course) => (
+                  <li key={course.id} className="flex flex-col rounded-2xl border border-ds-border bg-white p-6">
+                    <div className="flex items-start justify-between gap-3">
+                      <IconMedallion icon={course.icon} size="sm" />
+                      <Badge tone="neutral">In preparation</Badge>
                     </div>
-                    <ChevronDownSVG isOpen={!!openSections[section.id]} />
-                  </button>
-
-                  {/* AI Overview */}
-                  {openSections[section.id] && (
-                    <div className="px-6 py-3 bg-[#FAF5ED] border-b border-[#E8DFC9] flex flex-col items-start gap-4">
-                      <button onClick={(e) => handleExplainSection(e, section.id, section.title)}
-                        disabled={loadingExplanation === section.id}
-                        className="px-4 py-2 rounded-full bg-[#FFFDF9] border border-[#D4AF37]/50 text-[#6B1717] hover:bg-[#6B1717] hover:text-white font-serif font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 shadow-xs">
-                        {loadingExplanation === section.id ? <Icon name="lotus" className="w-4 h-4 sacred-emblem-breathe text-[#D4AF37]" /> : <Icon name="cosmic-logo" className="w-4 h-4" />}
-                        Get AI Overview for {section.title}
-                      </button>
-                      {explanations[section.id] && (
-                        <div className="p-4 rounded-2xl bg-[#FFFDF9] border border-[#E8DFC9] text-sm text-[#3B0F0F] italic font-serif shadow-xs">
-                          {explanations[section.id]}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Categories */}
-                  <div style={{ maxHeight: openSections[section.id] ? 10000 : 0, overflow: 'hidden', transition: 'max-height 0.4s ease' }}>
-                    {section.categories.map((cat, idx) => {
-                      const booksInCat = categorizedBooks[cat.tag] || [];
-                      const dbCount = booksInCat.length;
-                      const hasRealBooks = dbCount > 0;
-                      const isCatOpen = !!openCategories[cat.tag];
-                      // The Vedas have their own page (Vedic Scriptures); the row links there.
-                      const opensVedasPage = cat.tag === 'veda';
-                      const isInteractive = hasRealBooks || opensVedasPage;
-                      const activate = () => opensVedasPage ? navigate('library') : toggleCategory(cat.tag, hasRealBooks);
-
-                      return (
-                        <div key={cat.tag} className={`border-b border-[#E8DFC9] last:border-b-0 ${idx % 2 === 0 ? 'bg-transparent' : 'bg-[#FAF5ED]/50'}`}>
-                          <div className={`flex items-center p-4 px-6 gap-4 transition-colors ${isInteractive ? 'cursor-pointer hover:bg-[#F3EAD8]' : 'opacity-80'}`}
-                            {...(isInteractive ? {
-                              role: opensVedasPage ? 'link' : 'button',
-                              tabIndex: 0,
-                              'aria-expanded': opensVedasPage ? undefined : isCatOpen,
-                              onClick: activate,
-                              onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); } },
-                            } : {})}>
-                            <BooksSVG />
-                            <div className="flex-1 min-w-0">
-                              <p className="font-serif font-bold text-[#3B0F0F] text-base m-0 tracking-tight">{cat.title}</p>
-                              <p className="text-[#795548] text-xs m-0 truncate mt-0.5">{cat.subtitle}</p>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              {/* Only real counts from loaded books; no placeholder numbers */}
-                              {opensVedasPage && !hasRealBooks ? (
-                                <span className="font-serif font-bold text-sm text-[#6B1717] whitespace-nowrap">Open Vedic Scriptures →</span>
-                              ) : hasRealBooks ? (
-                                <span className="font-serif font-bold text-sm text-[#6B1717]">{dbCount} texts</span>
-                              ) : (
-                                <span className="text-xs italic text-[#6B4F2A] whitespace-nowrap font-serif">Coming soon</span>
-                              )}
-                              {hasRealBooks && !opensVedasPage && <ChevronDownSVG isOpen={isCatOpen} />}
-                            </div>
-                          </div>
-                          {hasRealBooks && isCatOpen && (
-                            <div className="bg-[#FAF5ED]/60 p-4 pl-16 space-y-2 border-t border-[#E8DFC9] shadow-inner">
-                              {booksInCat.map(book => (
-                                <button key={book.id}
-                                  onClick={(e) => { e.stopPropagation(); book.contentKey ? navigateTo(`/bookReader/${book.contentKey}`) : addToast(t.bookNotAvailable || 'Book not ready', 'info'); }}
-                                  className="w-full text-left p-3 rounded-2xl bg-[#FFFDF9] hover:bg-[#FAF5ED] shadow-xs border border-[#E8DFC9] flex items-center justify-between group transition-all cursor-pointer">
-                                  <span className="text-sm font-serif font-semibold text-[#3B0F0F] group-hover:text-[#6B1717] transition-colors">{book.name}</span>
-                                  <Icon name="chevron-left" className="w-4 h-4 transform rotate-180 opacity-40 text-[#6B1717] group-hover:opacity-100 transition-opacity" />
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))
-            )}
-          </main>
-        )}
-
-        {/* Suggested Reading Paths */}
-        {activeTab === 'books' && (
-          <section className="max-w-4xl mx-auto mt-10 pt-16 border-t border-[#E8DFC9] pb-20">
-            <div className="space-y-6 text-center">
-              <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#3B0F0F]">Suggested Reading Paths</h2>
-              <p className="text-[#6D4C41] font-light">Curated sequences for exploring timeless Vedic wisdom.</p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left mt-8">
-                {[
-                  { title: "Begin with the Gita", desc: "Start with the foundational spiritual philosophy of self-realization.", books: books.filter(b => b.tags?.includes('gita')).slice(0, 3) },
-                  { title: "Explore the Epics", desc: "The Ramayana and Mahabharata — living narratives of Dharma.", books: books.filter(b => b.tags?.includes('itihasa') || bookToCategoryTag(b) === 'ramayana' || bookToCategoryTag(b) === 'mahabharata').slice(0, 3) },
-                  { title: "Vedic Hymns", desc: "The oldest spiritual texts, mantras, and cosmic knowledge.", books: books.filter(b => b.tags?.includes('veda')).slice(0, 3) },
-                ].map((path, i) => (
-                  <div key={i} className="p-6 rounded-3xl bg-[#FFFDF9] shadow-sm border border-[#E8DFC9] hover:border-[#D4AF37]/50 flex flex-col h-full hover:-translate-y-1 transition-all duration-300">
-                    <div className="w-12 h-12 rounded-full bg-[#FAF5ED] flex items-center justify-center mb-4 text-[#6B1717] border border-[#D4AF37]/30 shadow-xs">
-                      <Icon name="book-open" className="w-6 h-6" />
-                    </div>
-                    <h4 className="font-serif font-bold text-lg text-[#3B0F0F] mb-2">{path.title}</h4>
-                    <p className="text-sm text-[#6D4C41] mb-4 flex-grow font-light leading-relaxed">{path.desc}</p>
-                    <div className="space-y-2 mt-auto">
-                      {path.books.map(book => (
-                        <button key={book.id}
-                          onClick={() => book.contentKey ? navigateTo(`/bookReader/${book.contentKey}`) : addToast(t.bookNotAvailable || 'Book not ready', 'info')}
-                          className="w-full text-left p-2.5 rounded-xl bg-[#FAF5ED] hover:bg-[#F3EAD8] text-xs font-serif font-semibold text-[#3B0F0F] flex items-center justify-between border border-[#E8DFC9] transition-all cursor-pointer">
-                          <span className="truncate pr-2">{book.name}</span>
-                          <Icon name="chevron-left" className="w-3 h-3 flex-shrink-0 transform rotate-180 opacity-60 text-[#6B1717]" />
-                        </button>
-                      ))}
-                      {path.books.length === 0 && <p className="text-xs text-[#8D6E63] italic text-center p-2 font-serif">Wait for texts to arrive.</p>}
-                    </div>
-                  </div>
+                    <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-ds-gold-ink">{course.category}</p>
+                    <h3 className="mt-1 font-cormorant text-2xl font-semibold leading-tight text-ds-text">{course.title}</h3>
+                    <p className="mt-2 flex-1 text-sm leading-relaxed text-ds-text-muted">{course.subtitle}</p>
+                    <p className="mt-4 border-t border-ds-border pt-3 text-xs text-ds-text-muted">Level: <span className="font-semibold text-ds-text">{course.level}</span></p>
+                  </li>
                 ))}
-              </div>
-            </div>
+              </ul>
+            )}
           </section>
         )}
       </div>
-
-      {/* Dharma Guru Chat Panel */}
-      <DharmaGuruPanel />
     </div>
   );
 };

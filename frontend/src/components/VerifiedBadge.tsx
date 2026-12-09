@@ -1,58 +1,59 @@
 import React from 'react';
-import { VerifiedSealIcon } from './icons/HeritageIcons';
+import { Badge, SacredIcon } from './sacred';
 
 export type VerificationStatus = 'verified' | 'pending' | 'community';
 
 interface VerifiedBadgeProps {
   status: VerificationStatus;
-  /** Show the full label text, or just the icon for compact use */
+  /** Icon-only version for tight spaces such as card photos. */
   compact?: boolean;
   className?: string;
 }
 
-const badgeConfig: Record<VerificationStatus, { label: string; cssClass: string; title: string }> = {
+const badgeConfig: Record<VerificationStatus, { label: string; tone: 'gold' | 'neutral'; title: string }> = {
   verified: {
-    label: 'Verified',
-    cssClass: 'badge-verified',
-    title: 'Temple-authorized and verified by Dharma Setu',
+    label: 'Verified listing',
+    tone: 'gold',
+    title: 'Details checked with the temple',
   },
   pending: {
-    label: 'Pending',
-    cssClass: 'badge-pending',
-    title: 'Verification in progress — temple authorization pending',
+    label: 'Verification pending',
+    tone: 'neutral',
+    title: 'We are checking these details with the temple',
   },
   community: {
-    label: 'Community',
-    cssClass: 'badge-community',
-    title: 'Community-listed temple — not yet officially verified',
+    label: 'Community listing',
+    tone: 'neutral',
+    title: 'Added by the community. Not yet checked with the temple',
   },
 };
 
 /**
- * VerifiedBadge — Trust layer component
- * 
- * Three-tier verification badge using a wax-seal motif.
- * The verified-green color is ONLY used here — trust has its own color.
- * 
- * @example
- * <VerifiedBadge status="verified" />
- * <VerifiedBadge status="pending" compact />
+ * Trust label for a temple listing, in the shared Badge style.
+ * Compact mode is only drawn for verified listings; other states are
+ * explained on the temple page rather than on every card.
  */
 export const VerifiedBadge = ({ status, compact = false, className = '' }: VerifiedBadgeProps) => {
   const config = badgeConfig[status];
+  if (!config) return null;
 
   if (compact) {
+    if (status !== 'verified') return null;
     return (
-      <span className={`${config.cssClass} !px-2 !py-1 ${className}`} title={config.title}>
-        <VerifiedSealIcon className="badge-seal-icon" size={12} />
+      <span
+        className={`inline-flex h-7 w-7 items-center justify-center rounded-full border border-ds-gold/70 bg-ds-ivory text-ds-gold-ink ${className}`}
+        title={config.title}
+      >
+        <SacredIcon name="tilak" size={14} title={config.label} />
       </span>
     );
   }
 
   return (
-    <span className={`${config.cssClass} ${className}`} title={config.title}>
-      <VerifiedSealIcon className="badge-seal-icon" size={14} />
-      <span>{config.label}</span>
+    <span title={config.title} className={className}>
+      <Badge tone={config.tone} size="md" icon={status === 'verified' ? 'tilak' : undefined}>
+        {config.label}
+      </Badge>
     </span>
   );
 };

@@ -5,6 +5,7 @@ import { useToast } from '../contexts/ToastContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useModal } from '../contexts/ModalContext';
 import { Icon } from './Icon';
+import { SacredIcon } from './sacred';
 import { CardAnimator } from './CardAnimator';
 import { PostCard } from './PostCard';
 import { templeAudio } from '../utils/templeAudio';
@@ -35,12 +36,12 @@ const CATEGORY_ICONS: Record<string, string> = {
 };
 
 const TYPE_COLORS: Record<string, { bg: string; text: string; border: string; glow: string }> = {
-    public: { bg: 'bg-emerald-50 text-emerald-800', text: 'text-emerald-800', border: 'border-emerald-200', glow: 'shadow-xs' },
-    academic: { bg: 'bg-indigo-50 text-indigo-800', text: 'text-indigo-800', border: 'border-indigo-200', glow: 'shadow-xs' },
-    restricted: { bg: 'bg-amber-50 text-amber-800', text: 'text-amber-800', border: 'border-amber-200', glow: 'shadow-xs' },
-    local: { bg: 'bg-orange-50 text-orange-800', text: 'text-orange-800', border: 'border-orange-200', glow: 'shadow-xs' },
-    volunteer: { bg: 'bg-rose-50 text-rose-800', text: 'text-rose-800', border: 'border-rose-200', glow: 'shadow-xs' },
-    action: { bg: 'bg-red-50 text-red-800', text: 'text-red-800', border: 'border-red-200', glow: 'shadow-xs' },
+    public: { bg: 'bg-ds-parchment text-ds-text-muted', text: 'text-ds-text-muted', border: 'border-ds-border', glow: 'shadow-xs' },
+    academic: { bg: 'bg-[#FBF3DC] text-ds-gold-ink', text: 'text-ds-gold-ink', border: 'border-[#E7C056]/60', glow: 'shadow-xs' },
+    restricted: { bg: 'bg-[#FBF3DC] text-ds-gold-ink', text: 'text-ds-gold-ink', border: 'border-[#E7C056]/60', glow: 'shadow-xs' },
+    local: { bg: 'bg-ds-parchment text-ds-text-muted', text: 'text-ds-text-muted', border: 'border-ds-border', glow: 'shadow-xs' },
+    volunteer: { bg: 'bg-[#F7ECEF] text-ds-darkpink', text: 'text-ds-darkpink', border: 'border-[#440523]/15', glow: 'shadow-xs' },
+    action: { bg: 'bg-[#F7ECEF] text-ds-darkpink', text: 'text-ds-darkpink', border: 'border-[#440523]/15', glow: 'shadow-xs' },
 };
 
 /* Individual Room Card */
@@ -259,14 +260,14 @@ const CreateCircleModal = ({ isOpen, onClose, onCreated }: CreateCircleModalProp
                                 onChange={(e) => setIcon(e.target.value)}
                                 className="w-full px-3 py-2 bg-white border border-[#E8DFC9] rounded-xl text-xs text-[#3B0F0F] focus:ring-2 focus:ring-[#D4AF37]/30 focus:border-[#D4AF37] outline-none cursor-pointer"
                             >
-                                <option value="om">ॐ Sacred Om</option>
-                                <option value="users-group">👥 Devotee Group</option>
-                                <option value="meditate">🧘 Meditate / Yoga</option>
-                                <option value="temple">🛕 Mandir / Temple</option>
-                                <option value="book-open">📖 Scripture / Granth</option>
-                                <option value="heart-hand">🤲 Seva / Compassion</option>
-                                <option value="flame">🔥 Aarti / Yagna</option>
-                                <option value="flower">🪷 Lotus Flower</option>
+                                <option value="om">Om</option>
+                                <option value="users-group">Devotee group</option>
+                                <option value="meditate">Meditation and yoga</option>
+                                <option value="temple">Mandir</option>
+                                <option value="book-open">Scripture</option>
+                                <option value="heart-hand">Seva</option>
+                                <option value="flame">Aarti and yagna</option>
+                                <option value="flower">Lotus</option>
                             </select>
                         </div>
                     </div>
@@ -482,16 +483,16 @@ export const SatsangView = ({ t }: { t: I18nContent }) => {
                             onClick={() => {
                                 setIsBellRinging(true);
                                 templeAudio.playTempleBell();
-                                addToast('🔔 घण्टानाद — Divine temple bell rung!', 'info');
+                                addToast('The temple bell was rung.', 'info');
                                 setTimeout(() => setIsBellRinging(false), 1350);
                             }}
-                            className="relative p-3 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 shadow-xs hover:scale-110 active:scale-95 transition-all cursor-pointer flex items-center justify-center"
+                            className="relative p-3 rounded-full bg-ds-ivory hover:bg-ds-parchment border border-ds-border text-ds-maroon shadow-xs transition-colors cursor-pointer flex items-center justify-center"
                             title="Ring Sacred Temple Bell (घण्टानाद)"
                         >
                             {isBellRinging && (
                                 <span className="absolute -inset-1.5 rounded-full border border-amber-400 animate-bell-resonance pointer-events-none" />
                             )}
-                            <span className={`text-xl inline-block ${isBellRinging ? 'animate-bell-ring' : ''}`}>🔔</span>
+                            <span className={`inline-flex ${isBellRinging ? 'animate-bell-ring' : ''}`}><SacredIcon name="bell" size={22} /></span>
                         </button>
                         <div className="text-center flex-1">
                             <span className="text-xs uppercase font-serif tracking-widest text-[#8C6D53] font-bold block mb-1">
@@ -509,16 +510,16 @@ export const SatsangView = ({ t }: { t: I18nContent }) => {
                             onClick={() => {
                                 setIsDiyaLit(true);
                                 templeAudio.playDiyaLight();
-                                addToast('🪔 दीपज्योतिः नमस्तुते — Holy light offered!', 'success');
+                                addToast('A diya was offered.', 'success');
                                 setTimeout(() => setIsDiyaLit(false), 1400);
                             }}
-                            className="relative p-3 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 shadow-xs hover:scale-110 active:scale-95 transition-all cursor-pointer flex items-center justify-center"
+                            className="relative p-3 rounded-full bg-ds-ivory hover:bg-ds-parchment border border-ds-border text-ds-maroon shadow-xs transition-colors cursor-pointer flex items-center justify-center"
                             title="Light Sacred Aarti Diya (दीपदान)"
                         >
                             {isDiyaLit && (
                                 <span className="absolute -inset-2 rounded-full animate-aarti-aura pointer-events-none" />
                             )}
-                            <span className={`text-xl inline-block ${isDiyaLit ? 'animate-diya-bloom' : 'animate-diya-flame'}`}>🪔</span>
+                            <span className={`inline-flex ${isDiyaLit ? 'animate-diya-bloom' : ''}`}><SacredIcon name="diya" size={22} /></span>
                         </button>
                     </div>
                 </div>
@@ -681,9 +682,9 @@ export const SatsangView = ({ t }: { t: I18nContent }) => {
                         <div className="flex overflow-x-auto hide-scrollbar gap-1.5">
                             {[
                                 { id: 'all', label: 'All Posts' },
-                                { id: 'darshan', label: '🪷 Darshan' },
-                                { id: 'reels', label: '🎬 Reels & Videos' },
-                                { id: 'bhakti', label: '🌺 Bhakti' },
+                                { id: 'darshan', label: 'Darshan' },
+                                { id: 'reels', label: 'Reels and videos' },
+                                { id: 'bhakti', label: 'Bhakti' },
                             ].map(cat => (
                                 <button
                                     key={cat.id}

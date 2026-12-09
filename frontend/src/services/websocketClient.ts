@@ -3,7 +3,7 @@
  * 
  * Implements WhatsApp & Telegram-grade real-time duplex communication:
  * - 0ms instant message delivery
- * - Instant sacred reactions (🙏, 🕉️, 🪷, ❤️, 🌺)
+ * - Instant sacred reactions (pranam, om, lotus, heart, flower)
  * - Live typing indicators ("Venkat is typing...")
  * - Real-time devotee presence tracking
  * - Resilient auto-reconnect with exponential backoff

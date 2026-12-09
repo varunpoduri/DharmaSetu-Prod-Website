@@ -31,7 +31,7 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-stone-900/80 backdrop-blur-sm"
+                className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-ds-mocha/60"
             >
                 <motion.div
                     initial={{ scale: 0.95, opacity: 0, y: 20 }}
@@ -40,11 +40,11 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
                     className="bg-[#FFFDF9] rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden max-h-[90vh] flex flex-col border border-[#E8DFC9]"
                 >
                     <div className="flex justify-between items-center p-6 border-b border-[#E8DFC9] bg-[#FAF5ED]">
-                        <h2 className="text-2xl font-bold font-serif text-[#3B0F0F] flex items-center gap-2">
-                            <span>{initialData ? 'Refine Artifact' : 'Consecrate New Artifact'}</span>
-                            <span className="text-sm text-[#D4AF37]">ॐ</span>
+                        <h2 className="font-cormorant text-3xl font-semibold text-ds-text flex items-center gap-2">
+                            <span>{initialData ? 'Edit product' : 'Add product'}</span>
+                            <span className="text-sm text-ds-gold-ink" aria-hidden="true">ॐ</span>
                         </h2>
-                        <button onClick={onClose} className="p-2 text-[#7A6B58] hover:text-[#3B0F0F] hover:bg-[#E8DFC9]/40 rounded-full transition-all">
+                        <button type="button" onClick={onClose} aria-label="Close" className="p-2 text-[#7A6B58] hover:text-[#3B0F0F] hover:bg-[#E8DFC9]/40 rounded-full transition-all">
                             <Icon name="x" className="w-5 h-5" />
                         </button>
                     </div>
@@ -53,25 +53,25 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
                         <form id="productForm" onSubmit={handleSubmit} className="space-y-6">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
-                                    <label className="block text-xs font-bold text-[#6B1717] uppercase tracking-wider">Artifact Name</label>
+                                    <label className="block text-sm font-semibold text-ds-text">Product name</label>
                                     <input
                                         type="text"
                                         required
                                         value={formData.name}
                                         onChange={e => setFormData({ ...formData, name: e.target.value })}
                                         className="w-full px-4 py-3 rounded-xl bg-[#FAF5ED] border border-[#E8DFC9] focus:border-[#6B1717] focus:ring-1 focus:ring-[#6B1717] outline-none transition-all text-[#3B0F0F] font-medium placeholder:text-[#8C7A6B]"
-                                        placeholder="E.g., Vedic Brass Shanku"
+                                        placeholder="e.g. Brass Kalasham"
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="block text-xs font-bold text-[#6B1717] uppercase tracking-wider">Divine Category</label>
+                                    <label className="block text-sm font-semibold text-ds-text">Category</label>
                                     <select
                                         required
                                         value={formData.type}
                                         onChange={e => setFormData({ ...formData, type: e.target.value })}
                                         className="w-full px-4 py-3 rounded-xl bg-[#FAF5ED] border border-[#E8DFC9] focus:border-[#6B1717] focus:ring-1 focus:ring-[#6B1717] outline-none transition-all text-[#3B0F0F] font-medium cursor-pointer"
                                     >
-                                        <option value="Idols">Idols / Murthis</option>
+                                        <option value="Idols">Idols / Murtis</option>
                                         <option value="Homa Kits">Homa Kits</option>
                                         <option value="Pooja Kits">Pooja Kits</option>
                                         <option value="Pooja Materials">Pooja Materials</option>
@@ -82,12 +82,13 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
                                         <option value="Oils">Cold Pressed Oils</option>
                                         <option value="Dhoop & Incense">Dhoop & Incense</option>
                                         <option value="Bio Enzymes">Bio Enzymes</option>
+                                        <option value="Eco Offerings">Eco Offerings</option>
                                         <option value="Paintings">Paintings</option>
-                                        <option value="Books">Sacred Books</option>
+                                        <option value="Books">Books</option>
                                     </select>
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="block text-xs font-bold text-[#6B1717] uppercase tracking-wider">Price (₹)</label>
+                                    <label className="block text-sm font-semibold text-ds-text">Price (₹)</label>
                                     <input
                                         type="number"
                                         required
@@ -111,7 +112,7 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
                             </div>
 
                             <div className="space-y-2">
-                                <label className="block text-xs font-bold text-[#6B1717] uppercase tracking-wider">Image Manifestation (URL)</label>
+                                <label className="block text-sm font-semibold text-ds-text">Image Manifestation (URL)</label>
                                 <input
                                     type="url"
                                     required
@@ -128,7 +129,7 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
                             </div>
 
                             <div className="space-y-2">
-                                <label className="block text-xs font-bold text-[#6B1717] uppercase tracking-wider">Sacred Narrative</label>
+                                <label className="block text-sm font-semibold text-ds-text">Description</label>
                                 <textarea
                                     required
                                     rows={3}
@@ -141,7 +142,7 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
                                 <div className="space-y-2">
-                                    <label className="block text-xs font-bold text-[#6B1717] uppercase tracking-wider">Artifact Tag</label>
+                                    <label className="block text-sm font-semibold text-ds-text">Tag</label>
                                     <input
                                         type="text"
                                         value={formData.tag || ''}
@@ -160,7 +161,7 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
                                             className="w-5 h-5 bg-white rounded-full shadow-sm"
                                         />
                                     </div>
-                                    <label className="text-xs font-serif font-bold text-[#3B0F0F] uppercase tracking-wide cursor-pointer select-none">
+                                    <label className="text-xs font-semibold text-ds-text cursor-pointer select-none">
                                         Spotlight in Sanctuary
                                     </label>
                                 </div>
@@ -172,16 +173,16 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-6 py-2.5 rounded-full font-serif font-bold text-[#7A6B58] uppercase tracking-wider text-xs hover:text-[#3B0F0F] transition-all"
+                            className="btn-secondary px-6 py-2.5 text-sm"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             form="productForm"
-                            className="px-8 py-2.5 rounded-full font-serif font-bold text-white bg-[#6B1717] hover:bg-[#8B2500] uppercase tracking-wider text-xs transition-all shadow-md"
+                            className="btn-primary px-8 py-2.5 text-sm"
                         >
-                            {initialData ? 'Update Artifact' : 'Consecrate Artifact'}
+                            {initialData ? 'Save changes' : 'Add product'}
                         </button>
                     </div>
                 </motion.div>

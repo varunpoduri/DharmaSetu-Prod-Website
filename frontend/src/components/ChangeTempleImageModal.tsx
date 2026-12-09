@@ -3,6 +3,7 @@ import { Temple, Pooja, Yatra } from '../types';
 import { Icon } from './Icon';
 import { useToast } from '../contexts/ToastContext';
 import * as api from '../services/apiService';
+import { SevaModalFrame, FIELD_CLASS, LABEL_CLASS, HINT_CLASS } from './SevaModalFrame';
 
 interface ChangeTempleImageModalProps {
     temple?: Temple;
@@ -129,8 +130,8 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
     const targetItem = (temple || pooja || yatra) as (Temple | Pooja | Yatra | undefined);
     const initialUrl = targetItem?.imageUrl || '';
 
-    const itemName = targetItem?.name || (activeType === 'pooja' ? 'Sacred Pooja' : activeType === 'yatra' ? 'Sacred Pilgrimage' : 'Sacred Temple');
-    const headerTitle = activeType === 'pooja' ? 'Change Pooja Photo' : activeType === 'yatra' ? 'Change Pilgrimage Photo' : 'Change Temple Photo';
+    const itemName = targetItem?.name || (activeType === 'pooja' ? 'Pooja' : activeType === 'yatra' ? 'Yatra' : 'Temple');
+    const headerTitle = activeType === 'pooja' ? 'Change pooja photo' : activeType === 'yatra' ? 'Change yatra photo' : 'Change temple photo';
     const subtitle = temple ? `${temple.location || 'Bharat'}`
         : pooja ? `Duration: ${pooja.duration || 'Daily'} • ₹${(pooja.cost || 0).toLocaleString()}`
         : yatra ? `Duration: ${yatra.durationDays ? `${yatra.durationDays} Days` : 'Sacred Pilgrimage'}`
@@ -192,7 +193,7 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
                         ctx.drawImage(img, 0, 0, width, height);
                         const compressed = canvas.toDataURL('image/jpeg', 0.85);
                         setSelectedImage(compressed);
-                        addToast('Image uploaded and optimized successfully!', 'success');
+                        addToast('Photo ready to save.', 'success');
                     } else {
                         setSelectedImage(result);
                     }
@@ -201,7 +202,7 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
             };
             reader.readAsDataURL(file);
         } catch {
-            addToast('Failed to process image file.', 'error');
+            addToast('The photo could not be read. Try another file.', 'error');
         }
     };
 
@@ -232,7 +233,7 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
             return;
         }
         setSelectedImage(trimmed);
-        addToast('Preview updated with your image URL!', 'info');
+        addToast('Preview updated.', 'info');
     };
 
     const handleSave = async () => {
@@ -245,284 +246,155 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
         try {
             if (pooja) {
                 const updated = await api.updatePoojaImage(pooja.id, selectedImage);
-                addToast(`Photo updated successfully for ${pooja.name}!`, 'success');
+                addToast(`Photo updated for ${pooja.name}.`, 'success');
                 onSuccess?.(updated);
             } else if (yatra) {
                 const updated = await api.updateYatraImage(yatra.id, selectedImage);
-                addToast(`Photo updated successfully for ${yatra.name}!`, 'success');
+                addToast(`Photo updated for ${yatra.name}.`, 'success');
                 onSuccess?.(updated);
             } else if (temple) {
                 const updated = await api.updateTempleImage(temple.id, selectedImage);
-                addToast(`Photo updated successfully for ${temple.name}!`, 'success');
+                addToast(`Photo updated for ${temple.name}.`, 'success');
                 onSuccess?.(updated);
             }
             onClose();
         } catch (err: any) {
-            addToast(err.message || 'Failed to update photo.', 'error');
+            addToast(err.message || 'The photo could not be saved.', 'error');
         } finally {
             setIsSaving(false);
         }
     };
 
+    const tabClass = (active: boolean) =>
+        `flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon/40 ${
+            active ? 'bg-white text-ds-maroon shadow-sm ring-1 ring-ds-border' : 'text-ds-text-muted hover:text-ds-text'
+        }`;
+
     return (
-        <div
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto animate-fade-in"
-            onClick={onClose}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="change-image-title"
+        <SevaModalFrame
+            titleId="change-image-title"
+            eyebrow="Admin"
+            title={headerTitle}
+            subtitle={`${itemName}${subtitle ? ` · ${subtitle}` : ''}`}
+            icon="gopuram"
+            onClose={onClose}
+            size="lg"
+            footer={
+                <div className="flex items-center justify-end gap-3">
+                    <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
+                    <button type="button" onClick={handleSave} disabled={isSaving || !selectedImage} className="btn-primary disabled:cursor-not-allowed disabled:opacity-50">
+                        {isSaving ? 'Saving…' : 'Save photo'}
+                    </button>
+                </div>
+            }
         >
-            <div
-                className="bg-[#FFFDF9] rounded-3xl border border-[#D4AF37]/40 shadow-2xl w-full max-w-2xl my-8 overflow-hidden relative"
-                onClick={(e) => e.stopPropagation()}
-            >
-                {/* Header Banner */}
-                <div className="bg-gradient-to-r from-[#2D0B0E] via-[#6B1717] to-[#8B2500] px-6 py-5 text-white flex items-center justify-between border-b border-[#D4AF37]/30">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-2xl bg-[#D4AF37]/20 border border-[#D4AF37]/40 flex items-center justify-center text-[#FFE8A3]">
-                            <Icon name="camera" className="w-5 h-5" />
-                        </div>
-                        <div>
-                            <h2 id="change-image-title" className="text-xl font-serif font-bold text-white tracking-wide">
-                                {headerTitle}
-                            </h2>
-                            <p className="text-xs text-[#FFE8A3]/90 font-medium">
-                                Customize image for <span className="font-semibold text-white">{itemName}</span> ({subtitle})
-                            </p>
-                        </div>
-                    </div>
-                    <button
-                        onClick={onClose}
-                        className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center transition-colors text-lg"
-                        aria-label="Close"
-                    >
-                        &times;
+            <div className="space-y-6">
+                <div role="tablist" aria-label="Photo source" className="flex items-center gap-1 rounded-xl border border-ds-border bg-ds-parchment p-1">
+                    <button type="button" role="tab" aria-selected={activeTab === 'upload'} onClick={() => setActiveTab('upload')} className={tabClass(activeTab === 'upload')}>
+                        <Icon name="upload" className="h-4 w-4" /> Upload
+                    </button>
+                    <button type="button" role="tab" aria-selected={activeTab === 'url'} onClick={() => setActiveTab('url')} className={tabClass(activeTab === 'url')}>
+                        <Icon name="globe" className="h-4 w-4" /> Web link
+                    </button>
+                    <button type="button" role="tab" aria-selected={activeTab === 'presets'} onClick={() => setActiveTab('presets')} className={tabClass(activeTab === 'presets')}>
+                        <Icon name="image" className="h-4 w-4" /> Library
                     </button>
                 </div>
 
-                <div className="p-6 space-y-6">
-                    {/* Mode Navigation Tabs */}
-                    <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-[#F5EFE3] border border-[#EAE0CD]">
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab('upload')}
-                            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
-                                activeTab === 'upload'
-                                    ? 'bg-[#6B1717] text-white shadow-sm'
-                                    : 'text-[#4E2B1E] hover:text-[#6B1717] hover:bg-[#EAE0CD]/60'
-                            }`}
-                        >
-                            <Icon name="upload" className="w-4 h-4" />
-                            <span>Upload from Computer</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab('url')}
-                            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
-                                activeTab === 'url'
-                                    ? 'bg-[#6B1717] text-white shadow-sm'
-                                    : 'text-[#4E2B1E] hover:text-[#6B1717] hover:bg-[#EAE0CD]/60'
-                            }`}
-                        >
-                            <Icon name="globe" className="w-4 h-4" />
-                            <span>Image Web Link (URL)</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab('presets')}
-                            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
-                                activeTab === 'presets'
-                                    ? 'bg-[#6B1717] text-white shadow-sm'
-                                    : 'text-[#4E2B1E] hover:text-[#6B1717] hover:bg-[#EAE0CD]/60'
-                            }`}
-                        >
-                            <Icon name="sparkles" className="w-4 h-4 text-amber-300" />
-                            <span>Sacred Presets Gallery</span>
-                        </button>
+                {activeTab === 'upload' && (
+                    <div
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInputRef.current?.click(); } }}
+                        onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+                        onDragLeave={() => setIsDragging(false)}
+                        onDrop={handleDrop}
+                        onClick={() => fileInputRef.current?.click()}
+                        className={`cursor-pointer rounded-2xl border-2 border-dashed p-8 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon/40 ${
+                            isDragging ? 'border-ds-maroon bg-ds-parchment' : 'border-ds-border bg-white hover:border-[#CDBB8E] hover:bg-ds-parchment'
+                        }`}
+                    >
+                        <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/jpeg,image/png,image/webp" className="hidden" />
+                        <Icon name="upload" className="mx-auto mb-3 h-7 w-7 text-ds-gold-ink" />
+                        <p className="text-sm font-semibold text-ds-text">Choose a photo or drop it here</p>
+                        <p className="mt-1 text-xs text-ds-text-muted">JPG, PNG or WebP. Large photos are resized automatically.</p>
                     </div>
+                )}
 
-                    {/* Tab 1: Upload from Computer */}
-                    {activeTab === 'upload' && (
-                        <div className="space-y-3">
-                            <div
-                                onDragOver={(e) => {
-                                    e.preventDefault();
-                                    setIsDragging(true);
+                {activeTab === 'url' && (
+                    <div className="space-y-2">
+                        <label htmlFor="change-image-url" className={LABEL_CLASS}>Image link</label>
+                        <div className="flex gap-2">
+                            <input
+                                id="change-image-url"
+                                type="url"
+                                value={imageUrlInput}
+                                onChange={(e) => setImageUrlInput(e.target.value)}
+                                placeholder="https://"
+                                className={`${FIELD_CLASS} flex-1`}
+                            />
+                            <button type="button" onClick={handleUrlApply} className="btn-secondary shrink-0">Preview</button>
+                        </div>
+                        <p className={HINT_CLASS}>Use a photograph of this temple that you have the right to publish.</p>
+                    </div>
+                )}
+
+                {activeTab === 'presets' && (
+                    <fieldset>
+                        <legend className={LABEL_CLASS}>Photo library</legend>
+                        <div className="grid max-h-56 grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-4">
+                            {presetsList.map((preset, idx) => {
+                                const isSelected = selectedImage === preset.url;
+                                return (
+                                    <button
+                                        key={idx}
+                                        type="button"
+                                        aria-pressed={isSelected}
+                                        onClick={() => { setSelectedImage(preset.url); setImageUrlInput(preset.url); }}
+                                        className={`relative aspect-video overflow-hidden rounded-xl border-2 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon/50 ${
+                                            isSelected ? 'border-ds-maroon' : 'border-transparent hover:border-ds-gold'
+                                        }`}
+                                    >
+                                        <img src={preset.url} alt={preset.title} className="h-full w-full object-cover" />
+                                        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1E0711]/80 to-transparent p-1.5">
+                                            <span className="block truncate text-xs font-semibold text-white">{preset.title}</span>
+                                            <span className="block truncate text-[11px] text-[#EADFCB]">{preset.tag}</span>
+                                        </span>
+                                        {isSelected && (
+                                            <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-ds-maroon text-white">
+                                                <Icon name="check" className="h-3 w-3" />
+                                            </span>
+                                        )}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </fieldset>
+                )}
+
+                <div className="flex flex-col items-center gap-4 rounded-2xl border border-ds-border bg-ds-parchment p-4 sm:flex-row">
+                    <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-xl border border-ds-border bg-ds-mocha sm:w-44">
+                        {selectedImage ? (
+                            <img
+                                src={selectedImage}
+                                alt="Preview of the selected photo"
+                                className="h-full w-full object-cover"
+                                onError={(e) => {
+                                    const target = e.target as HTMLImageElement;
+                                    target.onerror = null;
+                                    target.src = initialUrl || '/images/temple-placeholder.webp';
                                 }}
-                                onDragLeave={() => setIsDragging(false)}
-                                onDrop={handleDrop}
-                                onClick={() => fileInputRef.current?.click()}
-                                className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${
-                                    isDragging
-                                        ? 'border-[#6B1717] bg-[#6B1717]/5 scale-[0.99]'
-                                        : 'border-[#D4AF37]/60 hover:border-[#6B1717] bg-[#FAF5EC]/70 hover:bg-[#FAF5EC]'
-                                }`}
-                            >
-                                <input
-                                    type="file"
-                                    ref={fileInputRef}
-                                    onChange={handleFileChange}
-                                    accept="image/jpeg,image/png,image/webp"
-                                    className="hidden"
-                                />
-                                <div className="w-12 h-12 rounded-full bg-amber-100 border border-[#D4AF37]/50 flex items-center justify-center text-[#8B2500] mx-auto mb-3">
-                                    <Icon name="upload" className="w-6 h-6" />
-                                </div>
-                                <p className="font-serif font-bold text-sm text-[#2D0B0E]">
-                                    Click to browse or drag & drop photo here
-                                </p>
-                                <p className="text-xs text-stone-500 mt-1">
-                                    Supports high-resolution JPG, PNG, or WebP. Automatically optimized.
-                                </p>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Tab 2: Paste URL */}
-                    {activeTab === 'url' && (
-                        <div className="space-y-3">
-                            <label className="block text-xs font-bold text-[#2D0B0E] uppercase tracking-wider">
-                                Paste Photo Web Link
-                            </label>
-                            <div className="flex gap-2">
-                                <input
-                                    type="url"
-                                    value={imageUrlInput}
-                                    onChange={(e) => setImageUrlInput(e.target.value)}
-                                    placeholder="https://images.unsplash.com/photo-... or any image link"
-                                    className="flex-1 px-4 py-2.5 rounded-xl border border-[#D4AF37]/50 bg-white text-xs text-[#2D0B0E] focus:outline-none focus:ring-2 focus:ring-[#8B2500]"
-                                />
-                                <button
-                                    type="button"
-                                    onClick={handleUrlApply}
-                                    className="px-4 py-2.5 bg-[#6B1717] text-white rounded-xl text-xs font-bold hover:bg-[#8B2500] transition-colors shrink-0"
-                                >
-                                    Apply Preview
-                                </button>
-                            </div>
-                            <p className="text-xs text-stone-500">
-                                Tip: You can paste direct links from Unsplash, Wikimedia Commons, or any HTTPS image source.
-                            </p>
-                        </div>
-                    )}
-
-                    {/* Tab 3: Curated Sacred Presets */}
-                    {activeTab === 'presets' && (
-                        <div className="space-y-2">
-                            <label className="block text-xs font-bold text-[#2D0B0E] uppercase tracking-wider mb-2">
-                                Pick from Sacred Curated Presets
-                            </label>
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-h-56 overflow-y-auto pr-1">
-                                {presetsList.map((preset, idx) => {
-                                    const isSelected = selectedImage === preset.url;
-                                    return (
-                                        <button
-                                            key={idx}
-                                            type="button"
-                                            onClick={() => {
-                                                setSelectedImage(preset.url);
-                                                setImageUrlInput(preset.url);
-                                            }}
-                                            className={`group relative rounded-xl overflow-hidden border-2 text-left transition-all aspect-video ${
-                                                isSelected
-                                                    ? 'border-[#D4AF37] ring-2 ring-[#6B1717] scale-102 shadow-md'
-                                                    : 'border-transparent hover:border-[#D4AF37]/70'
-                                            }`}
-                                        >
-                                            <img
-                                                src={preset.url}
-                                                alt={preset.title}
-                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                            />
-                                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-1.5">
-                                                <span className="text-xs font-bold text-white truncate drop-shadow-sm">
-                                                    {preset.title}
-                                                </span>
-                                                <span className="text-xs text-[#FFE8A3] truncate">
-                                                    {preset.tag}
-                                                </span>
-                                            </div>
-                                            {isSelected && (
-                                                <div className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#D4AF37] text-[#120406] flex items-center justify-center text-xs font-bold">
-                                                    ✓
-                                                </div>
-                                            )}
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Live Preview Display */}
-                    <div className="p-4 rounded-2xl bg-[#FAF5EC] border border-[#EAE0CD] flex flex-col sm:flex-row items-center gap-4">
-                        <div className="w-full sm:w-44 h-28 rounded-xl overflow-hidden border border-[#D4AF37]/50 relative shrink-0 shadow-sm bg-stone-900">
-                            {selectedImage ? (
-                                <img
-                                    src={selectedImage}
-                                    alt="Selected preview"
-                                    className="w-full h-full object-cover"
-                                    onError={(e) => {
-                                        const target = e.target as HTMLImageElement;
-                                        target.onerror = null;
-                                        target.src = initialUrl || '/images/temples/temples__temple-card__meenakshi-amman-temple__16x9.webp';
-                                    }}
-                                />
-                            ) : (
-                                <div className="w-full h-full flex items-center justify-center text-xs text-stone-400">
-                                    No Image Selected
-                                </div>
-                            )}
-                            <div className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-black/70 text-xs uppercase font-bold text-amber-300">
-                                Live Preview
-                            </div>
-                        </div>
-
-                        <div className="space-y-1 text-center sm:text-left flex-1 min-w-0">
-                            <span className="text-xs uppercase font-bold text-[#8B2500] tracking-wider">
-                                Selected Image for {itemName}
-                            </span>
-                            <p className="text-xs font-semibold text-[#2D0B0E] truncate">
-                                {subtitle}
-                            </p>
-                            <p className="text-xs text-stone-500 line-clamp-2">
-                                Changes will be saved to the database and will update throughout the website immediately.
-                            </p>
-                        </div>
+                            />
+                        ) : (
+                            <div className="flex h-full w-full items-center justify-center text-xs text-[#EADFCB]">No photo selected</div>
+                        )}
                     </div>
-
-                    {/* Action Buttons */}
-                    <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EAE0CD]">
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="px-5 py-2.5 rounded-full border border-stone-300 text-stone-700 text-xs font-bold hover:bg-stone-100 transition-colors"
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            type="button"
-                            onClick={handleSave}
-                            disabled={isSaving || !selectedImage}
-                            className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#6B1717] via-[#8B2500] to-[#6B1717] hover:brightness-110 text-white text-xs font-bold uppercase tracking-wider shadow-md hover:shadow-lg transition-all disabled:opacity-50 flex items-center gap-2"
-                        >
-                            {isSaving ? (
-                                <>
-                                    <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                                    <span>Saving to Website...</span>
-                                </>
-                            ) : (
-                                <>
-                                    <Icon name="check" className="w-3.5 h-3.5" />
-                                    <span>Save & Apply Image</span>
-                                </>
-                            )}
-                        </button>
+                    <div className="min-w-0 flex-1 space-y-1 text-center sm:text-left">
+                        <p className="text-sm font-semibold text-ds-text">Preview</p>
+                        <p className="text-xs text-ds-text-muted">Saving replaces the photo everywhere this {activeType === 'pooja' ? 'pooja' : activeType === 'yatra' ? 'yatra' : 'temple'} appears.</p>
                     </div>
                 </div>
             </div>
-        </div>
+        </SevaModalFrame>
     );
 };

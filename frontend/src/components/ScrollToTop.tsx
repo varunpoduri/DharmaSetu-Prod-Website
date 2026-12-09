@@ -38,14 +38,15 @@ export const ScrollToTop: React.FC = () => {
       {/* Quick Share Button */}
       <button
         onClick={handleShare}
-        className="p-3 rounded-full bg-slate-900/90 text-cyan-400 hover:text-white border border-cyan-500/40 hover:border-cyan-400 shadow-xl backdrop-blur-md transition-all hover:scale-110 active:scale-95 group relative"
-        title="Share Event Link"
+        className="relative flex h-11 w-11 items-center justify-center rounded-full border border-ds-border bg-white text-ds-maroon shadow-ds-1 transition-colors hover:border-ds-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-maroon"
+        title="Copy link to this page"
+        aria-label="Copy link to this page"
       >
-        {copied ? <Check size={18} className="text-emerald-400" /> : <Share2 size={18} />}
+        {copied ? <Check size={18} className="text-ds-success" /> : <Share2 size={18} />}
         
         {copied && (
-          <span className="absolute -top-9 right-0 px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs whitespace-nowrap shadow-lg">
-            Link Copied!
+          <span role="status" className="absolute -top-9 right-0 whitespace-nowrap rounded-full border border-ds-border bg-white px-3 py-1 text-xs font-semibold text-ds-text shadow-ds-1">
+            Link copied
           </span>
         )}
       </button>
@@ -53,8 +54,9 @@ export const ScrollToTop: React.FC = () => {
       {/* Scroll To Top Button */}
       <button
         onClick={scrollToTop}
-        className="p-3.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-black shadow-xl shadow-cyan-500/25 hover:shadow-cyan-500/50 hover:scale-110 active:scale-95 transition-all"
-        title="Scroll to Top"
+        className="flex h-11 w-11 items-center justify-center rounded-full bg-ds-maroon text-ds-ivory shadow-ds-2 transition-colors hover:bg-ds-maroon-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-maroon"
+        title="Back to top"
+        aria-label="Back to top"
       >
         <ArrowUp size={20} />
       </button>

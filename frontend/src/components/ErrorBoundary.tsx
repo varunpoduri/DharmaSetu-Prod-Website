@@ -1,5 +1,6 @@
 ﻿import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { Icon } from './Icon';
+import { IconMedallion } from './sacred';
 
 interface Props {
     children: ReactNode;
@@ -36,33 +37,27 @@ export class ErrorBoundary extends Component<Props, State> {
     public render() {
         if (this.state.hasError) {
             return this.props.fallbackView || (
-                <div className="min-h-[60vh] flex flex-col items-center justify-center p-4 text-center">
-                    <Icon name="lotus" className="w-16 h-16 text-primary opacity-50 mb-6" />
-                    <h2 className="text-2xl font-serif font-bold mb-3 text-ink">Something went wrong</h2>
-                    <p className="text-stone-500 mb-6 max-w-md mx-auto">
-                        This part of Dharma Setu didn't load properly. Please try again, or go back to the home page.
+                <div role="alert" className="flex min-h-[60vh] flex-col items-center justify-center bg-ds-parchment px-4 py-16 text-center">
+                    <IconMedallion icon="diya" size="lg" />
+                    <h2 className="mt-6 font-cormorant text-3xl font-semibold text-ds-text">This page did not load</h2>
+                    <p className="mx-auto mt-3 max-w-md leading-relaxed text-ds-text-muted">
+                        Something went wrong while opening this section. Try again, or return to the home page.
                     </p>
                     {/* Raw error details are for developers only; never shown in production builds. */}
                     {!import.meta.env.PROD && this.state.error && (
-                        <pre className="text-xs text-red-600 bg-red-50 border border-red-200 rounded p-3 max-w-xl mx-auto text-left overflow-auto mb-4 max-h-48">
+                        <pre className="mx-auto mt-4 max-h-48 max-w-xl overflow-auto rounded-xl border border-ds-border bg-ds-error-bg p-3 text-left text-xs text-ds-error">
                             {this.state.error.message}
                         </pre>
                     )}
-                    <div className="flex gap-3">
+                    <div className="mt-8 flex flex-wrap justify-center gap-3">
                         {this.state.errorCount < 3 && (
-                            <button
-                                onClick={this.handleRetry}
-                                className="btn-secondary text-sm"
-                            >
-                                <Icon name="refresh-cw" className="w-4 h-4" />
+                            <button type="button" onClick={this.handleRetry} className="btn-secondary">
+                                <Icon name="refresh-cw" className="h-4 w-4" />
                                 Try again
                             </button>
                         )}
-                        <button
-                            onClick={() => { window.location.assign('/'); }}
-                            className="btn-primary text-sm"
-                        >
-                            Go home
+                        <button type="button" onClick={() => { window.location.assign('/'); }} className="btn-primary">
+                            Go to home
                         </button>
                     </div>
                 </div>

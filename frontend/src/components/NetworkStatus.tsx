@@ -1,18 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Icon } from './Icon';
 
+/** Thin bar at the top of the page when the connection drops or returns. */
 export const NetworkStatus = () => {
     const [isOnline, setIsOnline] = useState(navigator.onLine);
     const [showBanner, setShowBanner] = useState(false);
+    const reduceMotion = useReducedMotion();
 
     useEffect(() => {
+        let hideTimer: ReturnType<typeof setTimeout> | undefined;
         const handleOnline = () => {
             setIsOnline(true);
             setShowBanner(true);
-            setTimeout(() => setShowBanner(false), 3000);
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(() => setShowBanner(false), 3000);
         };
         const handleOffline = () => {
+            clearTimeout(hideTimer);
             setIsOnline(false);
             setShowBanner(true);
         };
@@ -21,6 +26,7 @@ export const NetworkStatus = () => {
         window.addEventListener('offline', handleOffline);
 
         return () => {
+            clearTimeout(hideTimer);
             window.removeEventListener('online', handleOnline);
             window.removeEventListener('offline', handleOffline);
         };
@@ -30,18 +36,20 @@ export const NetworkStatus = () => {
         <AnimatePresence>
             {showBanner && (
                 <motion.div
-                    initial={{ y: -60, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: -60, opacity: 0 }}
-                    transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-                    className={`fixed top-0 left-0 right-0 z-[200] flex items-center justify-center gap-2 py-2 px-4 text-sm font-medium ${
+                    role="status"
+                    aria-live="polite"
+                    initial={{ opacity: 0, y: reduceMotion ? 0 : -12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: reduceMotion ? 0 : -12 }}
+                    transition={{ duration: 0.2, ease: 'easeOut' }}
+                    className={`fixed inset-x-0 top-0 z-[200] flex items-center justify-center gap-2 border-b px-4 py-2 text-sm font-medium ${
                         isOnline
-                            ? 'bg-emerald-600 text-white'
-                            : 'bg-red-600 text-white'
+                            ? 'border-ds-border bg-ds-parchment text-ds-success'
+                            : 'border-ds-error/30 bg-ds-error-bg text-ds-error'
                     }`}
                 >
-                    <Icon name={isOnline ? 'wifi' : 'wifi-off'} className="w-4 h-4" />
-                    {isOnline ? 'Back online' : 'You are offline. Some features may not work.'}
+                    <Icon name={isOnline ? 'wifi' : 'wifi-off'} className="h-4 w-4" />
+                    {isOnline ? 'You are back online.' : 'You are offline. Some sections may not load until the connection returns.'}
                 </motion.div>
             )}
         </AnimatePresence>

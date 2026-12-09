@@ -1,233 +1,222 @@
 [
   {
     "id": 1,
-    "templeId": 1,
+    "templeId": 4,
     "templeName": "Kashi Vishwanath Temple",
     "templeLocation": "Varanasi, Uttar Pradesh",
     "name": "Rudrabhishek at Kashi",
-    "description": "Ancient Rudra Abhishek performed at the sacred Kashi Vishwanath Jyotirlinga with Ganges water, bilva leaves, and Vedic chanting.",
+    "description": "Rudra Abhishek at the Kashi Vishwanath Jyotirlinga with Ganga jal, bilva leaves and Vedic chanting of the Rudram.",
     "category": "Abhishekam",
     "cost": 2100,
     "duration": "90 min",
     "poojaId": 1,
-    "isRuralTemple": true,
+    "isRuralTemple": false,
     "deliverables": [
       "Prasad Box",
       "Sacred Thread (Mauli)",
-      "Bhasma (Ash)",
-      "Geotagged Video"
+      "Bhasma (Ash)"
     ],
     "panditIds": [
       102,
       204
     ],
-    "imageUrl": "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?q=80&w=1000&auto=format&fit=crop"
+    "imageUrl": "/images/temples/temples__temple-card__kashi-vishwanath-temple__4x3.webp"
   },
   {
     "id": 2,
-    "templeId": 3,
+    "templeId": 2,
     "templeName": "Somnath Temple",
     "templeLocation": "Gir Somnath, Gujarat",
     "name": "Somnath Jyotirlinga Abhishek",
-    "description": "Perform the sacred Abhishekam at the first Jyotirlinga — Somnath. Milk, curd, honey, and Ganga jal poured on the Shivling with Vedic mantras.",
+    "description": "Abhishekam at Somnath, the first of the twelve Jyotirlingas. Milk, curd, honey and Ganga jal are offered to the Shivalinga with Vedic mantras.",
     "category": "Abhishekam",
     "cost": 1500,
     "duration": "60 min",
     "poojaId": 1,
-    "isRuralTemple": true,
+    "isRuralTemple": false,
     "deliverables": [
       "Prasad Box",
-      "Sacred Ash",
-      "Geotagged Video"
+      "Sacred Ash"
     ],
     "panditIds": [
       208
     ],
-    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp"
+    "imageUrl": "/images/temples/temples__temple-card__somnath-temple__4x3.webp"
   },
   {
     "id": 3,
-    "templeId": 5,
+    "templeId": 7,
     "templeName": "Mallikarjuna Srisailam",
     "templeLocation": "Srisailam, Andhra Pradesh",
     "name": "Maha Mrityunjaya Homa at Srisailam",
-    "description": "Powerful fire ritual (Homa) invoking Lord Shiva's healing energy. Performed by temple pandits with 108 ahutis at the ancient Srisailam hilltop temple.",
+    "description": "A homa to Lord Shiva with the Maha Mrityunjaya mantra and 108 ahutis, at the Srisailam hill temple.",
     "category": "Homa",
     "cost": 3500,
     "duration": "120 min",
     "poojaId": 2,
-    "isRuralTemple": true,
+    "isRuralTemple": false,
     "deliverables": [
       "Homa Bhasma",
       "Prasad Box",
       "Sacred Thread",
-      "Rudraksha Bead",
-      "Geotagged Video"
+      "Rudraksha Bead"
     ],
     "panditIds": [
       209
     ],
-    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp"
+    "imageUrl": "/images/temples/temples__temple-card__mallikarjuna-temple__3x2.webp"
   },
   {
     "id": 4,
-    "templeId": 8,
+    "templeId": 5,
     "templeName": "Omkareshwar Temple",
     "templeLocation": "Khandwa, Madhya Pradesh",
     "name": "Navagraha Shanti at Omkareshwar",
-    "description": "Nine-planet pacification pooja at the sacred island of Omkareshwar on the river Narmada. Ideal for those with graha doshas in their birth chart.",
+    "description": "Navagraha Shanti pooja at Omkareshwar, the island temple on the Narmada. Traditionally offered for the nine grahas when a birth chart shows graha dosha.",
     "category": "Graha Shanti",
     "cost": 2500,
     "duration": "90 min",
     "poojaId": 7,
-    "isRuralTemple": true,
+    "isRuralTemple": false,
     "deliverables": [
       "Navagraha Yantra",
       "Prasad Box",
-      "Sacred Thread",
-      "Geotagged Video"
+      "Sacred Thread"
     ],
     "panditIds": [
       101,
       212
     ],
-    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp"
+    "imageUrl": ""
   },
   {
     "id": 5,
-    "templeId": 16,
+    "templeId": 10,
     "templeName": "Kedarnath Temple",
     "templeLocation": "Rudraprayag, Uttarakhand",
     "name": "Kedarnath Rudrabhishek",
-    "description": "Sacred Rudrabhishek at 3,583m altitude on the original Kedarnath Jyotirlinga. Snow-capped Himalayan backdrop with ancient Vedic rituals.",
+    "description": "Rudrabhishek at Kedarnath, the Himalayan Jyotirlinga at 3,583 m. Offered only while the temple is open for the season.",
     "category": "Abhishekam",
     "cost": 5100,
     "duration": "120 min",
     "poojaId": 1,
-    "isRuralTemple": true,
+    "isRuralTemple": false,
     "deliverables": [
       "Prasad Box",
       "Sacred Thread",
       "Kedarnath Bhasma",
-      "Holy Water",
-      "Geotagged Video"
+      "Holy Water"
     ],
     "panditIds": [
       201
     ],
-    "imageUrl": "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?q=80&w=1000&auto=format&fit=crop"
+    "imageUrl": "/images/temples/temples__temple-card__kedarnath-temple__16x9.webp"
   },
   {
     "id": 6,
-    "templeId": 17,
+    "templeId": 13,
     "templeName": "Badrinath Temple",
     "templeLocation": "Chamoli, Uttarakhand",
     "name": "Badrinath Satyanarayan Katha",
-    "description": "Remote Satyanarayan Pooja at the sacred Badrinath Dham. Performed by temple pandits on the banks of the Alaknanda river.",
+    "description": "Satyanarayan Katha and pooja at Badrinath Dham, on the banks of the Alaknanda.",
     "category": "Katha",
     "cost": 2100,
     "duration": "90 min",
     "poojaId": 3,
-    "isRuralTemple": true,
+    "isRuralTemple": false,
     "deliverables": [
       "Prasad Box",
       "Badrinath Tulsi Mala",
-      "Sacred Thread",
-      "Geotagged Video"
+      "Sacred Thread"
     ],
     "panditIds": [
       201
     ],
-    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp"
+    "imageUrl": "/images/temples/temples__temple-card__badrinath-temple__1x1.webp"
   },
   {
     "id": 7,
-    "templeId": 7,
+    "templeId": 9,
     "templeName": "Nageshwar Temple",
     "templeLocation": "Dwarka, Gujarat",
     "name": "Nageshwar Sarpa Dosha Nivaran",
-    "description": "Nag Dosha removal ritual at the Nageshwar Jyotirlinga. Includes Nag Pooja, milk Abhishek, and special mantras for Kaal Sarp Dosh.",
+    "description": "Sarpa Dosha Nivaran at the Nageshwar Jyotirlinga, with Naga pooja, milk abhishek and mantras for Kaal Sarp Dosh.",
     "category": "Dosh Nivaran",
     "cost": 3100,
     "duration": "90 min",
     "poojaId": 10,
-    "isRuralTemple": true,
+    "isRuralTemple": false,
     "deliverables": [
       "Nag Yantra",
       "Prasad Box",
-      "Sacred Thread",
-      "Geotagged Video"
+      "Sacred Thread"
     ],
     "panditIds": [
       208,
       203
     ],
-    "imageUrl": "/images/temples/home__vr-darshan__vr-darshan-card__16x9.webp"
+    "imageUrl": ""
   },
   {
     "id": 8,
-    "templeId": 10,
+    "templeId": 8,
     "templeName": "Trimbakeshwar Temple",
     "templeLocation": "Nashik, Maharashtra",
     "name": "Trimbakeshwar Kaal Sarp Dosh Pooja",
-    "description": "The most authentic Kaal Sarp Dosh Nivaran Pooja, performed only at Trimbakeshwar. Includes all 12 rounds of the sacred ritual.",
+    "description": "Kaal Sarp Dosh Nivaran pooja at Trimbakeshwar, including every stage of the ritual.",
     "category": "Dosh Nivaran",
     "cost": 4500,
     "duration": "180 min",
     "poojaId": 10,
-    "isRuralTemple": true,
+    "isRuralTemple": false,
     "deliverables": [
       "Kaal Sarp Yantra",
       "Prasad Box",
       "Sacred Thread",
-      "Bhasma",
-      "Geotagged Video"
+      "Bhasma"
     ],
     "panditIds": [
       206
     ],
-    "imageUrl": "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?q=80&w=1000&auto=format&fit=crop"
+    "imageUrl": ""
   },
   {
     "id": 9,
-    "templeId": 24,
+    "templeId": 106,
     "templeName": "Kamakhya Temple",
     "templeLocation": "Guwahati, Assam",
     "name": "Kamakhya Devi Shakti Pooja",
-    "description": "Powerful Shakti ritual at the most sacred Shakta Pitha — Kamakhya. Includes Tantrik Pooja, Kumkum Archana, and Devi Mahatmya Path.",
+    "description": "Devi pooja at Kamakhya, one of the Shakti Peethas, with kumkum archana and recitation of the Devi Mahatmya.",
     "category": "Shakti Pooja",
     "cost": 3500,
     "duration": "120 min",
     "poojaId": 8,
-    "isRuralTemple": true,
+    "isRuralTemple": false,
     "deliverables": [
       "Kamakhya Sindoor",
       "Prasad Box",
-      "Red Thread",
-      "Geotagged Video"
+      "Red Thread"
     ],
     "panditIds": [
       207
     ],
-    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp"
+    "imageUrl": "/images/temples/temples__temple-card__kamakhya-temple__4x3.webp"
   },
   {
     "id": 10,
-    "templeId": 27,
+    "templeId": 141,
     "templeName": "Jagannath Temple",
     "templeLocation": "Puri, Odisha",
     "name": "Jagannath Mahaprasad Seva",
-    "description": "Ancient Mahaprasad offering at Lord Jagannath's kitchen — the largest kitchen in the world. Your name & gotra recited during the offering.",
+    "description": "Mahaprasad offering to Lord Jagannath at Puri. Your name and gotra are recited during the offering.",
     "category": "Prasad Seva",
     "cost": 1100,
     "duration": "45 min",
     "poojaId": 3,
-    "isRuralTemple": true,
+    "isRuralTemple": false,
     "deliverables": [
       "Mahaprasad Box (Dry)",
-      "Jagannath Sticker",
-      "Sacred Thread",
-      "Geotagged Video"
+      "Sacred Thread"
     ],
     "panditIds": [
       210
@@ -236,49 +225,47 @@
   },
   {
     "id": 11,
-    "templeId": 39,
+    "templeId": 11,
     "templeName": "Rameshwaram Temple",
     "templeLocation": "Rameswaram, Tamil Nadu",
     "name": "22-Well Abhishekam at Rameshwaram",
-    "description": "Sacred Abhishekam using water from all 22 holy wells (theerthams) of Rameshwaram. Extremely rare and auspicious ritual.",
+    "description": "Abhishekam with water from the 22 sacred wells (theerthams) of Rameswaram.",
     "category": "Abhishekam",
     "cost": 3100,
     "duration": "150 min",
     "poojaId": 1,
-    "isRuralTemple": true,
+    "isRuralTemple": false,
     "deliverables": [
       "Prasad Box",
       "Sacred Thread",
       "Theertham Water",
-      "Vibhuti",
-      "Geotagged Video"
+      "Vibhuti"
     ],
     "panditIds": [
       205
     ],
-    "imageUrl": "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?q=80&w=1000&auto=format&fit=crop"
+    "imageUrl": ""
   },
   {
     "id": 12,
-    "templeId": 50,
+    "templeId": 1,
     "templeName": "Ujjain Mahakaleshwar",
     "templeLocation": "Ujjain, Madhya Pradesh",
-    "name": "Bhasma Aarti Remote Darshan",
-    "description": "Witness the legendary 4 AM Bhasma Aarti of Mahakaleshwar via live geotagged video. Includes Rudrabhishek performed with your Sankalpa.",
+    "name": "Sankalpa at the Bhasma Aarti",
+    "description": "A Rudrabhishek at Mahakaleshwar with your name and gotra in the sankalpa, offered on the day of the pre-dawn Bhasma Aarti.",
     "category": "Aarti & Darshan",
     "cost": 1800,
     "duration": "60 min",
     "poojaId": 1,
-    "isRuralTemple": true,
+    "isRuralTemple": false,
     "deliverables": [
       "Mahakal Bhasma",
       "Prasad Box",
-      "Sacred Thread",
-      "Geotagged Video"
+      "Sacred Thread"
     ],
     "panditIds": [
       101
     ],
-    "imageUrl": "/images/home__hero__temple-hero-slide-3__16x9.webp"
+    "imageUrl": "/images/temples/temples__temple-card__mahakaleshwar-temple__4x3.webp"
   }
 ]

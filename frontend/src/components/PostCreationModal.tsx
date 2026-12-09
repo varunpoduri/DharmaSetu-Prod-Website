@@ -155,11 +155,11 @@ export const PostCreationModal = ({ onClose, t, initialCategory = 'darshan', onS
                         </label>
                         <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                             {[
-                                { id: 'darshan', label: '🪷 Darshan', mode: 'image' },
-                                { id: 'reels', label: '🎬 Reel / Video', mode: 'video' },
-                                { id: 'question', label: '❓ Question', mode: 'text' },
-                                { id: 'bhakti', label: '🌺 Bhakti', mode: 'image' },
-                                { id: 'discussion', label: '📖 Discussion', mode: 'text' },
+                                { id: 'darshan', label: 'Darshan', mode: 'image' },
+                                { id: 'reels', label: 'Reel or video', mode: 'video' },
+                                { id: 'question', label: 'Question', mode: 'text' },
+                                { id: 'bhakti', label: 'Bhakti', mode: 'image' },
+                                { id: 'discussion', label: 'Discussion', mode: 'text' },
                             ].map(item => (
                                 <button
                                     key={item.id}

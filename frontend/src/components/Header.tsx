@@ -1,13 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { User, I18nContent, Language } from '../types';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { Icon } from './Icon';
-import { useTheme } from '../contexts/ThemeContext';
 import { NotificationBell } from './NotificationBell';
 import { DharmaLogo, BrandWordmark } from './DharmaLogo';
-import { templeAudio } from '../utils/templeAudio';
-import { useToast } from '../contexts/ToastContext';
 import { PRIMARY_NAV, routeToPath, navigate } from '../routes';
+import { useHashRouter } from '../hooks/useHashRouter';
 
 export interface HeaderProps {
     currentUser: User | null;
@@ -17,17 +15,21 @@ export interface HeaderProps {
     onMenuClick: () => void;
     onUserClick: () => void;
     onLoginClick: () => void;
+    /** Home carries its own site bar in the hero at md and above, so the header hides there. */
     isHomeOnDesktop?: boolean;
 }
 
-const SACRED_MANTRAS = [
-    { sanskrit: '॥ ॐ नमः शिवाय ॥', meaning: 'Om Namah Shivaya' },
-    { sanskrit: '॥ ॐ नमो नारायणाय ॥', meaning: 'Om Namo Narayanaya' },
-    { sanskrit: '॥ ॐ गं गणपतये नमः ॥', meaning: 'Om Gam Ganapataye Namah' },
-    { sanskrit: '॥ हरे कृष्ण हरे राम ॥', meaning: 'Hare Krishna Hare Rama' },
-    { sanskrit: '॥ सर्वे भवन्तु सुखिनः ॥', meaning: 'May all beings be peaceful' },
-];
+/** Monogram avatar in brand colours (no random third-party colours). */
+export const avatarFallbackUrl = (name: string) =>
+    `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=6B1717&color=FAF5ED&bold=true`;
 
+const isRouteActive = (route: string, view: string) =>
+    route === 'home' ? view === 'home' || view === '' : view === route;
+
+/**
+ * Global site bar: menu, brand, the live sections, language and account.
+ * Deliberately quiet: no sound buttons, no animated ornaments, no toasts.
+ */
 export const Header = ({
     currentUser,
     t,
@@ -38,136 +40,89 @@ export const Header = ({
     onLoginClick,
     isHomeOnDesktop = false,
 }: HeaderProps) => {
-    const { theme } = useTheme();
-    const { addToast } = useToast();
-    const [punya, setPunya] = React.useState(() => parseInt(localStorage.getItem('dd-punya-balance') || '0', 10));
+    const { view } = useHashRouter();
     const [avatarFallback, setAvatarFallback] = React.useState(false);
-    const [isBellRinging, setIsBellRinging] = useState(false);
-    const [isDiyaGlowing, setIsDiyaGlowing] = useState(false);
-    const [mantraIndex, setMantraIndex] = useState(0);
 
     React.useEffect(() => {
         setAvatarFallback(false);
     }, [currentUser?.avatarUrl, currentUser?.name]);
 
-    React.useEffect(() => {
-        const handleUpdate = () => setPunya(parseInt(localStorage.getItem('dd-punya-balance') || '0', 10));
-        window.addEventListener('punyaUpdated', handleUpdate);
-        return () => window.removeEventListener('punyaUpdated', handleUpdate);
-    }, []);
-
-    const handleRingBell = () => {
-        setIsBellRinging(true);
-        templeAudio.playTempleBell();
-        addToast('🔔 मङ्गल घण्टानाद: Sacred Ashtadhatu Temple Bell resonant chime sounded! May divine vibrations purify the ether.', 'success');
-        setTimeout(() => setIsBellRinging(false), 1400);
-    };
-
-    const handleLightDiya = () => {
-        setIsDiyaGlowing(true);
-        templeAudio.playDiyaLight();
-        addToast('🪔 दीप प्रज्वलन: "तमसो मा ज्योतिर्गमय" — May sacred light dispel all ignorance and bestow auspiciousness.', 'success');
-        setTimeout(() => setIsDiyaGlowing(false), 1500);
-    };
-
-    const cycleMantra = () => {
-        setMantraIndex((prev) => (prev + 1) % SACRED_MANTRAS.length);
-        templeAudio.playDiyaLight();
-    };
-
     return (
         <header
             role="banner"
-            className={`${
-                isHomeOnDesktop ? 'md:hidden' : ''
-            } flex items-center justify-between px-3 sm:px-6 py-2.5 bg-[#FAF5ED]/95 backdrop-blur-md border-b border-[#E8DFC9] text-[#3B0F0F] sticky top-0 z-20 shadow-xs transition-all duration-300`}
+            className={`${isHomeOnDesktop ? 'md:hidden' : ''} sticky top-0 z-20 border-b border-ds-border bg-ds-parchment text-ds-text`}
         >
-            <div className="flex items-center gap-2 sm:gap-3">
-                <button
-                    onClick={onMenuClick}
-                    className="p-2 text-[#3B0F0F] hover:text-[#6B1717] transition-colors rounded-full hover:bg-[#F3EAD8] cursor-pointer flex items-center gap-1.5"
-                    aria-label="Open sacred navigation menu"
-                    title="Menu"
-                >
-                    <Icon name="menu" className="w-5 h-5" />
-                    <span className="hidden sm:inline font-serif text-xs font-semibold">Menu</span>
-                </button>
-                <div className="flex items-center gap-2">
-                    <DharmaLogo size="sm" />
-                    <BrandWordmark height={18} />
+            <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-3 sm:px-6">
+                <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+                    <button
+                        type="button"
+                        onClick={onMenuClick}
+                        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-ds-border bg-white text-ds-text transition-colors hover:border-ds-gold hover:text-ds-maroon"
+                        aria-label="Open menu"
+                    >
+                        <Icon name="menu" className="h-5 w-5" />
+                    </button>
+                    <a
+                        href="/"
+                        onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); navigate('home'); }}
+                        aria-label="Dharma Setu home"
+                        className="flex min-h-11 min-w-0 items-center gap-2 rounded-md"
+                    >
+                        <DharmaLogo size="sm" />
+                        <BrandWordmark height={16} className="hidden min-[380px]:inline-block" />
+                    </a>
                 </div>
 
-                {/* Sacred Mantra Badge */}
-                <button
-                    onClick={cycleMantra}
-                    title={`Click to cycle sacred mantra: ${SACRED_MANTRAS[mantraIndex].meaning}`}
-                    className="hidden lg:flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 border border-amber-500/30 text-[#801C1C] text-xs font-serif font-bold shadow-xs hover:border-amber-500/60 transition-all cursor-pointer"
-                >
-                    <span className="text-amber-600">🕉️</span>
-                    <span>{SACRED_MANTRAS[mantraIndex].sanskrit}</span>
-                </button>
-            </div>
-            
-            {/* Section links: real addresses that search engines can follow (requested change 12) */}
-            <nav aria-label="Main sections" className="hidden xl:flex items-center gap-5">
-                {PRIMARY_NAV.map(item => (
-                    <a
-                        key={item.route}
-                        href={routeToPath(item.route)}
-                        onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); navigate(item.route); }}
-                        className="text-sm font-serif font-semibold text-[#4A0E0E] hover:text-[#801C1C] border-b-2 border-transparent hover:border-[#801C1C] py-1 transition-colors"
-                    >
-                        {item.label}
-                    </a>
-                ))}
-            </nav>
+                {/* Section links: real addresses that search engines can follow. */}
+                <nav aria-label="Main sections" className="hidden items-center gap-1 lg:flex">
+                    {PRIMARY_NAV.filter(item => item.route !== 'home').map(item => {
+                        const active = isRouteActive(item.route, view);
+                        return (
+                            <a
+                                key={item.route}
+                                href={routeToPath(item.route)}
+                                aria-current={active ? 'page' : undefined}
+                                onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); navigate(item.route); }}
+                                className={`relative rounded-md px-3 py-2 text-[15px] font-medium transition-colors ${
+                                    active
+                                        ? 'text-ds-gold-ink after:absolute after:inset-x-3 after:-bottom-[13px] after:h-[2px] after:rounded-full after:bg-ds-gold'
+                                        : 'text-ds-text-muted hover:text-ds-maroon'
+                                }`}
+                            >
+                                {item.label}
+                            </a>
+                        );
+                    })}
+                </nav>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
-                {/* Devotional Altar Quick Offerings: Bell & Diya */}
-                <button
-                    onClick={handleRingBell}
-                    aria-label="Ring the temple bell"
-                    title="घण्टानाद: Ring Sacred Ashtadhatu Temple Bell"
-                    className="relative p-2 rounded-full border border-amber-400/40 bg-amber-500/10 hover:bg-amber-500/20 hover:border-amber-500/70 transition-all cursor-pointer shadow-xs active:scale-95 flex items-center justify-center"
-                >
-                    {isBellRinging && (
-                        <span className="absolute -inset-1.5 rounded-full border-2 border-amber-400 animate-bell-resonance pointer-events-none" />
-                    )}
-                    <span className={`text-base sm:text-lg inline-block ${isBellRinging ? 'animate-bell-ring' : ''}`}>🔔</span>
-                </button>
-
-                <button
-                    onClick={handleLightDiya}
-                    aria-label="Light a diya"
-                    title="दीपदानम्: Light Auspicious Sacred Diya"
-                    className="relative p-2 rounded-full border border-amber-400/40 bg-amber-500/10 hover:bg-amber-500/20 hover:border-amber-500/70 transition-all cursor-pointer shadow-xs active:scale-95 flex items-center justify-center"
-                >
-                    {isDiyaGlowing && (
-                        <span className="absolute -inset-2 rounded-full animate-aarti-aura pointer-events-none" />
-                    )}
-                    <span className={`text-base sm:text-lg inline-block ${isDiyaGlowing ? 'animate-diya-bloom' : 'animate-diya-flame'}`}>🪔</span>
-                </button>
-
-                <LanguageSwitcher currentLang={currentLang} setLang={setLang} />
-
-                {currentUser ? (
-                    <div className="flex items-center gap-1.5 sm:gap-2">
-                        <NotificationBell />
-                        <button onClick={onUserClick} className="p-0.5 relative group cursor-pointer" aria-label="View profile">
-                            <img
-                                src={!avatarFallback && currentUser.avatarUrl ? currentUser.avatarUrl : `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.name)}&background=random`}
-                                alt="Profile"
-                                className="w-8 h-8 rounded-full border-2 border-amber-400/60 object-cover shadow-xs"
-                                onError={() => setAvatarFallback(true)}
-                            />
-                            <div className="absolute bottom-0.5 right-0.5 w-2 h-2 bg-emerald-500 border-[1.5px] border-white rounded-full z-20 shadow-xs"></div>
-                        </button>
+                <div className="flex shrink-0 items-center gap-2">
+                    <div className="hidden sm:block">
+                        <LanguageSwitcher currentLang={currentLang} setLang={setLang} />
                     </div>
-                ) : (
-                    <button onClick={onLoginClick} className="text-xs font-serif font-semibold bg-[#6B1717] hover:bg-[#801C1C] text-white px-3 sm:px-4 py-1.5 rounded-full shadow-sm active:scale-95 transition-all duration-300 cursor-pointer">
-                        <span>{t.login}</span>
-                    </button>
-                )}
+
+                    {currentUser ? (
+                        <div className="flex items-center gap-1">
+                            <NotificationBell />
+                            <button
+                                type="button"
+                                onClick={onUserClick}
+                                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full"
+                                aria-label={`Your profile: ${currentUser.name}`}
+                            >
+                                <img
+                                    src={!avatarFallback && currentUser.avatarUrl ? currentUser.avatarUrl : avatarFallbackUrl(currentUser.name)}
+                                    alt=""
+                                    className="h-9 w-9 rounded-full border border-ds-gold object-cover"
+                                    onError={() => setAvatarFallback(true)}
+                                />
+                            </button>
+                        </div>
+                    ) : (
+                        <button type="button" onClick={onLoginClick} className="btn-secondary btn-sm">
+                            {t.login || 'Sign in'}
+                        </button>
+                    )}
+                </div>
             </div>
         </header>
     );

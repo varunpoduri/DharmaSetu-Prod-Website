@@ -1,31 +1,108 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Icon } from './Icon';
 import * as api from '../services/apiService';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { Product, Language } from '../types';
+import { SacredIcon, IconMedallion, SectionHeading, Badge } from './sacred';
+import { CATEGORY_ICON, CATEGORY_ORDER, categoryOf, formatINR, iconForProduct } from './martCatalog';
+import { pluralize } from '../utils/pluralize';
+
+interface CartItem extends Product {
+    quantity: number;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Pieces                                                                    */
+/* ------------------------------------------------------------------------ */
+
+/** Square product image; a medallion stands in when there is no matching photograph. */
+export const ProductImage = ({ product, className = '' }: { product: Product; className?: string }) => {
+    const [failed, setFailed] = useState(false);
+    const src = product.imageUrl?.trim();
+    if (!src || failed) {
+        return (
+            <div className={`flex h-full w-full items-center justify-center bg-ds-parchment ${className}`} role="img" aria-label={product.name}>
+                <IconMedallion icon={iconForProduct(product)} size="lg" />
+            </div>
+        );
+    }
+    return (
+        <img
+            src={src}
+            alt={product.name}
+            loading="lazy"
+            onError={() => setFailed(true)}
+            className={`h-full w-full object-cover ${className}`}
+        />
+    );
+};
+
+const QuantityStepper = ({ item, onChange }: { item: CartItem; onChange: (delta: number) => void }) => (
+    <div className="inline-flex items-center rounded-full border border-ds-border bg-white">
+        <button
+            type="button"
+            onClick={() => onChange(-1)}
+            aria-label={`Remove one ${item.name}`}
+            className="btn-unstyled ignore-theme-hover flex h-9 w-9 items-center justify-center rounded-full text-ds-text-muted hover:text-ds-maroon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-maroon"
+        >
+            <Icon name="minus" className="h-3.5 w-3.5" />
+        </button>
+        <span className="w-7 text-center text-sm font-semibold text-ds-text" aria-live="polite">{item.quantity}</span>
+        <button
+            type="button"
+            onClick={() => onChange(1)}
+            aria-label={`Add one more ${item.name}`}
+            className="btn-unstyled ignore-theme-hover flex h-9 w-9 items-center justify-center rounded-full text-ds-text-muted hover:text-ds-maroon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-maroon"
+        >
+            <Icon name="plus" className="h-3.5 w-3.5" />
+        </button>
+    </div>
+);
+
+const ProductSkeleton = () => (
+    <li className="flex flex-col overflow-hidden rounded-2xl border border-ds-border bg-white" aria-hidden="true">
+        <div className="aspect-square bg-ds-parchment" />
+        <div className="space-y-3 p-5">
+            <div className="h-3 w-1/3 rounded bg-ds-parchment" />
+            <div className="h-5 w-3/4 rounded bg-ds-parchment" />
+            <div className="h-3 w-full rounded bg-ds-parchment" />
+            <div className="h-10 w-full rounded-full bg-ds-parchment" />
+        </div>
+    </li>
+);
+
+/* ------------------------------------------------------------------------ */
+/* Page                                                                      */
+/* ------------------------------------------------------------------------ */
 
 export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
     const { currentUser } = useAuth();
     const { addToast } = useToast();
+    const reduceMotion = useReducedMotion();
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
-    const [cart, setCart] = useState<any[]>([]);
+    const [loadFailed, setLoadFailed] = useState(false);
+    const [cart, setCart] = useState<CartItem[]>([]);
     const [isCartOpen, setIsCartOpen] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<string>('All');
     const [isCheckingOut, setIsCheckingOut] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
+    const cartButtonRef = useRef<HTMLButtonElement>(null);
+    const drawerCloseRef = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
         const fetchProducts = async () => {
             setLoading(true);
+            setLoadFailed(false);
             try {
                 const data = await api.getProducts(language);
                 setProducts(data);
             } catch (error) {
                 console.error("Error fetching products:", error);
-                addToast("Failed to load divine products.", "error");
+                setLoadFailed(true);
+                addToast("Products could not be loaded. Please try again.", "error");
             } finally {
                 setLoading(false);
             }
@@ -33,13 +110,36 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
         fetchProducts();
     }, [language, addToast]);
 
-    const categories = useMemo(() => ['All', ...Array.from(new Set(products.map(p => p.type)))], [products]);
-    
+    // Cart drawer: Escape closes it, focus moves into it and back to the cart button.
+    useEffect(() => {
+        if (!isCartOpen) return;
+        drawerCloseRef.current?.focus();
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsCartOpen(false); };
+        window.addEventListener('keydown', onKey);
+        return () => {
+            window.removeEventListener('keydown', onKey);
+            cartButtonRef.current?.focus();
+        };
+    }, [isCartOpen]);
+
+    const categories = useMemo(() => {
+        const present = Array.from(new Set(products.map(categoryOf)));
+        present.sort((a, b) => {
+            const ia = CATEGORY_ORDER.indexOf(a);
+            const ib = CATEGORY_ORDER.indexOf(b);
+            if (ia === -1 && ib === -1) return a.localeCompare(b);
+            if (ia === -1) return 1;
+            if (ib === -1) return -1;
+            return ia - ib;
+        });
+        return ['All', ...present];
+    }, [products]);
+
     const filteredProducts = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
         return products.filter(p => {
-            const matchesCategory = selectedCategory === 'All' || p.type === selectedCategory;
-            const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                                 p.desc.toLowerCase().includes(searchQuery.toLowerCase());
+            const matchesCategory = selectedCategory === 'All' || categoryOf(p) === selectedCategory;
+            const matchesSearch = !q || p.name.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q);
             return matchesCategory && matchesSearch;
         });
     }, [products, selectedCategory, searchQuery]);
@@ -48,12 +148,11 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
         setCart(prev => {
             const existing = prev.find(item => item.id === product.id);
             if (existing) {
-                addToast(t.martAddedAnother.replace('{name}', product.name), "info");
                 return prev.map(item => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item);
             }
-            addToast(t.martAddedToCollection.replace('{name}', product.name), "success");
             return [...prev, { ...product, quantity: 1 }];
         });
+        addToast(`${product.name} added to cart.`, "success");
     };
 
     const updateQuantity = (id: string | number, delta: number) => {
@@ -66,11 +165,14 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
         }).filter(item => item.quantity > 0));
     };
 
+    const removeItem = (id: string | number) => setCart(prev => prev.filter(item => item.id !== id));
+
     const cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const cartCount = cart.reduce((a, b) => a + b.quantity, 0);
 
     const handleCheckout = async () => {
         if (!currentUser) {
-            addToast(t.loginToBook || "Please login to complete your divine acquisition.", "error");
+            addToast("Please sign in to place your order.", "error");
             return;
         }
         setIsCheckingOut(true);
@@ -91,7 +193,7 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
             }
             setCart([]);
             setIsCartOpen(false);
-            addToast(t.martOrderSuccess || "Your order has been blessed! We are preparing your items.", "success");
+            addToast("Order placed. You can follow it in My Bookings.", "success");
         } catch (error) {
             addToast(t.errorTryAgain || "Something went wrong. Please try again.", "error");
         } finally {
@@ -99,233 +201,74 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
         }
     };
 
-    const auraRef = useRef<HTMLDivElement>(null);
-    const heroImgRef = useRef<HTMLDivElement>(null);
+    const clearFilters = () => { setSearchQuery(''); setSelectedCategory('All'); };
 
-    useEffect(() => {
-        const handleMove = (e: MouseEvent) => {
-            if (auraRef.current) {
-                const x = e.clientX - 300;
-                const y = e.clientY - 300;
-                auraRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-            }
-            if (heroImgRef.current) {
-                const moveX = (e.clientX / window.innerWidth - 0.5) * 40;
-                const moveY = (e.clientY / window.innerHeight - 0.5) * 40;
-                heroImgRef.current.style.transform = `translate3d(${moveX}px, ${moveY}px, 0) scale(1.1)`;
-            }
-        };
-        window.addEventListener('mousemove', handleMove, { passive: true });
-        return () => window.removeEventListener('mousemove', handleMove);
-    }, []);
-
-    useEffect(() => {
-        const canvas = document.getElementById('particleCanvas') as HTMLCanvasElement;
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d', { alpha: true });
-        if (!ctx) return;
-
-        let particles: any[] = [];
-        let animationFrameId: number;
-
-        const resize = () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        };
-
-        class Particle {
-            x: number; y: number; size: number; speedX: number; speedY: number; opacity: number;
-            constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.size = Math.random() * 1.2;
-                this.speedX = Math.random() * 0.3 - 0.15;
-                this.speedY = Math.random() * 0.3 - 0.15;
-                this.opacity = Math.random() * 0.2 + 0.1;
-            }
-            update() {
-                this.x += this.speedX;
-                this.y += this.speedY;
-                if (this.x > canvas.width) this.x = 0;
-                else if (this.x < 0) this.x = canvas.width;
-                if (this.y > canvas.height) this.y = 0;
-                else if (this.y < 0) this.y = canvas.height;
-            }
-            draw() {
-                if (!ctx) return;
-                ctx.fillStyle = `rgba(217, 119, 6, ${this.opacity})`;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
-
-        const init = () => {
-            const particleCount = window.innerWidth < 768 ? 15 : 40;
-            particles = Array.from({ length: particleCount }, () => new Particle());
-        };
-
-        const animate = () => {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for(let i=0; i<particles.length; i++) {
-                particles[i].update();
-                particles[i].draw();
-            }
-            animationFrameId = requestAnimationFrame(animate);
-        };
-
-        window.addEventListener('resize', resize);
-        resize();
-        init();
-        animate();
-
-        return () => {
-            window.removeEventListener('resize', resize);
-            cancelAnimationFrame(animationFrameId);
-        };
-    }, []);
-
-    if (loading) {
-        return (
-            <div className="flex flex-col items-center justify-center min-h-screen gap-6 bg-[#FAF5ED]">
-                <div className="relative w-24 h-24 flex items-center justify-center">
-                    <div className="absolute inset-0 border border-[#D4AF37]/30 rounded-full animate-ping"></div>
-                    <Icon name="om" className="w-12 h-12 text-[#6B1717]" />
-                </div>
-                <div className="text-center space-y-2">
-                    <p className="font-serif text-[#6B1717] text-xs tracking-widest uppercase font-bold">{t.unveilingOfferings}</p>
-                    <div className="w-32 h-[1px] bg-[#E8DFC9] mx-auto"></div>
-                </div>
-            </div>
-        );
-    }
+    const chipClass = (active: boolean) =>
+        `btn-unstyled ignore-theme-hover inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-maroon ${
+            active
+                ? 'border-ds-maroon bg-ds-maroon text-white'
+                : 'border-ds-border bg-white text-ds-text hover:border-ds-gold hover:bg-ds-ivory'
+        }`;
 
     return (
-        <div className="relative min-h-screen bg-[#FAF5ED] text-[#3B0F0F] overflow-x-hidden selection:bg-[#6B1717]/20 selection:text-[#3B0F0F]">
-            {/* --- LAYER 0: IMMERSIVE AMBIENCE --- */}
-            <canvas id="particleCanvas" className="fixed inset-0 pointer-events-none z-0 opacity-20 will-change-transform mix-blend-multiply" />
-            
-            {/* Divine Aura (Ref-based for 0 re-renders) */}
-            <div 
-                ref={auraRef}
-                className="fixed w-[600px] h-[600px] bg-[#D4AF37]/[0.05] rounded-full blur-[120px] pointer-events-none z-0 mix-blend-multiply will-change-transform"
-                style={{ top: 0, left: 0 }}
-            />
-
-
-            {/* --- LAYER 2: CINEMATIC HERO --- */}
-            <div className="relative h-[80vh] flex flex-col items-center justify-center overflow-hidden">
-                <div ref={heroImgRef} className="absolute inset-[-10%] z-0 will-change-transform">
-                    <img 
-                        src="https://images.unsplash.com/photo-1606293926075-69a00dbfde81?q=80&w=2000&auto=format&fit=crop" 
-                        alt="Background" 
-                        className="w-full h-full object-cover opacity-[0.08] scale-110 sepia-[0.3]"
-                        loading="eager"
+        <div className="relative min-h-screen bg-ds-parchment text-ds-text">
+            {/* Header */}
+            <header className="border-b border-ds-border bg-ds-ivory">
+                <div className="mx-auto max-w-6xl px-4 pt-12 pb-10 sm:px-8 sm:pt-16">
+                    <SectionHeading
+                        as="h1"
+                        eyebrow="Dharma Mart"
+                        title="Pooja essentials for the home"
+                        subtitle="Kits, samagri, brass utensils and pantry staples for daily worship and festivals."
                     />
-                    <div className="absolute inset-0 bg-gradient-to-b from-paper/80 via-transparent to-paper"></div>
                 </div>
+            </header>
 
-                <div className="relative z-10 text-center px-6">
-                    <motion.div
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 1, ease: "easeOut" }}
-                        className="space-y-8"
-                    >
-                        {/* Farm to Faith Badge */}
-                        <div className="flex items-center justify-center gap-3 mb-2">
-                            <span className="farmer-badge">
-                                🌾 Direct from Farmers
-                            </span>
-                            <span className="inline-block px-6 py-2 rounded-full bg-primary/5 border border-primary/20 text-primary text-xs font-black uppercase tracking-[0.4em] shadow-sm">
-                                {t.divineMarketplace}
-                            </span>
-                        </div>
-                        <h1 className="text-5xl md:text-7xl lg:text-[9vw] font-serif font-bold leading-[0.9] tracking-tight text-ink drop-shadow-sm">
-                            Dharma <br/>
-                            <span className="italic text-transparent bg-clip-text bg-gradient-to-r from-[#00C853] via-[#2E7D32] to-primary relative">
-                                Setu Mart
-                                <span className="absolute -bottom-4 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#00C853]/50 to-transparent"></span>
-                            </span>
-                        </h1>
-                        <p className="max-w-xl mx-auto text-stone-600 text-lg lg:text-xl font-medium leading-relaxed">
-                            {t.martSubTitle}
-                        </p>
-                        
-                        {/* Farmer Connect USP Strip */}
-                        <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
-                            {[
-                                { icon: '🌾', label: 'Farmer Direct', color: '#00C853' },
-                                { icon: '🔬', label: 'Lab Tested', color: '#2E7D32' },
-                                { icon: '🧪', label: 'Satvik Certified', color: '#1B5E20' },
-                                { icon: '🚚', label: '₹0 Middleman', color: '#00C853' },
-                            ].map((usp, i) => (
-                                <div key={i} className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/80 border border-stone-200/80 text-sm text-stone-700 shadow-sm">
-                                    <span>{usp.icon}</span>
-                                    <span className="font-semibold text-xs" style={{ color: usp.color }}>{usp.label}</span>
-                                </div>
-                            ))}
-                        </div>
-
-                        <div className="flex flex-col md:flex-row items-center justify-center gap-10 pt-6">
-                            <button 
-                                onClick={() => document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' })}
-                                className="btn-primary px-12 py-5 text-xs uppercase tracking-[0.3em] font-bold shadow-lg flex items-center gap-4 group"
-                            >
-                                {t.exploreCollection}
-                                <Icon name="arrow-right" className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                            </button>
-                            
-                            <div className="flex items-center gap-3 text-stone-600 font-serif font-bold uppercase tracking-wider text-xs border-l border-stone-200 pl-8">
-                                <span className="text-xl">🌾</span>
-                                <span className="text-left">Direct from Indian Farmers & Artisans<br/><span className="text-xs text-amber-700 font-sans font-semibold normal-case">100% Satvik Certified Purity</span></span>
-                            </div>
-                        </div>
-                    </motion.div>
-                </div>
-            </div>
-
-            {/* --- LAYER 3: DIVINE REGISTRY --- */}
-            <div className="sticky top-0 z-[70] bg-[#FFFDF9]/95 backdrop-blur-xl border-b border-[#E8DFC9] py-3.5 shadow-xs">
-                <div className="container mx-auto px-6 lg:px-8 flex flex-col lg:flex-row items-center gap-6">
-                    <div className="flex-1 flex gap-2 overflow-x-auto hide-scrollbar w-full py-1">
-                        {categories.map(cat => (
-                            <button 
+            {/* Filters, search and cart */}
+            <div className="sticky top-0 z-[40] border-b border-ds-border bg-ds-parchment/95 backdrop-blur-sm">
+                <div className="mx-auto flex max-w-6xl flex-col-reverse gap-3 px-4 py-3 sm:px-8 lg:flex-row lg:items-start">
+                    <div className="-mx-1 flex flex-1 gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:overflow-visible" role="group" aria-label="Filter by category">
+                        {(loading ? ['All'] : categories).map(cat => (
+                            <button
                                 key={cat}
+                                type="button"
                                 onClick={() => setSelectedCategory(cat)}
-                                className={`group relative px-5 py-2 rounded-full text-xs font-serif font-bold uppercase tracking-wider transition-all duration-300 flex-shrink-0 ${
-                                    selectedCategory === cat 
-                                        ? 'text-white bg-[#6B1717] shadow-sm' 
-                                        : 'text-[#3B0F0F] bg-[#FAF5ED] border border-[#E8DFC9] hover:bg-[#F3ECE0]'
-                                }`}
+                                aria-pressed={selectedCategory === cat}
+                                className={chipClass(selectedCategory === cat)}
                             >
-                                <span className="relative z-10 flex items-center gap-2">
-                                    {cat === 'All' ? t.filterAll : cat}
-                                </span>
+                                {cat !== 'All' && CATEGORY_ICON[cat] && (
+                                    <SacredIcon name={CATEGORY_ICON[cat]} size={16} className={selectedCategory === cat ? 'text-ds-gold' : 'text-ds-gold-ink'} />
+                                )}
+                                {cat === 'All' ? 'All products' : cat}
                             </button>
                         ))}
                     </div>
 
-                    <div className="flex items-center gap-4 w-full lg:w-auto">
-                        <div className="relative flex-1 lg:w-72">
-                            <Icon name="search" className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C7A6B]" />
-                            <input 
-                                type="text" 
-                                placeholder={t.martSearchPlaceholder}
+                    <div className="flex w-full items-center gap-3 py-1 lg:w-auto">
+                        <label className="relative flex-1 lg:w-72">
+                            <span className="sr-only">Search products</span>
+                            <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ds-text-muted" />
+                            <input
+                                type="search"
+                                placeholder="Search products"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full pl-11 pr-5 py-2.5 rounded-full bg-[#FAF5ED] border border-[#E8DFC9] focus:border-[#6B1717] focus:bg-[#FFFDF9] outline-none transition-all text-xs font-serif text-[#3B0F0F] placeholder:text-[#8C7A6B]"
+                                className="h-11 w-full rounded-full border border-ds-border bg-white pl-11 pr-4 text-sm text-ds-text outline-none transition-colors placeholder:text-ds-text-muted/70 focus:border-ds-maroon focus-visible:ring-2 focus-visible:ring-ds-maroon/20"
                             />
-                        </div>
-                        
-                        <button 
+                        </label>
+
+                        <button
+                            ref={cartButtonRef}
+                            type="button"
                             onClick={() => setIsCartOpen(true)}
-                            className="relative bg-[#FFFDF9] border border-[#E8DFC9] text-[#6B1717] p-2.5 rounded-full flex items-center justify-center hover:bg-[#FAF5ED] transition-all shadow-xs group"
+                            aria-label={cartCount ? `Open cart, ${pluralize(cartCount, 'item')}` : 'Open cart'}
+                            className="btn-unstyled ignore-theme-hover relative flex h-11 shrink-0 items-center gap-2 rounded-full border border-ds-border bg-white px-4 text-sm font-medium text-ds-maroon transition-colors hover:border-ds-maroon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-maroon"
                         >
-                            <Icon name="shopping-bag" className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                            {cart.length > 0 && (
-                                <span className="absolute -top-1.5 -right-1.5 bg-[#6B1717] text-white w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center shadow-xs">
-                                    {cart.reduce((a, b) => a + b.quantity, 0)}
+                            <Icon name="shopping-bag" className="h-5 w-5" />
+                            <span className="hidden sm:inline">Cart</span>
+                            {cartCount > 0 && (
+                                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-ds-maroon px-1.5 text-xs font-semibold text-white">
+                                    {cartCount}
                                 </span>
                             )}
                         </button>
@@ -333,188 +276,191 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
                 </div>
             </div>
 
-            {/* --- LAYER 4: SACRED STORY --- */}
-            <div className="py-20">
-                <div className="container mx-auto px-6 lg:px-8 text-center">
-                    <div className="max-w-3xl mx-auto">
-                        <Icon name="lotus" className="w-10 h-10 text-[#6B1717] mx-auto mb-4" />
-                        <span className="text-[#6B1717] text-xs font-serif font-bold uppercase tracking-widest mb-3 block">The Tradition of Sacred Craft</span>
-                        <h2 className="text-3xl lg:text-5xl font-serif font-bold mb-4 text-[#3B0F0F] drop-shadow-xs">
-                            Every item is a <span className="italic text-[#6B1717]">Sacred Story.</span>
-                        </h2>
-                        <p className="text-[#5D4037] text-base font-serif leading-relaxed">
-                            Our artisans and farmers don't just harvest; they consecrate. Every element in the Dharma Setu Mart is certified, lab-tested, and verified to elevate your spiritual home.
-                        </p>
+            {/* Catalogue */}
+            <main id="collection" className="mx-auto max-w-6xl px-4 pt-8 pb-32 sm:px-8 md:pb-20">
+                {loading ? (
+                    <>
+                        <p className="sr-only" role="status">Loading products</p>
+                        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                            {Array.from({ length: 8 }, (_, i) => <ProductSkeleton key={i} />)}
+                        </ul>
+                    </>
+                ) : loadFailed ? (
+                    <div className="mx-auto flex max-w-md flex-col items-center gap-4 rounded-2xl border border-ds-border bg-white px-6 py-12 text-center">
+                        <IconMedallion icon="cart-thali" size="md" />
+                        <h2 className="font-cormorant text-2xl font-semibold text-ds-text">Products could not be loaded</h2>
+                        <p className="text-sm leading-relaxed text-ds-text-muted">Check your connection and reload the page.</p>
+                        <button type="button" onClick={() => window.location.reload()} className="btn-primary px-6 py-2.5 text-sm">
+                            Reload
+                        </button>
                     </div>
-                </div>
-            </div>
-
-            {/* --- LAYER 5: SANCTUARY GRID --- */}
-            <main id="collection" className="container mx-auto px-6 lg:px-8 pb-32">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    <AnimatePresence mode="popLayout">
-                        {filteredProducts.map((product) => (
-                            <motion.div 
-                                layout
-                                initial={{ opacity: 0, scale: 0.95 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.95 }}
-                                transition={{ duration: 0.4 }}
-                                key={product.id}
-                                className="group relative bg-[#FFFDF9] rounded-3xl overflow-hidden shadow-xs hover:shadow-md border border-[#E8DFC9] hover:border-[#6B1717]/40 transition-all duration-300 flex flex-col h-full"
-                            >
-                                <div className="relative aspect-square overflow-hidden bg-[#FAF5ED]">
-                                    <img 
-                                        src={product.imageUrl} 
-                                        alt={product.name} 
-                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                                        loading="lazy"
-                                    />
-                                    
-                                    {/* Badges */}
-                                    <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-                                        {product.featured && (
-                                            <span className="px-3 py-1 bg-[#D4AF37]/20 text-[#8B2500] border border-[#D4AF37]/40 text-xs font-bold uppercase tracking-wider rounded-full shadow-xs flex items-center gap-1 font-serif">
-                                                <Icon name="star" className="w-3 h-3 text-[#D4AF37]" /> Featured
-                                            </span>
-                                        )}
-                                        <span className="px-3 py-1 bg-[#FFFDF9]/95 backdrop-blur text-[#3B0F0F] text-xs font-bold uppercase tracking-wider rounded-full border border-[#E8DFC9] shadow-xs w-fit font-serif">
-                                            {product.type}
-                                        </span>
-                                    </div>
-                                    
-                                    <div className="absolute top-3 right-3">
-                                        <div className="bg-[#FFFDF9]/95 backdrop-blur-md border border-[#E8DFC9] px-3 py-1 rounded-xl text-[#6B1717] font-serif font-bold shadow-xs flex items-center gap-1">
-                                            <span className="text-xs text-[#8C7A6B]">₹</span>{product.price}
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div className="p-5 flex flex-col flex-1">
-                                    <h3 className="text-base font-serif font-bold text-[#3B0F0F] mb-1.5 leading-tight">{product.name}</h3>
-                                    <p className="text-[#5D4037] text-xs mb-4 line-clamp-2 leading-relaxed flex-1">{product.desc}</p>
-                                    
-                                    <button 
-                                        onClick={() => addToCart(product)}
-                                        className="w-full py-2.5 bg-[#FAF5ED] text-[#6B1717] border border-[#6B1717]/30 font-serif font-bold uppercase tracking-wider text-xs rounded-full group-hover:bg-[#6B1717] group-hover:text-white transition-all duration-300 shadow-xs"
-                                    >
-                                        {t.martAddToCart}
-                                    </button>
-                                </div>
-                            </motion.div>
-                        ))}
-                    </AnimatePresence>
-                </div>
+                ) : filteredProducts.length === 0 ? (
+                    <div className="mx-auto flex max-w-md flex-col items-center gap-4 rounded-2xl border border-ds-border bg-white px-6 py-12 text-center">
+                        <IconMedallion icon="cart-thali" size="md" />
+                        <h2 className="font-cormorant text-2xl font-semibold text-ds-text">No products match your search</h2>
+                        <p className="text-sm leading-relaxed text-ds-text-muted">
+                            {searchQuery ? <>Nothing matches “{searchQuery}”{selectedCategory !== 'All' ? <> in {selectedCategory}</> : null}.</> : <>There is nothing in {selectedCategory} yet.</>}
+                        </p>
+                        <button type="button" onClick={clearFilters} className="btn-secondary px-6 py-2.5 text-sm">
+                            Show all products
+                        </button>
+                    </div>
+                ) : (
+                    <>
+                        <p className="mb-5 text-sm text-ds-text-muted" aria-live="polite">
+                            {pluralize(filteredProducts.length, 'product')}
+                            {selectedCategory !== 'All' ? <> in <span className="font-medium text-ds-text">{selectedCategory}</span></> : null}
+                        </p>
+                        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                            <AnimatePresence mode="popLayout" initial={false}>
+                                {filteredProducts.map((product) => {
+                                    const category = categoryOf(product);
+                                    return (
+                                        <motion.li
+                                            layout={!reduceMotion}
+                                            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: 0 }}
+                                            transition={{ duration: 0.25, ease: 'easeOut' }}
+                                            key={product.id}
+                                            className="flex"
+                                        >
+                                            <article className="group flex w-full flex-col overflow-hidden rounded-2xl border border-ds-border bg-white shadow-[0_1px_2px_rgba(66,43,28,0.04),0_10px_28px_-16px_rgba(66,43,28,0.18)] transition-[border-color,box-shadow] duration-300 hover:border-[#D9C48E] hover:shadow-[0_2px_4px_rgba(66,43,28,0.05),0_18px_36px_-18px_rgba(66,43,28,0.28)]">
+                                                <div className="relative aspect-square overflow-hidden border-b border-ds-border bg-ds-parchment">
+                                                    <ProductImage product={product} />
+                                                    {product.featured && (
+                                                        <span className="absolute left-3 top-3">
+                                                            <Badge tone="gold">Featured</Badge>
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <div className="flex flex-1 flex-col p-5">
+                                                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ds-gold-ink">{category}</p>
+                                                    <h3 className="mt-1.5 font-cormorant text-xl font-semibold leading-snug text-ds-text">{product.name}</h3>
+                                                    <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-ds-text-muted">{product.desc}</p>
+                                                    <div className="mt-auto pt-4">
+                                                        <p className="mb-3 font-cormorant text-2xl font-semibold text-ds-text">{formatINR(product.price)}</p>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => addToCart(product)}
+                                                            aria-label={`Add ${product.name} to cart`}
+                                                            className="btn-primary w-full px-5 py-2.5 text-sm"
+                                                        >
+                                                            Add to cart
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </article>
+                                        </motion.li>
+                                    );
+                                })}
+                            </AnimatePresence>
+                        </ul>
+                    </>
+                )}
             </main>
 
-            {/* --- LAYER 6: THE SACRED CART (Performance Optimized) --- */}
+            {/* Cart drawer */}
             <AnimatePresence>
                 {isCartOpen && (
                     <>
-                        <motion.div 
+                        <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
+                            transition={{ duration: 0.2 }}
                             onClick={() => setIsCartOpen(false)}
-                            className="fixed inset-0 bg-ink/40 backdrop-blur-sm z-[100]"
+                            className="fixed inset-0 z-[100] bg-ds-mocha/40"
+                            aria-hidden="true"
                         />
-                        <motion.div 
-                            initial={{ x: '100%', opacity: 0.5 }}
-                            animate={{ x: 0, opacity: 1 }}
-                            exit={{ x: '100%', opacity: 0.5 }}
-                            transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                            className="fixed top-0 right-0 h-[100dvh] w-full sm:w-[450px] bg-paper shadow-2xl z-[110] flex flex-col border-l border-stone-200/50"
+                        <motion.aside
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="mart-cart-title"
+                            initial={reduceMotion ? { opacity: 0 } : { x: '100%' }}
+                            animate={reduceMotion ? { opacity: 1 } : { x: 0 }}
+                            exit={reduceMotion ? { opacity: 0 } : { x: '100%' }}
+                            transition={{ duration: 0.3, ease: 'easeOut' }}
+                            className="fixed right-0 top-0 z-[110] flex h-[100dvh] w-full flex-col border-l border-ds-border bg-ds-parchment shadow-2xl sm:w-[440px]"
                         >
-                            <div className="p-6 border-b border-stone-200/50 flex justify-between items-center bg-white/50 backdrop-blur-md">
-                                <div>
-                                    <h3 className="text-xl font-serif font-bold text-ink flex items-center gap-2">
-                                        <Icon name="shopping-bag" className="w-5 h-5 text-primary" />
-                                        Your Collection
-                                    </h3>
-                                </div>
-                                <button onClick={() => setIsCartOpen(false)} className="p-2 hover:bg-stone-100 rounded-full text-stone-500 transition-colors">
-                                    <Icon name="x" className="w-5 h-5" />
+                            <div className="flex items-center justify-between border-b border-ds-border bg-white px-6 py-5">
+                                <h2 id="mart-cart-title" className="font-cormorant text-2xl font-semibold text-ds-text">
+                                    Your cart
+                                    {cartCount > 0 && <span className="ml-2 text-base font-normal text-ds-text-muted">({pluralize(cartCount, 'item')})</span>}
+                                </h2>
+                                <button
+                                    ref={drawerCloseRef}
+                                    type="button"
+                                    onClick={() => setIsCartOpen(false)}
+                                    aria-label="Close cart"
+                                    className="btn-unstyled ignore-theme-hover flex h-10 w-10 items-center justify-center rounded-full text-ds-text-muted transition-colors hover:bg-ds-parchment hover:text-ds-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-maroon"
+                                >
+                                    <Icon name="x" className="h-5 w-5" />
                                 </button>
                             </div>
-                            
-                            <div className="flex-1 overflow-y-auto p-6 space-y-4">
+
+                            <div className="flex-1 overflow-y-auto p-6">
                                 {cart.length === 0 ? (
-                                    <div className="h-full flex flex-col items-center justify-center text-stone-400 space-y-4">
-                                        <Icon name="shopping-bag" className="w-16 h-16 opacity-20" />
-                                        <p className="text-sm font-medium">Your collection is empty.</p>
-                                        <button onClick={() => setIsCartOpen(false)} className="text-primary font-bold text-xs uppercase tracking-widest hover:underline">Continue Browsing</button>
+                                    <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
+                                        <IconMedallion icon="cart-thali" size="md" />
+                                        <p className="font-cormorant text-2xl font-semibold text-ds-text">Your cart is empty</p>
+                                        <p className="max-w-xs text-sm text-ds-text-muted">Add pooja kits, samagri or utensils and they will appear here.</p>
+                                        <button type="button" onClick={() => setIsCartOpen(false)} className="btn-secondary px-6 py-2.5 text-sm">
+                                            Continue shopping
+                                        </button>
                                     </div>
                                 ) : (
-                                    cart.map(item => (
-                                        <div key={item.id} className="flex gap-4 p-4 bg-white border border-stone-200 rounded-2xl shadow-sm group animate-fadeIn">
-                                            <div className="w-20 h-20 rounded-xl overflow-hidden bg-stone-100 flex-shrink-0">
-                                                <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
-                                            </div>
-                                            <div className="flex-1 flex flex-col justify-center">
-                                                <div className="flex justify-between items-start mb-1">
-                                                    <h4 className="font-bold text-sm text-ink line-clamp-1">{item.name}</h4>
-                                                    <button onClick={() => updateQuantity(item.id, -item.quantity)} className="text-stone-400 hover:text-red-500 transition-colors">
-                                                        <Icon name="trash" className="w-4 h-4" />
-                                                    </button>
+                                    <ul className="space-y-3">
+                                        {cart.map(item => (
+                                            <li key={item.id} className="flex gap-4 rounded-2xl border border-ds-border bg-white p-3">
+                                                <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-ds-border bg-ds-parchment">
+                                                    <ProductImage product={item} />
                                                 </div>
-                                                <p className="text-xs text-stone-500 mb-3 font-medium">₹{item.price}</p>
-                                                <div className="flex items-center gap-3">
-                                                    <div className="flex items-center bg-stone-50 border border-stone-200 rounded-lg p-0.5 shadow-inner">
-                                                        <button onClick={() => updateQuantity(item.id, -1)} className="p-1 hover:bg-white rounded text-stone-600 hover:text-primary hover:shadow-sm transition-all"><Icon name="minus" className="w-3 h-3" /></button>
-                                                        <span className="w-8 text-center text-xs font-bold text-ink">{item.quantity}</span>
-                                                        <button onClick={() => updateQuantity(item.id, 1)} className="p-1 hover:bg-white rounded text-stone-600 hover:text-primary hover:shadow-sm transition-all"><Icon name="plus" className="w-3 h-3" /></button>
+                                                <div className="flex min-w-0 flex-1 flex-col justify-between">
+                                                    <div className="flex items-start justify-between gap-2">
+                                                        <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-ds-text">{item.name}</h3>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => removeItem(item.id)}
+                                                            aria-label={`Remove ${item.name} from cart`}
+                                                            className="btn-unstyled ignore-theme-hover -mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ds-text-muted transition-colors hover:text-ds-maroon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-maroon"
+                                                        >
+                                                            <Icon name="trash" className="h-4 w-4" />
+                                                        </button>
+                                                    </div>
+                                                    <div className="mt-2 flex items-center justify-between gap-2">
+                                                        <QuantityStepper item={item} onChange={(d) => updateQuantity(item.id, d)} />
+                                                        <span className="text-sm font-semibold text-ds-text">{formatINR(item.price * item.quantity)}</span>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        </div>
-                                    ))
+                                            </li>
+                                        ))}
+                                    </ul>
                                 )}
                             </div>
 
                             {cart.length > 0 && (
-                                <div className="p-6 bg-white border-t border-stone-200/50 shadow-[0_-10px_30px_rgba(0,0,0,0.02)] relative z-10">
-                                    <div className="flex justify-between items-center mb-2 text-sm">
-                                        <span className="text-stone-500 font-medium">Subtotal</span>
-                                        <span className="font-bold text-ink">₹{cartTotal}</span>
+                                <div className="border-t border-ds-border bg-white p-6">
+                                    <div className="mb-1 flex items-center justify-between">
+                                        <span className="text-sm text-ds-text-muted">Subtotal</span>
+                                        <span className="font-cormorant text-2xl font-semibold text-ds-text">{formatINR(cartTotal)}</span>
                                     </div>
-                                    <div className="flex justify-between items-center mb-6 text-sm">
-                                        <span className="text-stone-500 font-medium">Delivery</span>
-                                        <span className="font-bold text-emerald-600">Free</span>
-                                    </div>
-                                    <button 
+                                    <p className="mb-5 text-xs leading-relaxed text-ds-text-muted">Delivery details are confirmed with your order.</p>
+                                    <button
+                                        type="button"
                                         onClick={handleCheckout}
                                         disabled={isCheckingOut}
-                                        className="btn-primary w-full py-4 text-[12px]"
+                                        aria-busy={isCheckingOut}
+                                        className="btn-primary w-full py-3.5 text-sm disabled:cursor-not-allowed disabled:opacity-60"
                                     >
-                                        {isCheckingOut ? (
-                                            <Icon name="om" className="w-5 h-5 animate-spin" />
-                                        ) : (
-                                            <>
-                                                Proceed to Sankalpa • ₹{cartTotal}
-                                            </>
-                                        )}
+                                        {isCheckingOut ? 'Placing order…' : <>Proceed to checkout · {formatINR(cartTotal)}</>}
                                     </button>
                                 </div>
                             )}
-                        </motion.div>
+                        </motion.aside>
                     </>
                 )}
             </AnimatePresence>
-
-            <style>{`
-                @keyframes marquee {
-                    0% { transform: translateX(0); }
-                    100% { transform: translateX(-50%); }
-                }
-                .animate-marquee { animation: marquee 60s linear infinite; }
-                .hide-scrollbar::-webkit-scrollbar { display: none; }
-                .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-                .custom-scrollbar::-webkit-scrollbar { width: 5px; }
-                .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-                .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.03); border-radius: 20px; }
-                @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-                .animate-fadeIn { animation: fadeIn 0.5s ease forwards; }
-            `}</style>
         </div>
     );
 };

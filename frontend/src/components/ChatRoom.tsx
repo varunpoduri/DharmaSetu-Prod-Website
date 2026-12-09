@@ -10,6 +10,7 @@ import { DharmaLoader } from './DharmaLoader';
 import { PLACEHOLDER_IMAGE_URL } from '../constants';
 import { wsClient } from '../services/websocketClient';
 import { templeAudio } from '../utils/templeAudio';
+import { SacredIcon, type SacredIconName } from './sacred';
 
 interface ChatRoomProps {
     roomId: number;
@@ -23,56 +24,56 @@ const CHANT_CATEGORIES = [
         id: 'all',
         label: 'सर्व मन्त्राः (All)',
         chants: [
-            'हर हर महादेव 🔱',
-            'जय श्री राम 🏹',
-            'राधे राधे 🪷',
-            'ॐ नमः शिवाय 🕉️',
-            'जय माता दी 🚩',
-            'हरे कृष्ण 🪈',
-            'ॐ नमो नारायणाय 🐚',
-            'ॐ शान्तिः शान्तिः शान्तिः 🪷'
+            'हर हर महादेव',
+            'जय श्री राम',
+            'राधे राधे',
+            'ॐ नमः शिवाय',
+            'जय माता दी',
+            'हरे कृष्ण',
+            'ॐ नमो नारायणाय',
+            'ॐ शान्तिः शान्तिः शान्तिः'
         ]
     },
     {
         id: 'shiva',
         label: 'शिव (Shiva)',
         chants: [
-            'हर हर महादेव 🔱',
-            'ॐ नमः शिवाय 🕉️',
-            'कर्पूरगौरं करुणावतारम् 🪔',
-            'ॐ त्र्यम्बकं यजामहे सुगन्धिम् 🌿',
-            'जय शम्भो 🔱'
+            'हर हर महादेव',
+            'ॐ नमः शिवाय',
+            'कर्पूरगौरं करुणावतारम्',
+            'ॐ त्र्यम्बकं यजामहे सुगन्धिम्',
+            'जय शम्भो'
         ]
     },
     {
         id: 'krishna',
         label: 'कृष्ण / विष्णु',
         chants: [
-            'जय श्री राम 🏹',
-            'राधे राधे 🪷',
-            'हरे कृष्ण हरे राम 🪈',
-            'ॐ नमो भगवते वासुदेवाय 🪷',
-            'ॐ नमो नारायणाय 🐚'
+            'जय श्री राम',
+            'राधे राधे',
+            'हरे कृष्ण हरे राम',
+            'ॐ नमो भगवते वासुदेवाय',
+            'ॐ नमो नारायणाय'
         ]
     },
     {
         id: 'devi',
         label: 'शक्ति (Devi)',
         chants: [
-            'जय माता दी 🚩',
-            'सर्वमङ्गल माङ्गल्ये शिवे सर्वार्थ साधिके 🌺',
-            'ॐ ऐं ह्रीं क्लीं चामुण्डायै विच्चे 🔱',
-            'या देवी सर्वभूतेषु मातृरूपेण संस्थिता 🪷'
+            'जय माता दी',
+            'सर्वमङ्गल माङ्गल्ये शिवे सर्वार्थ साधिके',
+            'ॐ ऐं ह्रीं क्लीं चामुण्डायै विच्चे',
+            'या देवी सर्वभूतेषु मातृरूपेण संस्थिता'
         ]
     },
     {
         id: 'shanti',
         label: 'शान्ति & कल्याण',
         chants: [
-            'ॐ शान्तिः शान्तिः शान्तिः 🕉️',
-            'सर्वे भवन्तु सुखिनः 🪷',
-            'लोकाः समस्ताः सुखिनो भवन्तु 🙏',
-            'असतो मा सद्गमय 🪔'
+            'ॐ शान्तिः शान्तिः शान्तिः',
+            'सर्वे भवन्तु सुखिनः',
+            'लोकाः समस्ताः सुखिनो भवन्तु',
+            'असतो मा सद्गमय'
         ]
     }
 ];
@@ -147,7 +148,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
     // Devotional State
     const [isBellRinging, setIsBellRinging] = useState(false);
     const [isDiyaLit, setIsDiyaLit] = useState(false);
-    const [petals, setPetals] = useState<Array<{ id: number; left: number; duration: number; delay: number; symbol: string; size: number }>>([]);
+    const [petals, setPetals] = useState<Array<{ id: number; left: number; duration: number; delay: number; symbol: SacredIconName; size: number }>>([]);
     const [selectedChantCat, setSelectedChantCat] = useState('all');
 
     const { currentUser } = useAuth();
@@ -288,19 +289,19 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
         templeAudio.playTempleBell();
         setIsBellRinging(true);
         setTimeout(() => setIsBellRinging(false), 1200);
-        addToast('🔔 घण्टानाद गुंजितम् — Sacred Temple Bell resonated across the circle!', 'info');
+        addToast('The temple bell was rung for the circle.', 'info');
     };
 
     const handleOfferDiya = () => {
         templeAudio.playDiyaLight();
         setIsDiyaLit(true);
         setTimeout(() => setIsDiyaLit(false), 6000);
-        addToast('🪔 दीपज्योतिः नमस्तुते — Sacred Aarti Deepam offered to the circle!', 'success');
+        addToast('A diya was offered to the circle.', 'success');
     };
 
     const handleOfferFlowers = () => {
         templeAudio.playDiyaLight();
-        const symbols = ['🪷', '🌸', '🌼', '🌺', '🍃'];
+        const symbols: SacredIconName[] = ['kamal', 'pushpa', 'pushpa', 'kamal', 'leaf-eco'];
         const newPetals = Array.from({ length: 24 }, (_, i) => ({
             id: Date.now() + i,
             left: Math.random() * 90 + 5,
@@ -311,7 +312,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
         }));
         setPetals(newPetals);
         setTimeout(() => setPetals([]), 5500);
-        addToast('🪷 पुष्पाञ्जलि समर्पयामि — Fresh sacred flowers showered with reverence!', 'success');
+        addToast('Flowers were offered to the circle.', 'success');
     };
 
     const handleSendMessage = async (textToSend?: string) => {
@@ -458,18 +459,17 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                     {petals.map(p => (
                         <span
                             key={p.id}
-                            className="absolute block animate-fall opacity-90 drop-shadow-sm select-none"
+                            className="absolute block animate-fall opacity-90 select-none text-ds-gold-ink"
                             style={{
                                 left: `${p.left}%`,
                                 top: '-40px',
-                                fontSize: `${p.size}px`,
                                 animationDuration: `${p.duration}s`,
                                 animationDelay: `${p.delay}s`,
                                 animationTimingFunction: 'ease-in-out',
                                 animationIterationCount: 1,
                             }}
                         >
-                            {p.symbol}
+                            <SacredIcon name={p.symbol} size={p.size} />
                         </span>
                     ))}
                 </div>
@@ -519,7 +519,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                             {isBellRinging && (
                                 <span className="absolute -inset-1 rounded-full border border-amber-400 animate-bell-resonance pointer-events-none" />
                             )}
-                            <span className={`text-sm inline-block ${isBellRinging ? 'animate-bell-ring' : ''}`}>🔔</span>
+                            <span className={`inline-flex ${isBellRinging ? 'animate-bell-ring' : ''}`}><SacredIcon name="bell" size={16} /></span>
                             <span className="hidden sm:inline text-xs font-serif font-bold text-[#6B1717]">घण्टा</span>
                         </button>
 
@@ -532,7 +532,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                             {isDiyaLit && (
                                 <span className="absolute -inset-1.5 rounded-full animate-aarti-aura pointer-events-none" />
                             )}
-                            <span className={`text-sm inline-block ${isDiyaLit ? 'animate-diya-bloom' : 'animate-diya-flame'}`}>🪔</span>
+                            <span className={`inline-flex ${isDiyaLit ? 'animate-diya-bloom' : ''}`}><SacredIcon name="diya" size={16} /></span>
                             <span className="hidden sm:inline text-xs font-serif font-bold text-[#6B1717]">दीप</span>
                         </button>
 
@@ -542,7 +542,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                             className="p-2 rounded-full border border-amber-300/60 bg-[#FFFDF9] hover:bg-amber-50 text-[#8B2500] shadow-xs hover:scale-105 transition-all duration-300 cursor-pointer flex items-center gap-1"
                             title="Offer Pushpanjali (पुष्पाञ्जलि)"
                         >
-                            <span className="text-sm">🪷</span>
+                            <span className="inline-flex"><SacredIcon name="kamal" size={16} /></span>
                             <span className="hidden sm:inline text-xs font-serif font-bold text-[#6B1717]">पुष्प</span>
                         </button>
 
@@ -563,7 +563,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                                 ))}
                             </div>
                             <span className="text-xs sm:text-xs text-[#2D5A27] font-semibold flex items-center gap-1">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-ds-success" />
                                 {Math.max(onlineUsers.length, presenceCount)}
                                 <span className="sr-only"> online</span>
                             </span>
@@ -601,10 +601,10 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                         {/* Sacred Mandir Altar Box */}
                         <div className="relative max-w-xl w-full bg-gradient-to-b from-[#FFFDF9] via-[#FAF5ED] to-[#FFFDF9] rounded-3xl border-2 border-[#D4AF37]/50 p-6 sm:p-8 shadow-xl">
                             {/* Decorative Corner Filigrees */}
-                            <div className="absolute top-3 left-3 text-amber-500/70 text-xs select-none">⚜</div>
-                            <div className="absolute top-3 right-3 text-amber-500/70 text-xs select-none">⚜</div>
-                            <div className="absolute bottom-3 left-3 text-amber-500/70 text-xs select-none">⚜</div>
-                            <div className="absolute bottom-3 right-3 text-amber-500/70 text-xs select-none">⚜</div>
+                            <SacredIcon name="kamal" size={14} className="absolute top-3 left-3 text-ds-gold" />
+                            <SacredIcon name="kamal" size={14} className="absolute top-3 right-3 text-ds-gold" />
+                            <SacredIcon name="kamal" size={14} className="absolute bottom-3 left-3 text-ds-gold" />
+                            <SacredIcon name="kamal" size={14} className="absolute bottom-3 right-3 text-ds-gold" />
 
                             {/* Ornate Living Diya Flame Altar Centerpiece */}
                             <div className="relative w-28 h-28 mx-auto mb-4 flex items-center justify-center">
@@ -675,7 +675,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                                     onClick={handleRingBell}
                                     className="px-4 py-2 rounded-full bg-[#FFFDF9] hover:bg-amber-50 border border-amber-300/80 text-[#6B1717] font-serif font-bold text-xs shadow-xs hover:shadow transition-all flex items-center gap-2 cursor-pointer"
                                 >
-                                    <span className="text-base">🔔</span>
+                                    <SacredIcon name="bell" size={18} />
                                     <span>घण्टा वादनम् (Ring Bell)</span>
                                 </button>
 
@@ -683,7 +683,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                                     onClick={handleOfferDiya}
                                     className="px-4 py-2 rounded-full bg-[#FFFDF9] hover:bg-amber-50 border border-amber-300/80 text-[#6B1717] font-serif font-bold text-xs shadow-xs hover:shadow transition-all flex items-center gap-2 cursor-pointer"
                                 >
-                                    <span className="text-base">🪔</span>
+                                    <SacredIcon name="diya" size={18} />
                                     <span>दीपदानम् (Offer Aarti)</span>
                                 </button>
 
@@ -691,7 +691,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                                     onClick={handleOfferFlowers}
                                     className="px-4 py-2 rounded-full bg-[#FFFDF9] hover:bg-amber-50 border border-amber-300/80 text-[#6B1717] font-serif font-bold text-xs shadow-xs hover:shadow transition-all flex items-center gap-2 cursor-pointer"
                                 >
-                                    <span className="text-base">🪷</span>
+                                    <SacredIcon name="kamal" size={18} />
                                     <span>पुष्पाञ्जलि (Offer Lotus)</span>
                                 </button>
                             </div>
@@ -702,7 +702,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                                     Awaken this Sacred Circle with an Auspicious Chant:
                                 </p>
                                 <div className="flex flex-wrap justify-center gap-2">
-                                    {['हर हर महादेव 🔱', 'जय श्री राम 🏹', 'राधे राधे 🪷', 'ॐ नमः शिवाय 🕉️', 'ॐ शान्तिः 🪷'].map(chant => (
+                                    {['हर हर महादेव', 'जय श्री राम', 'राधे राधे', 'ॐ नमः शिवाय', 'ॐ शान्तिः'].map(chant => (
                                         <button
                                             key={chant}
                                             onClick={() => handleSendMessage(chant)}
@@ -793,7 +793,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                                             <span>•</span>
                                             <span>{formatTimestamp(msg.timestamp)}</span>
                                             {isOwn && (
-                                                <span className="text-[#D4AF37] font-bold" title="Delivered to Satsang">✓✓</span>
+                                                <span className="inline-flex text-ds-gold" title="Delivered"><Icon name="check" className="w-3.5 h-3.5" /><span className="sr-only">Delivered</span></span>
                                             )}
                                         </div>
                                     </div>
@@ -837,7 +837,7 @@ export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
                                             className="p-1.5 bg-[#FFFDF9] hover:bg-[#FAF5ED] text-[#D4AF37] rounded-full shadow-md border border-[#E8DFC9] transition-transform hover:scale-110 cursor-pointer"
                                             title="Add Sacred Reaction"
                                         >
-                                            <span>🙏</span>
+                                            <SacredIcon name="pranam" size={14} />
                                         </button>
                                     </div>
 

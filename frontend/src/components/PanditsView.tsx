@@ -308,9 +308,9 @@ const PanditDetailCard = React.memo(({ pandit, t, onBook }: { pandit: Pandit; t:
             <div className="px-6 py-3 flex items-center gap-2">
                 {pandit.services.map(s => (
                     <span key={s} className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
-                        s === 'Online' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
+                        s === 'Online' ? 'bg-[#FBF3DC] text-ds-gold-ink border border-[#E7C056]/60' : 'bg-ds-parchment text-ds-text-muted border border-ds-border'
                     }`}>
-                        {s === 'Online' ? '🌐 Online' : '🏠 In-person'}
+                        {s === 'Online' ? 'Online' : 'In person'}
                     </span>
                 ))}
             </div>

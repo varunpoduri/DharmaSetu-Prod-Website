@@ -1,57 +1,82 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { navigate, routeToPath } from '../routes';
 
-export const CookieConsent = () => {
-    const [isVisible, setIsVisible] = useState(false);
+export const COOKIE_CONSENT_KEY = 'dharma-cookie-consent';
+export type CookieChoice = 'accepted' | 'declined';
+export const COOKIE_CONSENT_EVENT = 'dharmasetu:cookie-consent';
 
+/** The visitor's stored choice, or null if they have not chosen yet. Old 'true' values count as accepted. */
+export const getCookieChoice = (): CookieChoice | null => {
+    try {
+        const v = localStorage.getItem(COOKIE_CONSENT_KEY);
+        if (v === 'accepted' || v === 'true') return 'accepted';
+        if (v === 'declined') return 'declined';
+    } catch { /* storage unavailable */ }
+    return null;
+};
+
+interface CookieConsentProps {
+    /** Keep the bar out of the way while another first-visit dialog is open. */
+    hidden?: boolean;
+}
+
+/** Slim bar at the foot of the page with an equal-weight Decline and Accept. */
+export const CookieConsent = ({ hidden = false }: CookieConsentProps) => {
+    const [choice, setChoice] = useState<CookieChoice | null>(() => getCookieChoice());
+    const [ready, setReady] = useState(false);
+    const reduceMotion = useReducedMotion();
+
+    // Appear a moment after the page settles rather than on top of the first paint.
     useEffect(() => {
-        const consent = localStorage.getItem('dharma-cookie-consent');
-        if (!consent) {
-            setIsVisible(true);
-        }
+        const timer = setTimeout(() => setReady(true), 600);
+        return () => clearTimeout(timer);
     }, []);
 
-    const handleAccept = () => {
-        localStorage.setItem('dharma-cookie-consent', 'true');
-        setIsVisible(false);
+    const decide = (value: CookieChoice) => {
+        try { localStorage.setItem(COOKIE_CONSENT_KEY, value); } catch { /* storage unavailable */ }
+        setChoice(value);
+        window.dispatchEvent(new CustomEvent(COOKIE_CONSENT_EVENT, { detail: value }));
     };
+
+    const visible = ready && !hidden && choice === null;
 
     return (
         <AnimatePresence>
-            {isVisible && (
-                <motion.div
-                    initial={{ y: 100, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: 100, opacity: 0 }}
-                    transition={{ duration: 0.5, ease: 'easeOut' }}
-                    className="fixed bottom-0 left-0 right-0 z-[100] p-4 bg-[#2D0B0E] border-t border-[#D4AF37]/30 shadow-2xl text-[#FAF5ED]"
+            {visible && (
+                <motion.section
+                    aria-label="Cookie preferences"
+                    initial={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
+                    transition={{ duration: 0.25, ease: 'easeOut' }}
+                    className="fixed inset-x-0 bottom-[60px] z-[90] border-t border-ds-gold/40 bg-ds-darkpink text-ds-parchment md:bottom-0"
                 >
-                    <div className="container mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <p className="text-sm text-[#FAF5ED]/90 flex-1 font-serif">
-                            🪷 This sacred platform uses cookies to preserve your spiritual preferences, daily sankalpas, and authentic experience.
-                        </p>
-                        <div className="flex items-center gap-3 shrink-0">
+                    <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
+                        <p className="text-[13px] leading-snug text-ds-parchment/90">
+                            We use essential cookies to remember your language and preferences. Optional analytics cookies help us improve the site.{' '}
                             <a
                                 href={routeToPath('privacy')}
-                                className="px-4 py-2 text-xs font-serif font-medium text-[#E8C56A] hover:text-white transition-colors"
-                                onClick={(e) => {
+                                className="font-semibold text-ds-gold underline underline-offset-4 hover:text-ds-ivory"
+                                onClick={e => {
                                     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
                                     e.preventDefault();
                                     navigate('privacy');
                                 }}
                             >
-                                Learn More
+                                Privacy policy
                             </a>
-                            <button
-                                onClick={handleAccept}
-                                className="px-6 py-2 text-xs font-serif font-bold bg-[#6B1717] hover:bg-[#801C1C] text-white border border-[#D4AF37]/40 rounded-full transition-all shadow-md active:scale-95 cursor-pointer"
-                            >
+                        </p>
+                        <div className="flex shrink-0 items-center gap-2">
+                            <button type="button" onClick={() => decide('declined')} className="btn-ghost-dark btn-sm flex-1 sm:flex-none">
+                                Decline
+                            </button>
+                            <button type="button" onClick={() => decide('accepted')} className="btn-on-dark btn-sm flex-1 sm:flex-none">
                                 Accept
                             </button>
                         </div>
                     </div>
-                </motion.div>
+                </motion.section>
             )}
         </AnimatePresence>
     );

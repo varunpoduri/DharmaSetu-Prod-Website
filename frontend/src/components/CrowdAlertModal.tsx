@@ -1,9 +1,8 @@
-
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { I18nContent, Temple, Pooja } from '../types';
 import * as aiService from '../services/aiService';
-import { Icon } from './Icon';
-import { useFocusTrap } from '../hooks/useFocusTrap';
+import { SevaModalFrame, formatINR } from './SevaModalFrame';
+import { CrowdLevelIndicator } from './CrowdLevelIndicator';
 
 export interface CrowdAlertModalProps {
     onProceed: () => void;
@@ -30,101 +29,83 @@ export const CrowdAlertModal = ({
 }: CrowdAlertModalProps) => {
     const [comparison, setComparison] = useState('');
     const [isLoadingComparison, setIsLoadingComparison] = useState(true);
-    const modalRef = useRef<HTMLDivElement>(null);
-    useFocusTrap(modalRef);
 
     useEffect(() => {
-        if (isOpen) {
-            let isCancelled = false;
-            setIsLoadingComparison(true);
-            aiService.generateTempleComparison(originalTemple, alternativeTemple)
-                .then(text => {
-                    if (!isCancelled) {
-                        setComparison(text);
-                    }
-                })
-                .catch(() => {
-                    // Fallback in case AI fails
-                    if (!isCancelled) {
-                        setComparison(`Discover the unique spiritual energies of both ${originalTemple.name} and ${alternativeTemple.name}. Each holds a special place in the hearts of devotees.`);
-                    }
-                })
-                .finally(() => {
-                    if (!isCancelled) {
-                        setIsLoadingComparison(false);
-                    }
-                });
-
-            return () => {
-                isCancelled = true;
-            };
-        }
+        if (!isOpen) return;
+        let isCancelled = false;
+        setIsLoadingComparison(true);
+        aiService.generateTempleComparison(originalTemple, alternativeTemple)
+            .then(text => { if (!isCancelled) setComparison(text); })
+            .catch(() => {
+                if (!isCancelled) setComparison(`${alternativeTemple.name} is usually less crowded than ${originalTemple.name}.`);
+            })
+            .finally(() => { if (!isCancelled) setIsLoadingComparison(false); });
+        return () => { isCancelled = true; };
     }, [isOpen, originalTemple, alternativeTemple]);
 
     if (!isOpen) return null;
 
+    const footer = (
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <button type="button" onClick={onProceed} className="btn-secondary">
+                {t.proceedAnyway || `Continue with ${originalTemple.name}`}
+            </button>
+            <button type="button" onClick={onExploreAlternative} className="btn-primary">
+                {t.exploreAlternative || `View ${alternativeTemple.name}`}
+            </button>
+        </div>
+    );
+
     return (
-        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 animate-fade-in" onClick={onClose}>
-            <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="crowd-alert-title" className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-8 relative overflow-y-auto max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
-                <div className="text-center">
-                    <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-orange-100">
-                        <Icon name="alert-triangle" className="h-6 w-6 text-orange-600" />
+        <SevaModalFrame
+            titleId="crowd-alert-title"
+            eyebrow="Before you book"
+            title={t.crowdAlertTitle || `${originalTemple.name} is usually busy`}
+            subtitle={t.crowdAlertInfo}
+            icon="hourglass-muhurat"
+            onClose={onClose}
+            footer={footer}
+        >
+            <div className="space-y-5">
+                <div className="rounded-xl border border-ds-border bg-white p-4">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ds-gold-ink">A calmer alternative</p>
+                    <p className="mt-1 font-cormorant text-2xl font-semibold text-ds-text">{alternativeTemple.name}</p>
+                    <p className="text-sm text-ds-text-muted">{alternativeTemple.location}</p>
+                    <div className="mt-3">
+                        <CrowdLevelIndicator level={alternativeTemple.crowdLevel} size="small" />
                     </div>
-                    <h2 id="crowd-alert-title" className="text-2xl font-bold text-stone-900 mt-4">{t.crowdAlertTitle}</h2>
-                    <p className="text-stone-600 mt-2 mb-4">{t.crowdAlertInfo}</p>
                 </div>
 
-                <div className="bg-amber-50 p-4 rounded-lg border border-amber-200 text-center mb-4">
-                    <p className="font-bold text-lg text-orange-800">{alternativeTemple.name}</p>
-                    <p className="text-sm text-stone-500">{alternativeTemple.location}</p>
-                </div>
-
-                {/* AI Comparison */}
-                <div className="bg-stone-50 p-4 rounded-lg mb-4 min-h-[60px] border border-stone-100">
+                <div className="min-h-[3rem] text-sm leading-relaxed text-ds-text-muted" aria-live="polite">
                     {isLoadingComparison ? (
-                        <div className="space-y-2 animate-pulse">
-                            <div className="h-3 bg-gray-200 rounded w-full"></div>
-                            <div className="h-3 bg-gray-200 rounded w-full"></div>
+                        <div className="space-y-2" role="status" aria-label="Loading comparison">
+                            <div className="h-3 w-full rounded bg-ds-parchment" />
+                            <div className="h-3 w-4/5 rounded bg-ds-parchment" />
                         </div>
                     ) : (
-                        <p className="text-xs text-stone-600 italic leading-relaxed">{comparison}</p>
+                        <p>{comparison}</p>
                     )}
                 </div>
 
-                {/* Available Pooja Services at Alternative */}
                 {alternativePoojas.length > 0 && (
-                    <div className="mb-6">
-                        <h3 className="text-sm font-bold text-stone-700 mb-3 flex items-center gap-2">
-                            <Icon name="bell" className="w-4 h-4 text-orange-500" /> Available Poojas at {alternativeTemple.name}
-                        </h3>
-                        <div className="flex gap-4 overflow-x-auto pb-2 hide-scrollbar snap-x">
+                    <div>
+                        <h3 className="mb-2 text-sm font-semibold text-ds-text">Poojas at {alternativeTemple.name}</h3>
+                        <ul className="divide-y divide-ds-border rounded-xl border border-ds-border bg-white">
                             {alternativePoojas.map(pooja => (
-                                <div key={pooja.id} className="min-w-[140px] bg-white border border-stone-200 rounded-xl p-3 snap-start shadow-sm flex flex-col justify-between">
-                                    <div>
-                                        <p className="text-xs font-bold text-stone-800 line-clamp-2">{pooja.name}</p>
-                                        <p className="text-xs text-orange-600 font-bold mt-1">₹{pooja.cost}</p>
-                                    </div>
-                                    <button
-                                        onClick={() => onBookPooja(pooja)}
-                                        className="mt-3 w-full bg-orange-100 hover:bg-orange-200 text-orange-700 text-xs font-bold py-1.5 rounded-lg transition-colors"
-                                    >
-                                        Book Now
+                                <li key={pooja.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                                    <span className="min-w-0">
+                                        <span className="block truncate text-sm font-medium text-ds-text">{pooja.name}</span>
+                                        <span className="block text-xs text-ds-text-muted">{formatINR(pooja.cost)}</span>
+                                    </span>
+                                    <button type="button" onClick={() => onBookPooja(pooja)} className="shrink-0 rounded-md text-sm font-semibold text-ds-maroon hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon/40">
+                                        Book
                                     </button>
-                                </div>
+                                </li>
                             ))}
-                        </div>
+                        </ul>
                     </div>
                 )}
-
-                <div className="flex flex-col gap-3">
-                    <button onClick={onExploreAlternative} className="bg-green-600 text-white font-bold py-3 px-6 rounded-full hover:bg-green-700 transition-colors w-full shadow-lg shadow-green-900/10">
-                        {t.exploreAlternative}
-                    </button>
-                    <button onClick={onProceed} className="bg-stone-200 text-stone-800 font-bold py-3 px-6 rounded-full hover:bg-stone-300 transition-colors w-full">
-                        {t.proceedAnyway}
-                    </button>
-                </div>
             </div>
-        </div>
+        </SevaModalFrame>
     );
 };

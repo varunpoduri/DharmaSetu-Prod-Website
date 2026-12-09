@@ -169,12 +169,12 @@ export const PostCard = React.memo(({
     const authorAvatar = author?.avatarUrl || (post as any).userAvatar || PLACEHOLDER_IMAGE_URL;
 
     const categoryBadge = {
-        darshan: { label: '🪷 Darshan', bg: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
-        reels: { label: '🎬 Sacred Reel', bg: 'bg-amber-50 text-amber-800 border-amber-200' },
-        question: { label: '❓ Spiritual Q&A', bg: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
-        discussion: { label: '📖 Discussion', bg: 'bg-purple-50 text-purple-800 border-purple-200' },
-        bhakti: { label: '🌺 Bhakti', bg: 'bg-rose-50 text-rose-800 border-rose-200' },
-    }[post.category || 'darshan'] || { label: '🪷 Darshan', bg: 'bg-amber-50 text-amber-800 border-amber-200' };
+        darshan: { label: 'Darshan', bg: 'bg-[#FBF3DC] text-ds-gold-ink border-[#E7C056]/60' },
+        reels: { label: 'Reel', bg: 'bg-ds-parchment text-ds-text-muted border-ds-border' },
+        question: { label: 'Question', bg: 'bg-ds-parchment text-ds-text-muted border-ds-border' },
+        discussion: { label: 'Discussion', bg: 'bg-ds-parchment text-ds-text-muted border-ds-border' },
+        bhakti: { label: 'Bhakti', bg: 'bg-[#F7ECEF] text-ds-darkpink border-[#440523]/15' },
+    }[post.category || 'darshan'] || { label: 'Darshan', bg: 'bg-[#FBF3DC] text-ds-gold-ink border-[#E7C056]/60' };
 
     return (
         <article className="bg-[#FFFDF9] rounded-3xl border border-[#E8DFC9] shadow-md overflow-hidden max-w-xl mx-auto transition-all duration-300 hover:border-[#D4AF37]/60 hover:shadow-lg">
@@ -199,7 +199,6 @@ export const PostCard = React.memo(({
                             >
                                 {authorName}
                             </button>
-                            <span className="text-xs text-[#D4AF37]" title="Verified Seeker">🕉️</span>
                         </div>
                         <p className="text-xs text-[#8C6D53] font-medium">{timeAgo(post.timestamp)}</p>
                     </div>
@@ -287,8 +286,8 @@ export const PostCard = React.memo(({
 
                     {/* Double-tap animated heart */}
                     {showHeartAnim && (
-                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none animate-ping">
-                            <Icon name="heart" className="w-24 h-24 text-rose-500 fill-rose-500 drop-shadow-2xl" />
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none animate-fade-in">
+                            <Icon name="heart" className="w-20 h-20 text-white fill-white/90 drop-shadow-md" />
                         </div>
                     )}
 
@@ -316,8 +315,8 @@ export const PostCard = React.memo(({
                         >
                             <Icon
                                 name="heart"
-                                className={`w-6 h-6 transition-all duration-300 group-hover:scale-125 ${
-                                    isLiked ? 'text-rose-600 fill-rose-500 scale-110' : 'text-[#7A5B43] hover:text-rose-500'
+                                className={`w-6 h-6 transition-colors duration-200 ${
+                                    isLiked ? 'text-ds-maroon fill-ds-maroon' : 'text-[#7A5B43] hover:text-ds-maroon'
                                 }`}
                             />
                             <span className="font-serif font-bold text-xs text-[#3B0F0F]">
@@ -354,7 +353,7 @@ export const PostCard = React.memo(({
 
                 {/* Quick Devotional Chants Row */}
                 <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar py-1 mb-2">
-                    {['हर हर महादेव 🔱', 'जय श्री राम 🏹', 'जय जगन्नाथ 🪷', 'जय माता दी 🚩'].map(chant => (
+                    {['हर हर महादेव', 'जय श्री राम', 'जय जगन्नाथ', 'जय माता दी'].map(chant => (
                         <button
                             key={chant}
                             type="button"

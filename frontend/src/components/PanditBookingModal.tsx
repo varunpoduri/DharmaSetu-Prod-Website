@@ -1,10 +1,11 @@
-
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { MajorEvent, Pandit, I18nContent } from '../types';
 import { Icon } from './Icon';
-import { useFocusTrap } from '../hooks/useFocusTrap';
+import { SevaModalFrame, SevaCalendar, SummaryList, formatINR, formatSlot, choiceClass, BACK_LINK_CLASS } from './SevaModalFrame';
 
 type Step = 'date' | 'time' | 'confirm';
+const STEPS: Step[] = ['date', 'time', 'confirm'];
+const STEP_LABELS = ['Date', 'Time', 'Confirm'];
 
 export interface PanditBookingModalProps {
     event: MajorEvent;
@@ -21,9 +22,6 @@ export const PanditBookingModal = ({ event, pandit, t, onClose, onConfirm }: Pan
     const [selectedTime, setSelectedTime] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
 
-    const modalRef = useRef<HTMLDivElement>(null);
-    useFocusTrap(modalRef);
-
     const isDateAvailable = (date: Date) => {
         if (!pandit.availability) return false;
         const dayOfWeek = date.getDay();
@@ -32,17 +30,14 @@ export const PanditBookingModal = ({ event, pandit, t, onClose, onConfirm }: Pan
         const isOffDate = pandit.availability.offDates?.includes(dateString);
         return isWorkingDay && !isOffDate;
     };
-    
+
     const timeSlots = useMemo(() => {
         if (!pandit.availability || pandit.availability.hours.length === 0) return [];
-        
-        // For this simpler event-based booking modal, we'll just use the first work period defined.
-        // A more complex implementation could merge all available time slots from different periods.
+        // This event-based modal uses the first working period only.
         const { start, end } = pandit.availability.hours[0];
-        const slots = [];
-        let currentTime = new Date(`1970-01-01T${start}:00`);
+        const slots: string[] = [];
+        const currentTime = new Date(`1970-01-01T${start}:00`);
         const endTime = new Date(`1970-01-01T${end}:00`);
-
         while (currentTime < endTime) {
             const slotStart = currentTime.toTimeString().substring(0, 5);
             currentTime.setHours(currentTime.getHours() + 1);
@@ -51,19 +46,6 @@ export const PanditBookingModal = ({ event, pandit, t, onClose, onConfirm }: Pan
         }
         return slots;
     }, [pandit.availability]);
-
-    const handleDateSelect = (day: number) => {
-        const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
-        if (isDateAvailable(date)) {
-            setSelectedDate(date);
-            setStep('time');
-        }
-    };
-
-    const handleTimeSelect = (time: string) => {
-        setSelectedTime(time);
-        setStep('confirm');
-    };
 
     const handleSubmit = async () => {
         if (selectedDate && selectedTime) {
@@ -76,123 +58,77 @@ export const PanditBookingModal = ({ event, pandit, t, onClose, onConfirm }: Pan
         }
     };
 
-    const calendar = useMemo(() => {
-        const year = currentDate.getFullYear();
-        const month = currentDate.getMonth();
-        const firstDay = new Date(year, month, 1).getDay();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const today = new Date();
-        today.setHours(0,0,0,0);
+    const stepIndex = STEPS.indexOf(step);
+    const back = stepIndex > 0 ? (
+        <button type="button" onClick={() => setStep(STEPS[stepIndex - 1])} className={BACK_LINK_CLASS}>
+            <Icon name="chevron-left" className="h-4 w-4" /> Back
+        </button>
+    ) : null;
 
-        const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
-        const blanks = Array.from({ length: firstDay }, (_, i) => <div key={`blank-${i}`}></div>);
-
-        const dayElements = days.map(day => {
-            const date = new Date(year, month, day);
-            const isPast = date < today;
-            const available = !isPast && isDateAvailable(date);
-            
-            return (
-                <button
-                    key={day}
-                    onClick={() => handleDateSelect(day)}
-                    disabled={!available}
-                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
-                        isPast ? 'text-stone-400' : ''
-                    } ${
-                        available ? 'bg-green-100 text-green-800 hover:bg-green-200' : 'text-stone-500'
-                    } ${
-                        new Date(year, month, day).getTime() === today.getTime() ? 'font-bold ring-2 ring-primary' : ''
-                    }`}
-                >
-                    {day}
-                </button>
-            );
-        });
-        return {
-            month: currentDate.toLocaleString('default', { month: 'long', year: 'numeric' }),
-            days: [...blanks, ...dayElements],
-        };
-    }, [currentDate, pandit.availability]);
-    
-    const renderDateStep = () => (
-        <>
-            <div className="flex justify-between items-center mb-4">
-                <button onClick={() => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1))} className="p-2 rounded-full hover:bg-secondary/20">&larr;</button>
-                <h3 className="font-bold text-lg">{calendar.month}</h3>
-                <button onClick={() => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1))} className="p-2 rounded-full hover:bg-secondary/20">&rarr;</button>
-            </div>
-            <div className="grid grid-cols-7 gap-1 text-center">
-                {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => <div key={d} className="font-bold text-xs text-text-muted">{d}</div>)}
-                {calendar.days}
-            </div>
-             <p className="text-xs text-center mt-2 text-text-muted">Green indicates an available day.</p>
-        </>
-    );
-
-    const renderTimeStep = () => (
-        <div>
-            <button onClick={() => setStep('date')} className="text-sm text-primary mb-2">&larr; Back to Calendar</button>
-            <h3 className="font-bold text-lg mb-2">Select Time for <span className="text-secondary">{selectedDate?.toLocaleDateString()}</span></h3>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                {timeSlots.map(slot => (
-                    <button key={slot} onClick={() => handleTimeSelect(slot)} className="p-2 border-2 border-secondary/30 rounded-lg hover:bg-secondary/20 focus:bg-secondary/30">
-                        {slot}
-                    </button>
-                ))}
-            </div>
+    const footer = step === 'confirm' ? (
+        <div className="flex items-center justify-between gap-4">
+            {back}
+            <button type="button" onClick={handleSubmit} disabled={isLoading} className="btn-primary disabled:cursor-not-allowed disabled:opacity-60">
+                {isLoading ? 'Booking…' : `${t.confirmBooking || 'Confirm booking'} · ${formatINR(pandit.cost)}`}
+            </button>
         </div>
-    );
-
-    const renderConfirmStep = () => (
-        <div>
-            <button onClick={() => setStep('time')} className="text-sm text-primary mb-2">&larr; Change Time</button>
-            <h3 className="font-bold text-lg mb-4 text-center">Confirm Your Booking</h3>
-            <div className="bg-primary/10 border border-secondary/30 p-4 rounded-lg space-y-2 text-text-base">
-                <p><strong>Pandit:</strong> {pandit.name}</p>
-                <p><strong>Event:</strong> {event.name}</p>
-                <p><strong>Date:</strong> {selectedDate?.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-                <p><strong>Time:</strong> {selectedTime}</p>
-                <p className="text-xl font-bold text-primary mt-2"><strong>Fee:</strong> ₹{pandit.cost}</p>
-            </div>
-        </div>
+    ) : back ? <div className="flex items-center">{back}</div> : (
+        <p className="text-xs text-ds-text-muted">Days on which the pandit is not available cannot be selected.</p>
     );
 
     return (
-        <div className="fixed inset-0 bg-black/70 z-[60] flex items-center justify-center p-4 animate-fade-in" onClick={onClose}>
-            <div 
-                ref={modalRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="pandit-booking-title"
-                className="bg-main rounded-2xl shadow-2xl w-full max-w-lg p-8 relative" 
-                onClick={(e) => e.stopPropagation()}
-            >
-                <button 
-                    onClick={onClose} 
-                    aria-label="Close"
-                    className="absolute top-4 right-4 text-text-muted hover:text-primary transition-colors text-2xl font-bold z-10"
-                >&times;</button>
-                <div className="text-center mb-6">
-                    <Icon name="user-circle" className="h-12 w-12 text-primary mx-auto mb-3" />
-                    <h2 id="pandit-booking-title" className="text-3xl font-bold text-primary font-heading">{t.panditBookingTitle}</h2>
-                    <p className="text-text-muted">for {pandit.name}</p>
+        <SevaModalFrame
+            titleId="pandit-booking-title"
+            eyebrow={t.panditBookingTitle || 'Book a pandit'}
+            title={pandit.name}
+            subtitle={event.name}
+            icon="pandit"
+            onClose={onClose}
+            steps={STEP_LABELS}
+            currentStep={stepIndex}
+            footer={footer}
+        >
+            {step === 'date' && (
+                <SevaCalendar
+                    month={currentDate}
+                    onMonthChange={setCurrentDate}
+                    selected={selectedDate}
+                    isDisabled={(d) => !isDateAvailable(d)}
+                    onSelect={(d) => { setSelectedDate(d); setStep('time'); }}
+                />
+            )}
+            {step === 'time' && (
+                <fieldset>
+                    <legend className="mb-3 text-sm text-ds-text-muted">
+                        Time on <span className="font-semibold text-ds-text">{selectedDate?.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+                    </legend>
+                    {timeSlots.length > 0 ? (
+                        <div className="grid grid-cols-2 gap-2">
+                            {timeSlots.map(slot => (
+                                <button key={slot} type="button" onClick={() => { setSelectedTime(slot); setStep('confirm'); }} aria-pressed={selectedTime === slot} className={choiceClass(selectedTime === slot)}>
+                                    {formatSlot(slot)}
+                                </button>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="rounded-xl border border-ds-border bg-ds-parchment p-4 text-sm text-ds-text-muted">This pandit has not shared working hours yet.</p>
+                    )}
+                </fieldset>
+            )}
+            {step === 'confirm' && (
+                <div className="space-y-4">
+                    <p className="text-sm text-ds-text-muted">Please check the details before you confirm.</p>
+                    <SummaryList
+                        rows={[
+                            { label: 'Pandit', value: pandit.name },
+                            { label: 'Occasion', value: event.name },
+                            { label: 'Date', value: selectedDate?.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) },
+                            { label: 'Time', value: formatSlot(selectedTime) },
+                        ]}
+                        total={{ label: 'Dakshina', value: formatINR(pandit.cost) }}
+                    />
                 </div>
-
-                {step === 'date' && renderDateStep()}
-                {step === 'time' && renderTimeStep()}
-                {step === 'confirm' && renderConfirmStep()}
-
-                {step === 'confirm' && (
-                    <button 
-                        onClick={handleSubmit} 
-                        disabled={isLoading} 
-                        className="w-full mt-8 bg-primary text-white font-bold py-3 px-8 rounded-full hover:bg-secondary transition-colors duration-300 shadow-lg transform hover:scale-105 disabled:bg-primary/50"
-                    >
-                        {isLoading ? 'Booking...' : t.confirmBooking}
-                    </button>
-                )}
-            </div>
-        </div>
+            )}
+        </SevaModalFrame>
     );
 };

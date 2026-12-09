@@ -1,14 +1,14 @@
 [
   {
-    "name": "श्री सोमनाथ ज्योतिर्लिंग मंदिर",
-    "location": "प्रभास पाटन, वेरावल, गुजरात",
-    "history": "द्वादश ज्योतिर्लिंगों में सर्वप्रथम ज्योतिर्लिंग अत्यंत पावन तीर्थ स्थल।",
+    "name": "Shri Somnath Jyotirlinga Temple",
+    "location": "Prabhas Patan, Veraval, Gujarat",
+    "history": "Somnath is honoured as the first of the twelve Jyotirlingas of Lord Shiva.",
     "imageUrl": "/images/temples/temples__temple-card__somnath-temple__4x3.webp",
-    "lat": 20,
-    "lng": 78,
+    "lat": 20.888,
+    "lng": 70.4013,
     "crowdLevel": "Medium",
     "darshanTimings": "6:00 AM - 8:00 PM",
-    "deity": "भगवान शिव (सोमेश्वर)",
+    "deity": "Lord Shiva (Someshwar)",
     "tags": [
       "jyotirlinga",
       "somnath",
@@ -18,15 +18,16 @@
     "estimatedDays": 1,
     "verificationStatus": "community",
     "id": 636,
-    "image": "/images/temples/temples__temple-card__somnath-temple__4x3.webp"
+    "image": "/images/temples/temples__temple-card__somnath-temple__4x3.webp",
+    "bestTimeToVisit": "October to March"
   },
   {
     "name": "Brihadisvara Temple Tanjore",
     "location": "Thanjavur, Tamil Nadu",
     "history": "Magnificent Chola dynasty temple dedicated to Lord Shiva.",
     "imageUrl": "/images/temples/temples__temple-card__brihadeeswarar-temple__4x3.webp",
-    "lat": 20,
-    "lng": 78,
+    "lat": 10.7828,
+    "lng": 79.1318,
     "crowdLevel": "Medium",
     "darshanTimings": "6:00 AM - 8:30 PM",
     "deity": "Lord Shiva",
@@ -45,7 +46,7 @@
     "id": 10,
     "name": "Kedarnath Temple",
     "location": "Kedarnath, Uttarakhand",
-    "history": "Nestled in the Garhwal Himalayas, Kedarnath is one of the most revered Jyotirlingas and a part of the Chota Char Dham Yatra. The temple is believed to have been built by the Pandavas and revived by Adi Shankaracharya. It is accessible only for six months a year due to extreme weather conditions.",
+    "history": "Kedarnath, in the Garhwal Himalayas, is one of the twelve Jyotirlingas and one of the four shrines of the Chota Char Dham Yatra. Tradition holds that the Pandavas first built the temple and that Adi Shankaracharya later revived it. The temple is open for about six months each year; snow closes the route in winter.",
     "imageUrl": "/images/temples/temples__temple-card__kedarnath-temple__16x9.webp",
     "lat": 30.7352,
     "lng": 79.0669,
@@ -64,7 +65,8 @@
       "himalayan_char_dham": 3
     },
     "featuredOrder": 8,
-    "image": "/images/temples/temples__temple-card__kedarnath-temple__16x9.webp"
+    "image": "/images/temples/temples__temple-card__kedarnath-temple__16x9.webp",
+    "bestTimeToVisit": "May to June, and September to October"
   },
   {
     "id": 116,
@@ -109,7 +111,8 @@
       "char_dham": 1
     },
     "featuredOrder": 3,
-    "image": "/images/temples/temples__temple-card__jagannath-temple-puri__1x1.webp"
+    "image": "/images/temples/temples__temple-card__jagannath-temple-puri__1x1.webp",
+    "bestTimeToVisit": "October to March"
   },
   {
     "id": 14,
@@ -158,7 +161,8 @@
       "himalayan_char_dham": 4
     },
     "featuredOrder": 6,
-    "image": "/images/temples/temples__temple-card__badrinath-temple__1x1.webp"
+    "image": "/images/temples/temples__temple-card__badrinath-temple__1x1.webp",
+    "bestTimeToVisit": "May to June, and September to October"
   },
   {
     "id": 6,
@@ -204,13 +208,14 @@
       "jyotirlinga": 1
     },
     "featuredOrder": 2,
-    "image": "/images/temples/temples__temple-card__somnath-temple__4x3.webp"
+    "image": "/images/temples/temples__temple-card__somnath-temple__4x3.webp",
+    "bestTimeToVisit": "October to March"
   },
   {
     "id": 1,
     "name": "Mahakaleshwar Temple",
     "location": "Ujjain, Madhya Pradesh",
-    "history": "Mahakaleshwar Temple in Ujjain, Madhya Pradesh, stands as one of Hinduism's most sacred shrines, revered as one of the twelve Jyotirlingas of Lord Shiva. It is the only 'dakshinamurti' (south-facing) idol, a unique feature believed to enhance its spiritual potency. The temple is renowned for its Bhasma Aarti, a pre-dawn ritual where the deity is anointed with sacred ash, symbolizing life and death's eternal cycle.",
+    "history": "Mahakaleshwar Temple in Ujjain, Madhya Pradesh, is one of the twelve Jyotirlingas of Lord Shiva. It is the only south-facing (Dakshinamukhi) Jyotirlinga. The temple is known for its Bhasma Aarti, a pre-dawn ritual in which the deity is anointed with sacred ash, a reminder of the cycle of life and death.",
     "imageUrl": "/images/temples/temples__temple-card__mahakaleshwar-temple__4x3.webp",
     "lat": 23.1813,
     "lng": 75.7663,
@@ -229,7 +234,8 @@
       "jyotirlinga": 3
     },
     "featuredOrder": 1,
-    "image": "/images/temples/temples__temple-card__mahakaleshwar-temple__4x3.webp"
+    "image": "/images/temples/temples__temple-card__mahakaleshwar-temple__4x3.webp",
+    "bestTimeToVisit": "October to March"
   },
   {
     "id": 4,
@@ -254,7 +260,8 @@
       "jyotirlinga": 9
     },
     "featuredOrder": 3,
-    "image": "/images/temples/temples__temple-card__kashi-vishwanath-temple__4x3.webp"
+    "image": "/images/temples/temples__temple-card__kashi-vishwanath-temple__4x3.webp",
+    "bestTimeToVisit": "October to March"
   },
   {
     "id": 3,
@@ -302,7 +309,8 @@
       "jyotirlinga": 4
     },
     "featuredOrder": 9,
-    "image": "/images/temple-placeholder.webp"
+    "image": "/images/temple-placeholder.webp",
+    "bestTimeToVisit": "October to March"
   },
   {
     "id": 7,
@@ -327,7 +335,8 @@
       "jyotirlinga": 2
     },
     "featuredOrder": 7,
-    "image": "/images/temples/temples__temple-card__mallikarjuna-temple__3x2.webp"
+    "image": "/images/temples/temples__temple-card__mallikarjuna-temple__3x2.webp",
+    "bestTimeToVisit": "October to March"
   },
   {
     "id": 8,
@@ -350,7 +359,8 @@
       "jyotirlinga": 7
     },
     "featuredOrder": 11,
-    "image": "/images/temples/temples__temple-card__somnath-temple__4x3.webp"
+    "image": "/images/temples/temples__temple-card__somnath-temple__4x3.webp",
+    "bestTimeToVisit": "October to March"
   },
   {
     "id": 9,
@@ -373,7 +383,8 @@
       "jyotirlinga": 10
     },
     "featuredOrder": 13,
-    "image": "/images/temples/temples__temple-card__mallikarjuna-temple__3x2.webp"
+    "image": "/images/temples/temples__temple-card__mallikarjuna-temple__3x2.webp",
+    "bestTimeToVisit": "October to March"
   },
   {
     "id": 11,
@@ -397,7 +408,8 @@
       "jyotirlinga": 8
     },
     "featuredOrder": 12,
-    "image": "/images/temple-placeholder.webp"
+    "image": "/images/temple-placeholder.webp",
+    "bestTimeToVisit": "October to April"
   },
   {
     "id": 12,
@@ -506,7 +518,8 @@
     "estimatedCost": 3500,
     "estimatedDays": 2,
     "featuredOrder": 19,
-    "image": "/images/temples/temples__temple-card__kamakhya-temple__4x3.webp"
+    "image": "/images/temples/temples__temple-card__kamakhya-temple__4x3.webp",
+    "bestTimeToVisit": "October to March"
   },
   {
     "id": 107,

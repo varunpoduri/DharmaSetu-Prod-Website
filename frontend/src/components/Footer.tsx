@@ -1,94 +1,104 @@
-
 import React from 'react';
-import { Icon } from './Icon';
 import { DharmaLogo, BRAND_TAGLINE } from './DharmaLogo';
 import type { I18nContent } from '../types';
-import { navigate, routeToPath } from '../routes';
+import { navigate, routeToPath, isLive } from '../routes';
+import { OrnamentDivider } from './sacred';
 
 interface FooterProps {
     t: I18nContent;
 }
 
+interface FooterLink {
+    label: string;
+    route: string;
+    id?: string;
+}
+
+/** Only live pages are linked. Modules that are not open yet are listed as plain text. */
+const COLUMNS: { heading: string; links: FooterLink[] }[] = [
+    {
+        heading: 'Seva and shop',
+        links: [
+            { label: 'Paroksha Seva', route: 'divyaMarga' },
+            { label: 'My bookings', route: 'divyaMarga', id: 'bookings' },
+            { label: 'Dharma Mart', route: 'mart' },
+        ],
+    },
+    {
+        heading: 'Learn',
+        links: [
+            { label: 'Dharma Gurukul', route: 'knowledge' },
+            { label: 'Vedic Scriptures', route: 'library' },
+        ],
+    },
+    {
+        heading: 'Practice',
+        links: [
+            { label: 'Meditation Zone', route: 'meditationZone' },
+            { label: 'Chanting Zone', route: 'chantingZone' },
+            { label: 'Daily Sadhana', route: 'dailySadhana' },
+        ],
+    },
+    {
+        heading: 'Dharma Setu',
+        links: [
+            { label: 'All sections', route: 'explore' },
+            { label: 'Privacy policy', route: 'privacy' },
+        ],
+    },
+];
+
+const COMING_SOON = ['Divya Darshan', 'Pooja services', 'Yatras', 'Satsang', 'Temple restoration'];
+
 export const Footer = ({ t }: FooterProps) => {
-    const go = (route: string) => (e: React.MouseEvent) => {
+    const go = (route: string, id?: string) => (e: React.MouseEvent) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
-        navigate(route);
+        navigate(route, id);
     };
 
     return (
-        <footer id="contact" className="bg-[#2D0B0E] text-[#FFF8E7] border-t-2 border-[#D4AF37]/40 relative overflow-hidden">
-            {/* Ambient subtle warm glow */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-32 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-
-            <div className="container mx-auto px-4 py-16 relative z-10">
-                <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-12">
-                    {/* Main logo (emblem above wordmark), gold on dark, per the brand book */}
+        <footer id="contact" className="border-t border-ds-gold/40 bg-ds-darkpink text-ds-parchment">
+            <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+                {/* Brand */}
+                <div className="flex flex-col items-center text-center">
                     <h2 className="sr-only">{t.heroTitle || 'Dharma Setu'}</h2>
-                    <DharmaLogo variant="lockup" tone="onDark" customSize={150} className="mb-6" />
-                    <p className="text-xs uppercase tracking-[0.25em] text-[#E7C056]/90 font-serif mb-6">
-                        {BRAND_TAGLINE}
-                    </p>
-
-                    <div className="flex items-center gap-3 my-2 opacity-70">
-                        <div className="w-16 h-px bg-amber-400/40"></div>
-                        <span className="text-xs text-amber-300 font-serif italic">धर्मो रक्षति रक्षितः</span>
-                        <div className="w-16 h-px bg-amber-400/40"></div>
-                    </div>
-                    <p className="text-xs text-[#E8DFC9]/70 italic font-serif">
-                        &ldquo;Dharma protects those who protect it.&rdquo;
-                    </p>
+                    <DharmaLogo variant="lockup" tone="onDark" customSize={112} />
+                    <p className="mt-5 text-xs font-semibold uppercase tracking-[0.24em] text-ds-gold">{BRAND_TAGLINE}</p>
+                    <OrnamentDivider width={200} tone="light" className="mt-6" />
+                    <p lang="sa" className="mt-4 font-deva text-base text-ds-parchment/90">धर्मो रक्षति रक्षितः</p>
+                    <p className="mt-1 text-sm italic text-ds-parchment/70">Dharma protects those who protect it.</p>
                 </div>
 
-                {/* Navigation Links Grid */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto py-8 border-y border-amber-400/20 text-center md:text-left text-sm font-serif">
-                    <div>
-                        <h4 className="text-amber-200 font-bold text-xs uppercase tracking-widest mb-3">Sacred Pillars</h4>
-                        <ul className="space-y-2 text-[#E8DFC9]/80 text-xs">
-                            <li><a href={routeToPath('divyaMarga')} onClick={go('divyaMarga')} className="footer-link hover:text-amber-300 transition-colors">Paroksha Seva</a></li>
-                            <li><a href={routeToPath('mart')} onClick={go('mart')} className="footer-link hover:text-amber-300 transition-colors">Dharma Mart</a></li>
-                            <li><a href={routeToPath('knowledge')} onClick={go('knowledge')} className="footer-link hover:text-amber-300 transition-colors">Dharma Gurukul</a></li>
-                            <li><a href={routeToPath('dailySadhana')} onClick={go('dailySadhana')} className="footer-link hover:text-amber-300 transition-colors">Daily Sadhana</a></li>
-                        </ul>
-                    </div>
+                {/* Links */}
+                <nav aria-label="Footer" className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-ds-gold/20 pt-10 sm:grid-cols-4">
+                    {COLUMNS.map(col => (
+                        <div key={col.heading}>
+                            <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-ds-gold">{col.heading}</h3>
+                            <ul className="mt-4 space-y-3 text-sm">
+                                {col.links.filter(l => isLive(l.route, l.id ?? null)).map(link => (
+                                    <li key={`${link.route}/${link.id ?? ''}`}>
+                                        <a href={routeToPath(link.route, link.id)} onClick={go(link.route, link.id)} className="footer-link">
+                                            {link.label}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
+                </nav>
 
-                    <div>
-                        <h4 className="text-amber-200 font-bold text-xs uppercase tracking-widest mb-3">Divine Gateways</h4>
-                        <ul className="space-y-2 text-[#E8DFC9]/80 text-xs">
-                            <li><a href={routeToPath('temples')} onClick={go('temples')} className="footer-link hover:text-amber-300 transition-colors">Divya Darshan</a></li>
-                            <li><a href={routeToPath('poojas')} onClick={go('poojas')} className="footer-link hover:text-amber-300 transition-colors">Pooja Services</a></li>
-                            <li><a href={routeToPath('yatras')} onClick={go('yatras')} className="footer-link hover:text-amber-300 transition-colors">Pilgrimage Yatras</a></li>
-                            <li><a href={routeToPath('library')} onClick={go('library')} className="footer-link hover:text-amber-300 transition-colors">Vedic Scriptures</a></li>
-                        </ul>
-                    </div>
+                <p className="mt-10 text-center text-xs leading-relaxed text-ds-parchment/60">
+                    <span className="font-semibold text-ds-parchment/75">Coming soon:</span> {COMING_SOON.join(' · ')}
+                </p>
 
-                    <div>
-                        <h4 className="text-amber-200 font-bold text-xs uppercase tracking-widest mb-3">Spiritual Tools</h4>
-                        <ul className="space-y-2 text-[#E8DFC9]/80 text-xs">
-                            <li><a href={routeToPath('chantingZone')} onClick={go('chantingZone')} className="footer-link hover:text-amber-300 transition-colors">Bal-Vihar Japa</a></li>
-                            <li><a href={routeToPath('chakraSanctuary')} onClick={go('chakraSanctuary')} className="footer-link hover:text-amber-300 transition-colors">Chakra Sanctuary</a></li>
-                            <li><a href={routeToPath('meditationZone')} onClick={go('meditationZone')} className="footer-link hover:text-amber-300 transition-colors">Meditation Zone</a></li>
-                            <li><a href={routeToPath('cosmos')} onClick={go('cosmos')} className="footer-link hover:text-amber-300 transition-colors">Cosmic Alignment</a></li>
-                        </ul>
-                    </div>
-
-                    <div>
-                        <h4 className="text-amber-200 font-bold text-xs uppercase tracking-widest mb-3">Community & Seva</h4>
-                        <ul className="space-y-2 text-[#E8DFC9]/80 text-xs">
-                            <li><a href={routeToPath('restorationSanctuary')} onClick={go('restorationSanctuary')} className="footer-link hover:text-amber-300 transition-colors">Temple Restoration</a></li>
-                            <li><a href={routeToPath('satsang')} onClick={go('satsang')} className="footer-link hover:text-amber-300 transition-colors">Satsang Community</a></li>
-                            <li><a href={routeToPath('stateSanctuary')} onClick={go('stateSanctuary')} className="footer-link hover:text-amber-300 transition-colors">State Sanctuary</a></li>
-                            <li><a href={routeToPath('explore')} onClick={go('explore')} className="footer-link hover:text-amber-300 transition-colors">Explore all sections</a></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div className="pt-8 text-center text-xs text-[#E8DFC9]/60 font-serif">
-                    <p>&copy; {new Date().getFullYear()} Dharma Setu. Bridging Devotion and the Divine. All Rights Reserved.</p>
-                    <p className="mt-2 flex items-center justify-center gap-4">
-                        <a href={routeToPath('privacy')} onClick={go('privacy')} className="footer-link hover:text-amber-300 transition-colors">Privacy Policy</a>
-                        <span aria-hidden="true" className="opacity-40">&middot;</span>
-                        <a href="mailto:privacy@dharmasetu.com" className="footer-link hover:text-amber-300 transition-colors">Contact</a>
+                {/* Legal */}
+                <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-ds-gold/20 pt-6 text-xs text-ds-parchment/65 sm:flex-row">
+                    <p>&copy; {new Date().getFullYear()} Dharma Setu. All rights reserved.</p>
+                    <p className="flex items-center gap-4">
+                        <a href={routeToPath('privacy')} onClick={go('privacy')} className="footer-link">Privacy policy</a>
+                        <span aria-hidden="true" className="text-ds-gold/50">·</span>
+                        <a href="mailto:privacy@dharmasetu.com" className="footer-link">Contact</a>
                     </p>
                 </div>
             </div>

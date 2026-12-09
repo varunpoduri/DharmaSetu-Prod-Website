@@ -4,6 +4,8 @@ import * as api from '../services/apiService';
 import { useToast } from '../contexts/ToastContext';
 import { Icon } from './Icon';
 import { DharmaLoader } from './DharmaLoader';
+import { IconMedallion } from './sacred';
+import { navigate } from '../routes';
 
 interface BookReaderProps {
     bookId: string;
@@ -76,7 +78,7 @@ export const BookReader = ({ bookId, t, language }: BookReaderProps) => {
     if (isLoading) {
         return (
             <div className="min-h-screen bg-[#FAF5ED] flex flex-col items-center justify-center">
-                <DharmaLoader text="Unrolling Sacred Scripture..." subtext="पवित्र ग्रंथ उद्घाटना..." fullScreen={false} size="lg" />
+                <DharmaLoader text="Loading the text" fullScreen={false} size="lg" />
             </div>
         );
     }
@@ -85,18 +87,16 @@ export const BookReader = ({ bookId, t, language }: BookReaderProps) => {
         return (
             <div className="min-h-screen bg-[#FAF5ED] flex items-center justify-center px-4">
                 <div className="max-w-md w-full bg-[#FFFDF9] border border-[#E8DFC9] p-8 rounded-3xl shadow-md text-center space-y-6">
-                    <div className="w-16 h-16 mx-auto rounded-full bg-red-100 flex items-center justify-center">
-                        <Icon name="alert-circle" className="w-8 h-8 text-red-600" />
-                    </div>
+                    <IconMedallion icon="palm-leaf-manuscript" size="md" className="mx-auto" />
                     <div>
-                        <h2 className="text-2xl font-serif font-bold text-[#3B0F0F] mb-2">Scripture Not Found</h2>
-                        <p className="text-[#6D4C41] text-xs leading-relaxed">{error || 'This scripture could not be loaded. It may not have content available yet.'}</p>
+                        <h2 className="font-cormorant text-3xl font-semibold text-[#3B0F0F] mb-2">This text could not be opened</h2>
+                        <p className="text-[#5C4A3A] text-sm leading-relaxed">{error || 'It may not be available yet. Try another text from the library.'}</p>
                     </div>
                     <div className="flex flex-col sm:flex-row gap-3">
-                        <button onClick={onBack} className="flex-1 py-2.5 rounded-full font-bold bg-[#FAF5ED] border border-[#E8DFC9] text-[#5D4037] hover:bg-[#FAF5ED]/80 transition-all text-xs">
+                        <button type="button" onClick={onBack} className="btn-secondary flex-1 px-5 py-2.5 text-sm">
                             Go Back
                         </button>
-                        <button onClick={() => window.location.hash = '/knowledge'} className="flex-1 py-2.5 rounded-full font-bold btn-primary text-white transition-all text-xs">
+                        <button type="button" onClick={() => navigate('knowledge')} className="btn-primary flex-1 px-5 py-2.5 text-sm">
                             Browse Library
                         </button>
                     </div>
@@ -108,13 +108,13 @@ export const BookReader = ({ bookId, t, language }: BookReaderProps) => {
     const renderVerse = (verse: BookVerse) => (
         <div key={verse.verse} className="py-5 border-b border-[#E8DFC9]/70 last:border-b-0 group/verse">
             <div className="flex items-start gap-4">
-                <span className="flex-shrink-0 w-8 h-8 rounded-full bg-[#FAF5ED] border border-[#D4AF37]/40 flex items-center justify-center text-xs font-bold text-[#6B1717] group-hover/verse:bg-[#6B1717] group-hover/verse:text-white transition-all">
+                <span className="flex-shrink-0 min-w-8 h-8 px-1.5 rounded-full bg-[#FAF5ED] border border-[#E7C056]/60 flex items-center justify-center text-xs font-semibold text-[#7A5C17]">
                     {verse.verse}
                 </span>
                 <div className="flex-grow">
-                    <p className={`leading-relaxed ${activeTab === 'sanskrit'
-                        ? 'font-serif text-2xl text-[#3B0F0F]'
-                        : 'text-base text-[#5D4037] italic font-normal'}`}>
+                    <p lang={activeTab === 'sanskrit' ? 'sa' : undefined} className={`whitespace-pre-line ${activeTab === 'sanskrit'
+                        ? 'font-sans text-xl sm:text-2xl leading-loose text-[#3B0F0F]'
+                        : 'text-base leading-relaxed text-[#5C4A3A]'}`}>
                         {activeTab === 'sanskrit' ? verse.sanskrit : verse.translation}
                     </p>
                 </div>
@@ -131,8 +131,8 @@ export const BookReader = ({ bookId, t, language }: BookReaderProps) => {
         if (!content || !content.chapters || content.chapters.length === 0) {
             return (
                 <div className="text-center py-20 bg-[#FFFDF9] rounded-3xl border border-dashed border-[#E8DFC9]">
-                    <Icon name="book-open" className="w-12 h-12 text-[#8B2500]/40 mx-auto mb-4" />
-                    <div className="text-[#6D4C41] italic font-serif">This scripture's verses are currently being verified by the scholars...</div>
+                    <IconMedallion icon="palm-leaf-manuscript" size="md" className="mx-auto mb-4" />
+                    <p className="text-[#5C4A3A]">The verses of this text are being prepared and checked. Please return soon.</p>
                 </div>
             );
         }
@@ -148,7 +148,9 @@ export const BookReader = ({ bookId, t, language }: BookReaderProps) => {
                             <button
                                 key={chapter.chapter}
                                 onClick={() => scrollToChapter(chapter.chapter)}
-                                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${activeChapter === chapter.chapter ? 'bg-[#6B1717] text-white shadow-xs' : 'bg-[#FFFDF9] text-[#6D4C41] border border-[#E8DFC9] hover:bg-[#FAF5ED]'}`}
+                                type="button"
+                                aria-current={activeChapter === chapter.chapter ? 'true' : undefined}
+                                className={`btn-unstyled ignore-theme-hover h-9 px-4 rounded-full text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B1717] ${activeChapter === chapter.chapter ? 'bg-[#6B1717] text-white' : 'bg-white text-[#3B0F0F] border border-[#E8DFC9] hover:border-[#E7C056]'}`}
                             >
                                 Ch. {chapter.chapter}
                             </button>
@@ -160,13 +162,13 @@ export const BookReader = ({ bookId, t, language }: BookReaderProps) => {
                     {chapters.map((chapter: any) => (
                         <div key={chapter.chapter} ref={el => { chapterRefs.current[chapter.chapter] = el; }} className="animate-fade-in-up scroll-mt-24">
                             <div className="flex items-center gap-4 mb-6">
-                                <div className="h-[1px] flex-grow bg-gradient-to-r from-transparent to-[#D4AF37]/50"></div>
-                                <h2 className="text-lg md:text-xl font-bold font-serif text-[#6B1717] uppercase tracking-[0.15em] px-4 text-center">
+                                <div className="h-[1px] flex-grow bg-gradient-to-r from-transparent to-[#E7C056]/70"></div>
+                                <h2 className="font-cormorant text-2xl md:text-3xl font-semibold text-[#3B0F0F] px-4 text-center">
                                     Chapter {chapter.chapter}: {chapter.title}
                                 </h2>
-                                <div className="h-[1px] flex-grow bg-gradient-to-l from-transparent to-[#D4AF37]/50"></div>
+                                <div className="h-[1px] flex-grow bg-gradient-to-l from-transparent to-[#E7C056]/70"></div>
                             </div>
-                            <div className="bg-[#FFFDF9] rounded-3xl p-6 md:p-10 border border-[#E8DFC9] shadow-sm">
+                            <div className="bg-white rounded-2xl p-6 md:p-10 border border-[#E8DFC9]">
                                 {chapter.verses.map((verse: any) => renderVerse(verse))}
                             </div>
                         </div>
@@ -180,37 +182,39 @@ export const BookReader = ({ bookId, t, language }: BookReaderProps) => {
         <div className="min-h-screen bg-[#FAF5ED] text-[#3B0F0F] pb-24 overflow-hidden relative">
             <div className="container mx-auto px-4 relative z-10 pt-8">
                 <div className="max-w-4xl mx-auto">
-                    <button onClick={onBack} className="mb-6 group flex items-center text-[#6B1717] hover:text-[#8B2500] transition-colors font-bold tracking-wider uppercase text-xs">
-                        <div className="w-8 h-8 rounded-full bg-[#FFFDF9] border border-[#E8DFC9] flex items-center justify-center mr-3 group-hover:bg-[#FAF5ED] transition-all">
-                            <Icon name="chevron-left" className="h-4 w-4 text-[#6B1717]" />
-                        </div>
-                        Back to Library
+                    <button type="button" onClick={onBack} className="btn-unstyled ignore-theme-hover mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[#6B1717] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B1717]">
+                        <Icon name="chevron-left" className="h-4 w-4" />
+                        Back to library
                     </button>
 
-                    <div className="flex flex-col md:flex-row items-center md:items-start gap-6 mb-10 bg-[#FFFDF9] p-6 md:p-8 rounded-3xl border border-[#E8DFC9] shadow-sm">
-                        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-[#6B1717] to-[#3B0F0F] flex items-center justify-center shadow-md flex-shrink-0 border border-[#D4AF37]/40">
-                            <Icon name="book-open" className="w-10 h-10 sm:w-12 sm:h-12 text-[#F5E6C8]" />
-                        </div>
+                    <div className="flex flex-col md:flex-row items-center md:items-start gap-6 mb-10 bg-white p-6 md:p-8 rounded-2xl border border-[#E8DFC9]">
+                        <IconMedallion icon="palm-leaf-manuscript" size="lg" className="shrink-0" />
                         <div className="text-center md:text-left">
-                            <h1 className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-[#3B0F0F] mb-2 tracking-tight">
+                            <h1 className="font-cormorant text-4xl md:text-5xl font-semibold text-[#3B0F0F] mb-2 leading-tight">
                                 {book.name}
                             </h1>
-                            <p className="text-[#5D4037] text-base font-light leading-relaxed max-w-2xl">{book.description}</p>
+                            <p className="text-[#5C4A3A] text-base leading-relaxed max-w-2xl">{book.description}</p>
                         </div>
                     </div>
 
                     <div className="relative">
                         <div className="mb-8 sticky top-4 z-30 flex justify-center">
-                            <div className="flex items-center bg-[#FAF5ED]/95 backdrop-blur-xl rounded-full p-1.5 border border-[#E8DFC9] shadow-md">
+                            <div role="tablist" aria-label="Reading language" className="flex items-center bg-white rounded-full p-1 border border-[#E8DFC9] shadow-sm">
                                 <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={activeTab === 'sanskrit'}
                                     onClick={() => setActiveTab('sanskrit')}
-                                    className={`py-2 px-7 rounded-full font-bold text-xs uppercase tracking-widest transition-all duration-300 ${activeTab === 'sanskrit' ? 'bg-[#6B1717] text-white shadow-xs' : 'text-[#6D4C41] hover:text-[#3B0F0F]'}`}
+                                    className={`btn-unstyled ignore-theme-hover h-9 px-6 rounded-full text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B1717] ${activeTab === 'sanskrit' ? 'bg-[#6B1717] text-white' : 'text-[#5C4A3A] hover:text-[#3B0F0F]'}`}
                                 >
                                     Sanskrit
                                 </button>
                                 <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={activeTab === 'english'}
                                     onClick={() => setActiveTab('english')}
-                                    className={`py-2 px-7 rounded-full font-bold text-xs uppercase tracking-widest transition-all duration-300 ${activeTab === 'english' ? 'bg-[#6B1717] text-white shadow-xs' : 'text-[#6D4C41] hover:text-[#3B0F0F]'}`}
+                                    className={`btn-unstyled ignore-theme-hover h-9 px-6 rounded-full text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B1717] ${activeTab === 'english' ? 'bg-[#6B1717] text-white' : 'text-[#5C4A3A] hover:text-[#3B0F0F]'}`}
                                 >
                                     Translation
                                 </button>

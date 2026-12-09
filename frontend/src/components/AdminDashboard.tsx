@@ -63,7 +63,7 @@ const ManagementTable = <T extends { id: number, name: string, imageUrl?: string
                 <h2 className="text-2xl font-bold font-heading flex items-center">{icon} {title}</h2>
                 <button
                     onClick={onAddItem}
-                    className="bg-green-600 text-white font-bold py-2 px-4 rounded-full text-sm hover:bg-green-700 transition flex items-center gap-2"
+                    className="btn-primary btn-sm gap-2"
                 >
                     <Icon name="plus" className="w-4 h-4" />{addItemText}
                 </button>
@@ -91,9 +91,9 @@ const ManagementTable = <T extends { id: number, name: string, imageUrl?: string
                                 </td>
                                 {columns.map(col => <td key={col.header} className="px-6 py-4">{col.accessor(item)}</td>)}
                                 <td className="px-6 py-4 flex gap-2">
-                                    <button onClick={() => onEditItem(item)} className="p-2 text-blue-600 hover:text-blue-800" title="Edit"><Icon name="edit" className="w-5 h-5" /></button>
-                                    <button onClick={() => onDeleteItem(item)} className="p-2 text-red-600 hover:text-red-800" title="Delete"><Icon name="trash" className="w-5 h-5" /></button>
-                                    {onManagePoojas && <button onClick={() => onManagePoojas(item)} className="p-2 text-purple-600 hover:text-purple-800" title="Manage Poojas"><Icon name="bell" className="w-5 h-5" /></button>}
+                                    <button onClick={() => onEditItem(item)} className="p-2 text-ds-maroon hover:text-ds-maroon-hover" title="Edit"><Icon name="edit" className="w-5 h-5" /></button>
+                                    <button onClick={() => onDeleteItem(item)} className="p-2 text-ds-error hover:text-ds-maroon-hover" title="Delete"><Icon name="trash" className="w-5 h-5" /></button>
+                                    {onManagePoojas && <button onClick={() => onManagePoojas(item)} className="p-2 text-ds-gold-ink hover:text-ds-maroon" title="Manage Poojas"><Icon name="bell" className="w-5 h-5" /></button>}
                                 </td>
                             </tr>
                         )) : (
@@ -371,8 +371,8 @@ export const AdminDashboard = ({ t }: AdminDashboardProps) => {
                                                 <p className="text-sm text-stone-700"><b>Specialties:</b> {pandit.specialties.join(', ')}</p>
                                             </div>
                                             <div className="flex-shrink-0 flex items-center gap-2 self-end md:self-center">
-                                                <button onClick={() => handlePanditApproval(pandit.id, 'approved')} disabled={processingId === pandit.id} className="bg-green-600 text-white font-bold py-2 px-4 rounded-full text-sm hover:bg-green-700 transition disabled:bg-green-400">Approve</button>
-                                                <button onClick={() => handlePanditApproval(pandit.id, 'rejected')} disabled={processingId === pandit.id} className="bg-red-600 text-white font-bold py-2 px-4 rounded-full text-sm hover:bg-red-700 transition disabled:bg-red-400">Reject</button>
+                                                <button onClick={() => handlePanditApproval(pandit.id, 'approved')} disabled={processingId === pandit.id} className="btn-primary btn-sm">Approve</button>
+                                                <button onClick={() => handlePanditApproval(pandit.id, 'rejected')} disabled={processingId === pandit.id} className="btn-secondary btn-sm">Reject</button>
                                             </div>
                                         </div>
                                     ))}
@@ -390,8 +390,8 @@ export const AdminDashboard = ({ t }: AdminDashboardProps) => {
                                                 <p className="text-sm text-stone-700 line-clamp-3">{temple.history}</p>
                                             </div>
                                             <div className="flex-shrink-0 flex items-center gap-2 self-end md:self-center">
-                                                <button onClick={() => handleApproval(temple.id, 'approved')} disabled={processingId === temple.id} className="bg-green-600 text-white font-bold py-2 px-4 rounded-full text-sm hover:bg-green-700 transition disabled:bg-green-400 disabled:cursor-wait">{processingId === temple.id ? '...' : 'Approve'}</button>
-                                                <button onClick={() => handleApproval(temple.id, 'rejected')} disabled={processingId === temple.id} className="bg-red-600 text-white font-bold py-2 px-4 rounded-full text-sm hover:bg-red-700 transition disabled:bg-red-400 disabled:cursor-wait">{processingId === temple.id ? '...' : 'Reject'}</button>
+                                                <button onClick={() => handleApproval(temple.id, 'approved')} disabled={processingId === temple.id} className="btn-primary btn-sm disabled:cursor-wait">{processingId === temple.id ? '...' : 'Approve'}</button>
+                                                <button onClick={() => handleApproval(temple.id, 'rejected')} disabled={processingId === temple.id} className="btn-secondary btn-sm disabled:cursor-wait">{processingId === temple.id ? '...' : 'Reject'}</button>
                                             </div>
                                         </div>
                                     ))}
@@ -432,7 +432,7 @@ export const AdminDashboard = ({ t }: AdminDashboardProps) => {
                                             <p className="font-bold text-stone-800">{user.name}</p>
                                             <p className="text-sm text-stone-500">{user.email} - <span className="capitalize font-semibold">{user.role}</span></p>
                                         </div>
-                                        <button onClick={() => openModal('userAdmin', { initialData: user, onSubmit: handleUserRoleUpdate, t, currentUser })} className="text-blue-600 hover:text-blue-800 p-2">
+                                        <button onClick={() => openModal('userAdmin', { initialData: user, onSubmit: handleUserRoleUpdate, t, currentUser })} className="text-ds-maroon hover:text-ds-maroon-hover p-2">
                                             <Icon name="edit" className="w-5 h-5" />
                                         </button>
                                         <button

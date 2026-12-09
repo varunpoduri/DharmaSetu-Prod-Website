@@ -44,15 +44,15 @@ export const YatraPlannerModal = ({ plan, settings, onRemove, onUpdate, onClose,
         if (!settings.budget || settings.budget === 0) return { text: 'Set a budget in the full planner.', color: 'text-stone-500' };
         const difference = settings.budget - totalCost;
         if (difference >= 0) {
-            return { text: `?${difference.toLocaleString()} under budget`, color: 'text-green-600' };
+            return { text: `â‚¹${difference.toLocaleString()} under budget`, color: 'text-ds-success' };
         }
-        return { text: `?${Math.abs(difference).toLocaleString()} over budget`, color: 'text-red-600' };
+        return { text: `â‚¹${Math.abs(difference).toLocaleString()} over budget`, color: 'text-ds-error' };
     }, [settings.budget, totalCost]);
     
     const priorityClasses: Record<PriorityLevel, { border: string, bg: string, text: string }> = useMemo(() => ({
-        'High': { border: 'border-red-500', bg: 'bg-red-500', text: 'text-red-500' },
-        'Medium': { border: 'border-yellow-500', bg: 'bg-yellow-500', text: 'text-yellow-500' },
-        'Low': { border: 'border-green-500', bg: 'bg-green-500', text: 'text-green-500' },
+        'High': { border: 'border-ds-maroon', bg: 'bg-ds-maroon', text: 'text-ds-maroon' },
+        'Medium': { border: 'border-ds-gold-ink', bg: 'bg-ds-gold-ink', text: 'text-ds-gold-ink' },
+        'Low': { border: 'border-ds-success', bg: 'bg-ds-success', text: 'text-ds-success' },
     }), []);
 
     return (

@@ -87,10 +87,10 @@ const localizedText = {
         flow: 'Execution Flow',
         prep: 'Preparation Protocol',
         next: 'Next Smart Questions',
-        book: 'You can book this ritual directly from the Pooja Services section. 🙏',
+        book: 'You can book this ritual directly from the Pooja Services section.',
         listTitle: 'Ritual Intelligence Hub (Local Data)',
         listIntro: (count: number) => `I can guide you through **${count} rituals** in your Dharma Setu catalog.`,
-        promptExamples: 'Ask me naturally like: "How is Ganesha Homa done?", "Which pooja for graha dosha?", or "Best ritual before entering new house?" 🙏',
+        promptExamples: 'Ask me naturally like: "How is Ganesha Homa done?", "Which pooja for graha dosha?", or "Best ritual before entering new house?"',
     },
     te: {
         source: 'Source: Dharma Setu స్థానిక పూజా డేటా',
@@ -101,10 +101,10 @@ const localizedText = {
         flow: 'విధానం',
         prep: 'ముందస్తు సిద్ధత',
         next: 'తర్వాత అడగాల్సిన ప్రశ్నలు',
-        book: 'ఈ పూజను మీరు పూజా సర్వీసెస్ విభాగం నుండే బుక్ చేసుకోవచ్చు. 🙏',
+        book: 'ఈ పూజను మీరు పూజా సర్వీసెస్ విభాగం నుండే బుక్ చేసుకోవచ్చు.',
         listTitle: 'Ritual Intelligence Hub (స్థానిక డేటా)',
         listIntro: (count: number) => `మీ Dharma Setu కాటలాగ్‌లోని **${count} పూజల** గురించి నేను మార్గదర్శనం చేయగలను.`,
-        promptExamples: 'ఇలా అడగండి: "గణేశ హోమం ఎలా చేస్తారు?", "గ్రహ దోషానికి ఏ పూజ?", లేదా "కొత్త ఇంటికి ముందు ఏ పూజ చేయాలి?" 🙏',
+        promptExamples: 'ఇలా అడగండి: "గణేశ హోమం ఎలా చేస్తారు?", "గ్రహ దోషానికి ఏ పూజ?", లేదా "కొత్త ఇంటికి ముందు ఏ పూజ చేయాలి?"',
     },
     hi: {
         source: 'Source: Dharma Setu स्थानीय पूजा डेटा',
@@ -115,10 +115,10 @@ const localizedText = {
         flow: 'विधि',
         prep: 'पूर्व तैयारी',
         next: 'आगे पूछने योग्य प्रश्न',
-        book: 'आप इस पूजा को पूजा सर्विसेज सेक्शन से सीधे बुक कर सकते हैं। 🙏',
+        book: 'आप इस पूजा को पूजा सर्विसेज सेक्शन से सीधे बुक कर सकते हैं।',
         listTitle: 'Ritual Intelligence Hub (स्थानीय डेटा)',
         listIntro: (count: number) => `मैं आपके Dharma Setu कैटलॉग में उपलब्ध **${count} अनुष्ठानों** पर मार्गदर्शन दे सकता हूँ।`,
-        promptExamples: 'ऐसे पूछें: "गणेश होम कैसे किया जाता है?", "ग्रह दोष के लिए कौन-सी पूजा?", या "नए घर में प्रवेश से पहले कौन-सी पूजा करें?" 🙏',
+        promptExamples: 'ऐसे पूछें: "गणेश होम कैसे किया जाता है?", "ग्रह दोष के लिए कौन-सी पूजा?", या "नए घर में प्रवेश से पहले कौन-सी पूजा करें?"',
     }
 } as const;
 
@@ -273,7 +273,7 @@ const buildSpellingCoachResponse = (query: string, locale: ResponseLocale): stri
             `- Meaning: ${term.meaning}`,
             '',
             'Practice tip: 5 సార్లు నెమ్మదిగా చదవండి, తరువాత 5 సార్లు సహజ వేగంతో పలకండి.',
-            'మీకు కావాలంటే నేను syllable-by-syllable breakdown కూడా ఇస్తాను. 🙏'
+            'మీకు కావాలంటే నేను syllable-by-syllable breakdown కూడా ఇస్తాను.'
         ].join('\n');
     }
 
@@ -286,7 +286,7 @@ const buildSpellingCoachResponse = (query: string, locale: ResponseLocale): stri
             `- Meaning: ${term.meaning}`,
             '',
             'Practice tip: पहले 5 बार धीरे बोलें, फिर 5 बार सामान्य गति से बोलें।',
-            'चाहें तो मैं syllable-by-syllable breakdown भी दे सकता हूँ। 🙏'
+            'चाहें तो मैं syllable-by-syllable breakdown भी दे सकता हूँ।'
         ].join('\n');
     }
 
@@ -298,7 +298,7 @@ const buildSpellingCoachResponse = (query: string, locale: ResponseLocale): stri
         `- Meaning: ${term.meaning}`,
         '',
         'Practice tip: say it slowly 5 times, then in natural pace 5 times.',
-        'If you want, I can also give letter-by-letter chanting style pronunciation. 🙏'
+        'If you want, I can also give letter-by-letter chanting style pronunciation.'
     ].join('\n');
 };
 
@@ -330,7 +330,7 @@ const buildTaskIntakeResponse = (locale: ResponseLocale): string => {
             '3. ఉదయం లేదా సాయంత్రం ఏ టైమ్ మీకు బెస్ట్?',
             '4. మీరు రోజువారీ, వారానికి, లేదా వీకెండ్ ప్లాన్ కావాలా?',
             '',
-            'మీ సమాధానం ఇచ్చిన వెంటనే నేను వ్యక్తిగత సాదన ప్లాన్ ఇస్తాను. 🙏'
+            'మీ సమాధానం ఇచ్చిన వెంటనే నేను వ్యక్తిగత సాదన ప్లాన్ ఇస్తాను.'
         ].join('\n');
     }
 
@@ -344,7 +344,7 @@ const buildTaskIntakeResponse = (locale: ResponseLocale): string => {
             '3. सुबह या शाम कौन-सा समय आपके लिए बेहतर है?',
             '4. आपको daily, weekly, या weekend plan चाहिए?',
             '',
-            'आपके उत्तर मिलते ही मैं आपकी personalized sadhana plan दूंगा। 🙏'
+            'आपके उत्तर मिलते ही मैं आपकी personalized sadhana plan दूंगा।'
         ].join('\n');
     }
 
@@ -357,7 +357,7 @@ const buildTaskIntakeResponse = (locale: ResponseLocale): string => {
         '3. Which is better for you: morning or evening?',
         '4. Do you want a daily, weekly, or weekend plan?',
         '',
-        'Once you reply, I will generate your personalized sadhana routine. 🙏'
+        'Once you reply, I will generate your personalized sadhana routine.'
     ].join('\n');
 };
 
@@ -395,7 +395,7 @@ const buildPersonalTaskPlan = (query: string, locale: ResponseLocale): string =>
             '- 6 రోజులు సాధన + 1 రోజు రివ్యూ.',
             '- ప్రతి వారాంతంలో మీ స్ట్రీక్ మరియు మూడ్ ట్రాక్ చేయండి.',
             '',
-            'మరింత కస్టమైజ్ చేయాలంటే: మీ టైమ్ (మార్నింగ్/ఈవెనింగ్) మరియు లెవల్ (బిగినర్/ఇంటర్మీడియట్) చెప్పండి. 🙏'
+            'మరింత కస్టమైజ్ చేయాలంటే: మీ టైమ్ (మార్నింగ్/ఈవెనింగ్) మరియు లెవల్ (బిగినర్/ఇంటర్మీడియట్) చెప్పండి.'
         ].join('\n');
     }
 
@@ -413,7 +413,7 @@ const buildPersonalTaskPlan = (query: string, locale: ResponseLocale): string =>
             '- 6 दिन साधना + 1 दिन समीक्षा।',
             '- हर सप्ताह के अंत में streak और mood track करें।',
             '',
-            'और customize करने के लिए अपना समय (morning/evening) और level (beginner/intermediate) बताइए। 🙏'
+            'और customize करने के लिए अपना समय (morning/evening) और level (beginner/intermediate) बताइए।'
         ].join('\n');
     }
 
@@ -430,7 +430,7 @@ const buildPersonalTaskPlan = (query: string, locale: ResponseLocale): string =>
         '- 6 practice days + 1 review day.',
         '- Track your streak and peace score weekly.',
         '',
-        'If you want, I can now generate a strict morning-only or evening-only task schedule for you. 🙏'
+        'If you want, I can now generate a strict morning-only or evening-only task schedule for you.'
     ].join('\n');
 };
 
@@ -601,18 +601,18 @@ const buildRitualClarificationResponse = (query: string, suggestions: PoojaMatch
         '**Did you mean:**',
         ...lines,
         '',
-        'Reply with the exact ritual name, and I will provide full details: purpose, samagri, procedure, timing, and benefits. 🙏'
+        'Reply with the exact ritual name, and I will provide full details: purpose, samagri, procedure, timing, and benefits.'
     ].join('\n');
 };
 
 // Build contextual response for temples
 const buildTempleResponse = (temple: Temple): string => {
-    return `**${temple.name}** — ${temple.location}\n\n${temple.history.substring(0, 500)}\n\n**Main Deity:** ${temple.deity}\n\nThis sacred temple is a living center of divine energy, built according to ancient Agama Shastra principles. Every visit is an opportunity for spiritual upliftment. You can book darshan or explore nearby temples in the app. 🙏`;
+    return `**${temple.name}** — ${temple.location}\n\n${temple.history.substring(0, 500)}\n\n**Main Deity:** ${temple.deity}\n\nThis sacred temple is a living center of divine energy, built according to ancient Agama Shastra principles. Every visit is an opportunity for spiritual upliftment. You can book darshan or explore nearby temples in the app.`;
 };
 
 // Build contextual response for books
 const buildBookResponse = (book: Book): string => {
-    return `**${book.name}**\n\n${book.description}\n\nThis is part of our extensive collection of sacred texts. You can read the full content in our Knowledge section. The study of scriptures is considered one of the highest forms of spiritual practice. As the Taittiriya Upanishad says: *"Svadhyayan ma pramadah"* — Do not neglect the study of sacred texts. 🙏`;
+    return `**${book.name}**\n\n${book.description}\n\nThis is part of our extensive collection of sacred texts. You can read the full content in our Knowledge section. The study of scriptures is considered one of the highest forms of spiritual practice. As the Taittiriya Upanishad says: *"Svadhyayan ma pramadah"* — Do not neglect the study of sacred texts.`;
 };
 
 // Build contextual response for poojas
@@ -622,7 +622,7 @@ const buildPoojaResponse = (pooja: Pooja): string => {
     if (pooja.benefits) response += `**Benefits:** ${pooja.benefits}\n`;
     if (pooja.samagri) response += `**Samagri (Materials):** ${pooja.samagri}\n`;
     if (pooja.procedure) response += `\n**Procedure:** ${pooja.procedure}\n`;
-    response += `\nYou can book this pooja through our Pooja Services section! 🙏`;
+    response += `\nYou can book this pooja through our Pooja Services section!`;
 
     // Add shopper action for poojas
     response += `\n||DHARMA_SHOPPER_ACTION||\n[{"itemName":"${pooja.name}","description":"${(pooja.description || '').substring(0, 100)}","estimatedPrice":"₹${pooja.cost || 500}","internalPoojaId":${pooja.id}}]`;
@@ -835,7 +835,7 @@ const buildScripturalWisdomResponse = (
     lines.push(`*Canonical Source: ${primary.bookTitle} — ${primary.chapterTitle}, Verse ${primary.verseNumber}*\n`);
 
     if (primary.sanskrit) {
-        lines.push(`> 🕉️ **Moola Shloka (Sanskrit):**\n> \n> \`${primary.sanskrit.replace(/\n/g, ' ')}\`\n`);
+        lines.push(`> **Moola Shloka (Sanskrit):**\n> \n> \`${primary.sanskrit.replace(/\n/g, ' ')}\`\n`);
     }
 
     if (primary.translation) {
@@ -899,9 +899,9 @@ const generateLocalResponse = async (
             hi: ['मेरे प्रिय वत्स, ', 'प्रिय शिष्य, ', 'आशीर्वाद, मेरे बच्चे। '],
         };
         const closings = {
-            en: '\n\nMay your path be illuminated with divine wisdom. 🙏',
-            te: '\n\nమీ మార్గం దైవిక జ్ఞానంతో ప్రకాశించుగాక. 🙏',
-            hi: '\n\nआपका मार्ग दिव्य ज्ञान से आलोकित हो। 🙏',
+            en: '\n\nMay your path be illuminated with divine wisdom.',
+            te: '\n\nమీ మార్గం దైవిక జ్ఞానంతో ప్రకాశించుగాక.',
+            hi: '\n\nआपका मार्ग दिव्य ज्ञान से आलोकित हो।',
         };
         
         const greeting = pickRandom(greetings[locale] || greetings.en);
@@ -974,7 +974,7 @@ const generateLocalResponse = async (
 
     // Pillar context
     if (context?.pillar) {
-        return wrapWithGuruji(`**${context.pillar.title}**\n\n${context.pillar.description}\n\n${context.pillar.details || ''}\n\nThis is one of the pillars of the Dharma Setu platform, designed to serve your spiritual journey. Explore it further in the app! 🙏`, responseLocale);
+        return wrapWithGuruji(`**${context.pillar.title}**\n\n${context.pillar.description}\n\n${context.pillar.details || ''}\n\nThis is one of the pillars of the Dharma Setu platform, designed to serve your spiritual journey. Explore it further in the app!`, responseLocale);
     }
 
     // Direct Canonical Scripture Knowledge Grounding across all 161+ sacred texts (Vedas, Puranas, Itihasas, Smritis, Upanishads)
@@ -987,7 +987,7 @@ const generateLocalResponse = async (
     }
 
     // Generic spiritual response when no specific match
-    return wrapWithGuruji("Namaste! 🙏 That's a wonderful question on your spiritual journey. While I may not have a specific answer in my knowledge base for this exact topic, I encourage you to explore our **Knowledge Hub** which contains 161 sacred texts — from the Vedas and Upanishads to the Bhagavad Gita and Puranas. You can also browse the **Spiritual Gurus** section to learn from the great masters.\n\nRemember what the Isha Upanishad teaches: *\"The wise one who sees all beings in the Self, and the Self in all beings, never turns away from it.\"*\n\nMay your path be illuminated with divine wisdom. 🙏", responseLocale);
+    return wrapWithGuruji("Namaste! That's a wonderful question on your spiritual journey. While I may not have a specific answer in my knowledge base for this exact topic, I encourage you to explore our **Knowledge Hub** which contains 161 sacred texts — from the Vedas and Upanishads to the Bhagavad Gita and Puranas. You can also browse the **Spiritual Gurus** section to learn from the great masters.\n\nRemember what the Isha Upanishad teaches: *\"The wise one who sees all beings in the Self, and the Self in all beings, never turns away from it.\"*\n\nMay your path be illuminated with divine wisdom.", responseLocale);
 };
 
 // Global history for chat
@@ -1063,15 +1063,15 @@ export const getDailyPanchang = async (_language: Language): Promise<any> => {
 };
 
 export const getSlokaExplanation = async (sloka: Sloka): Promise<string> => {
-    return `This sacred verse — *"${sloka.text.substring(0, 60)}..."* — carries profound spiritual wisdom. ${sloka.meaning} This teaching invites us to look beyond the surface of daily life and align our actions with the eternal truth (Satya) that underlies all existence. Through regular contemplation of such verses, the mind becomes purified and receptive to higher knowledge. 🙏`;
+    return `This sacred verse — *"${sloka.text.substring(0, 60)}..."* — carries profound spiritual wisdom. ${sloka.meaning} This teaching invites us to look beyond the surface of daily life and align our actions with the eternal truth (Satya) that underlies all existence. Through regular contemplation of such verses, the mind becomes purified and receptive to higher knowledge.`;
 };
 
 export const generateTempleComparison = async (originalTemple: Temple, alternativeTemple: Temple): Promise<string> => {
-    return `Both **${originalTemple.name}** (${originalTemple.deity}) and **${alternativeTemple.name}** (${alternativeTemple.deity}) are magnificent centers of divine energy. While ${originalTemple.name} in ${originalTemple.location} carries its own unique spiritual atmosphere, ${alternativeTemple.name} in ${alternativeTemple.location} offers an equally transformative darshan experience. Each temple has its own sacred vibration — visiting both enriches your spiritual journey immensely. 🙏`;
+    return `Both **${originalTemple.name}** (${originalTemple.deity}) and **${alternativeTemple.name}** (${alternativeTemple.deity}) are magnificent centers of divine energy. While ${originalTemple.name} in ${originalTemple.location} carries its own unique spiritual atmosphere, ${alternativeTemple.name} in ${alternativeTemple.location} offers an equally transformative darshan experience. Each temple has its own sacred vibration — visiting both enriches your spiritual journey immensely.`;
 };
 
 export const generateSpiritualSignificance = async (temple: Temple): Promise<string> => {
-    return `**${temple.name}**, nestled in ${temple.location}, is a sacred abode of ${temple.deity}. ${temple.history.substring(0, 300)} This temple stands as a testament to the enduring power of devotion and the living presence of the Divine in India's spiritual landscape. A visit here is believed to bestow the blessings of ${temple.deity} and purify the soul of the devoted seeker. 🙏`;
+    return `**${temple.name}**, nestled in ${temple.location}, is a sacred abode of ${temple.deity}. ${temple.history.substring(0, 300)} This temple stands as a testament to the enduring power of devotion and the living presence of the Divine in India's spiritual landscape. A visit here is believed to bestow the blessings of ${temple.deity} and purify the soul of the devoted seeker.`;
 };
 
 /**
@@ -1135,7 +1135,7 @@ export const streamDevaGptResponse = async (
             await simulateStreaming(response, onChunk);
         } catch (error) {
             console.error('Error in local streamDevaGptResponse:', error);
-            onChunk("Namaste! 🙏 I encountered an issue accessing the knowledge base. Please try asking your question again.");
+            onChunk("Namaste! I encountered an issue accessing the knowledge base. Please try asking your question again.");
         }
     }
 

@@ -193,7 +193,7 @@ export const NearbyView = ({ t, language, yatraPlan, isInYatraPlan, onToggleYatr
                                 {currentUser?.role === 'admin' && (
                                     <button
                                         onClick={onAddTempleClick}
-                                        className="mt-6 bg-green-600 text-white font-bold py-2 px-6 rounded-full hover:bg-green-700 transition-colors flex items-center gap-2 mx-auto"
+                                        className="btn-primary mt-6 gap-2 mx-auto"
                                     >
                                         <Icon name="plus" className="w-4 h-4" />
                                         <span>{t.addTemple}</span>

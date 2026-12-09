@@ -359,9 +359,9 @@ const generateResponse = async (query: string): Promise<string> => {
     }).join('\n\n');
 
     if (parts.length > 0) {
-      parts.push('\n\n📜 **From the Sacred Texts:**\n\n' + verseSection);
+      parts.push('\n\n**From the Sacred Texts:**\n\n' + verseSection);
     } else {
-      parts.push('📜 **From the Sacred Texts:**\n\n' + verseSection);
+      parts.push('**From the Sacred Texts:**\n\n' + verseSection);
     }
   }
 
@@ -372,7 +372,7 @@ const generateResponse = async (query: string): Promise<string> => {
 
   // Fallback if nothing matches
   if (parts.length === 0) {
-    return "Namaste! 🙏 That's a wonderful question on your spiritual journey. While I may not have a specific answer for this exact topic, I encourage you to explore our **Knowledge Hub** which contains 161+ sacred texts — from the Vedas and Upanishads to the Bhagavad Gita and Puranas.\n\nYou can also try asking about specific topics like:\n- **Deities**: Krishna, Shiva, Vishnu, Durga, Ganesha\n- **Scriptures**: Vedas, Gita, Upanishads, Puranas, Ramayana\n- **Philosophy**: Karma, Dharma, Moksha, Yoga, Meditation\n- **Practices**: Pooja, Mantra, Fasting, Ayurveda\n\nRemember what the Isha Upanishad teaches: *\"The wise one who sees all beings in the Self, and the Self in all beings, never turns away.\"* 🙏";
+    return "Namaste! That's a wonderful question on your spiritual journey. While I may not have a specific answer for this exact topic, I encourage you to explore our **Knowledge Hub** which contains 161+ sacred texts — from the Vedas and Upanishads to the Bhagavad Gita and Puranas.\n\nYou can also try asking about specific topics like:\n- **Deities**: Krishna, Shiva, Vishnu, Durga, Ganesha\n- **Scriptures**: Vedas, Gita, Upanishads, Puranas, Ramayana\n- **Philosophy**: Karma, Dharma, Moksha, Yoga, Meditation\n- **Practices**: Pooja, Mantra, Fasting, Ayurveda\n\nRemember what the Isha Upanishad teaches: *\"The wise one who sees all beings in the Self, and the Self in all beings, never turns away.\"*";
   }
 
   return parts.join('');
@@ -411,7 +411,7 @@ export const streamDharmaResponse = async (
     await simulateStream(response, onChunk);
   } catch (err) {
     console.error('Dharma Engine error:', err);
-    onChunk("🙏 Apologies, I encountered an issue. Please try asking again.");
+    onChunk("Apologies, I encountered an issue. Please try asking again.");
   } finally {
     onComplete();
   }

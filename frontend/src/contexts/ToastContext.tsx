@@ -17,6 +17,18 @@ const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 const MAX_TOASTS = 3;
 
+/**
+ * Toasts are plain, calm text: strip any emoji callers still pass in
+ * (pictographs, variation selectors, joiners, skin tones and flags).
+ */
+const EMOJI_PATTERN = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u{FE0F}\u{200D}\u{20E3}]/gu;
+export const cleanToastMessage = (message: string): string =>
+  String(message ?? '')
+    .replace(EMOJI_PATTERN, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[\s:•\-–—]+/, '')
+    .trim();
+
 export const ToastProvider = ({ children }: { children: ReactNode }) => {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const timersRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
@@ -39,8 +51,10 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
-  const addToast = useCallback((message: string, type: ToastType) => {
-    const id = Date.now();
+  const addToast = useCallback((rawMessage: string, type: ToastType) => {
+    const message = cleanToastMessage(rawMessage);
+    if (!message) return;
+    const id = Date.now() + Math.random();
 
     const timer = setTimeout(() => removeToast(id), 5000);
     timersRef.current.set(id, timer);
@@ -66,7 +80,10 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
   return (
     <ToastContext.Provider value={{ addToast }}>
       {children}
-      <div className="fixed bottom-4 right-4 z-[100] w-full max-w-xs space-y-3">
+      <div
+        aria-label="Notifications"
+        className="pointer-events-none fixed bottom-24 left-4 right-4 z-[120] flex flex-col items-end gap-2 sm:left-auto sm:w-full sm:max-w-sm md:bottom-6 md:right-6 [&>*]:pointer-events-auto"
+      >
         {toasts.map(toast => (
           <Toast key={toast.id} message={toast.message} type={toast.type} onClose={() => removeToast(toast.id)} />
         ))}

@@ -1,124 +1,57 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { PRIMARY_NAV, routeToPath, navigate } from '../routes';
-import { motion } from 'motion/react';
-import { templeAudio } from '../utils/templeAudio';
-import { useToast } from '../contexts/ToastContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useModal } from '../contexts/ModalContext';
-import { DharmaLogo, BrandWordmark, BRAND_TAGLINE } from './DharmaLogo';
+import { DharmaLogo, BrandWordmark } from './DharmaLogo';
 
 interface TempleNavbarProps {
     onNavigate: (path: string) => void;
 }
 
+/**
+ * Standalone site bar for full-bleed pages. Matches the global Header and the
+ * Home hero bar: brand, live sections, one account action. No sound effects.
+ */
 export const TempleNavbar: React.FC<TempleNavbarProps> = ({ onNavigate }) => {
-    const { addToast } = useToast();
     const { currentUser } = useAuth();
     const { openModal } = useModal();
-    const [isBellRinging, setIsBellRinging] = useState(false);
-    const [isMuted, setIsMuted] = useState(false);
-
-    const handleRingBell = () => {
-        setIsBellRinging(true);
-        templeAudio.playTempleBell();
-        addToast('🔔 घण्टानाद: May auspicious energy fill your space and dispel all negativities.', 'success');
-        setTimeout(() => setIsBellRinging(false), 1400);
-    };
-
-    const handleToggleAudio = () => {
-        const muted = templeAudio.toggleMute();
-        setIsMuted(muted);
-        addToast(muted ? '🔇 Temple Chimes Muted' : '🔔 Temple Chimes Active: Click the brass bell anytime for sacred resonance.', 'info');
-    };
+    const firstName = currentUser?.name?.split(' ')[0];
 
     return (
-        <nav className="w-full bg-[#FAF5ED]/95 backdrop-blur-md border-b border-[#E8DFD0] sticky top-0 z-40 shadow-sm transition-all duration-300">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex items-center justify-between h-20">
-                    {/* Brand Logo matching reference */}
-                    <div 
-                        onClick={() => onNavigate('/')} 
-                        className="flex items-center gap-3 cursor-pointer group"
-                    >
-                        <DharmaLogo size="md" />
-                        <div className="flex flex-col gap-1">
-                            <BrandWordmark height={22} />
-                            <span className="hidden sm:block text-xs tracking-[0.25em] uppercase text-[#422B1C] font-semibold">
-                                {BRAND_TAGLINE}
-                            </span>
-                        </div>
-                    </div>
+        <nav aria-label="Main" className="sticky top-0 z-40 w-full border-b border-ds-border bg-ds-parchment">
+            <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
+                <a
+                    href="/"
+                    onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); onNavigate('/'); }}
+                    aria-label="Dharma Setu home"
+                    className="flex items-center gap-3 rounded-md"
+                >
+                    <DharmaLogo size="md" />
+                    <BrandWordmark height={20} className="hidden sm:inline-block" />
+                </a>
 
-                    {/* Nav Links */}
-                    <div className="hidden md:flex items-center gap-6 lg:gap-8">
-                        {PRIMARY_NAV.map(item => (
-                            <a
-                                key={item.route}
-                                href={routeToPath(item.route)}
-                                onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); navigate(item.route); }}
-                                className="text-sm font-semibold text-[#4A0E0E] hover:text-[#801C1C] transition-colors border-b-2 border-transparent hover:border-[#801C1C] py-1"
-                            >
-                                {item.label}
-                            </a>
-                        ))}
-                        <button
-                            onClick={() => {
-                                const el = document.getElementById('how-it-works');
-                                if (el) el.scrollIntoView({ behavior: 'smooth' });
-                            }}
-                            className="text-sm font-medium text-[#5D4037] hover:text-[#3E2723] transition-colors py-1"
+                <div className="hidden items-center gap-1 md:flex">
+                    {PRIMARY_NAV.filter(item => item.route !== 'home').map(item => (
+                        <a
+                            key={item.route}
+                            href={routeToPath(item.route)}
+                            onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); navigate(item.route); }}
+                            className="rounded-md px-3 py-2 text-[15px] font-medium text-ds-text-muted transition-colors hover:text-ds-maroon"
                         >
-                            How It Works
-                        </button>
-                    </div>
-
-                    {/* Actions: Temple Bell + Get Started Button */}
-                    <div className="flex items-center gap-3">
-                        {/* Interactive Temple Bell button */}
-                        <div className="relative">
-                            {isBellRinging && (
-                                <div className="absolute -inset-2 rounded-full border-2 border-amber-400/80 animate-bell-resonance pointer-events-none" />
-                            )}
-                            <button
-                                onClick={handleRingBell}
-                                title="Ring the Sacred Brass Temple Bell (Plays Authentic Chime)"
-                                className="p-2.5 rounded-full bg-[#F3EAD8] hover:bg-[#EBDDC5] text-[#8D6E63] hover:text-[#6B1717] border border-[#DFCBB0] shadow-sm transition-all relative group cursor-pointer hover:scale-105 active:scale-95"
-                            >
-                                <span className={`text-lg inline-block ${isBellRinging ? 'animate-bell-ring' : ''}`}>🔔</span>
-                                <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#3E1212] text-[#FFF8E7] text-xs px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-md z-50">
-                                    Ring Bell
-                                </span>
-                            </button>
-                        </div>
-
-                        {/* Mute/Sound toggle */}
-                        <button
-                            onClick={handleToggleAudio}
-                            title={isMuted ? 'Unmute chimes' : 'Mute chimes'}
-                            className="p-2 text-xs text-[#8D6E63] hover:text-[#4A0E0E]"
-                        >
-                            {isMuted ? '🔇' : '🔊'}
-                        </button>
-
-                        {/* Get Started Button matching reference deep maroon pill */}
-                        {currentUser ? (
-                            <button
-                                onClick={() => onNavigate('/settings')}
-                                className="btn-temple-maroon px-5 py-2 rounded-full text-xs font-semibold tracking-wide uppercase shadow-md flex items-center gap-2"
-                            >
-                                <span>{currentUser.name.split(' ')[0]}</span>
-                                <span className="text-xs text-amber-300">🪷</span>
-                            </button>
-                        ) : (
-                            <button
-                                onClick={() => openModal('login')}
-                                className="btn-temple-maroon px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide shadow-md"
-                            >
-                                Get Started
-                            </button>
-                        )}
-                    </div>
+                            {item.label}
+                        </a>
+                    ))}
                 </div>
+
+                {currentUser ? (
+                    <button type="button" onClick={() => onNavigate('/settings')} className="btn-secondary btn-sm">
+                        {firstName ? `Profile · ${firstName}` : 'Profile'}
+                    </button>
+                ) : (
+                    <button type="button" onClick={() => openModal('login')} className="btn-secondary btn-sm">
+                        Sign in
+                    </button>
+                )}
             </div>
         </nav>
     );

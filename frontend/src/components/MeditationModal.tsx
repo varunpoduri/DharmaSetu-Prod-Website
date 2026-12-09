@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { I18nContent } from '../types';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { Icon } from './Icon';
+import { IconMedallion } from './sacred';
 
 interface MeditationModalProps {
     onClose: () => void;
@@ -49,7 +50,7 @@ export const MeditationModal = ({ onClose, onComplete, t }: MeditationModalProps
 
             // Play Om music
             if (audioRef.current && audioRef.current.paused) {
-                audioRef.current.play().catch(e => console.error("Audio play blocked", e));
+                audioRef.current.play().catch(() => { /* autoplay blocked: the timer still runs */ });
             }
         } else if (timeRemaining === 0) {
             if (audioRef.current) audioRef.current.pause();
@@ -76,7 +77,7 @@ export const MeditationModal = ({ onClose, onComplete, t }: MeditationModalProps
 
     return (
         <div
-            className="fixed inset-0 bg-black/70 z-[60] flex items-center justify-center p-4 animate-fade-in"
+            className="fixed inset-0 bg-[#2A1810]/60 z-[60] flex items-center justify-center p-4 animate-fade-in"
             onClick={onClose}
         >
             <div
@@ -84,38 +85,41 @@ export const MeditationModal = ({ onClose, onComplete, t }: MeditationModalProps
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="meditation-title"
-                className="bg-gradient-to-br from-purple-50 to-indigo-100 rounded-2xl shadow-2xl w-full max-w-md p-8 relative flex flex-col items-center justify-center"
+                className="relative flex w-full max-w-md flex-col items-center rounded-2xl border border-ds-border bg-ds-ivory p-8 text-center shadow-[0_24px_60px_-24px_rgba(66,43,28,0.45)]"
                 onClick={(e) => e.stopPropagation()}
             >
-                {/* Audio Control */}
                 <button
+                    type="button"
                     onClick={toggleMute}
-                    aria-label={isMuted ? "Unmute sound" : "Mute sound"}
-                    className="absolute top-4 left-4 text-indigo-400 hover:text-indigo-600 transition-colors p-2"
+                    aria-label={isMuted ? 'Turn sound on' : 'Turn sound off'}
+                    aria-pressed={!isMuted}
+                    className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full text-ds-maroon hover:bg-ds-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon"
                 >
-                    <Icon name={isMuted ? "volume-off" : "volume-on"} className="w-6 h-6" />
+                    <Icon name={isMuted ? 'volume-off' : 'volume-on'} className="h-5 w-5" />
                 </button>
 
                 <button
+                    type="button"
                     onClick={onClose}
                     aria-label="Close"
-                    className="absolute top-4 right-4 text-stone-500 hover:text-indigo-600 transition-colors text-2xl font-bold z-10 w-10 h-10 flex items-center justify-center"
-                >&times;</button>
+                    className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full text-ds-text-muted hover:bg-ds-parchment hover:text-ds-maroon focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon"
+                >
+                    <Icon name="x" className="h-5 w-5" />
+                </button>
 
-                <Icon name="lotus" className="w-16 h-16 text-indigo-400 mb-4" />
-                <h2 id="meditation-title" className="text-3xl font-bold text-indigo-900 font-serif">A Moment of Peace</h2>
-                <p className="text-stone-600 mb-8">Close your eyes, breathe deeply.</p>
+                <IconMedallion icon="meditation" size="lg" className="mb-4" />
+                <h2 id="meditation-title" className="font-cormorant text-3xl font-semibold text-ds-text">A moment of stillness</h2>
+                <p className="mt-1 mb-8 text-ds-text-muted">Sit comfortably, close your eyes and breathe slowly for five minutes.</p>
 
-                <div className="relative w-48 h-48 flex items-center justify-center mb-8">
-                    <svg className="absolute w-full h-full" viewBox="0 0 100 100">
-                        <circle className="text-indigo-200" strokeWidth="5" stroke="currentColor" fill="transparent" r="45" cx="50" cy="50" />
+                <div className="relative mb-8 flex h-48 w-48 items-center justify-center">
+                    <svg className="absolute h-full w-full" viewBox="0 0 100 100" aria-hidden="true">
+                        <circle stroke="#F1E8D6" strokeWidth="3" fill="transparent" r="45" cx="50" cy="50" />
                         <circle
-                            className="text-indigo-500"
-                            strokeWidth="5"
+                            stroke="#6B1717"
+                            strokeWidth="3"
                             strokeDasharray={2 * Math.PI * 45}
                             strokeDashoffset={(2 * Math.PI * 45) * (1 - progress / 100)}
                             strokeLinecap="round"
-                            stroke="currentColor"
                             fill="transparent"
                             r="45"
                             cx="50"
@@ -123,15 +127,24 @@ export const MeditationModal = ({ onClose, onComplete, t }: MeditationModalProps
                             style={{ transform: 'rotate(-90deg)', transformOrigin: '50% 50%', transition: 'stroke-dashoffset 1s linear' }}
                         />
                     </svg>
-                    <span className="text-5xl font-mono font-bold text-indigo-900">{formatTime(timeRemaining)}</span>
+                    <span className="font-cormorant text-5xl font-semibold tabular-nums text-ds-text" role="timer">{formatTime(timeRemaining)}</span>
                 </div>
 
-                {!isActive && timeRemaining === MEDITATION_DURATION_SECONDS && (
+                {!isActive && timeRemaining === MEDITATION_DURATION_SECONDS ? (
                     <button
+                        type="button"
                         onClick={toggleTimer}
-                        className="bg-indigo-600 text-white font-bold py-3 px-8 rounded-full hover:bg-indigo-700 transition-colors shadow-lg"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-ds-maroon px-8 py-2.5 text-sm font-semibold text-ds-ivory hover:bg-[#801C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon focus-visible:ring-offset-2"
                     >
-                        {t.startMeditation}
+                        <Icon name="play" className="h-4 w-4" /> {t.startMeditation}
+                    </button>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={toggleTimer}
+                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-ds-border bg-white px-8 py-2.5 text-sm font-semibold text-ds-maroon hover:bg-ds-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon focus-visible:ring-offset-2"
+                    >
+                        <Icon name={isActive ? 'pause' : 'play'} className="h-4 w-4" /> {isActive ? 'Pause' : 'Resume'}
                     </button>
                 )}
             </div>

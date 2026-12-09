@@ -1,8 +1,19 @@
 /**
- * Vedic Calendar & Panchang Intelligence System
- * Calculates accurate Tithi, Nakshatra, Weekday (Vara), Ruling Deities,
- * Auspicious Muhurats, and "Why This Day is Special" Spiritual Dossiers.
+ * Vedic calendar (panchang) for a single day.
+ *
+ * Tithi and nakshatra come from the actual positions of the Sun and Moon:
+ *   - Sun: Meeus, "Astronomical Algorithms", ch. 25 (about 0.01°).
+ *   - Moon: Meeus ch. 47, the main periodic terms (about 0.02°).
+ *   - Sidereal positions use the Lahiri (Chitrapaksha) ayanamsha.
+ *   - Checked against published Delhi panchang tithi end times (2024–2025): within about 2 minutes.
+ *   - tithi     = floor((Moon − Sun) / 12°) + 1, taken at local sunrise (udaya tithi)
+ *   - nakshatra = floor(sidereal Moon / 13°20′), taken at local sunrise
+ * Sunrise, sunset and muhurta windows are computed for a reference location
+ * (New Delhi, IST). Times elsewhere in India differ by a few minutes to over an hour,
+ * so the panel labels these values as approximate and names the location.
  */
+
+import type { SacredIconName } from '../components/sacred';
 
 export interface MuhuratTimes {
     brahmaMuhurta: string;
@@ -13,22 +24,37 @@ export interface MuhuratTimes {
     sunset: string;
 }
 
+export type MoonPhase = 'new' | 'waxing' | 'full' | 'waning';
+
 export interface DaySignificance {
     date: Date;
     dayNumber: number;
     weekdayName: string;
     weekdaySanskrit: string;
+    /** 1–30: 1–15 Shukla Pratipada…Purnima, 16–30 Krishna Pratipada…Amavasya. */
     tithiNumber: number;
+    /** "हिन्दी (English)", e.g. "अमावस्या (Amavasya)". */
     tithiName: string;
+    tithiNameEn: string;
+    tithiNameHi: string;
+    /** When the sunrise tithi ends, in reference-location time, e.g. "11:41 PM" or "7:05 AM, Thu". */
+    tithiEndsAt: string;
     paksha: 'Shukla Paksha (Waxing Moon)' | 'Krishna Paksha (Waning Moon)';
     pakshaSanskrit: string;
     nakshatra: string;
+    nakshatraEndsAt: string;
+    moonPhase: MoonPhase;
     rulingDeity: string;
     rulingDeityTitle: string;
+    /** Brand maroon for every day (no per-deity colour coding). */
     deityColor: string;
+    /** Name in the general UI icon set (components/Icon). */
     deityIcon: string;
+    /** Name in the SacredIcon set. */
+    sacredIcon: SacredIconName;
     isSpecialVrata: boolean;
     vrataName?: string;
+    /** Short observance label, e.g. "Ekadashi". */
     vrataBadge?: string;
     whySpecial: string;
     spiritualSignificanceHindi: string;
@@ -39,291 +65,442 @@ export interface DaySignificance {
         spiritualPractice: string;
     };
     muhurats: MuhuratTimes;
+    /** Place the sunrise-based values are computed for. */
+    referenceLocation: string;
     festivalName?: string;
     isToday: boolean;
 }
 
-const NAKSHATRAS = [
-    'Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashirsha',
+// ---------------------------------------------------------------------------
+// Names
+// ---------------------------------------------------------------------------
+
+export const NAKSHATRAS = [
+    'Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira',
     'Ardra', 'Punarvasu', 'Pushya', 'Ashlesha', 'Magha',
     'Purva Phalguni', 'Uttara Phalguni', 'Hasta', 'Chitra', 'Swati',
     'Vishakha', 'Anuradha', 'Jyeshtha', 'Mula', 'Purva Ashadha',
     'Uttara Ashadha', 'Shravana', 'Dhanishta', 'Shatabhisha',
-    'Purva Bhadrapada', 'Uttara Bhadrapada', 'Revati'
+    'Purva Bhadrapada', 'Uttara Bhadrapada', 'Revati',
 ];
 
 const TITHI_NAMES = [
     'Pratipada', 'Dwitiya', 'Tritiya', 'Chaturthi', 'Panchami',
     'Shashthi', 'Saptami', 'Ashtami', 'Navami', 'Dashami',
-    'Ekadashi', 'Dwadashi', 'Trayodashi', 'Chaturdashi'
+    'Ekadashi', 'Dwadashi', 'Trayodashi', 'Chaturdashi',
 ];
 
 const TITHI_NAMES_HI = [
     'प्रतिपदा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पञ्चमी',
     'षष्ठी', 'सप्तमी', 'अष्टमी', 'नवमी', 'दशमी',
-    'एकादशी', 'द्वादशी', 'त्रयोदशी', 'चतुर्दशी'
+    'एकादशी', 'द्वादशी', 'त्रयोदशी', 'चतुर्दशी',
 ];
 
-// Weekday spiritual energy mappings
-const WEEKDAY_DATA = [
+interface WeekdayInfo {
+    name: string;
+    sanskrit: string;
+    deity: string;
+    deityTitle: string;
+    deityIcon: string;
+    sacredIcon: SacredIconName;
+    mantra: string;
+    mantraMeaning: string;
+    offering: string;
+    practice: string;
+    whySpecial: string;
+    whySpecialHi: string;
+}
+
+// Sunday first, matching Date.getDay().
+const WEEKDAY_DATA: WeekdayInfo[] = [
     {
         name: 'Sunday',
-        sanskrit: 'रविवासर (भानुवार)',
-        deity: 'Lord Surya (The Sun God)',
-        deityTitle: 'Pratyaksha Daivam • Source of Life & Spiritual Illumination',
+        sanskrit: 'रविवार',
+        deity: 'Surya',
+        deityTitle: 'The Sun, honoured as the visible divinity',
         deityIcon: 'sun',
-        color: '#EA580C',
+        sacredIcon: 'sun',
         mantra: 'ॐ घृणिः सूर्याय नमः (Om Ghrinih Suryaya Namah)',
-        mantraMeaning: 'Salutations to the Supreme Sun God, the radiant dispeller of all darkness and ignorance.',
-        offering: 'Arghya (copper pot water with red vermillion, akshata, and red flowers)',
-        practice: 'Offer water to the rising Sun while chanting the Gayatri Mantra 24 or 108 times. Consume satvik food without heavy salt. Ideal day for vitality, eye health, and inner confidence.',
-        whySpecial: 'Sunday is sacred to Lord Surya, the celestial soul of the cosmos (Atmakaraka). In the Vedic worldview, Surya is the only directly visible deity (Pratyaksha Devata). Worship today burns away karmic lethargy, enhances leadership qualities, and elevates spiritual vitality.',
-        whySpecialHi: 'रविवार प्रत्यक्ष देवता भगवान सूर्य का पावन दिवस है। आज के दिन सूर्यदेव को तांबे के लोटे से अर्घ्य देने और गायत्री मंत्र का जप करने से आत्मबल, तेज, स्वास्थ्य और यश की वृद्धि होती है।'
+        mantraMeaning: 'Salutations to Surya, the radiant one.',
+        offering: 'Arghya: water offered to the rising sun from a copper vessel, with red flowers and akshata.',
+        practice: 'Offer arghya at sunrise and recite the Gayatri Mantra or the Aditya Hridayam.',
+        whySpecial: 'Sunday (Ravivara) is named after Ravi, the Sun. Many households offer water to the rising sun and recite hymns to Surya.',
+        whySpecialHi: 'रविवार भगवान सूर्य को समर्पित है। इस दिन प्रातः सूर्य को अर्घ्य देने और गायत्री मंत्र अथवा आदित्य हृदय स्तोत्र के पाठ की परंपरा है।',
     },
     {
         name: 'Monday',
-        sanskrit: 'सोमवासर (चन्द्रवार)',
-        deity: 'Lord Shiva (Mahadeva) & Chandra Deva',
-        deityTitle: 'Chandrashekhara • Destroyer of Ego & Lord of Peace',
-        deityIcon: 'om',
-        color: '#64748B',
+        sanskrit: 'सोमवार',
+        deity: 'Shiva',
+        deityTitle: 'Chandrashekhara, who wears the crescent moon',
+        deityIcon: 'trishul',
+        sacredIcon: 'trishul',
         mantra: 'ॐ नमः शिवाय (Om Namah Shivaya)',
-        mantraMeaning: 'I bow with profound surrender to Lord Shiva, the eternal transcendent consciousness.',
-        offering: 'Raw milk, holy water, Bilva leaves, and white chandan on the Shiva Linga',
-        practice: 'Meditate quietly during morning or twilight (Sandhya). Chant the Maha Mrityunjaya Mantra 11 times. Keep your mind calm and peaceful. Excellent for emotional healing and family harmony.',
-        whySpecial: 'Monday is deeply sanctified to Lord Shiva. Chandra (the moon), which governs the mind and emotional tides, adorns Mahadeva\'s matted locks. Worshipping Shiva on Somavara brings profound emotional serenity, calms anxieties, and liberates the mind from worldly stress.',
-        whySpecialHi: 'सोमवार देवाधिदेव महादेव का परम प्रिय दिन है। आज के दिन शिवलिंग पर गंगाजल, कच्चा दूध और बिल्वपत्र अर्पित करने से मानसिक शांति, पारिवारिक सुख और समस्त विघ्नों से मुक्ति प्राप्त होती है।'
+        mantraMeaning: 'Salutations to Shiva, the auspicious one.',
+        offering: 'Water, milk and bilva leaves offered to the Shivalinga.',
+        practice: 'Recite Om Namah Shivaya on the mala, or the Mahamrityunjaya Mantra eleven times. Many keep the Somavara vrata.',
+        whySpecial: 'Monday (Somavara) is named after Soma, the Moon, which Shiva wears in his matted hair. It is widely observed as the day of Shiva.',
+        whySpecialHi: 'सोमवार भगवान शिव का दिन माना जाता है। इस दिन शिवलिंग पर जल, दूध और बिल्वपत्र अर्पित करने तथा सोमवार व्रत रखने की परंपरा है।',
     },
     {
         name: 'Tuesday',
-        sanskrit: 'मङ्गलवासर (भौमवार)',
-        deity: 'Lord Hanuman & Lord Kartikeya (Skanda)',
-        deityTitle: 'Sankat Mochan • Embodiment of Courage & Protection',
-        deityIcon: 'shield-check',
-        color: '#DC2626',
-        mantra: 'ॐ हं हनुमते नमः (Om Ham Hanumate Namah)',
-        mantraMeaning: 'Salutations to Lord Hanuman, the mighty protector who removes all fears, afflictions, and obstacles.',
-        offering: 'Red vermillion (sindoor), jasmine oil, jaggery and roasted gram (chana-gur)',
-        practice: 'Recite the sacred Hanuman Chalisa or Sundarakanda. Wear red or saffron. Avoid non-satvik thoughts. Perfect day for conquering internal weaknesses, fear, and debt.',
-        whySpecial: 'Tuesday is consecrated to Sri Hanuman and Lord Murugan. Governed by Mangala (Mars), it provides fierce spiritual courage and willpower. Worshipping Hanuman Ji today eliminates Manglik afflictions, destroys malefic energies, and empowers righteous resolve.',
-        whySpecialHi: 'मंगलवार संकटमोचन श्री हनुमान जी और भगवान कार्तिकेय को समर्पित है। आज हनुमान चालीसा का पाठ करने और सिन्दूर-गुड़-चना अर्पित करने से भय, संकट और नकारात्मक शक्तियों का नाश होता है।'
+        sanskrit: 'मंगलवार',
+        deity: 'Hanuman',
+        deityTitle: 'The devoted servant of Rama',
+        deityIcon: 'gada',
+        sacredIcon: 'gada',
+        mantra: 'ॐ हनुमते नमः (Om Hanumate Namah)',
+        mantraMeaning: 'Salutations to Hanuman.',
+        offering: 'Sindoor, jasmine oil, and jaggery with roasted gram.',
+        practice: 'Recite the Hanuman Chalisa or a chapter of the Sundara Kanda.',
+        whySpecial: 'Tuesday (Mangalavara) is named after Mangala, the planet Mars. In the north it is widely kept for Hanuman; in the south, for Murugan.',
+        whySpecialHi: 'मंगलवार हनुमान जी को समर्पित माना जाता है। इस दिन हनुमान चालीसा अथवा सुन्दरकाण्ड के पाठ की परंपरा है।',
     },
     {
         name: 'Wednesday',
-        sanskrit: 'बुधवासर (सौम्यवार)',
-        deity: 'Lord Ganesha (Vighnaharta) & Budha Graha',
-        deityTitle: 'Lord of Beginnings, Intellect & Cosmic Wisdom',
+        sanskrit: 'बुधवार',
+        deity: 'Ganesha',
+        deityTitle: 'Vighnaharta, remover of obstacles',
         deityIcon: 'om',
-        color: '#16A34A',
+        sacredIcon: 'ganesha',
         mantra: 'ॐ गं गणपतये नमः (Om Gam Ganapataye Namah)',
-        mantraMeaning: 'Salutations to Lord Ganesha, the lord of all celestial hosts and supreme remover of obstacles.',
-        offering: '21 fresh blades of Durva grass, Modak/Laddus, and red flowers',
-        practice: 'Chant the Ganesha Atharvashirsha. Feed green grass or spinach to sacred cows (Go Seva). Ideal day for starting studies, creative projects, signing agreements, and learning sacred scriptures.',
-        whySpecial: 'Wednesday is governed by Budha (Mercury) and ruled by Lord Ganesha, the repository of Buddhi (intellect) and Siddhi (spiritual attainment). Worshipping Ganesha today unblocks stagnant energy, resolves intellectual confusion, and bestows eloquence and business prosperity.',
-        whySpecialHi: 'बुधवार प्रथम पूज्य विघ्नहर्ता भगवान श्री गणेश जी का विशेष दिन है। आज के दिन 21 दूर्वा दल और मोदक अर्पित कर गणेश जी का ध्यान करने से बुद्धि, विद्या, व्यापार में अपार सफलता और विघ्नों का शमन होता है।'
+        mantraMeaning: 'Salutations to Ganapati, lord of the ganas.',
+        offering: 'Durva grass, modak and red flowers.',
+        practice: 'Recite the Ganapati Atharvashirsha, or begin a new study with a prayer to Ganesha.',
+        whySpecial: 'Wednesday (Budhavara) is named after Budha, the planet Mercury. In many regions it is kept for Ganesha, who is honoured before any new undertaking.',
+        whySpecialHi: 'बुधवार को अनेक क्षेत्रों में भगवान गणेश की पूजा की जाती है। इस दिन दूर्वा और मोदक अर्पित करने की परंपरा है।',
     },
     {
         name: 'Thursday',
-        sanskrit: 'गुरुवासर (बृहस्पतिवार)',
-        deity: 'Lord Vishnu (Narayana) & Guru Brihaspati',
-        deityTitle: 'Jagadguru • Preserver of Creation & Divine Teacher',
-        deityIcon: 'lotus',
-        color: '#D97706',
+        sanskrit: 'गुरुवार',
+        deity: 'Vishnu and Brihaspati',
+        deityTitle: 'The preserver, and the teacher of the devas',
+        deityIcon: 'sudarshana-chakra',
+        sacredIcon: 'shankha',
         mantra: 'ॐ नमो भगवते वासुदेवाय (Om Namo Bhagavate Vasudevaya)',
-        mantraMeaning: 'I bow with devotion to Lord Vasudeva, the indwelling supreme protector of the cosmos.',
-        offering: 'Yellow marigold flowers, yellow chana dal, jaggery, banana, and pure turmeric water',
-        practice: 'Read from the Bhagavad Gita or Vishnu Sahasranama. Bow in gratitude to your teachers and spiritual gurus. Wear yellow clothing. Ideal day for philosophical study, higher knowledge, and spiritual growth.',
-        whySpecial: 'Thursday is the day of Guru (the preceptor) and Lord Vishnu. In the Sanatana tradition, the Guru illuminates the pathway to liberation. Worshipping Vishnu and honouring one\'s Guru today attracts divine wisdom, domestic harmony, and spiritual elevation.',
-        whySpecialHi: 'गुरुवार जगत के पालनहार भगवान श्री हरि विष्णु एवं देवगुरु बृहस्पति का पावन दिवस है। आज पीले पुष्प, चने की दाल और केले के वृक्ष का पूजन करने से ज्ञान, सद्बुद्धि, वैवाहिक सुख और गुरु-कृपा की प्राप्ति होती है।'
+        mantraMeaning: 'Salutations to the Lord Vasudeva, who dwells in all beings.',
+        offering: 'Yellow flowers, chana dal, jaggery and bananas.',
+        practice: 'Read a chapter of the Bhagavad Gita or recite the Vishnu Sahasranama. Remember your teachers with gratitude.',
+        whySpecial: 'Thursday (Guruvara) is named after Brihaspati, the planet Jupiter and teacher of the devas. It is kept for Vishnu and for honouring one’s teachers.',
+        whySpecialHi: 'गुरुवार भगवान विष्णु और देवगुरु बृहस्पति का दिन है। इस दिन पीले पुष्प और चने की दाल अर्पित करने तथा गुरुजनों को स्मरण करने की परंपरा है।',
     },
     {
         name: 'Friday',
-        sanskrit: 'शुक्रवासर (भृगुवार)',
-        deity: 'Goddess Mahalakshmi & Devi Durga',
-        deityTitle: 'Adishakti • Giver of Auspiciousness, Beauty & Abundance',
-        deityIcon: 'sparkles',
-        color: '#DB2777',
-        mantra: 'ॐ श्रीं ह्रीं क्लीं महालक्ष्म्यै नमः (Om Shreem Hreem Kleem Mahalakshmaye Namah)',
-        mantraMeaning: 'Salutations to Goddess Mahalakshmi, the embodiment of abundance, auspiciousness, and spiritual sovereignty.',
-        offering: 'Pink lotus or fragrant red roses, sweet kheer (rice pudding), and lighted pure cow ghee deepams',
-        practice: 'Recite Sri Suktam, Mahalakshmi Ashtakam, or Durga Saptashati. Light two ghee lamps at temple altar during twilight. Ideal day for gratitude, charity, arts, and invoking maternal divine grace.',
-        whySpecial: 'Friday is consecrated to the Divine Mother in her sovereign manifestation as Mahalakshmi and Durga. It embodies the sacred feminine energy (Prakriti / Shakti). Worshipping Devi today purifies the home, dispels poverty of spirit, and ushers in radiant prosperity.',
-        whySpecialHi: 'शुक्रवार धन, धान्य और ऐश्वर्य की अधिष्ठात्री माँ महालक्ष्मी और जगदम्बा दुर्गा का परम पावन दिन है। आज श्रीसूक्त का पाठ और खीर का भोग लगाने से घर में सुख-समृद्धि, सकारात्मकता और सौभाग्य का वास होता है।'
+        sanskrit: 'शुक्रवार',
+        deity: 'Lakshmi and Devi',
+        deityTitle: 'Mahalakshmi and the Divine Mother',
+        deityIcon: 'lotus',
+        sacredIcon: 'kamal',
+        mantra: 'ॐ श्रीं महालक्ष्म्यै नमः (Om Shreem Mahalakshmyai Namah)',
+        mantraMeaning: 'Salutations to Mahalakshmi.',
+        offering: 'Lotus or red flowers, kheer, and a ghee lamp at dusk.',
+        practice: 'Recite the Sri Suktam or the Mahalakshmi Ashtakam, and light a lamp at sunset.',
+        whySpecial: 'Friday (Shukravara) is named after Shukra, the planet Venus. It is widely kept for Lakshmi and the Divine Mother.',
+        whySpecialHi: 'शुक्रवार माँ लक्ष्मी और देवी दुर्गा का दिन माना जाता है। इस दिन श्रीसूक्त का पाठ और संध्या को घी का दीपक जलाने की परंपरा है।',
     },
     {
         name: 'Saturday',
-        sanskrit: 'शनिवासर (मन्दवार)',
-        deity: 'Lord Shani (Saturn) & Lord Hanuman',
-        deityTitle: 'Karmaphala Daata • Lord of Justice, Penance & Humility',
-        deityIcon: 'heart-hand',
-        color: '#3B0F0F',
+        sanskrit: 'शनिवार',
+        deity: 'Shani and Hanuman',
+        deityTitle: 'Shani, associated with patience and the fruits of karma',
+        deityIcon: 'diya',
+        sacredIcon: 'shani',
         mantra: 'ॐ शं शनैश्चराय नमः (Om Sham Shanaishcharaya Namah)',
-        mantraMeaning: 'Salutations to Lord Shani, the dispenser of karma, teacher of patience, and granter of enduring strength.',
-        offering: 'Mustard or sesame (til) oil lamp lit under a Peepal tree, black sesame seeds, and blue flowers',
-        practice: 'Recite the Hanuman Chalisa 3 times in the evening. Practice acts of selfless charity (Dana) to the needy, feed black dogs or birds. Cultivate humility, patience, and non-judgment.',
-        whySpecial: 'Saturday is governed by Lord Shani, the cosmic judge of karma who teaches endurance, humility, and detachment. Hanuman Ji protects devotees from harsh karmic trials. Worshipping on Saturday burns past negative karmas and bestows deep mental resilience.',
-        whySpecialHi: 'शनिवार न्याय के देवता शनिदेव और संकटमोचन हनुमान जी का दिन है। आज पीपल के नीचे तिल या सरसों के तेल का दीपक प्रज्वलित करने और जरूरतमंदों की सेवा करने से साढ़ेसाती और शनि दोषों का निवारण होता है।'
-    }
+        mantraMeaning: 'Salutations to Shani, the slow-moving one.',
+        offering: 'A sesame-oil lamp, black sesame seeds, and charity to those in need.',
+        practice: 'Light a sesame-oil lamp in the evening, recite the Hanuman Chalisa, and give in charity.',
+        whySpecial: 'Saturday (Shanivara) is named after Shani, the planet Saturn. It is kept for Shani and for Hanuman, with lamps of sesame oil and acts of charity.',
+        whySpecialHi: 'शनिवार शनिदेव और हनुमान जी का दिन माना जाता है। इस दिन तिल के तेल का दीपक जलाने और दान करने की परंपरा है।',
+    },
 ];
 
-// Approximate astronomical ephemeris for Hindu Panchang calculations
-export const calculateDayDetails = (date: Date): DaySignificance => {
-    const rawDate = date && !isNaN(new Date(date).getTime()) ? new Date(date) : new Date();
-    const d = new Date(rawDate);
-    d.setHours(12, 0, 0, 0); // normalize to midday
+// ---------------------------------------------------------------------------
+// Astronomy
+// ---------------------------------------------------------------------------
 
-    const today = new Date();
-    const isToday = d.getFullYear() === today.getFullYear() &&
-                    d.getMonth() === today.getMonth() &&
-                    d.getDate() === today.getDate();
+const D2R = Math.PI / 180;
+const norm360 = (x: number) => ((x % 360) + 360) % 360;
+const jdFromMs = (ms: number) => ms / 86400000 + 2440587.5;
+const msFromJd = (jd: number) => (jd - 2440587.5) * 86400000;
+/** ΔT = TT − UT, about 69 s in the 2020s; the ephemeris formulas expect Terrestrial Time. */
+const DELTA_T_DAYS = 69 / 86400;
+const centuries = (jdUt: number) => (jdUt + DELTA_T_DAYS - 2451545.0) / 36525;
 
-    // Known New Moon approx: Jan 11, 2024 (UTC)
-    const newMoonRef = new Date(Date.UTC(2024, 0, 11, 11, 57));
-    const daysSince = (d.getTime() - newMoonRef.getTime()) / (1000 * 60 * 60 * 24);
+/** Nutation in longitude, degrees (main term only). */
+const nutationLongitude = (T: number) => -0.00478 * Math.sin((125.04452 - 1934.136261 * T) * D2R);
 
-    // Synodic month is approx 29.530588 days
-    const phase = ((daysSince % 29.530588) + 29.530588) % 29.530588;
-    const tithiNumber = Math.floor((phase / 29.530588) * 30) + 1;
+/** Apparent geocentric tropical longitude of the Sun, degrees. */
+export const sunLongitude = (jd: number): number => {
+    const T = centuries(jd);
+    const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+    const M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * D2R;
+    const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M)
+        + (0.019993 - 0.000101 * T) * Math.sin(2 * M)
+        + 0.000289 * Math.sin(3 * M);
+    return norm360(L0 + C - 0.00569 + nutationLongitude(T));
+};
+
+// Meeus table 47.A: multiples of D, M, M′, F and the sine coefficient (1e-6 degrees).
+const MOON_TERMS: ReadonlyArray<readonly [number, number, number, number, number]> = [
+    [0, 0, 1, 0, 6288774], [2, 0, -1, 0, 1274027], [2, 0, 0, 0, 658314], [0, 0, 2, 0, 213618],
+    [0, 1, 0, 0, -185116], [0, 0, 0, 2, -114332], [2, 0, -2, 0, 58793], [2, -1, -1, 0, 57066],
+    [2, 0, 1, 0, 53322], [2, -1, 0, 0, 45758], [0, 1, -1, 0, -40923], [1, 0, 0, 0, -34720],
+    [0, 1, 1, 0, -30383], [2, 0, 0, -2, 15327], [0, 0, 1, 2, -12528], [0, 0, 1, -2, 10980],
+    [4, 0, -1, 0, 10675], [0, 0, 3, 0, 10034], [4, 0, -2, 0, 8548], [2, 1, -1, 0, -7888],
+    [2, 1, 0, 0, -6766], [1, 0, -1, 0, -5163], [1, 1, 0, 0, 4987], [2, -1, 1, 0, 4036],
+    [2, 0, 2, 0, 3994], [4, 0, 0, 0, 3861], [2, 0, -3, 0, 3665], [0, 1, -2, 0, -2689],
+    [2, 0, -1, 2, -2602], [2, -1, -2, 0, 2390], [1, 0, 1, 0, -2348], [2, -2, 0, 0, 2236],
+    [0, 1, 2, 0, -2120], [0, 2, 0, 0, -2069], [2, -2, -1, 0, 2048], [2, 0, 1, -2, -1773],
+    [2, 0, 0, 2, -1595], [4, -1, -1, 0, 1215], [0, 0, 2, 2, -1110], [3, 0, -1, 0, -892],
+    [2, 1, 1, 0, -810], [4, -1, -2, 0, 759], [0, 2, -1, 0, -713], [2, 2, -1, 0, -700],
+    [2, 1, -2, 0, 691], [2, -1, 0, -2, 596], [4, 0, 1, 0, 549], [0, 0, 4, 0, 537],
+    [4, -1, 0, 0, 520], [1, 0, -2, 0, -487], [2, 1, 0, -2, -399], [0, 0, 2, -2, -381],
+    [1, 1, 1, 0, 351], [3, 0, -2, 0, -340], [4, 0, -3, 0, 330], [2, -1, 2, 0, 327],
+    [0, 2, 1, 0, -323], [1, 1, -1, 0, 299], [2, 0, 3, 0, 294],
+];
+
+/** Apparent geocentric tropical longitude of the Moon, degrees. */
+export const moonLongitude = (jd: number): number => {
+    const T = centuries(jd);
+    const T2 = T * T, T3 = T2 * T, T4 = T3 * T;
+    const Lp = 218.3164477 + 481267.88123421 * T - 0.0015786 * T2 + T3 / 538841 - T4 / 65194000;
+    const D = 297.8501921 + 445267.1114034 * T - 0.0018819 * T2 + T3 / 545868 - T4 / 113065000;
+    const M = 357.5291092 + 35999.0502909 * T - 0.0001536 * T2 + T3 / 24490000;
+    const Mp = 134.9633964 + 477198.8675055 * T + 0.0087414 * T2 + T3 / 69699 - T4 / 14712000;
+    const F = 93.272095 + 483202.0175233 * T - 0.0036539 * T2 - T3 / 3526000 + T4 / 863310000;
+    const E = 1 - 0.002516 * T - 0.0000074 * T2;
+    let sum = 0;
+    for (const [d, m, mp, f, c] of MOON_TERMS) {
+        let term = c * Math.sin((d * D + m * M + mp * Mp + f * F) * D2R);
+        if (m === 1 || m === -1) term *= E;
+        else if (m === 2 || m === -2) term *= E * E;
+        sum += term;
+    }
+    const A1 = 119.75 + 131.849 * T;
+    const A2 = 53.09 + 479264.29 * T;
+    sum += 3958 * Math.sin(A1 * D2R) + 1962 * Math.sin((Lp - F) * D2R) + 318 * Math.sin(A2 * D2R);
+    return norm360(Lp + sum / 1e6 + nutationLongitude(T));
+};
+
+/** Lahiri (Chitrapaksha) ayanamsha, degrees. */
+export const lahiriAyanamsha = (jd: number): number => 23.8571 + 1.3969 * centuries(jd);
+
+/** Moon − Sun elongation, 0–360°. */
+export const elongation = (jd: number) => norm360(moonLongitude(jd) - sunLongitude(jd));
+/** Sidereal (Lahiri) longitude of the Moon, 0–360°. */
+export const moonSidereal = (jd: number) => norm360(moonLongitude(jd) - lahiriAyanamsha(jd));
+
+/**
+ * First moment after `jd0` when an increasing angle `fn` reaches `boundary` (degrees, mod 360).
+ * Steps hourly, then bisects to within a few seconds.
+ */
+const findCrossing = (fn: (jd: number) => number, jd0: number, boundary: number): number => {
+    const v0 = fn(jd0);
+    const target = norm360(boundary - v0) || 360;
+    const progress = (jd: number) => norm360(fn(jd) - v0);
+    const step = 1 / 24;
+    let lo = jd0;
+    let hi = jd0 + step;
+    for (let i = 0; i < 24 * 3 && progress(hi) < target; i++) {
+        lo = hi;
+        hi += step;
+    }
+    for (let i = 0; i < 24; i++) {
+        const mid = (lo + hi) / 2;
+        if (progress(mid) < target) lo = mid; else hi = mid;
+    }
+    return hi;
+};
+
+// --- Sunrise and sunset ---
+
+export interface ReferenceLocation {
+    name: string;
+    latitude: number;
+    longitude: number;
+    /** Minutes east of UTC. */
+    utcOffsetMinutes: number;
+    timeZone: string;
+}
+
+export const NEW_DELHI: ReferenceLocation = {
+    name: 'New Delhi',
+    latitude: 28.6139,
+    longitude: 77.209,
+    utcOffsetMinutes: 330,
+    timeZone: 'Asia/Kolkata',
+};
+
+const solarDeclinationAndEoT = (jd: number) => {
+    const T = centuries(jd);
+    const lambda = sunLongitude(jd) * D2R;
+    const omega = (125.04 - 1934.136 * T) * D2R;
+    const epsilon = (23.439291 - 0.0130042 * T + 0.00256 * Math.cos(omega)) * D2R;
+    const decl = Math.asin(Math.sin(epsilon) * Math.sin(lambda));
+    const ra = norm360(Math.atan2(Math.cos(epsilon) * Math.sin(lambda), Math.cos(lambda)) / D2R);
+    const L0 = norm360(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
+    let eot = L0 - 0.0057183 - ra;
+    eot = ((eot + 180) % 360 + 360) % 360 - 180;
+    return { decl, eotMinutes: eot * 4 };
+};
+
+/** UTC milliseconds of sunrise or sunset on a civil date (y, m 0-based, d) at a location. */
+export const sunEvent = (y: number, m: number, d: number, loc: ReferenceLocation, rising: boolean): number => {
+    const dayStartUtc = Date.UTC(y, m, d);
+    let ms = dayStartUtc + (12 * 60 - loc.utcOffsetMinutes) * 60000;
+    const lat = loc.latitude * D2R;
+    for (let i = 0; i < 3; i++) {
+        const { decl, eotMinutes } = solarDeclinationAndEoT(jdFromMs(ms));
+        const cosH = (Math.sin(-0.833 * D2R) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl));
+        const H = Math.acos(Math.max(-1, Math.min(1, cosH))) / D2R;
+        const noonUtcMin = 720 - 4 * loc.longitude - eotMinutes;
+        ms = dayStartUtc + (noonUtcMin + (rising ? -4 * H : 4 * H)) * 60000;
+    }
+    return ms;
+};
+
+// --- Formatting ---
+
+const timeFormatter = (loc: ReferenceLocation) =>
+    new Intl.DateTimeFormat('en-US', { timeZone: loc.timeZone, hour: 'numeric', minute: '2-digit', hour12: true });
+const weekdayFormatter = (loc: ReferenceLocation) =>
+    new Intl.DateTimeFormat('en-US', { timeZone: loc.timeZone, weekday: 'short' });
+
+const formatTime = (ms: number, loc: ReferenceLocation) => timeFormatter(loc).format(new Date(ms));
+const formatRange = (a: number, b: number, loc: ReferenceLocation) => `${formatTime(a, loc)} – ${formatTime(b, loc)}`;
+
+/** "11:41 PM" on the same civil day, otherwise "7:05 AM, Thu". */
+const formatEnd = (ms: number, dayStartUtc: number, loc: ReferenceLocation) => {
+    const localMidnightNext = dayStartUtc + (24 * 60 - loc.utcOffsetMinutes) * 60000;
+    const time = formatTime(ms, loc);
+    return ms < localMidnightNext ? time : `${time}, ${weekdayFormatter(loc).format(new Date(ms))}`;
+};
+
+// ---------------------------------------------------------------------------
+// Observances
+// ---------------------------------------------------------------------------
+
+const observanceFor = (tithi: number): { name: string; badge: string; note: string } | null => {
+    const shukla = tithi <= 15;
+    switch (tithi) {
+        case 11:
+        case 26:
+            return { name: `${shukla ? 'Shukla' : 'Krishna'} Ekadashi`, badge: 'Ekadashi', note: 'Ekadashi, the eleventh lunar day, is kept for Vishnu. Many fast from grains and spend the day in prayer.' };
+        case 13:
+        case 28:
+            return { name: 'Pradosha', badge: 'Pradosha', note: 'Trayodashi brings Pradosha, kept for Shiva in the twilight hours around sunset.' };
+        case 4:
+            return { name: 'Vinayaka Chaturthi', badge: 'Chaturthi', note: 'Vinayaka Chaturthi, the fourth day of the waxing moon, is kept for Ganesha.' };
+        case 19:
+            return { name: 'Sankashti Chaturthi', badge: 'Chaturthi', note: 'Sankashti Chaturthi, the fourth day of the waning moon, is kept for Ganesha, often with a fast until moonrise.' };
+        case 8:
+            return { name: 'Durga Ashtami', badge: 'Ashtami', note: 'The eighth day of the waxing moon is kept for Durga.' };
+        case 23:
+            return { name: 'Kalashtami', badge: 'Ashtami', note: 'The eighth day of the waning moon, Kalashtami, is kept for Bhairava.' };
+        case 15:
+            return { name: 'Purnima', badge: 'Purnima', note: 'Purnima, the full moon, is a traditional day for Satyanarayana puja, holy baths and charity.' };
+        case 29:
+            return { name: 'Masik Shivaratri', badge: 'Shivaratri', note: 'Masik Shivaratri falls on the fourteenth day of the waning moon and is kept for Shiva, often with a night vigil.' };
+        case 30:
+            return { name: 'Amavasya', badge: 'Amavasya', note: 'Amavasya, the new moon, is traditionally a day for remembering ancestors (pitru tarpana) and for quiet reflection.' };
+        default:
+            return null;
+    }
+};
+
+// ---------------------------------------------------------------------------
+// Public API
+// ---------------------------------------------------------------------------
+
+/** Panchang for the civil date of `date` (its local year, month and day), at the reference location. */
+export const calculateDayDetails = (date: Date, loc: ReferenceLocation = NEW_DELHI): DaySignificance => {
+    const raw = date && !isNaN(new Date(date).getTime()) ? new Date(date) : new Date();
+    const y = raw.getFullYear();
+    const m = raw.getMonth();
+    const dd = raw.getDate();
+    const d = new Date(y, m, dd, 12, 0, 0, 0);
+
+    const now = new Date();
+    const isToday = y === now.getFullYear() && m === now.getMonth() && dd === now.getDate();
+
+    const dayStartUtc = Date.UTC(y, m, dd);
+    const sunriseMs = sunEvent(y, m, dd, loc, true);
+    const sunsetMs = sunEvent(y, m, dd, loc, false);
+    const jdSunrise = jdFromMs(sunriseMs);
+
+    // Tithi and nakshatra prevailing at sunrise
+    const tithiNumber = Math.min(30, Math.floor(elongation(jdSunrise) / 12) + 1);
+    const tithiEndsMs = msFromJd(findCrossing(elongation, jdSunrise, tithiNumber * 12));
+
+    const span = 360 / 27;
+    const nakIndex = Math.floor(moonSidereal(jdSunrise) / span) % 27;
+    const nakshatraEndsMs = msFromJd(findCrossing(moonSidereal, jdSunrise, (nakIndex + 1) * span));
 
     const isShukla = tithiNumber <= 15;
     const paksha = isShukla ? 'Shukla Paksha (Waxing Moon)' : 'Krishna Paksha (Waning Moon)';
     const pakshaSanskrit = isShukla ? 'शुक्ल पक्ष' : 'कृष्ण पक्ष';
 
-    const tithiIndex = (tithiNumber - 1) % 15;
-    let tithiName = TITHI_NAMES[tithiIndex];
-    let tithiNameHi = TITHI_NAMES_HI[tithiIndex];
+    let tithiNameEn = TITHI_NAMES[(tithiNumber - 1) % 15] ?? 'Pratipada';
+    let tithiNameHi = TITHI_NAMES_HI[(tithiNumber - 1) % 15] ?? 'प्रतिपदा';
+    if (tithiNumber === 15) { tithiNameEn = 'Purnima'; tithiNameHi = 'पूर्णिमा'; }
+    if (tithiNumber === 30) { tithiNameEn = 'Amavasya'; tithiNameHi = 'अमावस्या'; }
 
-    if (tithiNumber === 15) {
-        tithiName = 'Purnima (Full Moon)';
-        tithiNameHi = 'पूर्णिमा';
-    } else if (tithiNumber === 30) {
-        tithiName = 'Amavasya (New Moon)';
-        tithiNameHi = 'अमावस्या';
-    }
+    const moonPhase: MoonPhase = tithiNumber === 30 ? 'new' : tithiNumber === 15 ? 'full' : isShukla ? 'waxing' : 'waning';
 
-    // Nakshatra determination
-    const dayOfYear = Math.floor((d.getTime() - new Date(d.getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24));
-    const nakshatra = NAKSHATRAS[(dayOfYear + 5) % 27];
+    const weekday = WEEKDAY_DATA[d.getDay()];
+    const observance = observanceFor(tithiNumber);
+    const nakshatra = NAKSHATRAS[nakIndex];
 
-    // Weekday details
-    const dow = d.getDay();
-    const weekday = WEEKDAY_DATA[dow];
-
-    // Special Vrata & Observance Identification
-    let isSpecialVrata = false;
-    let vrataName = '';
-    let vrataBadge = '';
-    let extraSignificance = '';
-
-    // Check Tithi-specific spiritual vratas
-    if (tithiNumber === 11 || tithiNumber === 26) {
-        isSpecialVrata = true;
-        vrataName = isShukla ? 'Shukla Ekadashi Vrata (Hari Dinam)' : 'Krishna Ekadashi Vrata (Hari Dinam)';
-        vrataBadge = '✨ EKADASHI VRATA';
-        extraSignificance = 'Today is sacred EKADASHI, the supreme day consecrated to Lord Vishnu. Fasting on grains today cleanses internal impurities, purifies bodily tissues, and elevates consciousness.';
-    } else if (tithiNumber === 13 || tithiNumber === 28) {
-        isSpecialVrata = true;
-        vrataName = 'Maha Pradosh Vrat (Shiva Pradosham)';
-        vrataBadge = '🔱 PRADOSHAM';
-        extraSignificance = 'Today is PRADOSHAM! The sacred twilight window (1.5 hours before and after sunset) is when Lord Shiva performs the cosmic Ananda Tandava. Prayers during this window burn lifetimes of karma.';
-    } else if (tithiNumber === 4 || tithiNumber === 19) {
-        isSpecialVrata = true;
-        vrataName = isShukla ? 'Vinayaka Chaturthi Vrata' : 'Sankashti Chaturthi Vrata';
-        vrataBadge = '🐘 CHATURTHI VRATA';
-        extraSignificance = isShukla
-            ? 'Today is Vinayaka Chaturthi, a sacred day to worship Lord Ganesha for auspicious beginnings and wisdom.'
-            : 'Today is Sankashti Chaturthi! Fasting until moonrise and worshipping Lord Ganesha with Durva removes the most deep-seated difficulties.';
-    } else if (tithiNumber === 15) {
-        isSpecialVrata = true;
-        vrataName = 'Purnima Vrat (Satyanarayana Puja)';
-        vrataBadge = '🌕 PURNIMA';
-        extraSignificance = 'Today is holy PURNIMA (Full Moon). Divine celestial nectar permeates creation. Auspicious for Satyanarayan Puja, river baths, and deep meditation under moonlight.';
-    } else if (tithiNumber === 30) {
-        isSpecialVrata = true;
-        vrataName = 'Amavasya (Pitru Tarpanam & Dhyana)';
-        vrataBadge = '🌑 AMAVASYA';
-        extraSignificance = 'Today is AMAVASYA (New Moon). A deeply reflective day consecrated to ancestor gratitude (Pitru Tarpanam), silence, self-inquiry, and lighting lamps to illuminate the soul.';
-    } else if (tithiNumber === 29) {
-        isSpecialVrata = true;
-        vrataName = 'Masa Shivaratri Vrat';
-        vrataBadge = '🔱 MASA SHIVARATRI';
-        extraSignificance = 'Today is monthly Shivaratri! The night before Amavasya is the dark night of Shiva, perfect for late evening meditation, chanting Om Namah Shivaya, and offering Bilva leaves.';
-    } else if (tithiNumber === 8 || tithiNumber === 23) {
-        isSpecialVrata = true;
-        vrataName = isShukla ? 'Durga Ashtami' : 'Kalashtami (Bhairava Puja)';
-        vrataBadge = '⚡ ASHTAMI';
-        extraSignificance = isShukla
-            ? 'Today is sacred Durga Ashtami, invoking the protective motherly radiance of Goddess Mahishasuramardini.'
-            : 'Today is Kalashtami, invoking the fearsome protective grace of Lord Bhairava to master time and conquer fear.';
-    }
-
-    // Solar Muhurat approximations
-    const yearFraction = (dayOfYear / 365.25) * 2 * Math.PI;
-    const sunriseMin = 368 + Math.round(24 * Math.cos(yearFraction - 0.1));
-    const sunsetMin = 1102 + Math.round(24 * Math.sin(yearFraction + 0.5));
-
-    const formatMin = (m: number): string => {
-        const hr = Math.floor(m / 60);
-        const mn = m % 60;
-        const period = hr >= 12 ? 'PM' : 'AM';
-        const h12 = hr > 12 ? hr - 12 : hr === 0 ? 12 : hr;
-        return `${h12.toString().padStart(2, '0')}:${mn.toString().padStart(2, '0')} ${period}`;
-    };
-
-    const brahmaStart = sunriseMin - 96;
-    const brahmaEnd = sunriseMin - 48;
-    const abhijitStart = Math.floor((sunriseMin + sunsetMin) / 2) - 24;
-    const abhijitEnd = abhijitStart + 48;
-
-    // Traditional Rahu Kaal slots (approx 90 min windows based on weekday)
-    const rahuKaalSlots = [
-        { start: 16 * 60 + 30, dur: 90 }, // Sun: 4:30 - 6:00 PM
-        { start: 7 * 60 + 30, dur: 90 },  // Mon: 7:30 - 9:00 AM
-        { start: 15 * 60, dur: 90 },      // Tue: 3:00 - 4:30 PM
-        { start: 12 * 60, dur: 90 },      // Wed: 12:00 - 1:30 PM
-        { start: 13 * 60 + 30, dur: 90 }, // Thu: 1:30 - 3:00 PM
-        { start: 10 * 60 + 30, dur: 90 }, // Fri: 10:30 AM - 12:00 PM
-        { start: 9 * 60, dur: 90 },       // Sat: 9:00 - 10:30 AM
-    ];
-    const rk = rahuKaalSlots[dow];
+    // Muhurta windows from sunrise and sunset
+    const dayLength = sunsetMs - sunriseMs;
+    const brahmaStart = sunriseMs - 96 * 60000;
+    const brahmaEnd = sunriseMs - 48 * 60000;
+    const abhijitStart = sunriseMs + (7 * dayLength) / 15;
+    const abhijitEnd = sunriseMs + (8 * dayLength) / 15;
+    // Rahu kaal: one of eight equal parts of the day (Sun 8th, Mon 2nd, Tue 7th, Wed 5th, Thu 6th, Fri 4th, Sat 3rd)
+    const rahuPart = [8, 2, 7, 5, 6, 4, 3][d.getDay()];
+    const rahuStart = sunriseMs + ((rahuPart - 1) * dayLength) / 8;
+    const rahuEnd = sunriseMs + (rahuPart * dayLength) / 8;
 
     const muhurats: MuhuratTimes = {
-        brahmaMuhurta: `${formatMin(brahmaStart)} - ${formatMin(brahmaEnd)}`,
-        abhijitMuhurat: `${formatMin(abhijitStart)} - ${formatMin(abhijitEnd)}`,
-        godhuliVela: `${formatMin(sunsetMin - 24)} - ${formatMin(sunsetMin + 24)}`,
-        rahuKaal: `${formatMin(rk.start)} - ${formatMin(rk.start + rk.dur)}`,
-        sunrise: formatMin(sunriseMin),
-        sunset: formatMin(sunsetMin),
+        brahmaMuhurta: formatRange(brahmaStart, brahmaEnd, loc),
+        abhijitMuhurat: formatRange(abhijitStart, abhijitEnd, loc),
+        rahuKaal: formatRange(rahuStart, rahuEnd, loc),
+        godhuliVela: formatRange(sunsetMs - 24 * 60000, sunsetMs + 24 * 60000, loc),
+        sunrise: formatTime(sunriseMs, loc),
+        sunset: formatTime(sunsetMs, loc),
     };
 
-    // Combine day-specific spiritual narrative
-    const combinedWhySpecial = extraSignificance
-        ? `${extraSignificance} Furthermore, as ${weekday.name}, this day carries the celestial vibrations of ${weekday.deity}. ${weekday.whySpecial}`
-        : `${weekday.whySpecial} Today is positioned in ${paksha} on the sacred ${tithiName} tithi under the gentle stellar influence of ${nakshatra} Nakshatra.`;
-
-    const combinedWhySpecialHi = extraSignificance
-        ? `${weekday.whySpecialHi} साथ ही आज ${pakshaSanskrit} की पावन ${tithiNameHi} तिथि एवं ${nakshatra} नक्षत्र का शुभ संयोग है।`
-        : `${weekday.whySpecialHi} आज ${pakshaSanskrit} की ${tithiNameHi} तिथि है जो आध्यात्मिक साधना के लिए अनुकूल है।`;
+    const tithiLine = `${isShukla ? 'Shukla' : 'Krishna'} ${tithiNameEn}`;
+    const whySpecial = observance
+        ? `${observance.note} ${weekday.whySpecial}`
+        : `${weekday.whySpecial} The tithi at sunrise is ${tithiLine}, and the Moon is in ${nakshatra} nakshatra.`;
+    const whySpecialHi = `${weekday.whySpecialHi} आज ${pakshaSanskrit} की ${tithiNameHi} तिथि है।`;
 
     return {
         date: d,
-        dayNumber: d.getDate(),
+        dayNumber: dd,
         weekdayName: weekday.name,
         weekdaySanskrit: weekday.sanskrit,
         tithiNumber,
-        tithiName: `${tithiNameHi} (${tithiName})`,
+        tithiName: `${tithiNameHi} (${tithiNameEn})`,
+        tithiNameEn,
+        tithiNameHi,
+        tithiEndsAt: formatEnd(tithiEndsMs, dayStartUtc, loc),
         paksha,
         pakshaSanskrit,
         nakshatra,
+        nakshatraEndsAt: formatEnd(nakshatraEndsMs, dayStartUtc, loc),
+        moonPhase,
         rulingDeity: weekday.deity,
         rulingDeityTitle: weekday.deityTitle,
-        deityColor: weekday.color,
+        deityColor: '#6B1717',
         deityIcon: weekday.deityIcon,
-        isSpecialVrata,
-        vrataName,
-        vrataBadge,
-        whySpecial: combinedWhySpecial,
-        spiritualSignificanceHindi: combinedWhySpecialHi,
+        sacredIcon: weekday.sacredIcon,
+        isSpecialVrata: Boolean(observance),
+        vrataName: observance?.name,
+        vrataBadge: observance?.badge,
+        whySpecial,
+        spiritualSignificanceHindi: whySpecialHi,
         recommendedSadhana: {
             mantra: weekday.mantra,
             mantraMeaning: weekday.mantraMeaning,
@@ -331,22 +508,18 @@ export const calculateDayDetails = (date: Date): DaySignificance => {
             spiritualPractice: weekday.practice,
         },
         muhurats,
+        referenceLocation: loc.name,
         isToday,
     };
 };
 
-/**
- * Generates an interactive monthly calendar matrix for any year and month.
- */
+/** Panchang for every day of a month (month is 0-based). */
 export const getMonthCalendar = (year: number, month: number): DaySignificance[] => {
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const days: DaySignificance[] = [];
-
     for (let day = 1; day <= daysInMonth; day++) {
-        const date = new Date(year, month, day);
-        days.push(calculateDayDetails(date));
+        days.push(calculateDayDetails(new Date(year, month, day)));
     }
-
     return days;
 };
 

@@ -1,9 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import DOMPurify from 'dompurify';
-import { Temple, I18nContent, Pooja, Language, Pandit } from '../types';
+import { Temple, I18nContent, Pooja, Language, Pandit, RemoteSeva } from '../types';
 import * as api from '../services/apiService';
 import { useToast } from '../contexts/ToastContext';
-import { Section } from './Section';
 import { TempleMap } from './TempleMap';
 import { CrowdLevelIndicator } from './CrowdLevelIndicator';
 import { useAuth } from '../contexts/AuthContext';
@@ -11,18 +10,14 @@ import { useModal } from '../contexts/ModalContext';
 import { PLACEHOLDER_IMAGE_URL } from '../constants';
 import { useImageWithFallback } from '../hooks/useImageWithFallback';
 import { PoojaCard } from './PoojaCard';
-import { PoojaCardSkeleton } from './PoojaCardSkeleton';
-import { CardAnimator } from './CardAnimator';
-import { useInView } from '../hooks/useInView';
 import { Icon } from './Icon';
 import { calculateDistance } from '../utils/geolocation';
-import { TempleCard } from './TempleCard';
-import { TempleCardSkeleton } from './TempleCardSkeleton';
+import { TempleCard, humaniseTempleTag } from './TempleCard';
 import { VerifiedBadge } from './VerifiedBadge';
-import { DharmaLoader } from './DharmaLoader';
 import { templeAudio } from '../utils/templeAudio';
-
 import { useYatraPlanner } from '../contexts/YatraPlannerContext';
+import { SectionHeading, IconMedallion, SacredIcon, Badge, OrnamentDivider, deityToSacredIcon, type SacredIconName } from './sacred';
+import { formatINR } from './SevaModalFrame';
 
 interface TempleDetailProps {
     templeId: string;
@@ -31,29 +26,44 @@ interface TempleDetailProps {
     onDarshanClick: (temple: Temple) => void;
 }
 
-export const TempleDetail = ({ templeId, t, language, onDarshanClick }: TempleDetailProps) => {
+const goTo = (route: string) => { window.location.hash = `#/${route}`; };
+
+/** One row of the facts panel. */
+const Fact = ({ icon, label, children }: { icon: SacredIconName; label: string; children: React.ReactNode }) => (
+    <div className="flex gap-3 py-3.5">
+        <SacredIcon name={icon} size={22} className="mt-0.5 shrink-0 text-ds-gold-ink" />
+        <div className="min-w-0">
+            <dt className="text-xs font-semibold uppercase tracking-[0.16em] text-ds-text-muted">{label}</dt>
+            <dd className="mt-0.5 text-[15px] leading-snug text-ds-text">{children}</dd>
+        </div>
+    </div>
+);
+
+type Offering = 'bell' | 'diya' | 'pushpa';
+const OFFERINGS: { key: Offering; icon: SacredIconName; label: string; done: string }[] = [
+    { key: 'bell', icon: 'bell', label: 'Ring the bell', done: 'The bell has been rung.' },
+    { key: 'diya', icon: 'diya', label: 'Light a diya', done: 'A diya has been offered.' },
+    { key: 'pushpa', icon: 'pushpa', label: 'Offer flowers', done: 'Flowers have been offered.' },
+];
+
+export const TempleDetail = ({ templeId, t, language }: TempleDetailProps) => {
     const { isInYatraPlan, toggleInYatraPlan: onToggleYatraPlan } = useYatraPlanner();
     const [temple, setTemple] = useState<Temple | null>(null);
     const [poojas, setPoojas] = useState<Pooja[]>([]);
     const [allPandits, setAllPandits] = useState<Pandit[]>([]);
+    const [sevas, setSevas] = useState<RemoteSeva[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [nearbyTemples, setNearbyTemples] = useState<Temple[]>([]);
     const [isNearbyLoading, setIsNearbyLoading] = useState(true);
-    const [isBellRinging, setIsBellRinging] = useState(false);
-    const [diyaCount, setDiyaCount] = useState(1);
-    const [isDiyaBlooming, setIsDiyaBlooming] = useState(false);
-    const [petals, setPetals] = useState<Array<{ id: number; left: number; emoji: string; size: number }>>([]);
+    const [lastOffering, setLastOffering] = useState<Offering | null>(null);
 
     const { currentUser } = useAuth();
+    const isAdmin = currentUser?.role === 'admin';
     const { openModal, closeModal } = useModal();
     const { addToast } = useToast();
 
     const { imgSrc, onError: handleImageError } = useImageWithFallback(temple?.imageUrl || '', PLACEHOLDER_IMAGE_URL, temple?.name || 'Temple', 'temple');
-
-    const poojaTitleRef = useRef<HTMLDivElement>(null);
-    const isPoojaTitleVisible = useInView(poojaTitleRef as React.RefObject<Element>, { once: true, threshold: 0.5 });
-
 
     useEffect(() => {
         let isCancelled = false;
@@ -77,11 +87,11 @@ export const TempleDetail = ({ templeId, t, language, onDarshanClick }: TempleDe
                     setPoojas(poojasData);
                     setAllPandits(panditsData);
                 } else {
-                    setError("Temple not found.");
+                    setError('We could not find this temple.');
                 }
             } catch (err) {
                 if (isCancelled) return;
-                const message = err instanceof Error ? err.message : "Could not load temple data.";
+                const message = err instanceof Error ? err.message : 'The temple could not be loaded.';
                 setError(message);
                 addToast(message, 'error');
             } finally {
@@ -92,7 +102,7 @@ export const TempleDetail = ({ templeId, t, language, onDarshanClick }: TempleDe
         if (!isNaN(numericId)) {
             fetchTempleData();
         } else {
-            setError("Invalid Temple ID.");
+            setError('This temple address is not valid.');
             setIsLoading(false);
         }
 
@@ -112,6 +122,23 @@ export const TempleDetail = ({ templeId, t, language, onDarshanClick }: TempleDe
         };
     }, [templeId, addToast, language]);
 
+    // Keep the temple's name in the page title once it loads (App sets a generic one first).
+    useEffect(() => {
+        if (!temple?.name) return;
+        document.title = `${temple.name} — history and sthala puranam | Dharma Setu`;
+    }, [temple?.name]);
+
+    // Paroksha Sevas offered at this temple (the live booking path).
+    useEffect(() => {
+        const numericId = parseInt(templeId, 10);
+        if (isNaN(numericId)) return;
+        let isCancelled = false;
+        api.getRemoteSevas(language)
+            .then(all => { if (!isCancelled) setSevas(all.filter(s => s.templeId === numericId)); })
+            .catch(() => { /* optional panel; the page works without it */ });
+        return () => { isCancelled = true; };
+    }, [templeId, language]);
+
     useEffect(() => {
         if (!temple) return;
 
@@ -123,17 +150,17 @@ export const TempleDetail = ({ templeId, t, language, onDarshanClick }: TempleDe
                 if (isCancelled) return;
 
                 const nearby = allTemples
-                    .filter(t => t.id !== temple.id)
-                    .map(t => ({
-                        ...t,
-                        distance: calculateDistance(temple.lat, temple.lng, t.lat, t.lng)
+                    .filter(tp => tp.id !== temple.id && Number.isFinite(tp.lat) && Number.isFinite(tp.lng))
+                    .map(tp => ({
+                        ...tp,
+                        distance: calculateDistance(temple.lat, temple.lng, tp.lat, tp.lng)
                     }))
                     .sort((a, b) => a.distance - b.distance)
-                    .slice(0, 5);
+                    .slice(0, 6);
 
                 if (!isCancelled) setNearbyTemples(nearby);
             } catch (err) {
-                console.error("Failed to load nearby temples", err);
+                console.warn('Nearby temples could not be loaded', err);
             } finally {
                 if (!isCancelled) setIsNearbyLoading(false);
             }
@@ -163,7 +190,6 @@ export const TempleDetail = ({ templeId, t, language, onDarshanClick }: TempleDe
         }
     };
 
-    // FIX: Add handler for asking Guru about a specific pooja.
     const handleAskGuruAboutPooja = (pooja: Pooja) => {
         openModal('aiGuruChat', { pooja });
     };
@@ -171,7 +197,6 @@ export const TempleDetail = ({ templeId, t, language, onDarshanClick }: TempleDe
     const handlePoojaSubmit = async (poojaData: Partial<Pooja>) => {
         if (!currentUser?.token) return;
         try {
-            // This handler is only for adding new poojas in this context
             const result = await api.addPooja(poojaData, currentUser.token);
             addToast(result.message, 'success');
             closeModal();
@@ -189,7 +214,6 @@ export const TempleDetail = ({ templeId, t, language, onDarshanClick }: TempleDe
         });
     };
 
-    const onBack = () => window.location.hash = '#/temples';
     const onDonate = () => {
         if (!temple) return;
         if (!currentUser) {
@@ -198,6 +222,7 @@ export const TempleDetail = ({ templeId, t, language, onDarshanClick }: TempleDe
         }
         openModal('donation', { temple });
     };
+
     const onEdit = () => {
         if (!temple) return;
         openModal('uploadTemple', {
@@ -208,310 +233,236 @@ export const TempleDetail = ({ templeId, t, language, onDarshanClick }: TempleDe
         });
     };
 
-    const handleRingBell = () => {
-        setIsBellRinging(true);
-        templeAudio.playTempleBell();
-        addToast(`🔔 मङ्गल घण्टानाद: Auspicious Ashtadhatu bell offered at ${temple?.name || 'the sacred sanctum'}!`, 'success');
-        setTimeout(() => setIsBellRinging(false), 1400);
+    const onChangePhoto = () => {
+        if (!temple) return;
+        openModal('changeTempleImage', {
+            temple,
+            onSuccess: (updated: Temple) => setTemple(updated)
+        });
     };
 
-    const handleOfferDiya = () => {
-        setDiyaCount(prev => prev + 1);
-        setIsDiyaBlooming(true);
-        templeAudio.playDiyaLight();
-        addToast(`🪔 दीपदानम्: Auspicious Diya #${diyaCount + 1} offered! "दीपो ज्योतिः परं ब्रह्म दीपो ज्योतिर्जनार्दनः"`, 'success');
-        setTimeout(() => setIsDiyaBlooming(false), 1400);
-    };
-
-    const handleOfferPushpanjali = () => {
-        templeAudio.playDiyaLight();
-        addToast(`🪷 पुष्प समर्पणम्: Sacred flowers offered at the lotus feet of the deity at ${temple?.name || 'the temple'}!`, 'success');
-        const flowers = ['🪷', '🌺', '🌸', '🌼', '🌹', '🌿'];
-        const newPetals = Array.from({ length: 18 }).map((_, i) => ({
-            id: Date.now() + i,
-            left: Math.random() * 95,
-            emoji: flowers[Math.floor(Math.random() * flowers.length)],
-            size: Math.random() * 14 + 18,
-        }));
-        setPetals(newPetals);
-        setTimeout(() => setPetals([]), 2800);
+    const handleOffering = (key: Offering) => {
+        if (key === 'bell') templeAudio.playTempleBell();
+        else templeAudio.playDiyaLight();
+        setLastOffering(key);
     };
 
     if (isLoading) {
         return (
-            <div className="flex justify-center items-center h-full min-h-[60vh]">
-                <DharmaLoader text="Connecting to Sacred Temple..." subtext="दर्शनात् सर्वपापप्रणाशनम्" size="lg" />
+            <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 bg-ds-parchment" role="status">
+                <IconMedallion icon="temple" size="lg" />
+                <p className="text-sm text-ds-text-muted">Loading temple…</p>
             </div>
         );
     }
 
     if (error || !temple) {
-        return <div className="text-center py-20 text-red-600"><h2>{error || 'Temple not found'}</h2></div>;
+        return (
+            <div className="flex min-h-[60vh] items-center justify-center bg-ds-parchment px-4">
+                <div className="flex max-w-md flex-col items-center text-center">
+                    <IconMedallion icon="gopuram" size="lg" />
+                    <h1 className="mt-5 font-cormorant text-3xl font-semibold text-ds-text">{error || 'We could not find this temple.'}</h1>
+                    <p className="mt-2 text-sm text-ds-text-muted">The link may be out of date. You can find temple sevas on the Paroksha Seva page.</p>
+                    <button type="button" onClick={() => goTo('divyaMarga')} className="btn-primary mt-6">Go to Paroksha Seva</button>
+                </div>
+            </div>
+        );
     }
 
     const cleanHistory = DOMPurify.sanitize(temple.history.replace(/\n/g, '<br />'));
-    const isTempleInPlan = isInYatraPlan(temple.id);
+    const deityIcon = deityToSacredIcon(temple.deity?.split(/[(,&]/)[0]) ?? 'temple';
+    const tags = Array.from(new Set((temple.tags || []).map(humaniseTempleTag).filter((x): x is string => Boolean(x))));
+    const bestTime = (temple as Temple & { bestTimeToVisit?: string }).bestTimeToVisit;
+    const lastOfferingText = OFFERINGS.find(o => o.key === lastOffering)?.done || '';
 
     return (
-        <div className="bg-main animate-fade-in">
-            <section className="relative h-[50vh] bg-black group overflow-hidden">
-                <img src={imgSrc} alt={temple.name} loading="lazy" onError={handleImageError} className="absolute inset-0 w-full h-full object-cover opacity-60 mix-blend-luminosity hover:mix-blend-normal transition-all duration-[2s] scale-105 group-hover:scale-100" />
-                <button
-                    onClick={() => openModal('imageDetail', { imageUrl: temple.imageUrl, altText: temple.name })}
-                    aria-label={`View image of ${temple.name}`}
-                    className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-black/40 cursor-pointer backdrop-blur-sm"
-                >
-                    <Icon name="zoom-in" className="w-16 h-16 text-white/80 drop-shadow-[0_0_15px_rgba(255,255,255,0.8)]" />
-                </button>
-                {/* Floating Change Photo Button in Hero */}
-                <button
-                    onClick={() => openModal('changeTempleImage', {
-                        temple,
-                        onSuccess: (updated: Temple) => setTemple(updated)
-                    })}
-                    aria-label={`Change photo for ${temple.name}`}
-                    className="absolute top-6 right-6 z-20 flex items-center gap-2 bg-[#120406]/85 hover:bg-[#6B1717] text-[#FFE8A3] hover:text-white px-4 py-2 rounded-full border border-[#D4AF37]/60 backdrop-blur-md shadow-lg transition-all text-xs font-bold cursor-pointer"
-                >
-                    <Icon name="camera" className="w-4 h-4 text-[#D4AF37]" />
-                    <span>Change Photo</span>
-                </button>
-                <div className="absolute inset-0 bg-gradient-to-t from-bg-start-val via-transparent to-black/30"></div>
+        <div className="bg-ds-parchment text-ds-text">
+            {/* Hero: the temple in full colour, a dark-pink scrim only where text sits */}
+            <section className="relative isolate flex min-h-[340px] items-end overflow-hidden bg-ds-mocha sm:min-h-[440px]" aria-labelledby="temple-title">
+                <img src={imgSrc} alt={temple.name} onError={handleImageError} className="absolute inset-0 -z-10 h-full w-full object-cover" />
+                <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#440523]/90 via-[#440523]/35 to-transparent" />
 
-                {/* Subtle divine light ray effect */}
-                <div className="absolute -top-1/2 left-1/4 w-[1px] h-[200%] bg-white/20 rotate-45 blur-sm mix-blend-overlay"></div>
-                <div className="absolute -top-1/2 right-1/4 w-[2px] h-[200%] bg-amber-200/20 rotate-45 blur-md mix-blend-overlay"></div>
-            </section>
-            <div className="container mx-auto px-4 -mt-32 relative z-10 animate-fade-in-up">
-                <div className="bg-white/90 backdrop-blur-xl p-8 md:p-12 rounded-[2.5rem] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.1)] border border-white/50 relative overflow-hidden">
-                    {/* Inner glowing edge */}
-                    <div className="absolute inset-0 rounded-[2.5rem] border-[2px] border-primary/10 pointer-events-none mix-blend-overlay"></div>
-                    <div className="flex justify-between items-start">
-                        <button onClick={onBack} className="mb-6 inline-flex items-center text-primary hover:text-secondary font-bold transition-colors">
-                            <Icon name="chevron-left" className="h-5 w-5 mr-2" />
-                            {t.backToTemples}
+                {isAdmin && (
+                    <div className="absolute right-4 top-4 flex gap-2">
+                        <button type="button" onClick={onChangePhoto} className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-[#1E0711]/70 px-4 py-2 text-xs font-semibold text-ds-ivory hover:bg-ds-maroon focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-gold">
+                            <Icon name="camera" className="h-4 w-4" /> Change photo
                         </button>
-                        <div className="flex items-center gap-2 mb-6">
-                            <button
-                                onClick={() => openModal('changeTempleImage', {
-                                    temple,
-                                    onSuccess: (updated: Temple) => setTemple(updated)
-                                })}
-                                className="flex items-center gap-2 bg-[#6B1717] text-white font-bold py-2 px-4 rounded-full text-sm hover:bg-[#8B2500] border border-[#D4AF37]/50 shadow-sm transition-colors cursor-pointer"
-                                title="Change or customize temple photo"
-                            >
-                                <Icon name="camera" className="w-4 h-4 text-amber-300" />
-                                <span>Change Photo</span>
-                            </button>
-                            {currentUser?.role === 'admin' && (
-                                <button onClick={onEdit} className="flex items-center gap-2 bg-blue-600 text-white font-bold py-2 px-4 rounded-full text-sm hover:bg-blue-700 transition-colors">
-                                    <Icon name="edit" className="w-4 h-4" />
-                                    <span>{t.editTemple}</span>
-                                </button>
-                            )}
-                        </div>
+                        <button type="button" onClick={onEdit} className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-[#1E0711]/70 px-4 py-2 text-xs font-semibold text-ds-ivory hover:bg-ds-maroon focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-gold">
+                            <Icon name="edit" className="h-4 w-4" /> {t.editTemple || 'Edit temple'}
+                        </button>
                     </div>
-                    <div className="flex flex-col md:flex-row md:items-center gap-3 mb-2">
-                        <h1 className="text-4xl md:text-6xl font-bold font-heading">{temple.name}</h1>
-                        {temple.verificationStatus && (
-                            <div className="self-start md:self-auto">
-                                <VerifiedBadge status={temple.verificationStatus} />
-                            </div>
-                        )}
-                    </div>
-                    <div className="flex flex-wrap gap-x-6 gap-y-2 text-lg text-text-muted mb-6">
-                        <p className="flex items-center"><Icon name="map-pin" className="w-5 h-5 mr-2 text-primary" /> {temple.location}</p>
-                        <p className="flex items-center"><Icon name="clock" className="w-5 h-5 mr-2 text-primary" /> {temple.darshanTimings}</p>
-                    </div>
+                )}
 
-                    {/* Trust/Verification Details Container */}
-                    {temple.verificationStatus === 'verified' && (
-                        <div className="mb-6 p-4 rounded-xl bg-emerald-50/50 border border-emerald-500/25 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                            <div>
-                                <div className="flex items-center gap-2">
-                                    <span className="inline-block w-2.5 h-2.5 rounded-full bg-[var(--color-verified-green)] animate-pulse" />
-                                    <span className="font-bold text-stone-800 text-sm">Official Temple Partner</span>
-                                </div>
-                                <p className="text-xs text-stone-500 mt-1">
-                                    Authorized by <span className="font-medium text-stone-700">{temple.authorizingBody || 'Temple Trust'}</span>. 
-                                    {temple.certificateRef && <> Certificate Ref: <span className="font-mono text-stone-600 bg-stone-100 px-1 rounded">{temple.certificateRef}</span></>}
+                <div className="mx-auto w-full max-w-6xl px-4 pb-10 pt-24 sm:px-6 lg:px-8">
+                    <nav aria-label="Breadcrumb" className="mb-4 text-sm text-[#EADFCB]">
+                        <button type="button" onClick={() => goTo('divyaMarga')} className="inline-flex items-center gap-1 rounded-md hover:text-white hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-gold">
+                            <Icon name="chevron-left" className="h-4 w-4" /> Paroksha Seva
+                        </button>
+                    </nav>
+                    {temple.deity && (
+                        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-ds-gold">
+                            <SacredIcon name={deityIcon} size={16} /> {temple.deity}
+                        </p>
+                    )}
+                    <h1 id="temple-title" className="mt-2 max-w-4xl font-cormorant text-4xl font-semibold leading-[1.05] text-ds-ivory text-balance sm:text-5xl md:text-[3.5rem]">
+                        {temple.name}
+                    </h1>
+                    <p className="mt-3 flex items-center gap-2 text-[15px] text-[#EADFCB]">
+                        <Icon name="map-pin" className="h-4 w-4 text-ds-gold" /> {temple.location}
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => openModal('imageDetail', { imageUrl: temple.imageUrl, altText: temple.name })}
+                        className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/30 px-4 py-2 text-xs font-semibold text-ds-ivory hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-gold"
+                    >
+                        <Icon name="zoom-in" className="h-4 w-4" /> View photograph
+                    </button>
+                </div>
+                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-ds-gold to-transparent" />
+            </section>
+
+            <div className="mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-[minmax(0,1fr)_20rem] lg:px-8">
+                {/* Reading column */}
+                <article className="min-w-0">
+                    {temple.verificationStatus && (
+                        <div className="mb-8 flex flex-wrap items-center gap-3">
+                            <VerifiedBadge status={temple.verificationStatus} />
+                            {temple.verificationStatus !== 'verified' && (
+                                <p className="text-sm text-ds-text-muted">
+                                    {temple.verificationStatus === 'community'
+                                        ? 'Added by the community. These details have not yet been checked with the temple.'
+                                        : 'We are checking these details with the temple.'}
                                 </p>
-                            </div>
-                            {temple.totalVerifiedBookings && (
-                                <div className="text-xs text-stone-500 font-medium md:text-right bg-emerald-100/40 px-3 py-1.5 rounded-lg border border-emerald-500/10 self-start md:self-auto">
-                                    🙏 <span className="text-[var(--color-verified-green)] font-bold">{temple.totalVerifiedBookings.toLocaleString('en-IN')}</span> bookings completed securely
-                                </div>
                             )}
                         </div>
                     )}
 
-                    <div className="flex flex-col sm:flex-row gap-4 mb-8">
-                        <CrowdLevelIndicator level={temple.crowdLevel} size="large" />
-                        <button
-                            onClick={() => onToggleYatraPlan(temple)}
-                            className={`w-full sm:w-auto flex-shrink-0 font-bold py-3 px-8 rounded-full transition-all duration-300 shadow-lg flex items-center justify-center gap-2 relative overflow-hidden group ${isTempleInPlan ? 'bg-green-600 text-white' : 'bg-secondary text-primary hover:bg-amber-400'
-                                }`}
-                        >
-                            <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-[shimmer-sweep_2s_infinite]"></div>
-                            <Icon name={isTempleInPlan ? "check-circle" : "plus"} className="w-5 h-5 relative z-10" />
-                            <span className="relative z-10">{isTempleInPlan ? "Added to Yatra" : "Add to Yatra"}</span>
-                        </button>
-                        <button
-                            onClick={onDonate}
-                            className="w-full sm:w-auto flex-shrink-0 bg-primary text-white font-bold py-3 px-8 rounded-full hover:shadow-[0_0_25px_rgba(234,88,12,0.4)] transition-all duration-300 shadow-sm flex items-center justify-center gap-2 relative overflow-hidden group"
-                        >
-                            <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-[shimmer-sweep_2s_infinite]"></div>
-                            <Icon name="heart-hand" className="w-5 h-5 relative z-10" />
-                            <span className="relative z-10">{t.donateToTemple}</span>
-                        </button>
-                    </div>
+                    <h2 className="font-cormorant text-3xl font-semibold text-ds-text sm:text-4xl">History</h2>
+                    <OrnamentDivider width={140} className="-ml-1 mt-2" />
+                    <div
+                        className="mt-6 max-w-[70ch] text-[17px] leading-[1.75] text-ds-text-muted first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-cormorant first-letter:text-[4.25rem] first-letter:font-semibold first-letter:leading-[0.8] first-letter:text-ds-maroon"
+                        dangerouslySetInnerHTML={{ __html: cleanHistory }}
+                    />
 
-                    {/* Living Garbhagriha Ritual Sanctuary / Upachara Offerings */}
-                    <div className="mb-8 p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-amber-500/10 via-[#FAF5ED] to-orange-500/10 border border-amber-400/40 shadow-xs relative overflow-hidden">
-                        {/* Falling Flower Petals Shower */}
-                        {petals.map(petal => (
-                            <div
-                                key={petal.id}
-                                className="absolute pointer-events-none animate-fall select-none z-30"
-                                style={{
-                                    left: `${petal.left}%`,
-                                    top: '-20px',
-                                    fontSize: `${petal.size}px`,
-                                    animationDuration: '2.5s',
-                                }}
-                            >
-                                {petal.emoji}
-                            </div>
-                        ))}
-
-                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                            <div>
-                                <div className="flex items-center gap-2">
-                                    <span className="text-amber-600 font-serif font-bold text-sm tracking-wide">॥ प्रत्यक्ष सेवा ॥</span>
-                                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-[#801C1C] border border-amber-300/40">Garbhagriha Ritual</span>
-                                </div>
-                                <h4 className="font-serif font-bold text-[#3B0F0F] text-base sm:text-lg mt-0.5">
-                                    Offer Sacred Upacharas to {temple.name}
-                                </h4>
-                                <p className="text-xs text-[#8D6E63] font-serif">
-                                    Ring the sacred Ashtadhatu bell, offer holy deepam, and shower blessed flowers at the sanctum sanctorum.
-                                </p>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-2.5">
-                                <button
-                                    onClick={handleRingBell}
-                                    title="Ring Ashtadhatu Temple Bell"
-                                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-serif font-bold transition-all shadow-xs cursor-pointer border ${
-                                        isBellRinging
-                                            ? 'bg-amber-500 text-stone-950 border-amber-400 scale-105 ring-2 ring-amber-300'
-                                            : 'bg-white hover:bg-amber-50 text-[#6B1717] border-amber-300 hover:border-amber-400 active:scale-95'
-                                    }`}
-                                >
-                                    <span className={`text-base ${isBellRinging ? 'animate-bell-ring' : ''}`}>🔔</span>
-                                    <span>घण्टा वादनम्</span>
-                                </button>
-
-                                <button
-                                    onClick={handleOfferDiya}
-                                    title="Offer Sacred Brass Diya"
-                                    className="relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-serif font-bold bg-white hover:bg-amber-50 text-[#6B1717] border border-amber-300 hover:border-amber-400 transition-all shadow-xs cursor-pointer active:scale-95 group"
-                                >
-                                    {isDiyaBlooming && (
-                                        <span className="absolute -inset-1 rounded-xl animate-aarti-aura pointer-events-none" />
-                                    )}
-                                    <span className={`text-base inline-block ${isDiyaBlooming ? 'animate-diya-bloom' : 'animate-diya-flame'}`}>🪔</span>
-                                    <span>दीपदानम् ({diyaCount})</span>
-                                </button>
-
-                                <button
-                                    onClick={handleOfferPushpanjali}
-                                    title="Shower Sacred Flowers"
-                                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-serif font-bold bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-400 hover:to-orange-400 text-stone-950 border border-amber-300 transition-all shadow-xs cursor-pointer active:scale-95"
-                                >
-                                    <span className="text-base">🪷</span>
-                                    <span>पुष्प समर्पणम्</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="prose prose-lg max-w-none text-text-base" dangerouslySetInnerHTML={{ __html: cleanHistory }} />
-
-                    {/* Authentic Temple Data additions */}
                     {temple.sthalaPurana && (
-                        <div className="mt-8 pt-8 border-t border-primary/20">
-                            <h3 className="text-2xl font-serif font-bold text-primary mb-4 flex items-center gap-2">
-                                <Icon name="lotus" className="w-6 h-6" />
-                                Sthala Purana (Divine Legend)
-                            </h3>
-                            <p className="text-lg text-text-base leading-relaxed italic border-l-4 border-amber-400 pl-6 py-2 bg-amber-50/50 rounded-r-xl">
+                        <section className="mt-14" aria-labelledby="sthala-purana">
+                            <h2 id="sthala-purana" className="font-cormorant text-3xl font-semibold text-ds-text sm:text-4xl">Sthala puranam</h2>
+                            <p className="mt-1 text-sm text-ds-text-muted">The legend of this sacred place</p>
+                            <OrnamentDivider width={140} className="-ml-1 mt-2" />
+                            <blockquote className="mt-6 max-w-[70ch] border-l-2 border-ds-gold pl-6 font-cormorant text-[1.35rem] leading-relaxed text-ds-text">
                                 {temple.sthalaPurana}
-                            </p>
-                        </div>
+                            </blockquote>
+                        </section>
                     )}
 
                     {temple.historicalAttacks && temple.historicalAttacks.length > 0 && (
-                        <div className="mt-8 pt-8 border-t border-primary/20">
-                            <h3 className="text-2xl font-serif font-bold text-red-800 mb-4 flex items-center gap-2">
-                                <Icon name="alert-triangle" className="w-6 h-6" />
-                                Historical Resilience
-                            </h3>
-                            <div className="bg-red-50/50 rounded-xl p-6 border border-red-100">
-                                <ul className="space-y-4">
-                                    {temple.historicalAttacks.map((attack, index) => (
-                                        <li key={index} className="flex gap-4">
-                                            <div className="w-2 h-2 rounded-full bg-red-600 mt-2 shrink-0"></div>
-                                            <p className="text-text-base leading-relaxed">{attack}</p>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
+                        <section className="mt-14" aria-labelledby="through-centuries">
+                            <h2 id="through-centuries" className="font-cormorant text-3xl font-semibold text-ds-text sm:text-4xl">Through the centuries</h2>
+                            <OrnamentDivider width={140} className="-ml-1 mt-2" />
+                            <ol className="mt-6 max-w-[70ch] space-y-5 border-l border-ds-border pl-6">
+                                {temple.historicalAttacks.map((entry, index) => (
+                                    <li key={index} className="relative text-[16px] leading-relaxed text-ds-text-muted">
+                                        <span aria-hidden="true" className="absolute -left-[1.85rem] top-2 h-2 w-2 rotate-45 bg-ds-gold" />
+                                        {entry}
+                                    </li>
+                                ))}
+                            </ol>
+                        </section>
+                    )}
+
+                    {/* A quiet personal offering; sound only, no pop-ups */}
+                    <section className="mt-14 rounded-2xl border border-ds-border bg-white p-6" aria-labelledby="offer-heading">
+                        <h2 id="offer-heading" className="font-cormorant text-2xl font-semibold text-ds-text">Offer a prayer from here</h2>
+                        <p className="mt-1 text-sm text-ds-text-muted">A moment of remembrance before you read on or book a seva.</p>
+                        <div className="mt-5 flex flex-wrap gap-3">
+                            {OFFERINGS.map(o => (
+                                <button
+                                    key={o.key}
+                                    type="button"
+                                    onClick={() => handleOffering(o.key)}
+                                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-ds-border bg-white px-4 text-sm font-semibold text-ds-maroon transition-colors hover:border-[#CDBB8E] hover:bg-ds-parchment focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon/40"
+                                >
+                                    <SacredIcon name={o.icon} size={18} className="text-ds-gold-ink" />
+                                    {o.label}
+                                </button>
+                            ))}
+                        </div>
+                        <p className="mt-3 min-h-[1.25rem] text-sm text-ds-text-muted" aria-live="polite">{lastOfferingText}</p>
+                    </section>
+                </article>
+
+                {/* Facts panel */}
+                <aside className="lg:sticky lg:top-24 lg:self-start" aria-label="Temple details">
+                    <div className="rounded-2xl border border-ds-border bg-white px-5 py-2 shadow-[0_1px_2px_rgba(66,43,28,0.04),0_10px_28px_-16px_rgba(66,43,28,0.18)]">
+                        <dl className="divide-y divide-ds-border">
+                            {temple.deity && <Fact icon={deityIcon} label="Deity">{temple.deity}</Fact>}
+                            <Fact icon="gopuram" label="Location">{temple.location}</Fact>
+                            {temple.darshanTimings && <Fact icon="hourglass-muhurat" label="Darshan timings">{temple.darshanTimings}</Fact>}
+                            {bestTime && <Fact icon="calendar-panchang" label="Best time to visit">{bestTime}</Fact>}
+                            {tags.length > 0 && (
+                                <Fact icon="dhwaja" label="Tradition">
+                                    <span className="mt-1 flex flex-wrap gap-1.5">{tags.map(tag => <Badge key={tag}>{tag}</Badge>)}</span>
+                                </Fact>
+                            )}
+                        </dl>
+                        <div className="border-t border-ds-border py-4">
+                            <CrowdLevelIndicator level={temple.crowdLevel} size="large" />
+                        </div>
+                    </div>
+
+                    {sevas.length > 0 && (
+                        <div className="mt-5 rounded-2xl border border-ds-border bg-white p-5">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ds-gold-ink">Paroksha Seva</p>
+                            <ul className="mt-2 divide-y divide-ds-border">
+                                {sevas.map(s => (
+                                    <li key={s.id} className="flex items-baseline justify-between gap-3 py-2.5">
+                                        <span className="text-sm font-medium text-ds-text">{s.name}</span>
+                                        <span className="shrink-0 text-sm text-ds-text-muted">{formatINR(s.cost)}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                            <button type="button" onClick={() => goTo('divyaMarga')} className="btn-primary mt-3 w-full">Book a seva</button>
                         </div>
                     )}
-                </div>
+
+                    <div className="mt-5 space-y-3">
+                        <button type="button" onClick={onDonate} className="btn-secondary w-full">
+                            {t.donateToTemple || 'Donate to the temple'}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => openModal('aiGuruChat', { temple })}
+                            className="btn-tertiary mx-auto flex items-center justify-center gap-1.5 rounded-md text-sm font-semibold text-ds-maroon hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon/40"
+                        >
+                            <SacredIcon name="guru" size={16} /> Ask the AI Guru about this temple
+                        </button>
+                    </div>
+                </aside>
             </div>
 
-            <section id="available-poojas" className="py-12 md:py-16">
-                <div className="container mx-auto px-4">
-                    <div className="flex items-center justify-between mb-8">
-                        <div
-                            ref={poojaTitleRef}
-                            className={`flex items-center section-title-animation ${isPoojaTitleVisible ? 'is-visible' : ''}`}
-                        >
-                            <div className="relative mr-4">
-                                <Icon name="bell" className="w-10 h-10 text-primary animate-deity-breathe relative z-10" />
-                                <div className="absolute inset-0 bg-primary/20 blur-xl rounded-full"></div>
-                            </div>
-                            <h2 className="text-3xl md:text-5xl font-bold font-heading text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary drop-shadow-sm">{t.availablePoojas}</h2>
+            {(poojas.length > 0 || isAdmin) && (
+                <section id="available-poojas" className="border-t border-ds-border bg-ds-ivory py-14 md:py-16">
+                    <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                            <SectionHeading as="h2" align="left" eyebrow="Book at this temple" title="Poojas at this temple" />
+                            {isAdmin && (
+                                <div className="flex flex-wrap gap-2">
+                                    <button type="button" onClick={() => openModal('manageTemplePoojas', { temple })} className="btn-secondary">
+                                        {t.managePoojas || 'Manage poojas'}
+                                    </button>
+                                    <button type="button" onClick={onAddNewPooja} className="btn-secondary">
+                                        {t.addNewPooja || 'Add a pooja'}
+                                    </button>
+                                </div>
+                            )}
                         </div>
-                        {currentUser?.role === 'admin' && temple && (
-                            <div className="flex items-center gap-2">
-                                <button
-                                    onClick={() => openModal('manageTemplePoojas', { temple })}
-                                    className="bg-blue-600 text-white font-bold py-2 px-4 rounded-full text-sm hover:bg-blue-700 transition flex items-center gap-2"
-                                >
-                                    <Icon name="edit" className="w-4 h-4" />
-                                    <span>{t.managePoojas}</span>
-                                </button>
-                                <button
-                                    onClick={onAddNewPooja}
-                                    className="bg-green-600 text-white font-bold py-2 px-4 rounded-full text-sm hover:bg-green-700 transition flex items-center gap-2"
-                                >
-                                    <Icon name="plus" className="w-4 h-4" />
-                                    <span>{t.addNewPooja}</span>
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                    {isLoading ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">{[...Array(4)].map((_, i) => <PoojaCardSkeleton key={i} />)}</div>
-                    ) : poojas.length > 0 ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                            {poojas.map(pooja => {
-                                const panditCount = allPandits.filter(p => p.specialties.some(s => s.toLowerCase() === pooja.name.toLowerCase())).length;
-                                return (
-                                    <CardAnimator key={pooja.id}>
+                        {poojas.length > 0 ? (
+                            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                                {poojas.map(pooja => {
+                                    const panditCount = allPandits.filter(p => p.specialties.some(s => s.toLowerCase() === pooja.name.toLowerCase())).length;
+                                    return (
                                         <PoojaCard
+                                            key={pooja.id}
                                             pooja={pooja}
                                             t={t}
                                             panditCount={panditCount}
@@ -519,63 +470,59 @@ export const TempleDetail = ({ templeId, t, language, onDarshanClick }: TempleDe
                                             onViewImage={() => openModal('imageDetail', { imageUrl: pooja.imageUrl, altText: pooja.name })}
                                             onAskGuru={handleAskGuruAboutPooja}
                                         />
-                                    </CardAnimator>
-                                )
-                            })}
-                        </div>
-                    ) : (
-                        <div className="text-center py-10 bg-main rounded-lg">
-                            <p className="text-text-base">{t.noPoojasAvailable}</p>
-                        </div>
-                    )}
+                                    );
+                                })}
+                            </div>
+                        ) : (
+                            <p className="text-sm text-ds-text-muted">{t.noPoojasAvailable}</p>
+                        )}
+                    </div>
+                </section>
+            )}
+
+            <section id="nearby-sites" className="border-t border-ds-border py-14 md:py-16" aria-labelledby="nearby-heading">
+                <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                    <SectionHeading as="h2" align="left" id="nearby-heading" eyebrow="Continue the yatra" title="Nearby temples" />
+                    <div className="mt-8">
+                        {isNearbyLoading ? (
+                            <div className="grid grid-cols-1 gap-6 md:grid-cols-3" role="status" aria-label="Loading nearby temples">
+                                {[0, 1, 2].map(i => <div key={i} className="h-80 rounded-2xl border border-ds-border bg-white" />)}
+                            </div>
+                        ) : nearbyTemples.length > 0 ? (
+                            <div className="-mx-4 flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pb-4">
+                                {nearbyTemples.map(nearbyTemple => (
+                                    <div key={nearbyTemple.id} className="w-[18.5rem] shrink-0 snap-start">
+                                        <TempleCard
+                                            temple={nearbyTemple}
+                                            t={t}
+                                            primaryAction="history"
+                                            distanceFrom={temple.name}
+                                            onSelectTemple={() => goTo(`templeDetail/${nearbyTemple.id}`)}
+                                            onBookDarshan={() => goTo(`templeDetail/${nearbyTemple.id}`)}
+                                            onVirtualDarshan={() => openModal('vrDarshan')}
+                                            onViewImage={() => openModal('imageDetail', { imageUrl: nearbyTemple.imageUrl, altText: nearbyTemple.name })}
+                                            onAskGuru={() => openModal('aiGuruChat', { temple: nearbyTemple })}
+                                            isInYatraPlan={isInYatraPlan(nearbyTemple.id)}
+                                            onToggleYatraPlan={onToggleYatraPlan}
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <p className="text-sm text-ds-text-muted">No other temples near here are listed yet.</p>
+                        )}
+                    </div>
                 </div>
             </section>
 
-            <Section id="nearby-sites" title="Nearby Sacred Sites" icon={<Icon name="users-group" className="w-8 h-8" />}>
-                {isNearbyLoading ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {[...Array(3)].map((_, i) => <TempleCardSkeleton key={i} />)}
+            <section id="temple-map" className="border-t border-ds-border pb-20 pt-14" aria-labelledby="map-heading">
+                <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                    <SectionHeading as="h2" align="left" id="map-heading" eyebrow="Location" title={t.templeMap || 'Temple on the map'} />
+                    <div className="mt-8 h-[360px] w-full overflow-hidden rounded-2xl border border-ds-border bg-white">
+                        <TempleMap temples={[temple]} />
                     </div>
-                ) : nearbyTemples.length > 0 ? (
-                    <div className="flex overflow-x-auto space-x-6 carousel-container pb-4 -mx-4 px-4">
-                        {nearbyTemples.map(nearbyTemple => (
-                            <div key={nearbyTemple.id} className="w-80 flex-shrink-0">
-                                <TempleCard
-                                    temple={nearbyTemple}
-                                    t={t}
-                                    onSelectTemple={() => window.location.hash = `/templeDetail/${nearbyTemple.id}`}
-                                    onBookDarshan={() => onDarshanClick(nearbyTemple)}
-                                    onVirtualDarshan={() => openModal('vrDarshan')}
-                                    onViewImage={() => openModal('imageDetail', { imageUrl: nearbyTemple.imageUrl, altText: nearbyTemple.name })}
-                                    onAskGuru={() => openModal('aiGuruChat', { temple: nearbyTemple })}
-                                    isInYatraPlan={isInYatraPlan(nearbyTemple.id)}
-                                    onToggleYatraPlan={onToggleYatraPlan}
-                                />
-                            </div>
-                        ))}
-                    </div>
-                ) : (
-                    <p className="text-center text-text-muted">No other major temples found nearby in our records.</p>
-                )}
-            </Section>
-
-            <Section id="temple-map" title={t.templeMap} icon={<Icon name="map-pin" className="w-8 h-8" />}>
-                <div className="h-[400px] w-full rounded-xl overflow-hidden shadow-inner border border-stone-200">
-                    <TempleMap temples={[temple]} />
                 </div>
-            </Section>
-
-            <button
-                onClick={() => openModal('aiGuruChat', { temple })}
-                className="ai-guru-fab animate-fade-in-up"
-                style={{ animationDelay: '0.5s' }}
-                aria-label="Ask Deva-GPT about this temple"
-                title={`Ask Deva-GPT about ${temple.name}`}
-            >
-                <Icon name="cosmic-logo" className="w-8 h-8" />
-            </button>
-
-            <div className="h-24 bg-main"></div>
+            </section>
         </div>
     );
 };

@@ -1,10 +1,12 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { I18nContent, Temple, Book, Pooja } from '../types';
 import { AIGuru } from './AIGuru';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { Icon } from './Icon';
 import { useModal } from '../contexts/ModalContext';
 import { useAuth } from '../contexts/AuthContext';
+import { IconMedallion } from './sacred';
+import { navigate } from '../routes';
 
 interface AIGuruModalProps {
     onClose: () => void;
@@ -17,12 +19,17 @@ interface AIGuruModalProps {
 
 export const AIGuruModal = ({ onClose, t, temple, book, pooja, pillar }: AIGuruModalProps) => {
     const modalRef = useRef<HTMLDivElement>(null);
-    useFocusTrap(modalRef);
+    useFocusTrap(modalRef, true, { initialFocus: '#ai-guru-input' });
     const { openModal } = useModal();
     const { currentUser } = useAuth();
 
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [onClose]);
 
-    let title = "Ask Deva-GPT";
+    let title = 'Ask the AI Guru';
     if (temple) title = `Ask about ${temple.name}`;
     if (book) title = `Ask about ${book.name}`;
     if (pooja) title = `Ask about ${pooja.name}`;
@@ -41,45 +48,46 @@ export const AIGuruModal = ({ onClose, t, temple, book, pooja, pillar }: AIGuruM
         }
     };
 
-
     const handleBuyItem = () => {
-        window.location.hash = '/mart';
+        onClose();
+        navigate('mart');
     };
 
     return (
-        <div 
-            className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 animate-fade-in"
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-ds-mocha/50 p-0 sm:p-4 animate-fade-in"
             onClick={onClose}
         >
-            <div 
+            <div
                 ref={modalRef}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="ai-guru-modal-title"
-                className="bg-[#FFFDF9] border border-[#E8DFC9] rounded-3xl shadow-2xl w-full max-w-2xl h-[90vh] p-6 relative flex flex-col overflow-hidden text-[#3B0F0F]"
+                aria-describedby="ai-guru-modal-desc"
+                className="relative flex h-[100dvh] w-full max-w-2xl flex-col overflow-hidden border border-ds-border bg-ds-parchment text-ds-text shadow-2xl sm:h-[90vh] sm:rounded-2xl"
                 onClick={(e) => e.stopPropagation()}
             >
-                {/* Background ambient lighting */}
-                <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-amber-500/5 rounded-full blur-[100px] pointer-events-none" />
-                
-                <button 
-                    onClick={onClose} 
-                    aria-label="Close"
-                    className="absolute top-4 right-4 text-[#7A5B43] hover:text-[#3B0F0F] transition-colors text-2xl font-bold z-20 w-8 h-8 flex items-center justify-center rounded-full hover:bg-[#FAF5ED] cursor-pointer"
-                >&times;</button>
-                 <div className="text-center mb-4 flex-shrink-0 relative z-10">
-                    <span className="text-3xl text-[#6B1717] block mb-1">🪷</span>
-                    <h2 id="ai-guru-modal-title" className="text-2xl font-bold text-[#3B0F0F] font-serif tracking-tight">
-                        {title}
-                    </h2>
-                    <div className="flex items-center justify-center gap-1.5 mt-1">
-                        <div className="w-5 h-px bg-[#D4AF37]/50"></div>
-                        <span className="text-xs text-[#D4AF37]">ॐ</span>
-                        <div className="w-5 h-px bg-[#D4AF37]/50"></div>
+                <header className="flex shrink-0 items-center gap-4 border-b border-ds-border bg-white px-5 py-4 sm:px-6">
+                    <IconMedallion icon="guru" size="sm" />
+                    <div className="min-w-0 flex-1">
+                        <h2 id="ai-guru-modal-title" className="truncate font-cormorant text-2xl font-semibold leading-tight text-ds-text">
+                            {title}
+                        </h2>
+                        <p id="ai-guru-modal-desc" className="text-xs text-ds-text-muted">
+                            Questions on scripture, festivals, rituals and temples
+                        </p>
                     </div>
-                </div>
-                <div className="flex-grow overflow-hidden relative z-10">
-                   <AIGuru t={t} temple={temple} book={book} pooja={pooja} pillar={pillar} onBookPooja={handlePoojaBooking} onBuyItem={handleBuyItem} />
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="Close"
+                        className="btn-unstyled ignore-theme-hover flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ds-text-muted transition-colors hover:bg-ds-parchment hover:text-ds-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-maroon"
+                    >
+                        <Icon name="x" className="h-5 w-5" />
+                    </button>
+                </header>
+                <div className="relative min-h-0 flex-grow">
+                    <AIGuru t={t} temple={temple} book={book} pooja={pooja} pillar={pillar} onBookPooja={handlePoojaBooking} onBuyItem={handleBuyItem} />
                 </div>
             </div>
         </div>

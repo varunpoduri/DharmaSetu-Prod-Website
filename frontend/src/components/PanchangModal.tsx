@@ -1,9 +1,10 @@
 import React, { useRef, useEffect, useState, useMemo } from 'react';
-import { I18nContent, Language, IconName } from '../types';
+import { I18nContent, Language } from '../types';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { Icon } from './Icon';
-import { getDailySloka, getDailyPanchang } from '../services/aiService';
-import { calculateDayDetails } from '../utils/vedicCalendar';
+import { getDailySloka } from '../services/aiService';
+import { calculateDayDetails, type MoonPhase } from '../utils/vedicCalendar';
+import { SacredIcon, IconMedallion, Badge, type SacredIconName } from './sacred';
 
 interface PanchangModalProps {
     onClose: () => void;
@@ -11,187 +12,209 @@ interface PanchangModalProps {
     language: Language;
 }
 
-export const PanchangModal = ({ onClose, t, language }: PanchangModalProps) => {
+interface DailySloka {
+    sloka_devanagari: string;
+    sloka_transliteration: string;
+    meaning: string;
+}
+
+const DEVANAGARI: React.CSSProperties = { fontFamily: "'Noto Serif Devanagari', 'Noto Sans Devanagari', 'Nirmala UI', serif" };
+const EYEBROW = 'text-[11px] font-semibold uppercase tracking-[0.2em] text-ds-gold-ink';
+
+const MOON_ICON: Record<MoonPhase, SacredIconName> = {
+    new: 'new-moon',
+    full: 'full-moon',
+    waxing: 'crescent-moon',
+    waning: 'crescent-moon',
+};
+
+/** Splits "ॐ नमः शिवाय (Om Namah Shivaya)" into script and transliteration. */
+const splitMantra = (text: string) => {
+    const match = text.match(/^(.*?)\s*\((.*)\)\s*$/);
+    return match ? { script: match[1], roman: match[2] } : { script: text, roman: '' };
+};
+
+export const PanchangModal = ({ onClose, language }: PanchangModalProps) => {
     const modalRef = useRef<HTMLDivElement>(null);
     useFocusTrap(modalRef);
-    const [sloka, setSloka] = useState<any>(null);
+    const [sloka, setSloka] = useState<DailySloka | null>(null);
     const [loadingSloka, setLoadingSloka] = useState(true);
 
-    const [panchangData, setPanchangData] = useState<any>(null);
-    const [loadingPanchang, setLoadingPanchang] = useState(true);
-
-    const todayDetails = useMemo(() => {
-        return calculateDayDetails(new Date());
-    }, []);
+    const today = useMemo(() => calculateDayDetails(new Date()), []);
+    const mantra = splitMantra(today.recommendedSadhana.mantra);
+    const dateLabel = today.date.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const pakshaShort = today.tithiNumber <= 15 ? 'Shukla' : 'Krishna';
 
     useEffect(() => {
-        // Fetch Daily Sloka
-        getDailySloka(language).then(data => {
-            setSloka(data);
-            setLoadingSloka(false);
-        }).catch(() => setLoadingSloka(false));
-
-        // Fetch AI Generated Panchang
-        getDailyPanchang(language).then(data => {
-            setPanchangData(data);
-            setLoadingPanchang(false);
-        }).catch(() => setLoadingPanchang(false));
+        let cancelled = false;
+        getDailySloka(language)
+            .then(data => { if (!cancelled) setSloka(data as DailySloka); })
+            .catch(() => { /* the verse is optional */ })
+            .finally(() => { if (!cancelled) setLoadingSloka(false); });
+        return () => { cancelled = true; };
     }, [language]);
 
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [onClose]);
+
+    const facts: { label: string; icon: SacredIconName; value: string; detail: string }[] = [
+        { label: 'Tithi', icon: MOON_ICON[today.moonPhase], value: `${pakshaShort} ${today.tithiNameEn}`, detail: `Until ${today.tithiEndsAt}` },
+        { label: 'Nakshatra', icon: 'navagraha', value: today.nakshatra, detail: `Until ${today.nakshatraEndsAt}` },
+        { label: 'Vara', icon: today.sacredIcon, value: today.weekdayName, detail: today.rulingDeity },
+        { label: 'Sunrise', icon: 'sunrise', value: today.muhurats.sunrise, detail: `Sunset ${today.muhurats.sunset}` },
+    ];
+
+    const muhurtas: { label: string; time: string; favourable: boolean; note: string }[] = [
+        { label: 'Brahma muhurta', time: today.muhurats.brahmaMuhurta, favourable: true, note: 'Before dawn, for meditation and study' },
+        today.weekdayName === 'Wednesday'
+            ? { label: 'Abhijit muhurta', time: today.muhurats.abhijitMuhurat, favourable: false, note: 'Around midday; traditionally not used on Wednesdays' }
+            : { label: 'Abhijit muhurta', time: today.muhurats.abhijitMuhurat, favourable: true, note: 'Around midday' },
+        { label: 'Godhuli', time: today.muhurats.godhuliVela, favourable: true, note: 'Around sunset, for evening prayer' },
+        { label: 'Rahu kaal', time: today.muhurats.rahuKaal, favourable: false, note: 'Traditionally avoided for new work' },
+    ];
+
     return (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-fade-in overflow-y-auto" onClick={onClose}>
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#2A1810]/60 p-4 sm:items-center animate-fade-in" onClick={onClose}>
             <div
                 ref={modalRef}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="panchang-modal-title"
-                className="bg-[#FFFDF9] rounded-3xl shadow-2xl w-full max-w-xl p-6 md:p-8 relative border border-[#E8DFC9] my-8 overflow-hidden max-h-[90vh] overflow-y-auto"
+                className="relative my-6 w-full max-w-2xl rounded-2xl border border-ds-border bg-ds-ivory shadow-[0_24px_60px_-24px_rgba(66,43,28,0.45)]"
                 onClick={e => e.stopPropagation()}
             >
-                <div className="absolute inset-0 bg-gradient-to-b from-amber-500/5 to-transparent pointer-events-none" />
-
                 <button
+                    type="button"
                     onClick={onClose}
                     aria-label="Close"
-                    className="absolute top-4 right-4 text-[#8C6D35] hover:text-[#6B1717] transition-colors text-2xl font-bold z-10 w-9 h-9 rounded-full bg-[#FAF5ED] flex items-center justify-center border border-[#E8DFC9]"
+                    className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full text-ds-text-muted hover:bg-ds-parchment hover:text-ds-maroon focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon"
                 >
-                    &times;
+                    <Icon name="x" className="h-5 w-5" />
                 </button>
 
                 {/* Header */}
-                <div className="text-center mb-6 relative z-10">
-                    <div className="w-14 h-14 rounded-full bg-gradient-to-br from-amber-400/20 to-orange-500/20 border border-amber-300/40 flex items-center justify-center mx-auto mb-3 shadow-md">
-                        <Icon name="sun" className="w-8 h-8 text-[#B45309] animate-spin-slow" />
-                    </div>
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF5ED] text-[#8C6D35] text-xs font-bold uppercase tracking-widest border border-amber-300/40 mb-2 shadow-xs">
-                        <span>🕉️</span>
-                        <span>{todayDetails.weekdaySanskrit} • दैनिक पञ्चाङ्ग</span>
-                    </div>
-                    <h2 id="panchang-modal-title" className="text-2xl md:text-3xl font-cormorant font-bold text-[#3B0F0F]">
-                        Daily Vedic Panchang & Auspicious Times
+                <header className="flex flex-col items-center gap-3 border-b border-ds-border px-6 pb-6 pt-8 text-center sm:px-10">
+                    <IconMedallion icon="calendar-panchang" size="md" />
+                    <p className={EYEBROW}>
+                        Panchang <span aria-hidden="true">·</span>{' '}
+                        <span lang="hi" style={DEVANAGARI} className="text-sm normal-case tracking-normal">{today.weekdaySanskrit}</span>
+                    </p>
+                    <h2 id="panchang-modal-title" className="font-cormorant text-3xl font-semibold leading-tight text-ds-text sm:text-4xl">
+                        Today&rsquo;s panchang
                     </h2>
-                    <p className="text-xs text-[#795548] font-serif mt-1">
-                        {new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-                    </p>
-                </div>
+                    <p className="text-sm text-ds-text-muted">{dateLabel}</p>
+                    {today.isSpecialVrata && today.vrataName ? (
+                        <Badge tone="gold" size="md" icon={MOON_ICON[today.moonPhase]}>{today.vrataName}</Badge>
+                    ) : null}
+                </header>
 
-                {/* SPECIAL HIGHLIGHT: WHY TODAY IS SPECIAL */}
-                <div className="mb-6 p-4 md:p-5 rounded-2xl bg-gradient-to-br from-amber-50 via-[#FAF5ED] to-amber-100/40 border border-amber-300/60 shadow-xs relative z-10">
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                        <div className="flex items-center gap-2">
-                            <span className="text-lg">🪔</span>
-                            <h4 className="font-serif font-bold text-xs uppercase tracking-widest text-[#6B1717]">
-                                Why Today is Special (आज का विशेष महत्व)
-                            </h4>
-                        </div>
-                        {todayDetails.isSpecialVrata && (
-                            <span className="text-xs font-bold uppercase tracking-wider text-white bg-[#6B1717] px-2 py-0.5 rounded-full shadow-2xs">
-                                {todayDetails.vrataBadge || 'Special Vrata'}
-                            </span>
-                        )}
-                    </div>
-
-                    <div className="flex items-center gap-3 p-3 rounded-xl bg-white/90 border border-amber-200/80 mb-3">
-                        <div
-                            className="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-sm flex-shrink-0"
-                            style={{ backgroundColor: todayDetails.deityColor }}
-                        >
-                            <Icon name={todayDetails.deityIcon as IconName} className="w-5 h-5" />
-                        </div>
-                        <div>
-                            <span className="text-xs uppercase font-bold text-[#8C6D35] block">Ruling Divine Energy</span>
-                            <span className="font-serif font-bold text-sm text-[#3B0F0F]">{todayDetails.rulingDeity}</span>
-                            <span className="text-xs text-[#6D4C41] block">{todayDetails.rulingDeityTitle}</span>
-                        </div>
-                    </div>
-
-                    <p className="text-xs text-[#3E1212] leading-relaxed mb-2 font-medium">
-                        {todayDetails.whySpecial}
-                    </p>
-                    <p className="text-xs text-[#795548] italic leading-relaxed">
-                        {todayDetails.spiritualSignificanceHindi}
-                    </p>
-
-                    {/* Prescribed Mantra */}
-                    <div className="mt-3 pt-3 border-t border-amber-200/60">
-                        <span className="text-xs uppercase font-bold text-[#8C6D35] block">Prescribed Mantra of the Day</span>
-                        <p className="font-scripture text-sm text-[#6B1717] font-bold mt-0.5">
-                            {todayDetails.recommendedSadhana.mantra}
+                <div className="space-y-8 px-6 py-7 sm:px-10">
+                    {/* Core facts */}
+                    <section aria-labelledby="panchang-facts">
+                        <h3 id="panchang-facts" className="sr-only">Tithi, nakshatra, vara and sun times</h3>
+                        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            {facts.map(f => (
+                                <div key={f.label} className="flex items-start gap-3 rounded-xl border border-ds-border bg-white p-4">
+                                    <SacredIcon name={f.icon} size={24} className="mt-0.5 shrink-0 text-ds-gold-ink" />
+                                    <div className="min-w-0">
+                                        <dt className={EYEBROW}>{f.label}</dt>
+                                        <dd className="mt-1 font-cormorant text-xl font-semibold leading-tight text-ds-text">{f.value}</dd>
+                                        <dd className="text-sm text-ds-text-muted">{f.detail}</dd>
+                                    </div>
+                                </div>
+                            ))}
+                        </dl>
+                        <p className="mt-3 text-xs leading-relaxed text-ds-text-muted">
+                            Approximate, calculated for {today.referenceLocation} (IST) from the positions of the Sun and Moon with the Lahiri ayanamsha.
+                            Times differ by location. For vratas and ceremonies, follow your local panchang or priest.
                         </p>
-                        <p className="text-xs text-[#7D5A50] italic">
-                            &ldquo;{todayDetails.recommendedSadhana.mantraMeaning}&rdquo;
-                        </p>
-                    </div>
+                    </section>
+
+                    {/* Muhurtas */}
+                    <section aria-labelledby="panchang-muhurta">
+                        <h3 id="panchang-muhurta" className="mb-3 flex items-center gap-2 font-cormorant text-2xl font-semibold text-ds-text">
+                            <SacredIcon name="hourglass-muhurat" size={20} className="text-ds-gold-ink" /> Muhurtas
+                        </h3>
+                        <ul className="divide-y divide-ds-border rounded-xl border border-ds-border bg-white">
+                            {muhurtas.map(mu => (
+                                <li key={mu.label} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3">
+                                    <div className="min-w-0">
+                                        <p className="font-semibold text-ds-text">{mu.label}</p>
+                                        <p className="text-xs text-ds-text-muted">{mu.note}</p>
+                                    </div>
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-sm tabular-nums text-ds-text">{mu.time}</span>
+                                        <Badge tone={mu.favourable ? 'gold' : 'darkpink'}>{mu.favourable ? 'Favourable' : 'Avoid'}</Badge>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+
+                    {/* Significance */}
+                    <section aria-labelledby="panchang-today" className="rounded-xl border border-ds-border bg-ds-parchment p-5">
+                        <div className="flex items-center gap-4">
+                            <IconMedallion icon={today.sacredIcon} size="sm" />
+                            <div className="min-w-0">
+                                <h3 id="panchang-today" className="font-cormorant text-2xl font-semibold leading-tight text-ds-text">{today.rulingDeity}</h3>
+                                <p className="text-sm text-ds-text-muted">{today.rulingDeityTitle}</p>
+                            </div>
+                        </div>
+                        <p className="mt-4 leading-relaxed text-ds-text">{today.whySpecial}</p>
+                        <p lang="hi" style={DEVANAGARI} className="mt-2 leading-relaxed text-ds-text-muted">{today.spiritualSignificanceHindi}</p>
+
+                        <div className="mt-5 border-t border-ds-border pt-4">
+                            <p className={EYEBROW}>Mantra for the day</p>
+                            <p lang="sa" style={DEVANAGARI} className="mt-2 text-xl font-semibold text-ds-maroon">{mantra.script}</p>
+                            {mantra.roman ? <p className="text-sm text-ds-text">{mantra.roman}</p> : null}
+                            <p className="mt-1 text-sm text-ds-text-muted">{today.recommendedSadhana.mantraMeaning}</p>
+                        </div>
+                        <dl className="mt-4 grid grid-cols-1 gap-4 border-t border-ds-border pt-4 sm:grid-cols-2">
+                            <div>
+                                <dt className={EYEBROW}>Offering</dt>
+                                <dd className="mt-1 text-sm leading-relaxed text-ds-text">{today.recommendedSadhana.sacredOffering}</dd>
+                            </div>
+                            <div>
+                                <dt className={EYEBROW}>Practice</dt>
+                                <dd className="mt-1 text-sm leading-relaxed text-ds-text">{today.recommendedSadhana.spiritualPractice}</dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    {/* Verse of the day */}
+                    <section aria-labelledby="panchang-verse">
+                        <h3 id="panchang-verse" className="mb-3 flex items-center gap-2 font-cormorant text-2xl font-semibold text-ds-text">
+                            <SacredIcon name="scroll" size={20} className="text-ds-gold-ink" /> Verse of the day
+                        </h3>
+                        <div className="rounded-xl border border-ds-border bg-white p-5 text-center">
+                            {loadingSloka ? (
+                                <p className="text-sm text-ds-text-muted" role="status">Loading today&rsquo;s verse</p>
+                            ) : sloka ? (
+                                <div className="space-y-2">
+                                    <p lang="sa" style={DEVANAGARI} className="whitespace-pre-line text-lg leading-relaxed text-ds-text">{sloka.sloka_devanagari}</p>
+                                    {sloka.sloka_transliteration ? <p className="text-sm italic text-ds-text-muted">{sloka.sloka_transliteration}</p> : null}
+                                    <div className="mx-auto my-2 h-px w-24 bg-ds-gold/60" aria-hidden="true" />
+                                    <p className="text-sm leading-relaxed text-ds-text">{sloka.meaning}</p>
+                                </div>
+                            ) : (
+                                <p className="text-sm text-ds-text-muted">Today&rsquo;s verse is not available right now.</p>
+                            )}
+                        </div>
+                    </section>
                 </div>
 
-                {/* Panchang Core Metrics */}
-                <div className="grid grid-cols-2 gap-3 mb-6 relative z-10 text-xs">
-                    <div className="bg-[#FAF5ED] p-3.5 rounded-2xl border border-[#E8DFC9] shadow-2xs">
-                        <div className="text-xs font-bold text-[#8C6D35] uppercase mb-1 flex items-center gap-1">
-                            <Icon name="moon" className="w-3.5 h-3.5 text-amber-700" />
-                            <span>Tithi & Paksha</span>
-                        </div>
-                        <div className="font-bold text-sm text-[#3B0F0F]">{todayDetails.tithiName}</div>
-                        <div className="text-xs text-[#6D4C41]">{todayDetails.paksha}</div>
-                    </div>
-
-                    <div className="bg-[#FAF5ED] p-3.5 rounded-2xl border border-[#E8DFC9] shadow-2xs">
-                        <div className="text-xs font-bold text-[#8C6D35] uppercase mb-1 flex items-center gap-1">
-                            <Icon name="star" className="w-3.5 h-3.5 text-amber-700" />
-                            <span>Nakshatra</span>
-                        </div>
-                        <div className="font-bold text-sm text-[#3B0F0F]">{todayDetails.nakshatra}</div>
-                        <div className="text-xs text-[#6D4C41]">Cosmic Constellation</div>
-                    </div>
-
-                    <div className="bg-[#FAF5ED] p-3.5 rounded-2xl border border-[#E8DFC9] shadow-2xs">
-                        <div className="text-xs font-bold text-emerald-800 uppercase mb-1 flex items-center gap-1">
-                            <Icon name="sun" className="w-3.5 h-3.5 text-emerald-600" />
-                            <span>Brahma & Abhijit</span>
-                        </div>
-                        <div className="font-bold text-xs text-[#2E7D32]">Abhijit: {todayDetails.muhurats.abhijitMuhurat}</div>
-                        <div className="text-xs text-[#556B2F]">Brahma: {todayDetails.muhurats.brahmaMuhurta}</div>
-                    </div>
-
-                    <div className="bg-[#FAF5ED] p-3.5 rounded-2xl border border-[#E8DFC9] shadow-2xs">
-                        <div className="text-xs font-bold text-red-700 uppercase mb-1 flex items-center gap-1">
-                            <Icon name="clock" className="w-3.5 h-3.5 text-red-600" />
-                            <span>Rahu Kaalam (अशुभ)</span>
-                        </div>
-                        <div className="font-bold text-xs text-red-600">{todayDetails.muhurats.rahuKaal}</div>
-                        <div className="text-xs text-[#7D5A50]">Avoid starting key tasks</div>
-                    </div>
-                </div>
-
-                {/* Daily Sloka Section */}
-                <div className="bg-[#FAF5ED] p-4 md:p-5 rounded-2xl border border-[#E8DFC9] relative z-10">
-                    <h3 className="font-serif font-bold text-xs uppercase tracking-widest text-[#6B1717] mb-2 flex items-center gap-2">
-                        <Icon name="book-open" className="w-4 h-4 text-amber-700" />
-                        <span>Daily Sloka of Wisdom</span>
-                    </h3>
-                    {loadingSloka ? (
-                        <div className="flex justify-center py-4"><Icon name="lotus" className="w-6 h-6 sacred-emblem-breathe text-amber-600" /></div>
-                    ) : sloka ? (
-                        <div className="space-y-2 text-center">
-                            <p className="font-scripture text-base sm:text-lg text-[#3B0F0F] font-bold leading-relaxed">{sloka.sloka_devanagari}</p>
-                            <p className="text-xs italic text-[#795548]">{sloka.sloka_transliteration}</p>
-                            <div className="h-px bg-amber-300/40 w-1/2 mx-auto my-1.5" />
-                            <p className="text-xs text-[#5D4037] leading-relaxed">{sloka.meaning}</p>
-                        </div>
-                    ) : (
-                        <p className="text-center text-xs text-amber-700">Daily scripture contemplation.</p>
-                    )}
-                </div>
-
-                {/* Action Footer */}
-                <div className="mt-6 flex items-center justify-end gap-3 pt-4 border-t border-[#E8DFC9]">
+                <footer className="flex justify-end border-t border-ds-border px-6 py-4 sm:px-10">
                     <button
+                        type="button"
                         onClick={onClose}
-                        className="btn-primary py-2.5 px-6 text-xs uppercase tracking-widest rounded-full"
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-ds-maroon px-6 py-2.5 text-sm font-semibold text-ds-ivory hover:bg-[#801C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon focus-visible:ring-offset-2"
                     >
-                        Understood • Pranam 🙏
+                        Close
                     </button>
-                </div>
+                </footer>
             </div>
         </div>
     );

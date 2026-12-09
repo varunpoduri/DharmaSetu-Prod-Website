@@ -19,6 +19,8 @@ import { YatraCardSkeleton } from './YatraCardSkeleton';
 import { BookCardSkeleton } from './BookCardSkeleton';
 import { EventCardSkeleton } from './EventCardSkeleton';
 import { Icon } from './Icon';
+import { IconMedallion } from './sacred';
+import { pluralize } from '../utils/pluralize';
 
 // --- Location & Distance Utils ---
 const INDIAN_CITIES = [
@@ -499,28 +501,28 @@ export const GridView = ({ t, type, language, onDarshanClick }: GridViewProps) =
             <div className="container mx-auto px-4">
                 <div className="flex justify-between items-start mb-4">
                     <div>
-                        <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-extrabold text-[#2D0B0E] tracking-tight">{title}</h1>
-                        {type === 'temples' && <p className="text-[#6D4C41] text-sm font-medium mt-1">Sacred mandirs, jyotirlingas, and consecrated shrines across Bharat</p>}
-                        {type === 'poojas' && <p className="text-[#6D4C41] text-sm font-medium mt-1">Book experienced pandits for sacred rituals, homas, and ceremonies at your home or online.</p>}
+                        <h1 className="font-cormorant text-4xl font-semibold leading-tight text-ds-text sm:text-5xl">{title}</h1>
+                        {type === 'temples' && <p className="mt-1 text-sm text-ds-text-muted">Temples, Jyotirlingas and shrines across India</p>}
+                        {type === 'poojas' && <p className="mt-1 text-sm text-ds-text-muted">Book a pandit for a pooja, homa or samskara at your home or online.</p>}
                     </div>
                     <div className="flex flex-col items-end gap-2">
                         {type === 'temples' && (
                             <button
                                 onClick={() => openModal('uploadTemple', {
-                                    title: 'Add Sacred Temple',
-                                    buttonText: 'Add Temple with Photo'
+                                    title: 'Add a temple',
+                                    buttonText: 'Add temple'
                                 })}
-                                className="bg-gradient-to-r from-[#6B1717] via-[#8B2500] to-[#6B1717] hover:brightness-110 text-white font-serif font-bold py-2 px-5 rounded-full shadow-md flex items-center gap-2 text-xs uppercase tracking-wider transition-all cursor-pointer"
-                                title="Add a new sacred place with photos"
+                                className="btn-primary"
+                                title="Add a temple"
                             >
-                                <Icon name="plus" className="w-4 h-4 text-amber-200" />
-                                <span>Add Temple</span>
+                                <Icon name="plus" className="w-4 h-4" />
+                                <span>Add temple</span>
                             </button>
                         )}
                         {canAdd && (
                             <button
                                 onClick={() => openModal(modalType, { onSubmit: handleSubmit, t })}
-                                className="bg-green-600 text-white font-bold py-2 px-6 rounded-full hover:bg-green-700 transition-colors flex items-center gap-2 shadow-md"
+                                className="btn-secondary"
                             >
                                 <Icon name="plus" className="w-5 h-5" />
                                 <span>{t[addItemTextKey]}</span>
@@ -529,10 +531,10 @@ export const GridView = ({ t, type, language, onDarshanClick }: GridViewProps) =
                         {type === 'poojas' && (
                             <button
                                 onClick={() => openModal('panditRegistration')}
-                                className="bg-blue-600 text-white font-bold py-2 px-6 rounded-full hover:bg-blue-700 transition-colors flex items-center gap-2 shadow-md"
+                                className="btn-secondary"
                             >
                                 <Icon name="user-edit" className="w-5 h-5" />
-                                <span>Join as a Pandit</span>
+                                <span>Join as a pandit</span>
                             </button>
                         )}
                     </div>
@@ -543,25 +545,25 @@ export const GridView = ({ t, type, language, onDarshanClick }: GridViewProps) =
                     <div className="flex gap-2 mb-6 bg-[#FAF5ED] p-1.5 rounded-full border border-[#E8DFC9] w-fit shadow-xs">
                         <button
                             onClick={() => setPoojaSubTab('services')}
-                            className={`px-5 py-2 rounded-full font-serif font-bold text-xs transition-all flex items-center gap-2 ${
+                            className={`px-5 py-2 rounded-full font-semibold text-sm transition-colors flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon/40 ${
                                 poojaSubTab === 'services'
                                     ? 'bg-[#6B1717] text-white shadow-xs'
                                     : 'text-[#7A6B58] hover:text-[#3B0F0F]'
                             }`}
                         >
                             <Icon name="bell" className="w-3.5 h-3.5" />
-                            Pooja Services
+                            Poojas
                         </button>
                         <button
                             onClick={() => setPoojaSubTab('pandits')}
-                            className={`px-5 py-2 rounded-full font-serif font-bold text-xs transition-all flex items-center gap-2 ${
+                            className={`px-5 py-2 rounded-full font-semibold text-sm transition-colors flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon/40 ${
                                 poojaSubTab === 'pandits'
                                     ? 'bg-[#6B1717] text-white shadow-xs'
                                     : 'text-[#7A6B58] hover:text-[#3B0F0F]'
                             }`}
                         >
                             <Icon name="user-edit" className="w-3.5 h-3.5" />
-                            Find Pandits Near You
+                            Pandits near you
                         </button>
                     </div>
                 )}
@@ -571,12 +573,10 @@ export const GridView = ({ t, type, language, onDarshanClick }: GridViewProps) =
                     <div className="animate-fade-in">
                         {/* Rural-Urban Banner */}
                         <div className="bg-[#FFFDF9] border border-[#E8DFC9] rounded-2xl p-4 mb-6 flex items-center gap-4 shadow-xs">
-                            <div className="w-12 h-12 rounded-full bg-[#2D5A27]/15 flex items-center justify-center flex-shrink-0 border border-[#2D5A27]/30">
-                                <Icon name="heart-hand" className="w-6 h-6 text-[#2D5A27]" />
-                            </div>
+                            <IconMedallion icon="pandit" size="sm" className="shrink-0" />
                             <div>
-                                <h3 className="font-serif font-bold text-[#3B0F0F] text-sm">Connecting Rural Pandits to Urban Devotees</h3>
-                                <p className="text-[#5D4037] text-xs mt-0.5">Support verified pandits from small towns and pilgrimage cities. Rural pandits offer lower travel costs and deep traditional expertise.</p>
+                                <h3 className="font-cormorant text-xl font-semibold text-ds-text">Pandits from towns and pilgrimage cities</h3>
+                                <p className="mt-0.5 text-sm text-ds-text-muted">Choose your city to see the distance and travel cost for each pandit.</p>
                             </div>
                         </div>
 
@@ -622,7 +622,7 @@ export const GridView = ({ t, type, language, onDarshanClick }: GridViewProps) =
                                                     : 'bg-[#FAF5ED] text-[#7A6B58] border border-[#E8DFC9] hover:bg-[#F3ECE0]'
                                             }`}
                                         >
-                                            {f === 'all' ? 'All Modes' : f === 'Online' ? '🌐 Online' : '🏠 In-person'}
+                                            {f === 'all' ? 'All' : f === 'Online' ? 'Online' : 'In person'}
                                         </button>
                                     ))}
                                 </div>
@@ -633,11 +633,10 @@ export const GridView = ({ t, type, language, onDarshanClick }: GridViewProps) =
                                     onChange={(e) => setPanditSortBy(e.target.value as typeof panditSortBy)}
                                     className="px-3 py-1.5 bg-[#FAF5ED] rounded-full border border-[#E8DFC9] text-xs font-serif font-semibold text-[#3B0F0F]"
                                 >
-                                    <option value="distance">Nearest First</option>
-                                    <option value="rating">Highest Rated</option>
-                                    <option value="cost">Lowest Cost</option>
+                                    <option value="distance">Nearest first</option>
+                                    <option value="cost">Lowest dakshina</option>
                                 </select>
-                                <span className="text-xs text-[#7A6B58] font-serif ml-auto">{filteredPandits.length} pandits found</span>
+                                <span className="ml-auto text-sm text-ds-text-muted">{pluralize(filteredPandits.length, 'pandit')}</span>
                             </div>
                         </div>
 
@@ -645,15 +644,7 @@ export const GridView = ({ t, type, language, onDarshanClick }: GridViewProps) =
                         {isLoading ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                 {[1,2,3,4,5,6].map(i => (
-                                    <div key={i} className="bg-white rounded-xl shadow-lg overflow-hidden h-80 animate-pulse">
-                                        <div className="h-28 bg-stone-100"></div>
-                                        <div className="p-4 space-y-3">
-                                            <div className="h-5 bg-stone-200 rounded w-3/4"></div>
-                                            <div className="h-4 bg-stone-200 rounded w-1/2"></div>
-                                            <div className="h-4 bg-stone-200 rounded w-full"></div>
-                                            <div className="h-10 bg-stone-200 rounded-full w-full mt-4"></div>
-                                        </div>
-                                    </div>
+                                    <div key={i} className="h-80 rounded-2xl border border-ds-border bg-white" aria-hidden="true" />
                                 ))}
                             </div>
                         ) : filteredPandits.length > 0 ? (
@@ -666,9 +657,9 @@ export const GridView = ({ t, type, language, onDarshanClick }: GridViewProps) =
                             </div>
                         ) : (
                             <div className="text-center py-16">
-                                <Icon name="search" className="w-16 h-16 text-stone-300 mx-auto mb-4" />
-                                <h3 className="text-xl font-bold text-text-base mb-2">No pandits found</h3>
-                                <p className="text-text-muted">Try adjusting your search or filters.</p>
+                                <IconMedallion icon="pandit" size="lg" className="mx-auto mb-4" />
+                                <h3 className="mb-2 font-cormorant text-2xl font-semibold text-ds-text">No pandits match</h3>
+                                <p className="text-sm text-ds-text-muted">Try another city, search or service.</p>
                             </div>
                         )}
                     </div>
@@ -684,8 +675,8 @@ export const GridView = ({ t, type, language, onDarshanClick }: GridViewProps) =
                                     type="search"
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    placeholder="Search by temple name, deity or location..."
-                                    className="w-full pl-12 pr-4 py-3 text-sm rounded-full bg-white/95 backdrop-blur-md shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-[#E8DFC9] text-[#3B0F0F] placeholder:text-[#8C7A6B] focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20 focus:outline-none transition-all"
+                                    placeholder="Search by temple, deity or place"
+                                    className="w-full rounded-full border border-ds-border bg-white py-3 pl-12 pr-4 text-sm text-ds-text placeholder:text-[#8A7A6A] focus:border-ds-maroon focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon/25"
                                 />
                                 <div className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
                                     <Icon name="search" className="w-4 h-4 text-[#8C7A6B]" />
@@ -697,17 +688,17 @@ export const GridView = ({ t, type, language, onDarshanClick }: GridViewProps) =
                                 <select
                                     value={activeRegion}
                                     onChange={(e) => setActiveRegion(e.target.value)}
-                                    className="w-full pl-12 pr-10 py-3 text-sm rounded-full bg-white/95 backdrop-blur-md shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-[#E8DFC9] text-[#3B0F0F] focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20 focus:outline-none appearance-none cursor-pointer transition-all"
+                                    className="w-full cursor-pointer appearance-none rounded-full border border-ds-border bg-white py-3 pl-12 pr-10 text-sm text-ds-text focus:border-ds-maroon focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon/25"
                                     aria-label="Filter by region"
                                 >
                                     {allRegions.map(region => (
                                         <option key={region} value={region}>
-                                            {region === 'All' ? 'All Regions across Bharat' : region}
+                                            {region === 'All' ? 'All regions' : region}
                                         </option>
                                     ))}
                                 </select>
                                 <div className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
-                                    <Icon name="map-pin" className="w-4 h-4 text-[#8B2500]" />
+                                    <Icon name="map-pin" className="w-4 h-4 text-ds-gold-ink" />
                                 </div>
                                 <div className="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
                                     <svg className="w-4 h-4 text-[#8C7A6B]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -720,13 +711,13 @@ export const GridView = ({ t, type, language, onDarshanClick }: GridViewProps) =
                             <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
                                 <button
                                     onClick={() => handleCategoryClick('All')}
-                                    className={`px-4 py-2 text-xs font-serif font-bold rounded-full transition-all duration-300 shrink-0 flex items-center gap-1.5 ${
+                                    className={`px-4 py-2 text-sm font-medium rounded-full transition-colors shrink-0 flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon/40 ${
                                         activeCategory === 'All'
-                                            ? 'bg-gradient-to-r from-[#6B1717] to-[#8B2500] text-white shadow-md ring-2 ring-[#D4AF37]/50 scale-[1.02]'
-                                            : 'bg-[#FFFDF9] text-[#3B0F0F] border border-[#E8DFC9] hover:border-[#D4AF37] hover:bg-[#FAF5ED] shadow-2xs'
+                                            ? 'border border-ds-maroon bg-ds-maroon text-white'
+                                            : 'border border-ds-border bg-white text-ds-text hover:border-[#CDBB8E]'
                                     }`}
                                 >
-                                    All Temples
+                                    All temples
                                 </button>
                                 <div className="h-6 w-px bg-[#E8DFC9] shrink-0 mx-1"></div>
                                 {templeCategoryGroups.map(group => (
@@ -735,10 +726,10 @@ export const GridView = ({ t, type, language, onDarshanClick }: GridViewProps) =
                                             <button
                                                 key={category.name}
                                                 onClick={() => handleCategoryClick(category.tag)}
-                                                className={`px-4 py-2 text-xs font-serif font-bold rounded-full transition-all duration-300 shrink-0 flex items-center gap-1.5 ${
+                                                className={`px-4 py-2 text-sm font-medium rounded-full transition-colors shrink-0 flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon/40 ${
                                                     activeCategory === category.tag
-                                                        ? 'bg-gradient-to-r from-[#6B1717] to-[#8B2500] text-white shadow-md ring-2 ring-[#D4AF37]/50 scale-[1.02]'
-                                                        : 'bg-[#FFFDF9] text-[#3B0F0F] border border-[#E8DFC9] hover:border-[#D4AF37] hover:bg-[#FAF5ED] shadow-2xs'
+                                                        ? 'border border-ds-maroon bg-ds-maroon text-white'
+                                                        : 'border border-ds-border bg-white text-ds-text hover:border-[#CDBB8E]'
                                                 }`}
                                             >
                                                 {category.name}
@@ -752,13 +743,13 @@ export const GridView = ({ t, type, language, onDarshanClick }: GridViewProps) =
                 )}
 
                 {loadError && allItems.length === 0 ? (
-                    <div role="alert" className="text-center py-16 text-stone-600">
-                        <h3 className="text-xl font-semibold mb-2">Couldn't load {type} right now.</h3>
+                    <div role="alert" className="py-16 text-center text-ds-text-muted">
+                        <h3 className="mb-2 font-cormorant text-2xl font-semibold text-ds-text">These could not be loaded.</h3>
                         <p className="mb-4">Please check your connection and try again.</p>
                         <button
                             type="button"
                             onClick={fetchData}
-                            className="px-6 py-2.5 rounded-full bg-[#6B1717] hover:bg-[#801C1C] text-white text-sm font-serif font-bold cursor-pointer"
+                            className="btn-primary mx-auto"
                         >
                             Retry
                         </button>
@@ -776,8 +767,8 @@ export const GridView = ({ t, type, language, onDarshanClick }: GridViewProps) =
                         ))}
                     </div>
                 ) : (
-                    <div className="text-center py-16 text-stone-600">
-                        <h3 className="text-2xl font-semibold mb-2">No {type} found.</h3>
+                    <div className="py-16 text-center text-ds-text-muted">
+                        <h3 className="mb-2 font-cormorant text-2xl font-semibold text-ds-text">Nothing matches yet.</h3>
                         {searchQuery ? (
                             <p>Your search for "{searchQuery}" did not match any temples in the selected filters.</p>
                         ) : canAdd ? (
@@ -810,15 +801,13 @@ const PanditLocationCard = React.memo(({ pandit, t, onBook, userCity }: {
     const isOffline = pandit.services.includes('Offline');
 
     return (
-        <div className="bg-[#FFFDF9] rounded-2xl shadow-xs overflow-hidden flex flex-col border border-[#E8DFC9] hover:shadow-md transition-shadow h-full">
+        <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-ds-border bg-white">
             {/* Header */}
             <div className="bg-[#FAF5ED] p-4 relative border-b border-[#E8DFC9]">
                 <div className="flex items-start gap-3">
-                    <div className="w-12 h-12 rounded-full bg-[#6B1717]/10 flex items-center justify-center text-[#6B1717] text-lg font-serif font-bold flex-shrink-0 border border-[#6B1717]/20">
-                        {pandit.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
-                    </div>
-                    <div className="flex-1 min-w-0 pr-12">
-                        <h3 className="text-base font-serif font-bold text-[#3B0F0F] truncate">{pandit.name}</h3>
+                    <IconMedallion icon="pandit" size="sm" className="shrink-0" />
+                    <div className="flex-1 min-w-0">
+                        <h3 className="truncate font-cormorant text-xl font-semibold text-ds-text">{pandit.name}</h3>
                         <p className="text-xs text-[#6B1717] font-semibold">{pandit.specialization}</p>
                         <p className="text-xs text-[#7A6B58] flex items-center gap-1 mt-0.5">
                             <Icon name="map-pin" className="w-3 h-3 text-[#6B1717]" />
@@ -826,27 +815,11 @@ const PanditLocationCard = React.memo(({ pandit, t, onBook, userCity }: {
                         </p>
                     </div>
                 </div>
-                {/* Badges */}
-                <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5">
-                    <div className="bg-[#D4AF37]/20 text-[#8B2500] px-2 py-0.5 text-xs font-serif font-bold rounded-full flex items-center gap-1 border border-[#D4AF37]/40">
-                        <Icon name="star" className="w-3 h-3 text-[#D4AF37]" />
-                        {pandit.rating.toFixed(1)}
-                    </div>
-                    {pandit.isRural && (
-                        <div className="bg-[#2D5A27]/15 text-[#2D5A27] px-2 py-0.5 text-xs font-bold rounded-full border border-[#2D5A27]/30">
-                            Rural Pandit
-                        </div>
-                    )}
-                </div>
             </div>
 
             {/* Distance & Cost Row */}
             <div className="px-4 py-2.5 bg-[#FFFDF9] border-b border-[#E8DFC9]">
-                <div className="grid grid-cols-3 gap-2 text-center">
-                    <div>
-                        <p className="text-sm font-serif font-bold text-[#6B1717]">{pandit.experience} yr</p>
-                        <p className="text-xs text-[#8C7A6B]">Experience</p>
-                    </div>
+                <div className="grid grid-cols-2 gap-2 text-center">
                     <div>
                         {pandit.distance !== null ? (
                             <>
@@ -861,8 +834,8 @@ const PanditLocationCard = React.memo(({ pandit, t, onBook, userCity }: {
                         )}
                     </div>
                     <div>
-                        <p className="text-sm font-serif font-bold text-[#6B1717]">₹{pandit.cost.toLocaleString()}</p>
-                        <p className="text-xs text-[#8C7A6B]">Base Dakshina</p>
+                        <p className="text-sm font-semibold text-ds-text">₹{pandit.cost.toLocaleString('en-IN')}</p>
+                        <p className="text-xs text-ds-text-muted">Dakshina</p>
                     </div>
                 </div>
             </div>
@@ -875,11 +848,11 @@ const PanditLocationCard = React.memo(({ pandit, t, onBook, userCity }: {
                             <Icon name="compass" className="w-3 h-3 text-[#6B1717]" />
                             Transport ({pandit.distance} km)
                         </span>
-                        <span className="font-bold text-[#8B2500]">+ ₹{pandit.transportCost.toLocaleString()}</span>
+                        <span className="font-semibold text-ds-text">+ ₹{pandit.transportCost.toLocaleString('en-IN')}</span>
                     </div>
                     <div className="flex justify-between items-center text-xs mt-1">
-                        <span className="font-serif font-semibold text-[#3B0F0F]">Estimated Total</span>
-                        <span className="font-serif font-bold text-[#6B1717] text-sm">₹{totalCost.toLocaleString()}</span>
+                        <span className="font-semibold text-ds-text">Estimated total</span>
+                        <span className="font-semibold text-ds-text text-sm">₹{totalCost.toLocaleString('en-IN')}</span>
                     </div>
                 </div>
             )}
@@ -888,9 +861,9 @@ const PanditLocationCard = React.memo(({ pandit, t, onBook, userCity }: {
             <div className="px-4 py-2 flex items-center gap-2">
                 {pandit.services.map(s => (
                     <span key={s} className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-                        s === 'Online' ? 'bg-[#2D5A27]/15 text-[#2D5A27] border border-[#2D5A27]/30' : 'bg-[#FAF5ED] text-[#3B0F0F] border border-[#E8DFC9]'
+                        'bg-ds-parchment text-ds-text border border-ds-border'
                     }`}>
-                        {s === 'Online' ? '🌐 Online' : '🏠 In-person'}
+                        {s === 'Online' ? 'Online' : 'In person'}
                     </span>
                 ))}
             </div>
@@ -901,14 +874,14 @@ const PanditLocationCard = React.memo(({ pandit, t, onBook, userCity }: {
                     onClick={() => setExpanded(!expanded)}
                     className="flex items-center justify-between w-full text-xs font-serif font-semibold text-[#3B0F0F] hover:text-[#6B1717] transition-colors"
                 >
-                    <span>Poojas ({pandit.specialties.length})</span>
+                    <span>{pluralize(pandit.specialties.length, 'pooja')}</span>
                     <Icon name="chevron-left" className={`w-3 h-3 transition-transform ${expanded ? 'rotate-90' : '-rotate-90'}`} />
                 </button>
                 {expanded && (
                     <div className="mt-2 space-y-1">
                         {pandit.specialties.map((s, i) => (
                             <div key={i} className="flex items-center gap-1.5 text-xs text-[#5D4037]">
-                                <Icon name="om" className="w-2.5 h-2.5 text-[#D4AF37] flex-shrink-0" />
+                                <Icon name="om" className="w-2.5 h-2.5 text-ds-gold-ink flex-shrink-0" />
                                 <span>{s}</span>
                             </div>
                         ))}
@@ -930,7 +903,7 @@ const PanditLocationCard = React.memo(({ pandit, t, onBook, userCity }: {
             <div className="p-4 pt-2 mt-auto">
                 <button
                     onClick={() => onBook(pandit)}
-                    className="w-full bg-[#6B1717] text-white font-serif font-bold py-2.5 px-6 rounded-full hover:bg-[#8B2500] transition-all duration-300 shadow-md text-sm"
+                    className="btn-primary w-full"
                 >
                     {t.bookPandit}
                 </button>

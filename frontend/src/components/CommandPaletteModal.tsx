@@ -2,11 +2,16 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Icon } from './Icon';
 import * as api from '../services/apiService';
 import { SearchResults, Language } from '../types';
+import { SacredIcon } from './sacred';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 interface CommandPaletteModalProps {
     onClose: () => void;
     language: Language;
 }
+
+const GROUP_HEADING = 'mb-2 px-3 text-xs font-semibold uppercase tracking-[0.16em] text-ds-gold-ink';
+const RESULT_ROW = 'group flex w-full items-center justify-between gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left transition-colors hover:border-ds-border hover:bg-white';
 
 export const CommandPaletteModal = ({ onClose, language }: CommandPaletteModalProps) => {
     const [query, setQuery] = useState('');
@@ -14,13 +19,10 @@ export const CommandPaletteModal = ({ onClose, language }: CommandPaletteModalPr
     const [isLoading, setIsLoading] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
     const modalRef = useRef<HTMLDivElement>(null);
+    useFocusTrap(modalRef, true, { initialFocus: 'input' });
 
     useEffect(() => {
-        // Focus the input immediately
-        if (inputRef.current) {
-            inputRef.current.focus();
-        }
-
+        inputRef.current?.focus();
         const handleEscape = (e: KeyboardEvent) => {
             if (e.key === 'Escape') onClose();
         };
@@ -38,15 +40,14 @@ export const CommandPaletteModal = ({ onClose, language }: CommandPaletteModalPr
         const delayDebounceFn = setTimeout(async () => {
             setIsLoading(true);
             try {
-                // Empty filters array for command palette search
                 const res = await api.searchAll(query, language, { crowd: [], deity: [], distance: 0 }, null);
                 setResults(res);
             } catch (error) {
-                console.error("Search failed:", error);
+                console.error('Search failed:', error);
             } finally {
                 setIsLoading(false);
             }
-        }, 300); // 300ms debounce
+        }, 300);
 
         return () => clearTimeout(delayDebounceFn);
     }, [query, language]);
@@ -63,65 +64,73 @@ export const CommandPaletteModal = ({ onClose, language }: CommandPaletteModalPr
         }
     };
 
+    const noResults = !isLoading && results && results.temples.length === 0 && results.books.length === 0 && results.events.length === 0;
+
     return (
         <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-md z-[100] flex items-start justify-center pt-[15vh] overflow-y-auto w-full h-full p-4 animate-fade-in"
+            className="fixed inset-0 z-[100] flex h-full w-full items-start justify-center overflow-y-auto bg-[#2A0816]/55 p-4 pt-[12vh] animate-fade-in"
             onClick={onClose}
         >
             <div
                 ref={modalRef}
-                className="w-full max-w-2xl bg-white/95 backdrop-blur-3xl rounded-3xl shadow-2xl border border-white/50 overflow-hidden"
+                className="w-full max-w-2xl overflow-hidden rounded-2xl border border-ds-border bg-ds-ivory shadow-ds-2"
                 onClick={e => e.stopPropagation()}
                 role="dialog"
                 aria-modal="true"
+                aria-label="Search Dharma Setu"
             >
-                <div className="flex items-center px-4 border-b border-stone-200/50">
-                    <Icon name="search" className="w-6 h-6 text-primary" />
-                    <form onSubmit={handleFormSubmit} className="flex-1">
+                <div className="flex items-center gap-2 border-b border-ds-border px-4">
+                    <Icon name="search" className="h-5 w-5 shrink-0 text-ds-gold-ink" />
+                    <form onSubmit={handleFormSubmit} className="flex-1" role="search">
+                        <label htmlFor="command-search" className="sr-only">Search</label>
                         <input
+                            id="command-search"
                             ref={inputRef}
-                            type="text"
-                            className="w-full bg-transparent border-none py-5 px-4 text-xl text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-0"
-                            placeholder="Search Temples, Texts, Events... (Press Enter to view all)"
+                            type="search"
+                            className="w-full border-none bg-transparent px-2 py-4 text-lg text-ds-text placeholder:text-[#8A7868] focus:outline-none focus:ring-0"
+                            placeholder="Search temples, texts and events"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                         />
                     </form>
                     <div className="flex items-center gap-2">
-                        {isLoading && <Icon name="lotus" className="w-5 h-5 text-primary animate-spin" />}
-                        <button onClick={onClose} className="px-2 py-1 bg-stone-100 rounded text-xs font-medium text-stone-500 hover:bg-stone-200">ESC</button>
+                        {isLoading && <span className="text-xs text-ds-text-muted" role="status">Searching</span>}
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="rounded-md border border-ds-border bg-white px-2 py-1 text-xs font-medium text-ds-text-muted hover:text-ds-text"
+                            aria-label="Close search"
+                        >
+                            Esc
+                        </button>
                     </div>
                 </div>
 
                 {query && (
-                    <div className="max-h-[50vh] overflow-y-auto bg-stone-50/50 p-2 scrollbar-thin">
-                        {!isLoading && results && results.temples.length === 0 && results.books.length === 0 && results.events.length === 0 ? (
-                            <div className="p-8 text-center text-stone-500">
-                                <p>No results found for "{query}".</p>
-                                <p className="text-sm mt-1">Press Enter to do a full search.</p>
+                    <div className="max-h-[50vh] overflow-y-auto bg-ds-parchment p-2">
+                        {noResults ? (
+                            <div className="p-8 text-center text-ds-text-muted">
+                                <p>No results for &ldquo;{query}&rdquo;.</p>
+                                <p className="mt-1 text-sm">Press Enter to search every section.</p>
                             </div>
                         ) : (
                             <div className="space-y-4 p-2">
                                 {results?.temples.length ? (
                                     <div>
-                                        <h3 className="text-xs font-bold text-stone-500 uppercase tracking-wider mb-2 px-3">Temples & Spaces</h3>
+                                        <h3 className={GROUP_HEADING}>Temples</h3>
                                         <div className="space-y-1">
                                             {results.temples.slice(0, 4).map(t => (
-                                                <button
-                                                    key={t.id}
-                                                    onClick={() => navigateTo(`templeDetail/${t.id}`)}
-                                                    className="w-full flex items-center justify-between px-3 py-3 hover:bg-white rounded-xl transition-colors text-left group border border-transparent hover:border-stone-200 hover:shadow-sm"
-                                                >
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0">
-                                                            <img src={t.imageUrl} alt={t.name} className="w-full h-full object-cover" />
-                                                        </div>
-                                                        <div>
-                                                            <p className="font-semibold text-stone-800 group-hover:text-primary transition-colors line-clamp-1">{t.name}</p>
-                                                            <p className="text-xs text-stone-500 line-clamp-1">{t.location}</p>
-                                                        </div>
-                                                    </div>
-                                                    <Icon name="chevron-right" className="w-4 h-4 text-stone-300 group-hover:text-primary" />
+                                                <button key={t.id} type="button" onClick={() => navigateTo(`templeDetail/${t.id}`)} className={RESULT_ROW}>
+                                                    <span className="flex min-w-0 items-center gap-3">
+                                                        <span className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-ds-border">
+                                                            <img src={t.imageUrl} alt="" className="h-full w-full object-cover" />
+                                                        </span>
+                                                        <span className="min-w-0">
+                                                            <span className="line-clamp-1 font-semibold text-ds-text group-hover:text-ds-maroon">{t.name}</span>
+                                                            <span className="line-clamp-1 text-xs text-ds-text-muted">{t.location}</span>
+                                                        </span>
+                                                    </span>
+                                                    <Icon name="chevron-right" className="h-4 w-4 shrink-0 text-ds-text-muted group-hover:text-ds-maroon" />
                                                 </button>
                                             ))}
                                         </div>
@@ -130,23 +139,17 @@ export const CommandPaletteModal = ({ onClose, language }: CommandPaletteModalPr
 
                                 {results?.books.length ? (
                                     <div>
-                                        <h3 className="text-xs font-bold text-stone-500 uppercase tracking-wider mb-2 px-3 mt-4">Dharma Gurukul</h3>
+                                        <h3 className={`${GROUP_HEADING} mt-4`}>Dharma Gurukul</h3>
                                         <div className="space-y-1">
                                             {results.books.slice(0, 3).map(b => (
-                                                <button
-                                                    key={b.id}
-                                                    onClick={() => navigateTo(`bookReader/${b.contentKey}`)}
-                                                    className="w-full flex items-center justify-between px-3 py-3 hover:bg-white rounded-xl transition-colors text-left group border border-transparent hover:border-stone-200 hover:shadow-sm"
-                                                >
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 flex items-center justify-center bg-amber-50 text-amber-600">
-                                                            <Icon name="book-open" className="w-5 h-5" />
-                                                        </div>
-                                                        <div>
-                                                            <p className="font-semibold text-stone-800 group-hover:text-amber-600 transition-colors line-clamp-1">{b.name}</p>
-                                                        </div>
-                                                    </div>
-                                                    <Icon name="chevron-right" className="w-4 h-4 text-stone-300 group-hover:text-amber-600" />
+                                                <button key={b.id} type="button" onClick={() => navigateTo(`bookReader/${b.contentKey}`)} className={RESULT_ROW}>
+                                                    <span className="flex min-w-0 items-center gap-3">
+                                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-ds-border bg-white text-ds-gold-ink">
+                                                            <SacredIcon name="book-open-ornate" size={20} />
+                                                        </span>
+                                                        <span className="line-clamp-1 font-semibold text-ds-text group-hover:text-ds-maroon">{b.name}</span>
+                                                    </span>
+                                                    <Icon name="chevron-right" className="h-4 w-4 shrink-0 text-ds-text-muted group-hover:text-ds-maroon" />
                                                 </button>
                                             ))}
                                         </div>
@@ -158,13 +161,10 @@ export const CommandPaletteModal = ({ onClose, language }: CommandPaletteModalPr
                 )}
 
                 {query && results && (
-                    <div className="border-t border-stone-200/50 p-2 bg-stone-100/50">
-                        <button
-                            onClick={(e) => handleFormSubmit(e as any)}
-                            className="w-full py-2.5 flex items-center justify-center gap-2 text-primary font-medium bg-white hover:bg-primary/5 rounded-xl border border-primary/20 transition-all text-sm"
-                        >
-                            <Icon name="search" className="w-4 h-4" />
-                            See all results for "{query}"
+                    <div className="border-t border-ds-border bg-ds-ivory p-2">
+                        <button type="button" onClick={(e) => handleFormSubmit(e as unknown as React.FormEvent)} className="btn-secondary w-full">
+                            <Icon name="search" className="h-4 w-4" />
+                            See all results for &ldquo;{query}&rdquo;
                         </button>
                     </div>
                 )}

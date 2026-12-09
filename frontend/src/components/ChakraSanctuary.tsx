@@ -308,7 +308,7 @@ export const ChakraSanctuary = ({ user, t }: ChakraSanctuaryProps) => {
             };
         } else if (isGuidedMode && guidedIndex > chakraMeditationData.length) {
             stopAll();
-            addToast('Om Shanti! Your chakra ascension is complete. Namaste. 🙏', 'success');
+            addToast('Your guided chakra meditation is complete. Om shanti.', 'success');
         }
     }, [isGuidedMode, guidedIndex, playChakraSequence, stopAll, addToast]);
 
@@ -525,7 +525,7 @@ export const ChakraSanctuary = ({ user, t }: ChakraSanctuaryProps) => {
 
                                         {/* Breathing Guide */}
                                         {breathPhase && (
-                                            <span className={`text-xs tracking-[0.2em] uppercase font-mono transition-all duration-1000 ${breathPhase === 'inhale' ? 'text-emerald-400' : breathPhase === 'exhale' ? 'text-sky-400' : 'text-amber-400'}`}>
+                                            <span className={`text-xs tracking-[0.2em] uppercase font-mono transition-all duration-1000 ${breathPhase === 'hold' ? 'text-ds-gold' : 'text-ds-ivory/80'}`}>
                                                 {breathPhase === 'inhale' ? '↑ Breathe In' : breathPhase === 'exhale' ? '↓ Breathe Out' : '· Hold ·'}
                                             </span>
                                         )}
@@ -553,18 +553,17 @@ export const ChakraSanctuary = ({ user, t }: ChakraSanctuaryProps) => {
                                 </div>
                             ) : (
                                 <div className="text-center flex flex-col items-center py-6 px-4 animate-fade-in">
-                                    <div className="relative w-16 h-16 rounded-full bg-indigo-900/20 border border-indigo-500/30 flex items-center justify-center mb-4 overflow-hidden group/empty">
-                                        <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500/20 to-purple-500/20 mix-blend-overlay group-hover/empty:animate-[spin_4s_linear_infinite]"></div>
-                                        <Icon name="meditate" className="w-8 h-8 text-indigo-300 drop-shadow-[0_0_8px_rgba(165,180,252,0.6)]" />
+                                    <div className="relative w-16 h-16 rounded-full border border-ds-gold/50 flex items-center justify-center mb-4">
+                                        <Icon name="meditate" className="w-8 h-8 text-ds-gold" />
                                     </div>
                                     <h3 className="text-lg md:text-xl font-serif text-white mb-2 drop-shadow-md">Awaken Your Inner Universe</h3>
                                     <p className="text-sm tracking-[0.1em] text-slate-300 font-light max-w-sm mb-4 leading-relaxed">
                                         Select a Chakra below to begin healing with authentic Solfeggio frequencies, ancient Bija mantras, and guided breathwork.
                                     </p>
                                     <div className="flex items-center gap-4 text-xs text-slate-400 font-mono tracking-widest uppercase bg-white/5 px-4 py-2 rounded-full border border-white/10">
-                                        <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-indigo-400"></span> Frequencies</span>
-                                        <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-purple-400"></span> Mantras</span>
-                                        <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-sky-400"></span> Breath</span>
+                                        <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-ds-gold"></span> Frequencies</span>
+                                        <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-ds-gold"></span> Mantras</span>
+                                        <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-ds-gold"></span> Breath</span>
                                     </div>
                                 </div>
                             )}
@@ -577,7 +576,7 @@ export const ChakraSanctuary = ({ user, t }: ChakraSanctuaryProps) => {
                                 className="px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/30 backdrop-blur-md text-sm font-medium tracking-wide transition-all shadow-lg flex items-center justify-center group"
                                 title={isMuted ? "Unmute Om Chants" : "Mute Om Chants"}
                             >
-                                <Icon name={isMuted ? "volume-off" : "volume-on"} className="w-5 h-5 text-indigo-400 group-hover:text-indigo-300 transition-colors" />
+                                <Icon name={isMuted ? "volume-off" : "volume-on"} className="w-5 h-5 text-ds-gold group-hover:text-ds-ivory transition-colors" />
                             </button>
 
                             {user && (
@@ -593,7 +592,7 @@ export const ChakraSanctuary = ({ user, t }: ChakraSanctuaryProps) => {
                             {!isGuidedMode ? (
                                 <button
                                     onClick={startGuidedMode}
-                                    className="px-8 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white border border-indigo-400/30 backdrop-blur-md text-sm font-bold tracking-widest uppercase transition-all shadow-[0_0_20px_rgba(79,70,229,0.4)] hover:shadow-[0_0_30px_rgba(79,70,229,0.6)] flex items-center gap-2 hover:-translate-y-1"
+                                    className="btn-on-dark gap-2"
                                 >
                                     <Icon name="play" className="w-4 h-4" />
                                     <span>Guided Ascent</span>
@@ -601,7 +600,7 @@ export const ChakraSanctuary = ({ user, t }: ChakraSanctuaryProps) => {
                             ) : (
                                 <button
                                     onClick={stopAll}
-                                    className="px-8 py-3 rounded-xl bg-gradient-to-r from-red-900/80 to-rose-900/80 hover:from-red-800 hover:to-rose-800 text-rose-100 border border-red-500/30 backdrop-blur-md text-sm font-bold tracking-widest uppercase transition-all shadow-[0_0_20px_rgba(225,29,72,0.3)] hover:shadow-[0_0_30px_rgba(225,29,72,0.5)] flex items-center gap-2 hover:-translate-y-1"
+                                    className="btn-ghost-dark gap-2"
                                 >
                                     <Icon name="stop-circle" className="w-4 h-4" />
                                     <span>Conclude Session</span>

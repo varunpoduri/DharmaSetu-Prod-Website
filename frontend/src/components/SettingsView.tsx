@@ -1,15 +1,14 @@
 import React, { useState, useMemo } from 'react';
-import { User, I18nContent, Language, Task, Category } from '../types';
+import { User, I18nContent, Language, Category } from '../types';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { Icon } from './Icon';
-import { useTheme } from '../contexts/ThemeContext';
-import { CHAKRA_DATA } from '../constants';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useModal } from '../contexts/ModalContext';
 import { ImageUpload } from './ImageUpload';
-
 import { useSpiritualJourney } from '../contexts/SpiritualJourneyContext';
+import { IconMedallion, OrnamentDivider, SacredIcon, type SacredIconName } from './sacred';
+import { routeToPath, navigate } from '../routes';
 
 interface SettingsViewProps {
     user: User;
@@ -18,28 +17,64 @@ interface SettingsViewProps {
     setLang: (lang: Language) => void;
 }
 
-const SettingsCard = ({ title, icon, children, actionButton }: { title: string, icon: React.ReactNode, children: React.ReactNode, actionButton?: React.ReactNode }) => (
-    <div className="bg-white/70 backdrop-blur-sm p-6 rounded-xl shadow-md">
-        <div className="flex justify-between items-center mb-4">
-            <h2 className="text-2xl font-bold font-heading flex items-center gap-3">
-                {icon} {title}
+const SettingsCard = ({
+    title,
+    icon,
+    children,
+    actionButton,
+    tone = 'default',
+}: {
+    title: string;
+    icon: SacredIconName;
+    children: React.ReactNode;
+    actionButton?: React.ReactNode;
+    tone?: 'default' | 'caution';
+}) => (
+    <section className={`rounded-2xl border bg-white p-6 shadow-ds-1 ${tone === 'caution' ? 'border-ds-error/25' : 'border-ds-border'}`}>
+        <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="flex items-center gap-3 font-cormorant text-2xl font-semibold text-ds-text">
+                <SacredIcon name={icon} size={22} className={tone === 'caution' ? 'text-ds-error' : 'text-ds-gold-ink'} />
+                {title}
             </h2>
             {actionButton}
         </div>
-        <div className="space-y-4">
-            {children}
+        <div className="space-y-4">{children}</div>
+    </section>
+);
+
+const LABEL = 'mb-1.5 block text-sm font-semibold text-ds-text';
+
+/** Shown at /settings when nobody is signed in. */
+export const SettingsSignInPrompt = ({ onLoginClick }: { onLoginClick: () => void }) => (
+    <section className="flex min-h-[60vh] items-center justify-center bg-ds-parchment px-4 py-16">
+        <div className="max-w-md text-center">
+            <IconMedallion icon="griha" size="lg" className="mx-auto" />
+            <h1 className="mt-6 font-cormorant text-4xl font-semibold text-ds-text">Sign in to see your profile</h1>
+            <div className="mt-4 flex justify-center"><OrnamentDivider width={160} /></div>
+            <p className="mt-4 leading-relaxed text-ds-text-muted">
+                Your profile keeps your name, language, bookings and reminders in one place.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+                <button type="button" onClick={onLoginClick} className="btn-primary">Sign in</button>
+                <a
+                    href="/"
+                    onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); navigate('home'); }}
+                    className="btn-secondary"
+                >
+                    Back to home
+                </a>
+            </div>
         </div>
-    </div>
+    </section>
 );
 
 export const SettingsView = ({ user, t, currentLang, setLang }: SettingsViewProps) => {
-    const { 
-        tasks, deleteTask, categories, addCategory, updateCategory, deleteCategory, 
-        notificationPermission, requestNotificationPermission 
+    const {
+        tasks, deleteTask, categories, addCategory, updateCategory, deleteCategory,
+        notificationPermission, requestNotificationPermission,
     } = useSpiritualJourney();
-    const { updateUser, logout, deleteAccount, isLoading } = useAuth();
+    const { updateUser, deleteAccount, isLoading } = useAuth();
     const { addToast } = useToast();
-    const { theme, setTheme } = useTheme();
     const { openModal, closeModal } = useModal();
     const [name, setName] = useState(user.name);
     const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl || '');
@@ -55,14 +90,14 @@ export const SettingsView = ({ user, t, currentLang, setLang }: SettingsViewProp
             const updates: { name?: string; avatarUrl?: string } = {};
             if (hasNameChanged) updates.name = name;
             if (hasAvatarChanged) updates.avatarUrl = avatarUrl;
-            
+
             await updateUser(updates);
-            addToast("Profile updated successfully!", 'success');
+            addToast('Profile saved.', 'success');
         } catch (error) {
             if (error instanceof Error) addToast(error.message, 'error');
         }
     };
-    
+
     const handleDeleteAccount = () => {
         openModal('confirmation', {
             title: t.deleteAccount,
@@ -70,11 +105,11 @@ export const SettingsView = ({ user, t, currentLang, setLang }: SettingsViewProp
             onConfirm: async () => {
                 try {
                     await deleteAccount();
-                    addToast("Account deleted successfully.", 'success');
+                    addToast('Account deleted.', 'success');
                 } catch (error) {
                     if (error instanceof Error) addToast(error.message, 'error');
                 }
-            }
+            },
         });
     };
 
@@ -93,8 +128,25 @@ export const SettingsView = ({ user, t, currentLang, setLang }: SettingsViewProp
             onConfirm: () => {
                 deleteCategory(category.id);
                 closeModal();
-            }
+            },
         });
+    };
+
+    const handleExport = () => {
+        const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({
+            profile: { id: user.id, name: user.name, email: user.email, role: user.role },
+            language: currentLang,
+            categories,
+            tasks,
+            exportedAt: new Date().toISOString(),
+        }, null, 2));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute('href', dataStr);
+        downloadAnchor.setAttribute('download', `dharmasetu_user_data_${user.id || 'export'}.json`);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+        addToast('Your data file has been downloaded.', 'success');
     };
 
     const hasChanges = name !== user.name || avatarUrl !== (user.avatarUrl || '');
@@ -107,177 +159,168 @@ export const SettingsView = ({ user, t, currentLang, setLang }: SettingsViewProp
 
     const getCategoryById = (id: number) => categories.find(c => c.id === id);
 
-    return (
-        <div className="animate-fade-in py-8">
-            <div className="container mx-auto px-4">
-                <div className="flex items-center gap-4 mb-8">
-                    <Icon name="settings" className="w-12 h-12 text-primary" />
-                    <div>
-                        <h1 className="text-4xl md:text-5xl font-bold font-heading">{t.settingsTitle}</h1>
-                        <p className="text-lg text-text-muted">Manage your profile and preferences</p>
-                    </div>
-                </div>
+    const chip = (active: boolean) =>
+        `min-h-9 rounded-full border px-3 text-sm font-medium transition-colors ${
+            active ? 'border-ds-maroon bg-ds-maroon text-ds-ivory' : 'border-ds-border bg-white text-ds-text-muted hover:border-ds-gold hover:text-ds-text'
+        }`;
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    return (
+        <div className="animate-fade-in bg-ds-parchment py-10 md:py-14">
+            <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+                <header className="mb-10">
+                    <p className="ds-eyebrow">Your account</p>
+                    <h1 className="mt-2 font-cormorant text-4xl font-semibold text-ds-text md:text-5xl">{t.settingsTitle}</h1>
+                    <p className="mt-2 text-ds-text-muted">Manage your profile, language and reminders.</p>
+                </header>
+
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                     {/* Column 1 */}
-                    <div className="space-y-8">
-                        <SettingsCard title={t.profileSettings} icon={<Icon name="user-circle" className="w-7 h-7 text-primary" />}>
+                    <div className="space-y-6">
+                        <SettingsCard title={t.profileSettings} icon="griha">
                             <form onSubmit={handleProfileUpdate} className="space-y-4">
                                 <div>
-                                    <label className="block text-sm font-bold text-primary mb-1">{t.updateProfilePicture}</label>
+                                    <span className={LABEL}>{t.updateProfilePicture}</span>
                                     <ImageUpload initialImage={avatarUrl} onImageUpload={setAvatarUrl} />
                                 </div>
                                 <div>
-                                    <label htmlFor="name" className="block text-sm font-bold text-primary mb-1">Full Name</label>
-                                    <input id="name" type="text" value={name} onChange={(e) => setName(e.target.value)} className="w-full p-2 rounded-lg border-2 border-secondary/50 bg-white" />
+                                    <label htmlFor="settings-name" className={LABEL}>Full name</label>
+                                    <input id="settings-name" type="text" value={name} onChange={(e) => setName(e.target.value)} className="ds-input" autoComplete="name" />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-bold text-primary mb-1">Email</label>
-                                    <p className="text-text-muted p-2 bg-stone-100 rounded-lg">{user.email}</p>
+                                    <span className={LABEL}>Email</span>
+                                    <p className="rounded-xl border border-ds-border bg-ds-parchment px-4 py-2.5 text-sm text-ds-text-muted">{user.email}</p>
                                 </div>
-                                <button type="submit" disabled={isLoading || !hasChanges} className="w-full bg-primary text-white font-bold py-2 px-4 rounded-full hover:bg-secondary transition-all transform hover:scale-105 disabled:opacity-50">
-                                    {isLoading ? 'Saving...' : t.saveChanges}
+                                <button type="submit" disabled={isLoading || !hasChanges} className="btn-primary w-full">
+                                    {isLoading ? 'Saving' : t.saveChanges}
                                 </button>
                             </form>
                         </SettingsCard>
 
-                        <SettingsCard title={t.languageSettings} icon={<Icon name="om" className="w-7 h-7 text-primary" />}>
-                           <LanguageSwitcher currentLang={currentLang} setLang={setLang} />
+                        <SettingsCard title={t.languageSettings} icon="scroll">
+                            <p className="text-sm text-ds-text-muted">Choose the language for menus and pages.</p>
+                            <LanguageSwitcher currentLang={currentLang} setLang={setLang} />
+                        </SettingsCard>
+                    </div>
+
+                    {/* Column 2 */}
+                    <div className="space-y-6">
+                        <SettingsCard
+                            title={t.manageCategories}
+                            icon="sankalpa"
+                            actionButton={
+                                <button
+                                    type="button"
+                                    onClick={() => openModal('category', { onSubmit: handleCategorySubmit, t })}
+                                    className="btn-secondary btn-sm"
+                                    aria-label="Add a category"
+                                >
+                                    <Icon name="plus" className="h-4 w-4" /> Add
+                                </button>
+                            }
+                        >
+                            <ul className="max-h-48 space-y-2 overflow-y-auto pr-1">
+                                {categories.length > 0 ? categories.map(cat => (
+                                    <li key={cat.id} className="flex items-center justify-between rounded-xl border border-ds-border bg-ds-parchment px-3 py-2">
+                                        <span className="flex items-center gap-2 text-sm font-medium text-ds-text">
+                                            <span className="h-3 w-3 rounded-full" style={{ backgroundColor: cat.color }} aria-hidden="true" />
+                                            {cat.name}
+                                        </span>
+                                        <span className="flex gap-1">
+                                            <button type="button" onClick={() => openModal('category', { initialData: cat, onSubmit: handleCategorySubmit, t })} className="flex h-9 w-9 items-center justify-center rounded-full text-ds-text-muted hover:bg-white hover:text-ds-maroon" aria-label={`Edit ${cat.name}`}>
+                                                <Icon name="edit" className="h-4 w-4" />
+                                            </button>
+                                            <button type="button" onClick={() => handleDeleteCategory(cat)} className="flex h-9 w-9 items-center justify-center rounded-full text-ds-text-muted hover:bg-white hover:text-ds-error" aria-label={`Delete ${cat.name}`}>
+                                                <Icon name="trash" className="h-4 w-4" />
+                                            </button>
+                                        </span>
+                                    </li>
+                                )) : <li className="py-2 text-center text-sm text-ds-text-muted">{t.noCategories}</li>}
+                            </ul>
                         </SettingsCard>
 
-                        <SettingsCard title="Brand Assets" icon={<Icon name="download" className="w-7 h-7 text-primary" />}>
-                            <p className="text-sm text-text-muted mb-4">The official Dharma Setu primary logo, from the brand book.</p>
-                            <div className="relative group rounded-xl overflow-hidden mb-4 border border-stone-200">
-                                <img src="/brand/dharmasetu-primary-logo.png" alt="Dharma Setu primary logo" className="w-full h-40 object-contain bg-[#440523]" />
-                                <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <Icon name="eye" className="w-8 h-8 text-white" />
-                                </div>
+                        <SettingsCard title="Privacy and your data" icon="shanti">
+                            <p className="text-sm leading-relaxed text-ds-text-muted">
+                                You can download a copy of your profile, reminders and categories at any time.
+                            </p>
+                            <div className="flex flex-col gap-2 pt-1">
+                                <button type="button" onClick={handleExport} className="btn-secondary w-full">
+                                    <Icon name="download" className="h-4 w-4" />
+                                    Download my data
+                                </button>
+                                <a
+                                    href={routeToPath('privacy')}
+                                    onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); navigate('privacy'); }}
+                                    className="btn-tertiary self-center"
+                                >
+                                    Read the privacy policy
+                                </a>
                             </div>
-                            <a 
-                                href="/brand/dharmasetu-primary-logo.png" 
-                                download="DharmaSetu_Primary_Logo.png"
-                                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-primary to-secondary text-white font-bold py-2 px-4 rounded-full hover:shadow-lg transition-all transform active:scale-95"
-                            >
-                                <Icon name="download" className="w-5 h-5" />
-                                Download Logo
-                            </a>
                         </SettingsCard>
-                        
-                        <SettingsCard title="Danger Zone" icon={<Icon name="alert-triangle" className="w-7 h-7 text-red-600" />}>
-                           <p className="text-sm text-text-muted">Once you delete your account, there is no going back. Please be certain.</p>
-                             <button onClick={handleDeleteAccount} className="w-full bg-red-600 text-white font-bold py-2 px-4 rounded-full hover:bg-red-700 transition-all transform hover:scale-105">
+
+                        <SettingsCard title="Delete account" icon="diya" tone="caution">
+                            <p className="text-sm leading-relaxed text-ds-text-muted">
+                                Deleting your account removes your Dharma Setu profile. This cannot be undone.
+                            </p>
+                            <button
+                                type="button"
+                                onClick={handleDeleteAccount}
+                                className="btn-secondary w-full border-ds-error/40 text-ds-error hover:border-ds-error"
+                            >
                                 {t.deleteAccount}
                             </button>
                         </SettingsCard>
                     </div>
 
-                    {/* Column 2 */}
-                    <div className="space-y-8">
-                        <SettingsCard title={t.appearanceSettings} icon={<Icon name="chakra" className="w-7 h-7 text-primary" />}>
-                            <div className="grid grid-cols-3 gap-3">
-                                {CHAKRA_DATA.map(chakra => (
-                                    <button key={chakra.id} onClick={() => setTheme(chakra.name)} className={`p-3 rounded-lg text-center transition-all ${theme.id === chakra.id ? 'ring-2 ring-offset-2 ring-primary' : ''}`}>
-                                        <div className="w-10 h-10 rounded-full mx-auto mb-1" style={{ backgroundColor: chakra.color }}></div>
-                                        <span className="text-xs font-semibold">{chakra.name}</span>
-                                    </button>
-                                ))}
-                            </div>
-                        </SettingsCard>
-
-                         <SettingsCard title={t.manageCategories} icon={<Icon name="edit" className="w-7 h-7 text-primary" />} actionButton={
-                            <button onClick={() => openModal('category', { onSubmit: handleCategorySubmit, t })} className="bg-primary/10 text-primary p-2 rounded-full hover:bg-primary/20"><Icon name="plus" className="w-5 h-5"/></button>
-                         }>
-                            <div className="space-y-2 max-h-48 overflow-y-auto pr-2">
-                                {categories.length > 0 ? categories.map(cat => (
-                                    <div key={cat.id} className="flex items-center justify-between p-2 bg-stone-50 rounded-md">
-                                        <div className="flex items-center gap-2">
-                                            <div className="w-4 h-4 rounded-full" style={{backgroundColor: cat.color}}></div>
-                                            <span className="font-semibold">{cat.name}</span>
-                                        </div>
-                                        <div className="flex gap-2">
-                                            <button onClick={() => openModal('category', { initialData: cat, onSubmit: handleCategorySubmit, t })} className="text-blue-600 hover:text-blue-800"><Icon name="edit" className="w-4 h-4"/></button>
-                                            <button onClick={() => handleDeleteCategory(cat)} className="text-red-600 hover:text-red-800"><Icon name="trash" className="w-4 h-4"/></button>
-                                        </div>
-                                    </div>
-                                )) : <p className="text-text-muted text-center text-sm py-2">{t.noCategories}</p>}
-                            </div>
-                        </SettingsCard>
-
-                        <SettingsCard title="Privacy & Data Ethics" icon={<Icon name="shield-check" className="w-7 h-7 text-primary" />}>
-                            <p className="text-xs text-text-muted">Your spiritual profile, gotra, and ritual history are strictly confidential under DPDP Act 2023 guidelines.</p>
-                            <div className="space-y-2 pt-2">
-                                <button 
-                                    onClick={() => {
-                                        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
-                                            profile: { id: user.id, name: user.name, email: user.email, role: user.role },
-                                            theme: theme.name,
-                                            categories,
-                                            tasks,
-                                            exportedAt: new Date().toISOString()
-                                        }, null, 2));
-                                        const downloadAnchor = document.createElement('a');
-                                        downloadAnchor.setAttribute("href", dataStr);
-                                        downloadAnchor.setAttribute("download", `dharmasetu_user_data_${user.id || 'export'}.json`);
-                                        document.body.appendChild(downloadAnchor);
-                                        downloadAnchor.click();
-                                        downloadAnchor.remove();
-                                        addToast("Personal data archive downloaded.", 'success');
-                                    }}
-                                    className="w-full flex items-center justify-center gap-2 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold py-2.5 px-4 rounded-full transition-colors"
-                                >
-                                    <Icon name="download" className="w-4 h-4 text-primary" />
-                                    Export My Data (JSON)
-                                </button>
-                                <a 
-                                    href="#/privacy"
-                                    className="w-full flex items-center justify-center gap-2 border border-primary/30 text-primary text-xs font-bold py-2.5 px-4 rounded-full hover:bg-primary/5 transition-colors"
-                                >
-                                    <Icon name="shield-check" className="w-4 h-4" />
-                                    Read Full Privacy Policy
-                                </a>
-                            </div>
-                        </SettingsCard>
-                    </div>
-
-                    
                     {/* Column 3 */}
                     <div className="md:col-span-2 lg:col-span-1">
-                        <SettingsCard title={t.myTasks} icon={<Icon name="bell" className="w-7 h-7 text-primary" />}>
+                        <SettingsCard title={t.myTasks} icon="bell">
                             {notificationPermission !== 'granted' && (
-                                <div className={`p-3 rounded-lg mb-4 text-sm ${notificationPermission === 'denied' ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'}`}>
+                                <div className={`rounded-xl border px-4 py-3 text-sm ${notificationPermission === 'denied' ? 'border-ds-error/25 bg-ds-error-bg text-ds-error' : 'border-ds-border bg-ds-parchment text-ds-text'}`}>
                                     <p>{notificationPermission === 'denied' ? t.notificationsBlocked : t.notificationPermissionRequest}</p>
-                                    {notificationPermission !== 'denied' && <button onClick={requestNotificationPermission} className="mt-2 font-bold hover:underline">{t.grantPermission}</button>}
+                                    {notificationPermission !== 'denied' && (
+                                        <button type="button" onClick={requestNotificationPermission} className="btn-tertiary mt-1 min-h-0 px-0">
+                                            {t.grantPermission}
+                                        </button>
+                                    )}
                                 </div>
                             )}
-                            <div className="flex flex-wrap gap-2 mb-4">
-                                <button onClick={() => setActiveCategoryFilter('all')} className={`px-3 py-1 text-sm rounded-full ${activeCategoryFilter === 'all' ? 'bg-primary text-white' : 'bg-stone-200'}`}>{t.filterAll}</button>
+                            <div className="flex flex-wrap gap-2">
+                                <button type="button" onClick={() => setActiveCategoryFilter('all')} className={chip(activeCategoryFilter === 'all')}>{t.filterAll}</button>
                                 {categories.map(cat => (
-                                    <button key={cat.id} onClick={() => setActiveCategoryFilter(cat.id)} className={`px-3 py-1 text-sm rounded-full text-white ${activeCategoryFilter === cat.id ? 'ring-2 ring-offset-1 ring-primary' : ''}`} style={{backgroundColor: cat.color}}>{cat.name}</button>
+                                    <button key={cat.id} type="button" onClick={() => setActiveCategoryFilter(cat.id)} className={`${chip(activeCategoryFilter === cat.id)} inline-flex items-center gap-2`}>
+                                        <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: cat.color }} aria-hidden="true" />
+                                        {cat.name}
+                                    </button>
                                 ))}
-                                 <button onClick={() => setActiveCategoryFilter('uncategorized')} className={`px-3 py-1 text-sm rounded-full ${activeCategoryFilter === 'uncategorized' ? 'bg-primary text-white' : 'bg-stone-200'}`}>{t.uncategorized}</button>
+                                <button type="button" onClick={() => setActiveCategoryFilter('uncategorized')} className={chip(activeCategoryFilter === 'uncategorized')}>{t.uncategorized}</button>
                             </div>
-                            <div className="space-y-3 max-h-96 overflow-y-auto pr-2">
-                                {filteredTasks.length > 0 ? [...filteredTasks].sort((a,b) => new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime()).map(task => {
+                            <ul className="max-h-96 space-y-3 overflow-y-auto pr-1">
+                                {filteredTasks.length > 0 ? [...filteredTasks].sort((a, b) => new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime()).map(task => {
                                     const category = task.categoryId ? getCategoryById(task.categoryId) : null;
                                     return (
-                                        <div key={task.id} className="bg-stone-50 p-3 rounded-md">
-                                            <div className="flex justify-between items-start">
+                                        <li key={task.id} className="rounded-xl border border-ds-border bg-ds-parchment p-3">
+                                            <div className="flex items-start justify-between gap-2">
                                                 <div>
-                                                    <p className="font-bold text-text-base">{task.itemName}</p>
-                                                    <p className="text-sm text-text-muted">{new Date(task.dateTime).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</p>
+                                                    <p className="font-semibold text-ds-text">{task.itemName}</p>
+                                                    <p className="text-sm text-ds-text-muted">{new Date(task.dateTime).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>
                                                 </div>
-                                                <button onClick={() => deleteTask(task.id)} title={t.deleteTask} className="p-1 text-red-500 hover:bg-red-100 rounded-full flex-shrink-0 ml-2">
-                                                    <Icon name="trash" className="w-5 h-5" />
+                                                <button type="button" onClick={() => deleteTask(task.id)} aria-label={t.deleteTask} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ds-text-muted hover:bg-white hover:text-ds-error">
+                                                    <Icon name="trash" className="h-4 w-4" />
                                                 </button>
                                             </div>
-                                            {task.note && <p className="text-sm italic text-stone-600 mt-1">"{task.note}"</p>}
-                                            {category && <div className="mt-2 inline-flex items-center gap-2 text-xs font-semibold px-2 py-0.5 rounded-full" style={{backgroundColor: `${category.color}33`, color: category.color}}><div className="w-2 h-2 rounded-full" style={{backgroundColor: category.color}}></div>{category.name}</div>}
-                                        </div>
+                                            {task.note && <p className="mt-1 text-sm italic text-ds-text-muted">{task.note}</p>}
+                                            {category && (
+                                                <span className="mt-2 inline-flex items-center gap-2 rounded-full border border-ds-border bg-white px-2.5 py-0.5 text-xs font-medium text-ds-text-muted">
+                                                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: category.color }} aria-hidden="true" />
+                                                    {category.name}
+                                                </span>
+                                            )}
+                                        </li>
                                     );
                                 }) : (
-                                    <p className="text-text-muted text-center py-4">{t.noTasksSet}</p>
+                                    <li className="py-4 text-center text-sm text-ds-text-muted">{t.noTasksSet}</li>
                                 )}
-                            </div>
+                            </ul>
                         </SettingsCard>
                     </div>
                 </div>

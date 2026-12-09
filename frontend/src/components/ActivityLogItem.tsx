@@ -6,13 +6,13 @@ import { Icon } from './Icon';
 const getIcon = (type: ActivityLogItemType['type']) => {
     const baseClasses = "w-5 h-5";
     switch(type) {
-        case 'login': return { icon: <Icon name="users" className={baseClasses} />, color: 'bg-blue-100 text-blue-600' };
-        case 'booking': return { icon: <Icon name="bell" className={baseClasses} />, color: 'bg-purple-100 text-purple-600' };
-        case 'submission': return { icon: <Icon name="temple" className={baseClasses} />, color: 'bg-yellow-100 text-yellow-600' };
-        case 'approval': return { icon: <Icon name="temple" className={baseClasses} />, color: 'bg-green-100 text-green-600' };
-        case 'rejection': return { icon: <Icon name="temple" className={baseClasses} />, color: 'bg-red-100 text-red-600' };
-        case 'addition': return { icon: <Icon name="temple" className={baseClasses} />, color: 'bg-indigo-100 text-indigo-600' };
-        default: return { icon: <Icon name="users" className={baseClasses} />, color: 'bg-stone-100 text-stone-600' };
+        case 'login': return { icon: <Icon name="users" className={baseClasses} />, color: 'bg-ds-parchment text-ds-text-muted' };
+        case 'booking': return { icon: <Icon name="bell" className={baseClasses} />, color: 'bg-[#FBF3DC] text-ds-gold-ink' };
+        case 'submission': return { icon: <Icon name="temple" className={baseClasses} />, color: 'bg-[#FBF3DC] text-ds-gold-ink' };
+        case 'approval': return { icon: <Icon name="temple" className={baseClasses} />, color: 'bg-[#EEF5EC] text-ds-success' };
+        case 'rejection': return { icon: <Icon name="temple" className={baseClasses} />, color: 'bg-ds-error-bg text-ds-error' };
+        case 'addition': return { icon: <Icon name="temple" className={baseClasses} />, color: 'bg-[#F7ECEF] text-ds-darkpink' };
+        default: return { icon: <Icon name="users" className={baseClasses} />, color: 'bg-ds-parchment text-ds-text-muted' };
     }
 }
 

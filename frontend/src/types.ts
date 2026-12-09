@@ -624,6 +624,10 @@ export interface I18nContent {
     menuSatsang: string;
     menuYatraPlanner: string;
     menuSoon: string;
+    /** Site menu (WP1): heading for modules that are not open yet, main action, language label. */
+    menuComingSoon?: string;
+    menuBookSeva?: string;
+    languageLabel?: string;
     bookingHistory: string;
     noBookings: string;
     heroTitle: string;

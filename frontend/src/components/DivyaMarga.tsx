@@ -1,14 +1,13 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { I18nContent, Language, Temple, RemoteSeva, Pandit, Sankalpa, ModalType, View } from '../types';
 import { Icon } from './Icon';
-import { DharmaLoader } from './DharmaLoader';
-import { motion, AnimatePresence } from 'motion/react';
 import * as api from '../services/apiService';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
-import { useModal } from '../contexts/ModalContext';
 import { useNotifications } from '../contexts/NotificationContext';
-import { getItemFallbackImage } from '../hooks/useItemImage';
+import { SectionHeading, IconMedallion, Badge, OrnamentDivider, SacredIcon, type SacredIconName, type BadgeTone } from './sacred';
+import { SevaModalFrame, formatINR, formatDuration, FIELD_CLASS, LABEL_CLASS, HINT_CLASS } from './SevaModalFrame';
+import { pluralize } from '../utils/pluralize';
 
 interface DivyaMargaProps {
     t: I18nContent;
@@ -41,26 +40,57 @@ const NAKSHATRA_LIST = [
 
 const SEVA_CATEGORIES = ['All', 'Abhishekam', 'Homa', 'Graha Shanti', 'Dosh Nivaran', 'Katha', 'Shakti Pooja', 'Prasad Seva', 'Aarti & Darshan'];
 
+/** Line-art icon for each kind of seva. */
+const CATEGORY_ICON: Record<string, SacredIconName> = {
+    Abhishekam: 'kalash',
+    Homa: 'havan',
+    'Graha Shanti': 'navagraha',
+    'Dosh Nivaran': 'sankalpa',
+    Katha: 'scroll',
+    'Shakti Pooja': 'shakti',
+    'Prasad Seva': 'prasad',
+    'Aarti & Darshan': 'diya',
+};
+const categoryIcon = (category: string): SacredIconName => CATEGORY_ICON[category] ?? 'diya';
+
+const STATUS_LABEL: Record<Sankalpa['status'], string> = {
+    Pending: 'Requested',
+    Accepted: 'Accepted',
+    InProgress: 'Being performed',
+    Completed: 'Performed',
+    ProofUploaded: 'Record shared',
+    PrasadShipped: 'Prasad sent',
+    Delivered: 'Delivered',
+};
+const statusTone = (s: Sankalpa['status']): BadgeTone => (s === 'Delivered' ? 'success' : s === 'Pending' ? 'neutral' : 'gold');
+
+/** Deliverables that the booking flow cannot vouch for are never shown. */
+const visibleDeliverables = (list: string[] = []) => list.filter(d => !/video|geotag/i.test(d));
+
+const formatSevaDate = (iso: string) => {
+    const d = new Date(`${iso}T00:00:00`);
+    return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+};
+
 // Sankalpas loaded from backend (localStorage as fallback)
 const STORAGE_KEY = 'dharmasetu_sankalpas';
 function loadLocalSankalpas(): Sankalpa[] {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
 }
 
-export const DivyaMarga = ({ t, language, onNavigate, openModal, initialTab }: DivyaMargaProps) => {
+type TabKey = 'explore' | 'bookings' | 'pandit';
+
+export const DivyaMarga = ({ t, language, openModal, initialTab }: DivyaMargaProps) => {
     const [sevas, setSevas] = useState<RemoteSeva[]>([]);
     const [temples, setTemples] = useState<Temple[]>([]);
     const [pandits, setPandits] = useState<Pandit[]>([]);
     const [loading, setLoading] = useState(true);
-    const [activeTab, setActiveTab] = useState<'devotee' | 'pandit'>('devotee');
-    const [devoteeSubTab, setDevoteeSubTab] = useState<'explore' | 'bookings'>(initialTab || 'explore');
+    const [tab, setTab] = useState<TabKey>(initialTab || 'explore');
     const [categoryFilter, setCategoryFilter] = useState('All');
     const [sankalpas, setSankalpas] = useState<Sankalpa[]>([]);
 
     useEffect(() => {
-        if (initialTab) {
-            setDevoteeSubTab(initialTab);
-        }
+        if (initialTab) setTab(initialTab);
     }, [initialTab]);
 
     // Booking form state
@@ -69,10 +99,17 @@ export const DivyaMarga = ({ t, language, onNavigate, openModal, initialTab }: D
         devoteeName: '', gotra: '', rashi: '', nakshatra: '',
         address: '', pincode: '', phone: '', selectedDate: '',
     });
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const { currentUser } = useAuth();
     const { addToast } = useToast();
     const { addNotification } = useNotifications();
+    // The temple-side dashboard is an operations tool; only admins see it until pandit accounts exist.
+    const canManageSevas = currentUser?.role === 'admin';
+
+    useEffect(() => {
+        if (tab === 'pandit' && !canManageSevas) setTab('explore');
+    }, [tab, canManageSevas]);
 
     useEffect(() => {
         const load = async () => {
@@ -99,7 +136,7 @@ export const DivyaMarga = ({ t, language, onNavigate, openModal, initialTab }: D
                     setSankalpas(loadLocalSankalpas());
                 }
             } catch {
-                addToast('Failed to load remote sevas', 'error');
+                addToast('Sevas could not be loaded. Please try again.', 'error');
             } finally {
                 setLoading(false);
             }
@@ -107,24 +144,18 @@ export const DivyaMarga = ({ t, language, onNavigate, openModal, initialTab }: D
         load();
     }, [language, addToast, currentUser]);
 
-    const templeMap = useMemo(() => new Map(temples.map(t => [t.id, t])), [temples]);
+    const templeMap = useMemo(() => new Map(temples.map(tp => [tp.id, tp])), [temples]);
     const panditMap = useMemo(() => new Map(pandits.map(p => [p.id, p])), [pandits]);
+
+    const categories = useMemo(() => {
+        const present = new Set(sevas.map(s => s.category));
+        return SEVA_CATEGORIES.filter(c => c === 'All' || present.has(c));
+    }, [sevas]);
 
     const filteredSevas = useMemo(() => {
         if (categoryFilter === 'All') return sevas;
         return sevas.filter(s => s.category === categoryFilter);
     }, [sevas, categoryFilter]);
-
-    // Pandit's own sevas (for pandit dashboard)
-    const panditSevas = useMemo(() => {
-        if (!currentUser) return [];
-        // Show all sankalpas that are assigned to pandits (simulated)
-        return sankalpas;
-    }, [sankalpas, currentUser]);
-
-    const getTempleImage = useCallback((templeId: number) => {
-        return templeMap.get(templeId)?.imageUrl || '';
-    }, [templeMap]);
 
     const handleBookSeva = (seva: RemoteSeva) => {
         if (!currentUser) {
@@ -144,7 +175,7 @@ export const DivyaMarga = ({ t, language, onNavigate, openModal, initialTab }: D
         if (!selectedSeva || !currentUser) return;
         const { devoteeName, gotra, address, pincode, phone, selectedDate } = bookingForm;
         if (!devoteeName.trim() || !gotra || !address.trim() || !pincode.trim() || !phone.trim() || !selectedDate) {
-            addToast('Please fill all required fields', 'error');
+            addToast('Please fill in every field marked as required.', 'error');
             return;
         }
 
@@ -161,6 +192,7 @@ export const DivyaMarga = ({ t, language, onNavigate, openModal, initialTab }: D
             panditId: selectedSeva.panditIds[0],
         };
 
+        setIsSubmitting(true);
         try {
             if (currentUser.token) {
                 const created = await api.createSankalpa(sankalpaData, currentUser.token);
@@ -180,16 +212,18 @@ export const DivyaMarga = ({ t, language, onNavigate, openModal, initialTab }: D
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
             }
             setSelectedSeva(null);
-            setDevoteeSubTab('bookings');
-            addToast(`Sankalpa booked for ${selectedSeva.name}! The pandit will receive your details.`, 'success');
+            setTab('bookings');
+            addToast(`Your sankalpa request for ${selectedSeva.name} has been sent to the temple.`, 'success');
             addNotification({
-                title: 'Sankalpa Booked',
-                message: `Your ${selectedSeva.name} at ${selectedSeva.templeName} is pending pandit acceptance.`,
+                title: 'Sankalpa requested',
+                message: `${selectedSeva.name} at ${selectedSeva.templeName} is waiting for the pandit to accept.`,
                 type: 'sankalpa',
                 icon: 'flame',
             });
         } catch (err: any) {
-            addToast(err.message || 'Failed to create sankalpa', 'error');
+            addToast(err.message || 'The sankalpa could not be saved. Please try again.', 'error');
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -203,687 +237,538 @@ export const DivyaMarga = ({ t, language, onNavigate, openModal, initialTab }: D
             );
             setSankalpas(updated);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-            addToast(`Seva status updated to: ${status}`, 'success');
+            addToast(`Status updated: ${STATUS_LABEL[status]}.`, 'success');
         } catch (err: any) {
-            addToast(err.message || 'Failed to update status', 'error');
+            addToast(err.message || 'The status could not be updated.', 'error');
         }
     };
-
-    const getSevaForSankalpa = (sankalpa: Sankalpa) => sevas.find(s => s.id === sankalpa.sevaId);
-    const getPanditForSankalpa = (sankalpa: Sankalpa) => panditMap.get(sankalpa.panditId);
 
     const STATUS_STEPS: Sankalpa['status'][] = ['Pending', 'Accepted', 'InProgress', 'Completed', 'ProofUploaded', 'PrasadShipped', 'Delivered'];
     const getStatusIndex = (s: Sankalpa['status']) => STATUS_STEPS.indexOf(s);
 
+    const getTempleImage = useCallback((templeId: number) => templeMap.get(templeId)?.imageUrl || '', [templeMap]);
+
+    const tabs: { key: TabKey; label: string; count?: number }[] = [
+        { key: 'explore', label: 'Sevas' },
+        { key: 'bookings', label: 'My sankalpas', count: sankalpas.length },
+        ...(canManageSevas ? [{ key: 'pandit' as TabKey, label: 'Temple dashboard' }] : []),
+    ];
+
     if (loading) return (
-        <div className="min-h-screen bg-[#FAF5ED] flex items-center justify-center">
-            <DharmaLoader text="Opening Paroksha Seva..." subtext="परोक्ष सेवा..." fullScreen={false} size="lg" />
+        <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 bg-ds-parchment" role="status">
+            <IconMedallion icon="diya" size="lg" />
+            <p className="text-sm text-ds-text-muted">Loading sevas…</p>
         </div>
     );
 
     return (
-        <div className="min-h-0 bg-[#FAF5ED] text-[#3B0F0F] overflow-hidden font-sans pt-12 pb-12 relative">
-            {/* Ambient Background Glows */}
-            <div className="fixed inset-0 pointer-events-none z-0">
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-amber-500/[0.04] rounded-full blur-[120px]" />
-                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#6B1717]/[0.03] rounded-full blur-[120px]" />
-            </div>
+        <div className="min-h-0 bg-ds-parchment pb-20 pt-10 text-ds-text sm:pt-14">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                <SectionHeading
+                    as="h1"
+                    eyebrow="Sevas at temples across India"
+                    title={t.divyaMargaTitle || 'Paroksha Seva'}
+                    subtitle="Offer a pooja, abhishekam or homa at a temple from wherever you are. The sankalpa is taken in your name and gotra, and the prasad is posted to your home."
+                />
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                {/* Header */}
-                <header className="py-8 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#E8DFC9] mb-8">
-                    <div className="space-y-3">
-                        <div className="flex items-center gap-2 text-[#8B2500] font-bold tracking-widest uppercase text-xs">
-                            <span className="w-8 h-[1px] bg-[#D4AF37]" />
-                            Digital Sanctuary • Remote & Ancient Temples
-                        </div>
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-[#3B0F0F]">
-                            {t.divyaMargaTitle}
-                        </h1>
-                        <p className="text-base text-[#5D4037] max-w-xl font-light">
-                            Remote poojas at ancient & remote temples. Geotagged video proof, authentic prasad & sacred items delivered to your doorstep.
-                        </p>
-                    </div>
+                {/* Tabs */}
+                <div role="tablist" aria-label="Paroksha Seva sections" className="mt-10 flex justify-center gap-1 border-b border-ds-border sm:gap-6">
+                    {tabs.map(({ key, label, count }) => {
+                        const active = tab === key;
+                        return (
+                            <button
+                                key={key}
+                                role="tab"
+                                type="button"
+                                id={`seva-tab-${key}`}
+                                aria-selected={active}
+                                aria-controls={`seva-panel-${key}`}
+                                onClick={() => { setTab(key); setSelectedSeva(null); }}
+                                className={`relative -mb-px flex items-center gap-2 px-3 py-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon/40 ${active ? 'text-ds-maroon' : 'text-ds-text-muted hover:text-ds-text'}`}
+                            >
+                                {label}
+                                {count ? <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-ds-text-muted ring-1 ring-ds-border">{count}</span> : null}
+                                <span aria-hidden="true" className={`absolute inset-x-2 bottom-0 h-[2px] rounded-full ${active ? 'bg-ds-gold' : 'bg-transparent'}`} />
+                            </button>
+                        );
+                    })}
+                </div>
 
-                    {/* Devotee / Pandit Toggle */}
-                    <div className="flex bg-[#FFFDF9] border border-[#E8DFC9] p-1.5 rounded-full shadow-xs">
-                        <button
-                            onClick={() => setActiveTab('devotee')}
-                            className={`px-6 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'devotee' ? 'bg-[#6B1717] text-white shadow-sm' : 'text-[#6D4C41] hover:text-[#3B0F0F]'}`}
-                        >
-                            <Icon name="heart" className="w-3.5 h-3.5" /> Devotee
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('pandit')}
-                            className={`px-6 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'pandit' ? 'bg-[#6B1717] text-white shadow-sm' : 'text-[#6D4C41] hover:text-[#3B0F0F]'}`}
-                        >
-                            <Icon name="user-edit" className="w-3.5 h-3.5" /> Temple Pandit
-                        </button>
-                    </div>
-                </header>
+                <div id={`seva-panel-${tab}`} role="tabpanel" aria-labelledby={`seva-tab-${tab}`} className="pt-10">
+                    {tab === 'explore' && (
+                        <div className="space-y-10">
+                            <HowItWorks />
 
-                <AnimatePresence mode="wait">
-                    {activeTab === 'devotee' ? (
-                        <motion.div key="devotee" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}>
-                            {/* Devotee Sub-tabs */}
-                            <div className="flex flex-wrap gap-2.5 mb-8">
-                                <button
-                                    onClick={() => { setDevoteeSubTab('explore'); setSelectedSeva(null); }}
-                                    className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${devoteeSubTab === 'explore' ? 'bg-[#6B1717] text-white shadow-sm' : 'bg-[#FFFDF9] text-[#6D4C41] border border-[#E8DFC9] hover:bg-[#FAF5ED]'}`}
-                                >
-                                    <Icon name="temple" className="w-4 h-4" />
-                                    Explore Remote Sevas
-                                </button>
-                                {/* Daily Sadhana lives on its own page (/daily-sadhana). */}
-                                <button
-                                    onClick={() => { setDevoteeSubTab('bookings'); setSelectedSeva(null); }}
-                                    className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${devoteeSubTab === 'bookings' ? 'bg-[#6B1717] text-white shadow-sm' : 'bg-[#FFFDF9] text-[#6D4C41] border border-[#E8DFC9] hover:bg-[#FAF5ED]'}`}
-                                >
-                                    <Icon name="clipboard-list" className="w-4 h-4" />
-                                    My Sankalpas
-                                    {sankalpas.length > 0 && <span className="bg-[#6B1717] text-white text-xs font-bold px-2 py-0.5 rounded-full">{sankalpas.length}</span>}
-                                </button>
-                            </div>
-
-                            {/* Sankalpa Booking Form */}
-                            {selectedSeva && (
-                                <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="mb-8">
-                                    <SankalpaBookingForm
-                                        seva={selectedSeva}
-                                        form={bookingForm}
-                                        setForm={setBookingForm}
-                                        onSubmit={handleSubmitSankalpa}
-                                        onCancel={() => setSelectedSeva(null)}
-                                        templeImage={getTempleImage(selectedSeva.templeId)}
-                                        pandit={panditMap.get(selectedSeva.panditIds[0])}
-                                    />
-                                </motion.div>
-                            )}
-
-                            {devoteeSubTab === 'explore' && !selectedSeva && (
-                                <div className="space-y-8">
-                                    {/* Rural Temple Banner */}
-                                    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#2D0B0E] via-[#3B0F0F] to-[#2D0B0E] border border-[#D4AF37]/40 p-6 md:p-8 text-[#FFFDF9] shadow-md">
-                                        <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 rounded-full blur-[80px] -mr-16 -mt-16 pointer-events-none" />
-                                        <div className="flex items-start gap-4 relative z-10">
-                                            <div className="w-14 h-14 rounded-2xl bg-white/10 border border-[#D4AF37]/30 flex items-center justify-center flex-shrink-0">
-                                                <Icon name="heart-hand" className="w-7 h-7 text-[#D4AF37]" />
-                                            </div>
-                                            <div>
-                                                <h3 className="text-xl font-serif font-bold text-[#FFFDF9]">Supporting Remote & Rural Temple Pandits</h3>
-                                                <p className="text-[#E8DFC9] text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
-                                                    Your remote seva directly supports priests and caretakers at ancient rural temples across Bharat.
-                                                    Every booking includes geotagged video proof, your sacred name & gotra in the sankalpa, and consecrated prasad delivered to your home.
-                                                </p>
-                                                <div className="flex flex-wrap gap-2.5 mt-4">
-                                                    <span className="flex items-center gap-1.5 text-xs uppercase font-bold tracking-wider text-[#F5E6C8] bg-white/10 px-3 py-1 rounded-full border border-[#D4AF37]/30">
-                                                        <Icon name="camera" className="w-3 h-3 text-[#D4AF37]" /> Geotagged Video
-                                                    </span>
-                                                    <span className="flex items-center gap-1.5 text-xs uppercase font-bold tracking-wider text-[#F5E6C8] bg-white/10 px-3 py-1 rounded-full border border-[#D4AF37]/30">
-                                                        <Icon name="package" className="w-3 h-3 text-[#D4AF37]" /> Prasad Delivery
-                                                    </span>
-                                                    <span className="flex items-center gap-1.5 text-xs uppercase font-bold tracking-wider text-[#F5E6C8] bg-white/10 px-3 py-1 rounded-full border border-[#D4AF37]/30">
-                                                        <Icon name="shield-check" className="w-3 h-3 text-[#D4AF37]" /> Verified Pandits
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Category Filters */}
-                                    <div className="flex flex-wrap gap-2">
-                                        {SEVA_CATEGORIES.map(cat => (
+                            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                                <div role="group" aria-label="Filter by type of seva" className="flex flex-wrap gap-2">
+                                    {categories.map(cat => {
+                                        const active = categoryFilter === cat;
+                                        return (
                                             <button
                                                 key={cat}
+                                                type="button"
+                                                aria-pressed={active}
                                                 onClick={() => setCategoryFilter(cat)}
-                                                className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
-                                                    categoryFilter === cat
-                                                        ? 'bg-[#6B1717] text-white shadow-sm'
-                                                        : 'bg-[#FFFDF9] border border-[#E8DFC9] text-[#6D4C41] hover:bg-[#FAF5ED] hover:text-[#3B0F0F]'
-                                                }`}
+                                                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon/40 ${active ? 'border-ds-maroon bg-ds-maroon text-white' : 'border-ds-border bg-white text-ds-text hover:border-[#CDBB8E]'}`}
                                             >
-                                                {cat}
+                                                {cat !== 'All' && <IconForChip name={categoryIcon(cat)} active={active} />}
+                                                {cat === 'All' ? 'All sevas' : cat}
                                             </button>
-                                        ))}
-                                    </div>
-
-                                    {/* Seva Cards Grid */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                        {filteredSevas.map((seva, idx) => (
-                                            <RemoteSevaCard
-                                                key={seva.id}
-                                                seva={seva}
-                                                templeImage={getTempleImage(seva.templeId)}
-                                                pandit={panditMap.get(seva.panditIds[0])}
-                                                onBook={() => handleBookSeva(seva)}
-                                                delay={idx * 0.08}
-                                            />
-                                        ))}
-                                    </div>
-                                    {filteredSevas.length === 0 && (
-                                        <div className="text-center py-16 text-emerald-100/40">
-                                            <Icon name="search" className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                                            <p className="text-lg font-semibold">No sevas found in this category</p>
-                                        </div>
-                                    )}
+                                        );
+                                    })}
                                 </div>
-                            )}
+                                <p className="shrink-0 text-sm text-ds-text-muted" aria-live="polite">{pluralize(filteredSevas.length, 'seva')}</p>
+                            </div>
 
-                            {/* Devotee - My Bookings / Sankalpas */}
-                            {devoteeSubTab === 'bookings' && (
-                                <DevoteeSankalpaDashboard
-                                    sankalpas={sankalpas}
-                                    sevas={sevas}
-                                    panditMap={panditMap}
-                                    statusSteps={STATUS_STEPS}
-                                    getStatusIndex={getStatusIndex}
+                            {filteredSevas.length > 0 ? (
+                                <div className="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+                                    {filteredSevas.map(seva => (
+                                        <SevaCard key={seva.id} seva={seva} onBook={() => handleBookSeva(seva)} />
+                                    ))}
+                                </div>
+                            ) : (
+                                <EmptyState
+                                    icon="kalash"
+                                    title="No sevas of this kind yet"
+                                    text="More temples are being added. Try another kind of seva."
+                                    action={<button type="button" className="btn-secondary" onClick={() => setCategoryFilter('All')}>Show all sevas</button>}
                                 />
                             )}
-                        </motion.div>
-                    ) : (
-                        /* ====== PANDIT SIDE ====== */
-                        <motion.div key="pandit" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-                            <PanditDashboard
-                                sankalpas={sankalpas}
-                                sevas={sevas}
-                                panditMap={panditMap}
-                                statusSteps={STATUS_STEPS}
-                                getStatusIndex={getStatusIndex}
-                                onUpdateStatus={updateSankalpaStatus}
-                            />
-                        </motion.div>
+                        </div>
                     )}
-                </AnimatePresence>
+
+                    {tab === 'bookings' && (
+                        <DevoteeSankalpaDashboard
+                            sankalpas={sankalpas}
+                            sevas={sevas}
+                            statusSteps={STATUS_STEPS}
+                            getStatusIndex={getStatusIndex}
+                            onBrowse={() => setTab('explore')}
+                        />
+                    )}
+
+                    {tab === 'pandit' && canManageSevas && (
+                        <PanditDashboard
+                            sankalpas={sankalpas}
+                            sevas={sevas}
+                            statusSteps={STATUS_STEPS}
+                            getStatusIndex={getStatusIndex}
+                            onUpdateStatus={updateSankalpaStatus}
+                        />
+                    )}
+                </div>
             </div>
+
+            {selectedSeva && (
+                <SankalpaBookingForm
+                    seva={selectedSeva}
+                    form={bookingForm}
+                    setForm={setBookingForm}
+                    onSubmit={handleSubmitSankalpa}
+                    onCancel={() => setSelectedSeva(null)}
+                    isSubmitting={isSubmitting}
+                    templeImage={getTempleImage(selectedSeva.templeId)}
+                />
+            )}
         </div>
     );
 };
 
 // ==================== SUB-COMPONENTS ====================
 
-/** Remote Seva Card */
-const RemoteSevaCard = ({ seva, templeImage, pandit, onBook, delay }: {
-    seva: RemoteSeva; templeImage: string; pandit?: Pandit; onBook: () => void; delay: number;
-}) => (
-    <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay }}
-        whileHover={{ y: -5 }}
-        className="group rounded-2xl bg-[#FFFDF9] border border-[#E8DFC9] hover:border-[#D4AF37]/60 shadow-sm hover:shadow-md flex flex-col overflow-hidden transition-all duration-300"
-    >
-        <div className="h-48 relative overflow-hidden bg-[#2D0B0E]">
-            <img
-                src={seva.imageUrl || templeImage || getItemFallbackImage(seva.templeName, 'temple')}
-                alt={seva.templeName}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90"
-                referrerPolicy="no-referrer"
-                onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).src = getItemFallbackImage(seva.templeName, 'temple');
-                }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#2D0B0E]/90 via-[#2D0B0E]/20 to-transparent pointer-events-none" />
-            <div className="absolute top-3 left-3 flex gap-2">
-                <span className="bg-[#FAF5ED] text-[#6B1717] border border-[#D4AF37]/40 text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">{seva.category}</span>
-                {seva.isRuralTemple && (
-                    <span className="bg-[#E8F3E8] text-[#2D4739] border border-[#C5D8B8] text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">Rural Temple</span>
-                )}
-            </div>
-            <div className="absolute bottom-3 left-4 right-4 pointer-events-none">
-                <h4 className="text-base font-serif font-bold text-[#FFFDF9] leading-tight drop-shadow-sm">{seva.name}</h4>
-                <p className="text-[#F5E6C8] text-xs mt-0.5 flex items-center gap-1 font-sans">
-                    <Icon name="map-pin" className="w-3 h-3 text-[#D4AF37]" /> {seva.templeLocation}
-                </p>
-            </div>
-        </div>
-
-        <div className="p-5 flex flex-col flex-grow space-y-4 bg-[#FFFDF9]">
-            <p className="text-[#5D4037] text-xs leading-relaxed line-clamp-2">{seva.description}</p>
-
-            {/* Deliverables */}
-            <div className="flex flex-wrap gap-1.5">
-                {seva.deliverables.map(d => (
-                    <span key={d} className="bg-[#FAF5ED] border border-[#E8DFC9] text-xs font-semibold text-[#6B1717] px-2 py-0.5 rounded-md">{d}</span>
-                ))}
-            </div>
-
-            {/* Pandit Info */}
-            {pandit && (
-                <div className="flex items-center gap-2 bg-[#FAF5ED] rounded-xl p-2.5 border border-[#E8DFC9]">
-                    <div className="w-8 h-8 rounded-full bg-[#6B1717] flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                        {pandit.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
-                    </div>
-                    <div className="min-w-0">
-                        <p className="text-xs font-semibold text-[#3B0F0F] truncate">{pandit.name}</p>
-                        <p className="text-xs text-[#7D5A50]">{pandit.experience}yr exp • ⭐ {pandit.rating}</p>
-                    </div>
-                </div>
-            )}
-
-            {/* Price & Duration */}
-            <div className="flex items-center justify-between pt-2 mt-auto border-t border-[#E8DFC9]">
-                <div>
-                    <p className="text-2xl font-serif font-bold text-[#6B1717]">₹{seva.cost.toLocaleString()}</p>
-                    <p className="text-xs text-[#7D5A50] uppercase tracking-wider">{seva.duration}</p>
-                </div>
-                <button
-                    onClick={onBook}
-                    className="btn-primary px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm"
-                >
-                    Book Seva
-                </button>
-            </div>
-        </div>
-    </motion.div>
+const IconForChip = ({ name, active }: { name: SacredIconName; active: boolean }) => (
+    <SacredIcon name={name} size={16} className={active ? 'text-ds-gold' : 'text-ds-gold-ink'} />
 );
 
-/** Sankalpa Booking Form — Name, Gotra, Rashi, Nakshatra, Address */
-const SankalpaBookingForm = ({ seva, form, setForm, onSubmit, onCancel, templeImage, pandit }: {
-    seva: RemoteSeva;
-    form: { devoteeName: string; gotra: string; rashi: string; nakshatra: string; address: string; pincode: string; phone: string; selectedDate: string };
-    setForm: (f: typeof form) => void;
-    onSubmit: () => void;
-    onCancel: () => void;
-    templeImage: string;
-    pandit?: Pandit;
-}) => {
-    const update = (key: string, value: string) => setForm({ ...form, [key]: value });
-    const minDate = new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0];
+/** The real sequence a Paroksha Seva follows in this app. */
+const HowItWorks = () => {
+    const steps: { icon: SacredIconName; title: string; text: string }[] = [
+        { icon: 'sankalpa', title: 'Choose a seva', text: 'Share the name, gotra and date for the sankalpa, and the address for the prasad.' },
+        { icon: 'pandit', title: 'The temple pandit accepts', text: 'The pandit confirms your request and performs the seva on the chosen date.' },
+        { icon: 'prasad', title: 'Follow each stage', text: 'See every step under My sankalpas, from acceptance to the prasad being sent.' },
+    ];
+    return (
+        <section aria-labelledby="how-seva-works" className="rounded-2xl border border-ds-border bg-white px-5 py-7 sm:px-8">
+            <h2 id="how-seva-works" className="text-center font-cormorant text-2xl font-semibold text-ds-text">How a Paroksha Seva works</h2>
+            <OrnamentDivider width={160} className="mx-auto mt-2" />
+            <ol className="mt-6 grid gap-6 sm:grid-cols-3">
+                {steps.map((s, i) => (
+                    <li key={s.title} className="flex gap-4 sm:flex-col sm:items-center sm:text-center">
+                        <IconMedallion icon={s.icon} size="sm" className="shrink-0" />
+                        <div>
+                            <p className="font-semibold text-ds-text">
+                                <span className="text-ds-gold-ink">{i + 1}.</span> {s.title}
+                            </p>
+                            <p className="mt-1 text-sm leading-relaxed text-ds-text-muted">{s.text}</p>
+                        </div>
+                    </li>
+                ))}
+            </ol>
+            <p className="mx-auto mt-6 max-w-2xl border-t border-ds-border pt-4 text-center text-xs leading-relaxed text-ds-text-muted">
+                We are still setting up partnerships with these temples. A seva is confirmed only when the temple pandit accepts your request.
+            </p>
+        </section>
+    );
+};
+
+const EmptyState = ({ icon, title, text, action }: { icon: SacredIconName; title: string; text: string; action?: React.ReactNode }) => (
+    <div className="flex flex-col items-center rounded-2xl border border-dashed border-ds-border bg-white px-6 py-14 text-center">
+        <IconMedallion icon={icon} size="lg" />
+        <h3 className="mt-5 font-cormorant text-2xl font-semibold text-ds-text">{title}</h3>
+        <p className="mt-2 max-w-md text-sm leading-relaxed text-ds-text-muted">{text}</p>
+        {action ? <div className="mt-6">{action}</div> : null}
+    </div>
+);
+
+/** Seva card. The medallion sits on the seam between photograph and text. */
+const SevaCard = ({ seva, onBook }: { seva: RemoteSeva; onBook: () => void }) => {
+    const [imageFailed, setImageFailed] = useState(false);
+    const hasImage = Boolean(seva.imageUrl) && !imageFailed;
+    const icon = categoryIcon(seva.category);
+    const includes = visibleDeliverables(seva.deliverables);
 
     return (
-        <div className="rounded-3xl bg-[#FFFDF9] border border-[#E8DFC9] overflow-hidden shadow-lg">
-            {/* Header with temple image */}
-            <div className="relative h-36 overflow-hidden bg-[#2D0B0E]">
-                <img
-                    src={seva.imageUrl || templeImage || getItemFallbackImage(seva.templeName, 'temple')}
-                    alt={seva.templeName}
-                    className="w-full h-full object-cover opacity-60"
-                    referrerPolicy="no-referrer"
-                    onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).src = getItemFallbackImage(seva.templeName, 'temple');
-                    }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#2D0B0E]/90 via-[#2D0B0E]/50 to-transparent pointer-events-none" />
-                <div className="absolute bottom-4 left-6 right-6 pointer-events-none">
-                    <p className="text-xs uppercase tracking-widest text-[#D4AF37] font-bold">Sankalpa Booking</p>
-                    <h3 className="text-xl font-serif font-bold text-[#FFFDF9]">{seva.name}</h3>
-                    <p className="text-xs text-[#E8DFC9]">{seva.templeName} • {seva.templeLocation}</p>
+        <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-ds-border bg-white shadow-[0_1px_2px_rgba(66,43,28,0.04),0_10px_28px_-16px_rgba(66,43,28,0.18)]">
+            <div className="relative aspect-[16/10] overflow-hidden bg-ds-parchment">
+                {hasImage ? (
+                    <img
+                        src={seva.imageUrl}
+                        alt={seva.templeName}
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                        onError={() => setImageFailed(true)}
+                    />
+                ) : (
+                    <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-ds-parchment">
+                        <IconMedallion icon={icon} size="xl" />
+                    </div>
+                )}
+                <div className="absolute left-3 top-3">
+                    <Badge tone="neutral" className="bg-white/95">{seva.category}</Badge>
                 </div>
-                <button onClick={onCancel} className="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#FAF5ED] text-[#6B1717] border border-[#E8DFC9] flex items-center justify-center hover:bg-[#6B1717] hover:text-white transition-colors">
-                    <Icon name="x" className="w-4 h-4" />
-                </button>
             </div>
 
-            <div className="p-6 space-y-6">
-                {/* Info Banner */}
-                <div className="bg-[#FAF5ED] border border-[#D4AF37]/30 rounded-xl p-3.5 text-xs text-[#5D4037]">
-                    <strong className="text-[#6B1717]">Your Name & Gotra will be recited during the Sankalpa</strong> — the pandit will take your details and invoke your presence in the ritual. You will receive geotagged video proof and sacred prasad delivered home.
-                </div>
+            <div className="relative flex flex-1 flex-col px-6 pb-6 pt-10">
+                {hasImage && <div className="absolute -top-8 left-6"><IconMedallion icon={icon} size="md" /></div>}
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ds-gold-ink">{seva.templeName}</p>
+                <h3 className="mt-1 font-cormorant text-[1.65rem] font-semibold leading-tight text-ds-text">{seva.name}</h3>
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-ds-text-muted">
+                    <Icon name="map-pin" className="h-4 w-4 shrink-0 text-ds-gold-ink" />
+                    {seva.templeLocation}
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-ds-text-muted">{seva.description}</p>
+                {includes.length > 0 && (
+                    <p className="mb-5 mt-3 text-sm text-ds-text">
+                        <span className="font-semibold">Prasad sent to you: </span>
+                        <span className="text-ds-text-muted">{includes.join(' · ')}</span>
+                    </p>
+                )}
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Devotee Name */}
+                <div className="mt-auto flex items-end justify-between gap-4 border-t border-ds-border pt-4">
                     <div>
-                        <label className="block text-xs font-bold text-[#6B1717] mb-1 uppercase tracking-wider">Devotee Name (for Sankalpa) *</label>
-                        <input
-                            type="text"
-                            value={form.devoteeName}
-                            onChange={e => update('devoteeName', e.target.value)}
-                            placeholder="Full name as to be recited"
-                            className="w-full p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DFC9] text-[#3B0F0F] placeholder-stone-400 focus:border-[#6B1717] focus:outline-none text-xs"
-                            required
-                        />
+                        <p className="font-cormorant text-3xl font-semibold leading-none text-ds-text">{formatINR(seva.cost)}</p>
+                        <p className="mt-1 flex items-center gap-1 text-xs text-ds-text-muted">
+                            <Icon name="clock" className="h-3.5 w-3.5" /> {formatDuration(seva.duration)}
+                        </p>
                     </div>
-
-                    {/* Gotra */}
-                    <div>
-                        <label className="block text-xs font-bold text-[#6B1717] mb-1 uppercase tracking-wider">Gotra (Lineage) *</label>
-                        <select
-                            value={form.gotra}
-                            onChange={e => update('gotra', e.target.value)}
-                            className="w-full p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DFC9] text-[#3B0F0F] focus:border-[#6B1717] focus:outline-none appearance-none text-xs"
-                            required
-                        >
-                            <option value="">Select Gotra</option>
-                            {GOTRA_LIST.map(g => <option key={g} value={g}>{g}</option>)}
-                        </select>
-                    </div>
-
-                    {/* Rashi */}
-                    <div>
-                        <label className="block text-xs font-bold text-[#7D5A50] mb-1 uppercase tracking-wider">Rashi (Moon Sign)</label>
-                        <select
-                            value={form.rashi}
-                            onChange={e => update('rashi', e.target.value)}
-                            className="w-full p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DFC9] text-[#3B0F0F] focus:border-[#6B1717] focus:outline-none appearance-none text-xs"
-                        >
-                            <option value="">Optional — Select Rashi</option>
-                            {RASHI_LIST.map(r => <option key={r} value={r}>{r}</option>)}
-                        </select>
-                    </div>
-
-                    {/* Nakshatra */}
-                    <div>
-                        <label className="block text-xs font-bold text-[#7D5A50] mb-1 uppercase tracking-wider">Nakshatra (Birth Star)</label>
-                        <select
-                            value={form.nakshatra}
-                            onChange={e => update('nakshatra', e.target.value)}
-                            className="w-full p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DFC9] text-[#3B0F0F] focus:border-[#6B1717] focus:outline-none appearance-none text-xs"
-                        >
-                            <option value="">Optional — Select Nakshatra</option>
-                            {NAKSHATRA_LIST.map(n => <option key={n} value={n}>{n}</option>)}
-                        </select>
-                    </div>
-
-                    {/* Preferred Date */}
-                    <div>
-                        <label className="block text-xs font-bold text-[#6B1717] mb-1 uppercase tracking-wider">Preferred Date *</label>
-                        <input
-                            type="date"
-                            value={form.selectedDate}
-                            min={minDate}
-                            onChange={e => update('selectedDate', e.target.value)}
-                            className="w-full p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DFC9] text-[#3B0F0F] focus:border-[#6B1717] focus:outline-none text-xs"
-                            required
-                        />
-                    </div>
-
-                    {/* Phone */}
-                    <div>
-                        <label className="block text-xs font-bold text-[#6B1717] mb-1 uppercase tracking-wider">Phone Number *</label>
-                        <input
-                            type="tel"
-                            value={form.phone}
-                            onChange={e => update('phone', e.target.value)}
-                            placeholder="+91 XXXXX XXXXX"
-                            className="w-full p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DFC9] text-[#3B0F0F] placeholder-stone-400 focus:border-[#6B1717] focus:outline-none text-xs"
-                            required
-                        />
-                    </div>
+                    <button type="button" onClick={onBook} className="btn-primary" aria-label={`Book ${seva.name}`}>
+                        Book seva
+                    </button>
                 </div>
+            </div>
+        </article>
+    );
+};
 
-                {/* Address for Prasad Delivery */}
-                <div>
-                    <label className="block text-xs font-bold text-[#6B1717] mb-1 uppercase tracking-wider">Delivery Address (for Prasad & Sacred Items) *</label>
-                    <textarea
-                        value={form.address}
-                        onChange={e => update('address', e.target.value)}
-                        placeholder="Full address including House No, Street, City, State"
-                        rows={2}
-                        className="w-full p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DFC9] text-[#3B0F0F] placeholder-stone-400 focus:border-[#6B1717] focus:outline-none resize-none text-xs"
-                        required
-                    />
-                </div>
-                <div className="w-44">
-                    <label className="block text-xs font-bold text-[#6B1717] mb-1 uppercase tracking-wider">Pincode *</label>
-                    <input
-                        type="text"
-                        value={form.pincode}
-                        onChange={e => update('pincode', e.target.value)}
-                        placeholder="6-digit PIN"
-                        maxLength={6}
-                        className="w-full p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DFC9] text-[#3B0F0F] placeholder-stone-400 focus:border-[#6B1717] focus:outline-none text-xs"
-                        required
-                    />
-                </div>
+type BookingFormState = { devoteeName: string; gotra: string; rashi: string; nakshatra: string; address: string; pincode: string; phone: string; selectedDate: string };
 
-                {/* Deliverables Preview */}
-                <div className="bg-[#FAF5ED] rounded-xl p-3.5 border border-[#E8DFC9]">
-                    <p className="text-xs font-bold text-[#8B2500] uppercase tracking-wider mb-2">You will receive</p>
-                    <div className="flex flex-wrap gap-2">
-                        {seva.deliverables.map(d => (
-                            <span key={d} className="flex items-center gap-1 text-xs font-semibold text-[#6B1717] bg-[#FFFDF9] px-3 py-1 rounded-full border border-[#E8DFC9]">
-                                <Icon name="check" className="w-3 h-3 text-[#2D4739]" /> {d}
-                            </span>
-                        ))}
-                    </div>
-                </div>
+/** Sankalpa form: name, gotra, optional rashi and nakshatra, date and delivery address. */
+const SankalpaBookingForm = ({ seva, form, setForm, onSubmit, onCancel, isSubmitting }: {
+    seva: RemoteSeva;
+    form: BookingFormState;
+    setForm: (f: BookingFormState) => void;
+    onSubmit: () => void;
+    onCancel: () => void;
+    isSubmitting: boolean;
+    templeImage: string;
+}) => {
+    const update = (key: keyof BookingFormState, value: string) => setForm({ ...form, [key]: value });
+    const minDate = new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0];
+    const includes = visibleDeliverables(seva.deliverables);
 
-                {/* Pandit & Cost */}
-                <div className="flex items-center justify-between pt-2 border-t border-[#E8DFC9]">
-                    {pandit && (
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-[#6B1717] flex items-center justify-center text-sm font-bold text-white">
-                                {pandit.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
-                            </div>
-                            <div>
-                                <p className="text-sm font-serif font-bold text-[#3B0F0F]">{pandit.name}</p>
-                                <p className="text-xs text-[#7D5A50]">{pandit.specialization}</p>
-                            </div>
-                        </div>
-                    )}
-                    <div className="text-right">
-                        <p className="text-3xl font-serif font-bold text-[#6B1717]">₹{seva.cost.toLocaleString()}</p>
-                        <p className="text-xs text-[#7D5A50] uppercase tracking-wider">Includes Prasad Delivery</p>
-                    </div>
-                </div>
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        onSubmit();
+    };
 
-                <button
-                    onClick={onSubmit}
-                    className="btn-primary w-full py-3.5 rounded-full text-xs uppercase tracking-widest font-bold shadow-md"
-                >
-                    Confirm Sankalpa & Book Seva
+    const required = <span className="text-[#8B1E1E]" aria-hidden="true"> *</span>;
+
+    const footer = (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <p className="font-cormorant text-2xl font-semibold leading-none text-ds-text">{formatINR(seva.cost)}</p>
+                <p className="mt-1 text-xs text-ds-text-muted">Includes posting the prasad</p>
+            </div>
+            <div className="flex items-center gap-3">
+                <button type="button" onClick={onCancel} className="btn-tertiary rounded-md px-2 text-sm font-semibold text-ds-maroon hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon/40">Cancel</button>
+                <button type="submit" form="sankalpa-form" disabled={isSubmitting} className="btn-primary disabled:cursor-not-allowed disabled:opacity-60">
+                    {isSubmitting ? 'Sending…' : 'Send sankalpa request'}
                 </button>
             </div>
         </div>
     );
+
+    return (
+        <SevaModalFrame
+            titleId="sankalpa-form-title"
+            eyebrow="Sankalpa"
+            title={seva.name}
+            subtitle={`${seva.templeName}, ${seva.templeLocation} · ${formatDuration(seva.duration)}`}
+            icon={categoryIcon(seva.category)}
+            onClose={onCancel}
+            footer={footer}
+            size="lg"
+        >
+            <form id="sankalpa-form" onSubmit={handleSubmit} className="space-y-7" noValidate>
+                <p className="rounded-xl border border-ds-border bg-ds-parchment px-4 py-3 text-sm leading-relaxed text-ds-text-muted">
+                    The pandit reads out the name and gotra you give here during the sankalpa. Fields marked <span className="text-[#8B1E1E]">*</span> are required.
+                </p>
+
+                <fieldset className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <legend className="mb-3 font-cormorant text-xl font-semibold text-ds-text">For the sankalpa</legend>
+                    <div className="sm:col-span-2">
+                        <label htmlFor="sk-name" className={LABEL_CLASS}>Name{required}</label>
+                        <input id="sk-name" type="text" value={form.devoteeName} onChange={e => update('devoteeName', e.target.value)} placeholder="Full name, as it should be read out" autoComplete="name" className={FIELD_CLASS} required aria-required="true" />
+                    </div>
+                    <div>
+                        <label htmlFor="sk-gotra" className={LABEL_CLASS}>Gotra{required}</label>
+                        <select id="sk-gotra" value={form.gotra} onChange={e => update('gotra', e.target.value)} className={FIELD_CLASS} required aria-required="true">
+                            <option value="">Select gotra</option>
+                            {GOTRA_LIST.map(g => <option key={g} value={g}>{g}</option>)}
+                        </select>
+                    </div>
+                    <div>
+                        <label htmlFor="sk-date" className={LABEL_CLASS}>Preferred date{required}</label>
+                        <input id="sk-date" type="date" value={form.selectedDate} min={minDate} onChange={e => update('selectedDate', e.target.value)} className={FIELD_CLASS} required aria-required="true" />
+                    </div>
+                    <div>
+                        <label htmlFor="sk-rashi" className={LABEL_CLASS}>Rashi <span className="font-normal text-ds-text-muted">(optional)</span></label>
+                        <select id="sk-rashi" value={form.rashi} onChange={e => update('rashi', e.target.value)} className={FIELD_CLASS}>
+                            <option value="">Select rashi</option>
+                            {RASHI_LIST.map(r => <option key={r} value={r}>{r}</option>)}
+                        </select>
+                    </div>
+                    <div>
+                        <label htmlFor="sk-nakshatra" className={LABEL_CLASS}>Nakshatra <span className="font-normal text-ds-text-muted">(optional)</span></label>
+                        <select id="sk-nakshatra" value={form.nakshatra} onChange={e => update('nakshatra', e.target.value)} className={FIELD_CLASS}>
+                            <option value="">Select nakshatra</option>
+                            {NAKSHATRA_LIST.map(n => <option key={n} value={n}>{n}</option>)}
+                        </select>
+                    </div>
+                </fieldset>
+
+                <fieldset className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_10rem]">
+                    <legend className="mb-3 font-cormorant text-xl font-semibold text-ds-text">For the prasad</legend>
+                    <div className="sm:col-span-2">
+                        <label htmlFor="sk-address" className={LABEL_CLASS}>Delivery address{required}</label>
+                        <textarea id="sk-address" value={form.address} onChange={e => update('address', e.target.value)} placeholder="House, street, city and state" rows={3} autoComplete="street-address" className={`${FIELD_CLASS} resize-none`} required aria-required="true" />
+                    </div>
+                    <div>
+                        <label htmlFor="sk-phone" className={LABEL_CLASS}>Phone number{required}</label>
+                        <input id="sk-phone" type="tel" value={form.phone} onChange={e => update('phone', e.target.value)} placeholder="10-digit mobile number" autoComplete="tel" className={FIELD_CLASS} required aria-required="true" />
+                        <p className={HINT_CLASS}>Used only for delivery of the prasad.</p>
+                    </div>
+                    <div>
+                        <label htmlFor="sk-pincode" className={LABEL_CLASS}>PIN code{required}</label>
+                        <input id="sk-pincode" type="text" inputMode="numeric" value={form.pincode} onChange={e => update('pincode', e.target.value.replace(/[^0-9]/g, ''))} placeholder="6 digits" maxLength={6} autoComplete="postal-code" className={FIELD_CLASS} required aria-required="true" />
+                    </div>
+                </fieldset>
+
+                {includes.length > 0 && (
+                    <div className="rounded-xl border border-ds-border bg-white px-4 py-3">
+                        <p className="text-sm font-semibold text-ds-text">Prasad sent to you</p>
+                        <ul className="mt-2 grid grid-cols-1 gap-1.5 text-sm text-ds-text-muted sm:grid-cols-2">
+                            {includes.map(d => (
+                                <li key={d} className="flex items-center gap-2">
+                                    <Icon name="check" className="h-3.5 w-3.5 shrink-0 text-ds-gold-ink" /> {d}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+            </form>
+        </SevaModalFrame>
+    );
 };
 
-/** Devotee Sankalpa Dashboard — Track Status */
-const DevoteeSankalpaDashboard = ({ sankalpas, sevas, panditMap, statusSteps, getStatusIndex }: {
+/** Devotee view: each sankalpa and how far it has progressed. */
+const DevoteeSankalpaDashboard = ({ sankalpas, sevas, statusSteps, getStatusIndex, onBrowse }: {
     sankalpas: Sankalpa[];
     sevas: RemoteSeva[];
-    panditMap: Map<number, Pandit>;
     statusSteps: Sankalpa['status'][];
     getStatusIndex: (s: Sankalpa['status']) => number;
+    onBrowse: () => void;
 }) => {
-    const getSevaForSankalpa = (s: Sankalpa) => sevas.find(sv => sv.id === s.sevaId);
-    const stepLabels = ['Booked', 'Accepted', 'Ritual', 'Done', 'Video', 'Shipped', 'Delivered'];
+    const getSeva = (s: Sankalpa) => sevas.find(sv => sv.id === s.sevaId);
 
     if (sankalpas.length === 0) {
         return (
-            <div className="text-center py-20 text-emerald-100/40">
-                <Icon name="receipt" className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <h3 className="text-xl font-bold mb-2">No Sankalpas Yet</h3>
-                <p className="text-sm">Book a remote seva to see your bookings and track prasad delivery here.</p>
-            </div>
+            <EmptyState
+                icon="sankalpa"
+                title="No sankalpas yet"
+                text="When you book a seva, you can follow it here, from the pandit accepting your request to the prasad being sent."
+                action={<button type="button" className="btn-primary" onClick={onBrowse}>Browse sevas</button>}
+            />
         );
     }
 
     return (
-        <div className="space-y-6">
-            <h3 className="text-2xl font-bold flex items-center gap-3">
-                <Icon name="receipt" className="text-teal-400" /> Your Sankalpas
-            </h3>
+        <div className="space-y-5">
+            <h2 className="font-cormorant text-3xl font-semibold text-ds-text">Your sankalpas</h2>
             {sankalpas.map(sankalpa => {
-                const seva = getSevaForSankalpa(sankalpa);
-                const pandit = panditMap.get(sankalpa.panditId);
-                const currentStep = getStatusIndex(sankalpa.status);
-
+                const seva = getSeva(sankalpa);
+                const currentStep = Math.max(0, getStatusIndex(sankalpa.status));
                 return (
-                    <div key={sankalpa.id} className="rounded-3xl bg-emerald-950/40 border border-emerald-500/20 p-6 backdrop-blur-md hover:border-emerald-400/30 transition-all">
-                        <div className="flex flex-col md:flex-row justify-between items-start gap-4 mb-6">
-                            <div>
-                                <h4 className="text-lg font-bold text-emerald-100">{seva?.name || 'Remote Seva'}</h4>
-                                <p className="text-xs text-emerald-100/50">{seva?.templeName} • {sankalpa.date}</p>
-                                <div className="flex items-center gap-3 mt-2 text-xs text-emerald-100/40">
-                                    <span>Devotee: <strong className="text-emerald-200">{sankalpa.devoteeName}</strong></span>
-                                    <span>Gotra: <strong className="text-emerald-200">{sankalpa.gotra}</strong></span>
-                                    {sankalpa.rashi && <span>Rashi: <strong className="text-emerald-200">{sankalpa.rashi}</strong></span>}
+                    <article key={sankalpa.id} className="rounded-2xl border border-ds-border bg-white p-5 sm:p-6">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                            <div className="flex gap-4">
+                                <IconMedallion icon={categoryIcon(seva?.category || '')} size="sm" className="shrink-0" />
+                                <div>
+                                    <h3 className="font-cormorant text-2xl font-semibold leading-tight text-ds-text">{seva?.name || 'Seva'}</h3>
+                                    <p className="text-sm text-ds-text-muted">{[seva?.templeName, formatSevaDate(sankalpa.date)].filter(Boolean).join(' · ')}</p>
                                 </div>
                             </div>
-                            <div className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${
-                                sankalpa.status === 'Delivered' ? 'bg-teal-500 text-emerald-950' :
-                                sankalpa.status === 'PrasadShipped' ? 'bg-blue-500/20 text-blue-300' :
-                                'bg-emerald-500/20 text-emerald-400'
-                            }`}>
-                                {sankalpa.status}
-                            </div>
+                            <Badge tone={statusTone(sankalpa.status)} size="md">{STATUS_LABEL[sankalpa.status]}</Badge>
                         </div>
 
-                        {/* Progress Tracker */}
-                        <div className="space-y-2">
-                            <div className="flex justify-between text-xs uppercase font-bold tracking-widest text-emerald-100/30">
-                                {stepLabels.map((label, i) => (
-                                    <span key={label} className={i <= currentStep ? 'text-teal-400' : ''}>{label}</span>
-                                ))}
-                            </div>
-                            <div className="h-1.5 w-full bg-emerald-900 rounded-full overflow-hidden">
-                                <div
-                                    className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-1000"
-                                    style={{ width: `${((currentStep + 1) / statusSteps.length) * 100}%` }}
-                                />
-                            </div>
-                        </div>
+                        <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                            <div className="flex gap-1.5"><dt className="text-ds-text-muted">Name</dt><dd className="font-medium text-ds-text">{sankalpa.devoteeName}</dd></div>
+                            <div className="flex gap-1.5"><dt className="text-ds-text-muted">Gotra</dt><dd className="font-medium text-ds-text">{sankalpa.gotra}</dd></div>
+                            {sankalpa.rashi && <div className="flex gap-1.5"><dt className="text-ds-text-muted">Rashi</dt><dd className="font-medium text-ds-text">{sankalpa.rashi}</dd></div>}
+                            {sankalpa.nakshatra && <div className="flex gap-1.5"><dt className="text-ds-text-muted">Nakshatra</dt><dd className="font-medium text-ds-text">{sankalpa.nakshatra}</dd></div>}
+                        </dl>
 
-                        {/* Action Row */}
-                        <div className="flex items-center justify-between mt-4">
-                            {pandit && (
-                                <p className="text-xs text-emerald-100/40">
-                                    Pandit: <strong className="text-emerald-200">{pandit.name}</strong> • {pandit.location}
-                                </p>
-                            )}
-                            <div className="flex items-center gap-3">
-                                {sankalpa.proofVideoUrl && (
-                                    <span className="flex items-center gap-1 text-xs font-bold text-teal-400">
-                                        <Icon name="camera" className="w-3 h-3" /> Video Proof Available
-                                    </span>
-                                )}
-                                {sankalpa.trackingId && (
-                                    <span className="flex items-center gap-1 text-xs font-bold text-blue-300">
-                                        <Icon name="truck" className="w-3 h-3" /> Tracking: {sankalpa.trackingId}
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-                    </div>
+                        <ProgressTrack steps={statusSteps} current={currentStep} />
+
+                        {sankalpa.trackingId && (
+                            <p className="mt-4 flex items-center gap-2 text-sm text-ds-text-muted">
+                                <Icon name="truck" className="h-4 w-4 text-ds-gold-ink" />
+                                Prasad tracking number: <span className="font-medium text-ds-text">{sankalpa.trackingId}</span>
+                            </p>
+                        )}
+                    </article>
                 );
             })}
         </div>
     );
 };
 
-/** Pandit Dashboard — Accept Sevas, Upload Proof, Ship Prasad */
-const PanditDashboard = ({ sankalpas, sevas, panditMap, statusSteps, getStatusIndex, onUpdateStatus }: {
+/** Maroon progress track with the stage names; on small screens only the bar and current stage. */
+const ProgressTrack = ({ steps, current }: { steps: Sankalpa['status'][]; current: number }) => (
+    <div className="mt-5">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-ds-parchment ring-1 ring-ds-border" role="progressbar" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={current + 1} aria-valuetext={STATUS_LABEL[steps[current]]}>
+            <div className="h-full rounded-full bg-ds-maroon transition-[width] duration-300" style={{ width: `${((current + 1) / steps.length) * 100}%` }} />
+        </div>
+        <ol className="mt-2 hidden grid-cols-7 gap-1 text-[11px] sm:grid">
+            {steps.map((s, i) => (
+                <li key={s} className={`${i <= current ? 'font-semibold text-ds-text' : 'text-[#9A8A78]'} ${i === 0 ? 'text-left' : i === steps.length - 1 ? 'text-right' : 'text-center'}`}>
+                    {STATUS_LABEL[s]}
+                </li>
+            ))}
+        </ol>
+        <p className="mt-2 text-xs text-ds-text-muted sm:hidden">Stage {current + 1} of {steps.length}: <span className="font-semibold text-ds-text">{STATUS_LABEL[steps[current]]}</span></p>
+    </div>
+);
+
+/** Temple-side dashboard (admins only): accept requests and move each seva forward. */
+const PanditDashboard = ({ sankalpas, sevas, statusSteps, getStatusIndex, onUpdateStatus }: {
     sankalpas: Sankalpa[];
     sevas: RemoteSeva[];
-    panditMap: Map<number, Pandit>;
     statusSteps: Sankalpa['status'][];
     getStatusIndex: (s: Sankalpa['status']) => number;
     onUpdateStatus: (id: string, status: Sankalpa['status'], extras?: Partial<Sankalpa>) => void;
 }) => {
-    const getSevaForSankalpa = (s: Sankalpa) => sevas.find(sv => sv.id === s.sevaId);
+    const getSeva = (s: Sankalpa) => sevas.find(sv => sv.id === s.sevaId);
     const nextStatus = (current: Sankalpa['status']): Sankalpa['status'] | null => {
         const idx = getStatusIndex(current);
         return idx < statusSteps.length - 1 ? statusSteps[idx + 1] : null;
     };
 
-    const actionLabels: Record<string, string> = {
-        'Accepted': 'Start Ritual',
-        'InProgress': 'Mark Completed',
-        'Completed': 'Upload Video Proof',
-        'ProofUploaded': 'Ship Prasad & Items',
-        'PrasadShipped': 'Confirm Delivery',
+    const actionLabels: Partial<Record<Sankalpa['status'], string>> = {
+        Pending: 'Accept request',
+        Accepted: 'Start the seva',
+        InProgress: 'Mark as performed',
+        Completed: 'Share seva record',
+        ProofUploaded: 'Mark prasad as sent',
+        PrasadShipped: 'Mark as delivered',
+    };
+    const actionHints: Partial<Record<Sankalpa['status'], string>> = {
+        Pending: 'Check the details, then accept the request.',
+        Completed: 'Let the devotee know the seva has been performed.',
+        ProofUploaded: 'Post the prasad to the address shown.',
     };
 
     if (sankalpas.length === 0) {
         return (
-            <div className="text-center py-20 text-emerald-100/40">
-                <Icon name="user-edit" className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <h3 className="text-xl font-bold mb-2">No Seva Requests Yet</h3>
-                <p className="text-sm">When devotees book remote sevas at your temple, they will appear here for you to manage.</p>
-            </div>
+            <EmptyState
+                icon="pandit"
+                title="No seva requests yet"
+                text="When devotees book a seva, their requests appear here for the temple to accept and update."
+            />
         );
     }
 
+    const pending = sankalpas.filter(s => s.status === 'Pending').length;
+    const active = sankalpas.filter(s => s.status === 'InProgress' || s.status === 'Accepted').length;
+
     return (
-        <div className="space-y-8">
-            <div className="flex items-center justify-between">
-                <h3 className="text-2xl font-bold flex items-center gap-3">
-                    <Icon name="clipboard-list" className="text-teal-400" /> Seva Management
-                </h3>
-                <div className="flex gap-3 text-xs">
-                    <span className="bg-yellow-500/20 text-yellow-300 px-3 py-1 rounded-full font-bold">
-                        {sankalpas.filter(s => s.status === 'Pending').length} Pending
-                    </span>
-                    <span className="bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full font-bold">
-                        {sankalpas.filter(s => s.status === 'InProgress' || s.status === 'Accepted').length} Active
-                    </span>
+        <div className="space-y-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <h2 className="font-cormorant text-3xl font-semibold text-ds-text">Seva requests</h2>
+                <div className="flex gap-2">
+                    <Badge tone="neutral" size="md">{pending} waiting</Badge>
+                    <Badge tone="gold" size="md">{active} in progress</Badge>
                 </div>
             </div>
 
-            {/* Instructions */}
-            <div className="bg-emerald-900/30 border border-emerald-500/10 rounded-xl p-4">
-                <h4 className="text-sm font-bold text-teal-300 mb-2">Pandit Workflow</h4>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs text-emerald-100/60">
-                    <div className="flex items-center gap-2"><span className="w-5 h-5 rounded-full bg-yellow-500/20 text-yellow-300 flex items-center justify-center text-xs font-bold">1</span> Accept Booking</div>
-                    <div className="flex items-center gap-2"><span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xs font-bold">2</span> Perform &amp; Upload Video</div>
-                    <div className="flex items-center gap-2"><span className="w-5 h-5 rounded-full bg-blue-500/20 text-blue-300 flex items-center justify-center text-xs font-bold">3</span> Ship Prasad &amp; Sacred Items</div>
-                    <div className="flex items-center gap-2"><span className="w-5 h-5 rounded-full bg-teal-500/20 text-teal-300 flex items-center justify-center text-xs font-bold">4</span> Confirm Delivery</div>
-                </div>
-            </div>
-
-            {/* Seva Cards */}
             {sankalpas.map(sankalpa => {
-                const seva = getSevaForSankalpa(sankalpa);
+                const seva = getSeva(sankalpa);
                 const next = nextStatus(sankalpa.status);
-                const actionLabel = sankalpa.status === 'Pending' ? 'Accept Seva' : actionLabels[sankalpa.status] || null;
-
+                const actionLabel = actionLabels[sankalpa.status];
                 return (
-                    <div key={sankalpa.id} className="rounded-3xl bg-emerald-950/50 border border-emerald-500/20 overflow-hidden backdrop-blur-md">
-                        {/* Header */}
-                        <div className="px-6 py-4 border-b border-emerald-500/10 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                    <article key={sankalpa.id} className="overflow-hidden rounded-2xl border border-ds-border bg-white">
+                        <header className="flex flex-col gap-2 border-b border-ds-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                             <div>
-                                <h4 className="text-lg font-bold">{seva?.name || 'Remote Seva'}</h4>
-                                <p className="text-xs text-emerald-100/50">{seva?.templeName} • Scheduled: {sankalpa.date}</p>
+                                <h3 className="font-cormorant text-2xl font-semibold leading-tight text-ds-text">{seva?.name || 'Seva'}</h3>
+                                <p className="text-sm text-ds-text-muted">{[seva?.templeName, `Scheduled ${formatSevaDate(sankalpa.date)}`].filter(Boolean).join(' · ')}</p>
                             </div>
-                            <div className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${
-                                sankalpa.status === 'Pending' ? 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/30' :
-                                sankalpa.status === 'Delivered' ? 'bg-teal-500 text-emerald-950' :
-                                'bg-emerald-500/20 text-emerald-400'
-                            }`}>
-                                {sankalpa.status}
-                            </div>
+                            <Badge tone={statusTone(sankalpa.status)} size="md">{STATUS_LABEL[sankalpa.status]}</Badge>
+                        </header>
+
+                        <div className="grid gap-4 px-5 py-5 sm:px-6 md:grid-cols-3">
+                            <DetailPanel title="Sankalpa">
+                                <p><span className="text-ds-text-muted">Name:</span> {sankalpa.devoteeName}</p>
+                                <p><span className="text-ds-text-muted">Gotra:</span> {sankalpa.gotra}</p>
+                                {sankalpa.rashi && <p><span className="text-ds-text-muted">Rashi:</span> {sankalpa.rashi}</p>}
+                                {sankalpa.nakshatra && <p><span className="text-ds-text-muted">Nakshatra:</span> {sankalpa.nakshatra}</p>}
+                            </DetailPanel>
+                            <DetailPanel title="Prasad delivery">
+                                <p>{sankalpa.address}</p>
+                                <p><span className="text-ds-text-muted">PIN:</span> {sankalpa.pincode}</p>
+                                <p><span className="text-ds-text-muted">Phone:</span> {sankalpa.phone}</p>
+                            </DetailPanel>
+                            <DetailPanel title="To send">
+                                {visibleDeliverables(seva?.deliverables).length > 0
+                                    ? <p>{visibleDeliverables(seva?.deliverables).join(', ')}</p>
+                                    : <p className="text-ds-text-muted">Nothing listed</p>}
+                            </DetailPanel>
                         </div>
 
-                        {/* Devotee Details */}
-                        <div className="px-6 py-4 grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div className="bg-emerald-900/30 rounded-xl p-3 border border-emerald-500/10">
-                                <p className="text-xs text-emerald-300/50 uppercase tracking-wider font-bold mb-1">Sankalpa Details</p>
-                                <p className="text-sm text-emerald-100"><strong>Name:</strong> {sankalpa.devoteeName}</p>
-                                <p className="text-sm text-emerald-100"><strong>Gotra:</strong> {sankalpa.gotra}</p>
-                                {sankalpa.rashi && <p className="text-sm text-emerald-100"><strong>Rashi:</strong> {sankalpa.rashi}</p>}
-                                {sankalpa.nakshatra && <p className="text-sm text-emerald-100"><strong>Nakshatra:</strong> {sankalpa.nakshatra}</p>}
-                            </div>
-                            <div className="bg-emerald-900/30 rounded-xl p-3 border border-emerald-500/10">
-                                <p className="text-xs text-emerald-300/50 uppercase tracking-wider font-bold mb-1">Prasad Delivery Address</p>
-                                <p className="text-sm text-emerald-100">{sankalpa.address}</p>
-                                <p className="text-sm text-emerald-100">PIN: {sankalpa.pincode}</p>
-                                <p className="text-sm text-emerald-100">Phone: {sankalpa.phone}</p>
-                            </div>
-                            <div className="bg-emerald-900/30 rounded-xl p-3 border border-emerald-500/10">
-                                <p className="text-xs text-emerald-300/50 uppercase tracking-wider font-bold mb-1">Deliverables</p>
-                                <div className="flex flex-wrap gap-1 mt-1">
-                                    {seva?.deliverables.map(d => (
-                                        <span key={d} className="text-xs font-semibold text-emerald-300 bg-emerald-800/50 px-2 py-0.5 rounded-full">{d}</span>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Action Bar */}
                         {next && actionLabel && (
-                            <div className="px-6 py-4 border-t border-emerald-500/10 flex items-center justify-between">
-                                {sankalpa.status === 'Completed' && (
-                                    <p className="text-xs text-emerald-100/40">Upload geotagged video of the completed ritual</p>
-                                )}
-                                {sankalpa.status === 'ProofUploaded' && (
-                                    <p className="text-xs text-emerald-100/40">Ship prasad, sacred thread &amp; other items to devotee</p>
-                                )}
-                                {sankalpa.status === 'Pending' && (
-                                    <p className="text-xs text-emerald-100/40">Review details &amp; accept this seva request</p>
-                                )}
-                                {!['Pending', 'Completed', 'ProofUploaded'].includes(sankalpa.status) && <div />}
+                            <footer className="flex flex-col gap-3 border-t border-ds-border bg-ds-parchment px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                                <p className="text-sm text-ds-text-muted">{actionHints[sankalpa.status] || ''}</p>
                                 <button
+                                    type="button"
                                     onClick={() => {
                                         const extras: Partial<Sankalpa> = {};
                                         if (next === 'ProofUploaded') {
@@ -894,19 +779,22 @@ const PanditDashboard = ({ sankalpas, sevas, panditMap, statusSteps, getStatusIn
                                         }
                                         onUpdateStatus(sankalpa.id, next, extras);
                                     }}
-                                    className={`px-6 py-3 rounded-2xl font-black text-xs transition-all ${
-                                        sankalpa.status === 'Pending'
-                                            ? 'bg-yellow-500 hover:bg-yellow-400 text-yellow-950'
-                                            : 'bg-teal-500 hover:bg-teal-400 text-emerald-950'
-                                    }`}
+                                    className="btn-primary"
                                 >
                                     {actionLabel}
                                 </button>
-                            </div>
+                            </footer>
                         )}
-                    </div>
+                    </article>
                 );
             })}
         </div>
     );
 };
+
+const DetailPanel = ({ title, children }: { title: string; children: React.ReactNode }) => (
+    <div className="rounded-xl border border-ds-border bg-ds-parchment p-4 text-sm leading-relaxed text-ds-text">
+        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ds-gold-ink">{title}</p>
+        {children}
+    </div>
+);

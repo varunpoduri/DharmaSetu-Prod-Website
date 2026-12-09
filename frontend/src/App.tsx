@@ -12,7 +12,6 @@ import { navigate, isLive, getPageMeta, routeToPath } from './routes';
 import { ComingSoon } from './components/ComingSoon';
 import { useTaskManager } from './hooks/useTaskManager';
 import { useYatraPlan } from './hooks/useYatraPlan';
-import { useTheme } from './contexts/ThemeContext';
 import { useNotifications } from './contexts/NotificationContext';
 
 // Core layout components (always loaded)
@@ -20,8 +19,8 @@ import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { Icon } from './components/Icon';
 import { FloatingDock } from './components/FloatingDock';
-import { AnimatedBackground } from './components/AnimatedBackground';
-import { AmritCollector } from './components/AmritCollector';
+import { Footer } from './components/Footer';
+import { SacredIcon } from './components/sacred';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SplashScreen } from './components/SplashScreen';
 import { NetworkStatus } from './components/NetworkStatus';
@@ -40,6 +39,7 @@ const AdminDashboard = React.lazy(() => import('./components/AdminDashboard').th
 const SearchView = React.lazy(() => import('./components/SearchView').then(m => ({ default: m.SearchView })));
 const ChantingZone = React.lazy(() => import('./components/SlokaWidget').then(m => ({ default: m.ChantingZone })));
 const SettingsView = React.lazy(() => import('./components/SettingsView').then(m => ({ default: m.SettingsView })));
+const SettingsSignInPrompt = React.lazy(() => import('./components/SettingsView').then(m => ({ default: m.SettingsSignInPrompt })));
 const KnowledgeView = React.lazy(() => import('./components/KnowledgeView').then(m => ({ default: m.KnowledgeView })));
 const ChakraSanctuary = React.lazy(() => import('./components/ChakraSanctuary').then(m => ({ default: m.ChakraSanctuary })));
 const YatraPlannerView = React.lazy(() => import('./components/YatraPlannerView').then(m => ({ default: m.YatraPlannerView })));
@@ -58,8 +58,10 @@ const DharmaMart = React.lazy(() => import('./components/DharmaMart').then(m => 
 const VedasView = React.lazy(() => import('./components/VedasView').then(m => ({ default: m.VedasView })));
 const ExploreView = React.lazy(() => import('./components/ExploreView').then(m => ({ default: m.ExploreView })));
 const PrivacyPolicy = React.lazy(() => import('./components/PrivacyPolicy').then(m => ({ default: m.PrivacyPolicy })));
+// Dev-only design-kit gallery at /design-kit (dropped from production builds).
+const SacredGallery = import.meta.env.DEV ? React.lazy(() => import('./components/sacred/SacredGallery').then(m => ({ default: m.SacredGallery }))) : null;
 
-import { SubscreenLoader, IshtaDevataModal } from './components/SubscreenLoader';
+import { SubscreenLoader, IshtaDevataModal, ISHTA_DISMISSED_KEY } from './components/SubscreenLoader';
 import { DharmaLoader } from './components/DharmaLoader';
 
 
@@ -94,7 +96,6 @@ export const App = () => {
   });
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [showWelcome, setShowWelcome] = useState(() => !localStorage.getItem('dharmasetu_onboarded'));
-  const { theme } = useTheme();
   const { addNotification } = useNotifications();
 
   const [showDevataModal, setShowDevataModal] = useState(false);
@@ -102,7 +103,7 @@ export const App = () => {
   const welcomeShownThisSession = useRef(showWelcome);
 
   useEffect(() => {
-    if (!showSplash && !showWelcome && !welcomeShownThisSession.current && localStorage.getItem('dharmasetu_ishta_devata') === null) {
+    if (!showSplash && !showWelcome && !welcomeShownThisSession.current && localStorage.getItem('dharmasetu_ishta_devata') === null && !localStorage.getItem(ISHTA_DISMISSED_KEY)) {
       setShowDevataModal(true);
     }
   }, [showSplash, showWelcome]);
@@ -191,7 +192,7 @@ export const App = () => {
   const handleLogout = () => {
     logout();
     setView('home');
-    addToast("You've been logged out.", 'info');
+    addToast('Signed out.', 'info');
   };
 
 
@@ -388,6 +389,7 @@ export const App = () => {
 
 
   const renderView = () => {
+    if ((view as string) === 'design-kit' && import.meta.env.DEV && SacredGallery) return <SacredGallery />;
     // MVP scope: modules outside the four launch modules show "Coming soon".
     if (!isLive(view, id)) {
       return <ComingSoon view={view} id={id} onNavigate={setView} />;
@@ -424,7 +426,7 @@ export const App = () => {
       case 'bookReader':
         return <BookReader bookId={id!} t={t} language={language} />;
       case 'settings':
-        return currentUser ? <SettingsView user={currentUser} t={t} setLang={setLanguage} currentLang={language} /> : <Home t={t} language={language} onDarshanClick={handleDarshanClick} {...yatraPlanProps} />;
+        return currentUser ? <SettingsView user={currentUser} t={t} setLang={setLanguage} currentLang={language} /> : <SettingsSignInPrompt onLoginClick={() => openModal('login')} />;
       case 'dashboard':
         return currentUser?.role === 'admin' ? <AdminDashboard t={t} /> : <Home t={t} language={language} onDarshanClick={handleDarshanClick} {...yatraPlanProps} />;
       case 'savedInsights':
@@ -465,14 +467,13 @@ export const App = () => {
   const isHomeView = view === 'home' || (view as string) === '';
 
   return (
-    <div className={`relative h-screen flex flex-col ${theme.className}`}>
+    <div className="relative flex h-screen flex-col bg-ds-parchment">
       {/* Skip to main content link for keyboard/screen reader users */}
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[200] focus:bg-primary focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:font-bold focus:text-sm">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[200] focus:bg-ds-maroon focus:text-ds-ivory focus:px-4 focus:py-2 focus:rounded-full focus:font-semibold focus:text-sm">
         Skip to main content
       </a>
       <NetworkStatus />
-      <CookieConsent />
-      <AnimatedBackground />
+      <CookieConsent hidden={showWelcome || showDevataModal} />
       <Sidebar
         currentLang={language}
         setLang={setLanguage}
@@ -490,7 +491,7 @@ export const App = () => {
       {isSidebarOpen && (
         <div
           onClick={() => setIsSidebarOpen(false)}
-          className="fixed inset-0 bg-black/60 z-40 backdrop-blur-xs animate-fade-in cursor-pointer"
+          className="fixed inset-0 z-40 cursor-pointer bg-[#2A0816]/45 animate-fade-in"
           aria-hidden="true"
         />
       )}
@@ -506,10 +507,10 @@ export const App = () => {
           onLoginClick={() => openModal('login')}
           isHomeOnDesktop={isHomeView}
         />
-        <main id="main-content" className="flex-1 overflow-y-auto transition-colors duration-500 pb-24 bg-paper" aria-busy={userLoading}>
+        <main id="main-content" className="flex-1 overflow-y-auto bg-ds-parchment pb-[60px] md:pb-0" aria-busy={userLoading}>
           {userLoading ? (
             <div role="status" className="flex justify-center items-center h-full min-h-[60vh]" aria-label={t.festivalsLoading}>
-              <DharmaLoader text="Awakening Dharma Setu..." subtext="धर्मो रक्षति रक्षितः" size="lg" />
+              <DharmaLoader size="lg" />
             </div>
           ) : (
             <ErrorBoundary key={view}>
@@ -521,9 +522,11 @@ export const App = () => {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
                       transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                      className="h-full"
+                      className="min-h-full"
                     >
                       {renderView()}
+                      {/* Home renders its own footer as the last section; every other page gets it here. */}
+                      {!isHomeView && <Footer t={t} />}
                     </motion.div>
                   </AnimatePresence>
               </Suspense>
@@ -532,15 +535,11 @@ export const App = () => {
         </main>
       </div>
 
-      {/* Floating Yatra Plan Button with Tooltip */}
+      {/* Yatra plan shortcut (only when the visitor has saved temples) */}
       {yatraPlan.length > 0 && view !== 'satsang' && (
-        <div className="fixed bottom-24 left-4 md:left-6 md:bottom-6 z-40 group flex flex-row-reverse items-center">
-          <div className="ml-3 px-3 py-1.5 rounded-full bg-[#3B0F0F]/90 backdrop-blur-md text-amber-200 text-xs font-serif font-bold shadow-lg border border-amber-400/30 whitespace-nowrap opacity-0 group-hover:opacity-100 translate-x-2 group-hover:translate-x-0 transition-all duration-300 pointer-events-none hidden sm:flex items-center gap-1.5">
-            <span>🧭</span>
-            <span>Sacred Yatra Plan ({yatraPlan.length})</span>
-          </div>
-
+        <div className="fixed bottom-[76px] left-4 z-30 md:bottom-6 md:left-6">
           <button
+            type="button"
             onClick={() => openModal('yatraPlan', {
               plan: yatraPlan,
               settings: yatraPlanSettings,
@@ -551,11 +550,12 @@ export const App = () => {
                 setView('yatraPlanner');
               }
             })}
-            className="relative w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-[#801C1C] to-[#4A0E0E] text-white rounded-full shadow-xl flex items-center justify-center transform hover:scale-110 active:scale-95 transition-all duration-300 border-2 border-amber-300/50 cursor-pointer"
-            aria-label={`View Yatra Plan with ${yatraPlan.length} temples`}
+            className="btn-secondary btn-sm shadow-ds-2"
+            aria-label={`Open your yatra plan, ${yatraPlan.length} ${yatraPlan.length === 1 ? 'temple' : 'temples'}`}
           >
-            <Icon name="compass" className="w-7 h-7 sm:w-8 sm:h-8 text-amber-300 group-hover:rotate-45 transition-transform duration-500" />
-            <span className="absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center border-2 border-white shadow-xs">
+            <SacredIcon name="compass-mandala" size={18} />
+            <span>Yatra plan</span>
+            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-ds-maroon px-1.5 text-[11px] font-semibold text-ds-ivory">
               {yatraPlan.length}
             </span>
           </button>
@@ -581,32 +581,25 @@ export const App = () => {
         onUpdateCategory={updateCategory}
       />
 
-      {currentUser && <AmritCollector />}
       <FloatingDock />
 
       {/* Quick tools: labelled Panchang and AI Guru buttons, grouped together on desktop.
           On mobile they live in the bottom bar (FloatingDock) so nothing covers page content. */}
       {view !== 'satsang' && (
-        <nav aria-label="Quick tools" className="hidden md:flex fixed bottom-6 right-6 z-30 flex-col items-end gap-2">
-          <button
-            onClick={() => openModal('panchang')}
-            className="flex items-center gap-2 pl-3 pr-4 py-2 rounded-full bg-[#FAF5ED] text-[#6B1717] border border-[#D4AF37]/60 shadow-lg hover:bg-[#F3EAD8] transition-colors font-serif text-sm font-semibold cursor-pointer"
-          >
-            <Icon name="calendar" className="w-5 h-5" />
+        <nav aria-label="Quick tools" className="fixed bottom-6 right-6 z-30 hidden flex-col items-end gap-2 md:flex">
+          <button type="button" onClick={() => openModal('panchang')} className="btn-secondary btn-sm shadow-ds-2">
+            <SacredIcon name="calendar-panchang" size={18} />
             <span>Today's Panchang</span>
           </button>
-          <button
-            onClick={() => openModal('aiGuruChat')}
-            className="flex items-center gap-2 pl-3 pr-4 py-2 rounded-full bg-[#6B1717] text-amber-50 border border-[#D4AF37]/60 shadow-lg hover:bg-[#801C1C] transition-colors font-serif text-sm font-semibold cursor-pointer"
-          >
-            <Icon name="chat" className="w-5 h-5" />
+          <button type="button" onClick={() => openModal('aiGuruChat')} className="btn-primary btn-sm shadow-ds-2">
+            <SacredIcon name="guru" size={18} />
             <span>Ask AI Guru</span>
           </button>
         </nav>
       )}
       {/* Welcome Onboarding Flow */}
       {showWelcome && !showSplash && (
-        <WelcomeFlow t={t} onComplete={() => setShowWelcome(false)} onNavigate={setView} />
+        <WelcomeFlow t={t} onComplete={() => setShowWelcome(false)} onNavigate={setView} currentLang={language} setLang={setLanguage} />
       )}
       
       {/* Ishta Devata Selector */}

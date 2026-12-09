@@ -245,7 +245,7 @@ export const EventDetail = ({ eventId, t, language }: EventDetailProps) => {
                     <div className="mb-6 flex justify-end">
                         <button
                             onClick={onAddPandit}
-                            className="bg-green-600 text-white font-bold py-2 px-4 rounded-full text-sm hover:bg-green-700 transition flex items-center gap-2"
+                            className="btn-primary btn-sm gap-2"
                         >
                             <Icon name="plus" className="w-4 h-4" />
                             {t.addPandit}

@@ -197,20 +197,20 @@ export const UserProfileModal = ({ user: initialUser, t, onClose }: UserProfileM
 
                             {/* Gamification Stats */}
                             <div className="grid grid-cols-3 gap-4">
-                                <div className="bg-orange-50 rounded-2xl p-4 border border-orange-100 flex flex-col items-center justify-center text-center">
-                                    <Icon name="flame" className="w-8 h-8 text-orange-500 mb-2" />
-                                    <h5 className="text-2xl font-bold text-orange-600">{user.currentStreak || 0}</h5>
-                                    <p className="text-xs text-orange-800/70 font-medium">Day Streak</p>
+                                <div className="bg-ds-parchment rounded-2xl p-4 border border-ds-border flex flex-col items-center justify-center text-center">
+                                    <Icon name="flame" className="w-8 h-8 text-ds-gold-ink mb-2" />
+                                    <h5 className="font-display text-3xl font-semibold text-ds-text">{user.currentStreak || 0}</h5>
+                                    <p className="text-xs text-ds-text-muted font-medium">Day Streak</p>
                                 </div>
-                                <div className="bg-yellow-50 rounded-2xl p-4 border border-yellow-100 flex flex-col items-center justify-center text-center">
-                                    <Icon name="star" className="w-8 h-8 text-yellow-500 mb-2" />
-                                    <h5 className="text-2xl font-bold text-yellow-600">{user.dharmaCoins || 0}</h5>
-                                    <p className="text-xs text-yellow-800/70 font-medium">Dharma Coins</p>
+                                <div className="bg-ds-parchment rounded-2xl p-4 border border-ds-border flex flex-col items-center justify-center text-center">
+                                    <Icon name="star" className="w-8 h-8 text-ds-gold-ink mb-2" />
+                                    <h5 className="font-display text-3xl font-semibold text-ds-text">{user.dharmaCoins || 0}</h5>
+                                    <p className="text-xs text-ds-text-muted font-medium">Dharma Coins</p>
                                 </div>
-                                <div className="bg-indigo-50 rounded-2xl p-4 border border-indigo-100 flex flex-col items-center justify-center text-center">
-                                    <Icon name="om" className="w-8 h-8 text-indigo-500 mb-2" />
-                                    <h5 className="text-2xl font-bold text-indigo-600">{user.totalJapaCount || 0}</h5>
-                                    <p className="text-xs text-indigo-800/70 font-medium">Total Chants</p>
+                                <div className="bg-ds-parchment rounded-2xl p-4 border border-ds-border flex flex-col items-center justify-center text-center">
+                                    <Icon name="om" className="w-8 h-8 text-ds-gold-ink mb-2" />
+                                    <h5 className="font-display text-3xl font-semibold text-ds-text">{user.totalJapaCount || 0}</h5>
+                                    <p className="text-xs text-ds-text-muted font-medium">Total Chants</p>
                                 </div>
                             </div>
 

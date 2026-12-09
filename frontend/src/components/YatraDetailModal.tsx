@@ -120,7 +120,7 @@ export const YatraDetailModal = ({ yatra, onClose, onBook, t }: YatraDetailModal
 
                 {(yatra.inclusions && yatra.inclusions.length > 0) && (
                     <div className="mt-6">
-                        <h3 className="text-xl font-bold text-green-700 mb-2 font-serif flex items-center gap-2"><Icon name="check-circle" className="w-5 h-5" />Inclusions</h3>
+                        <h3 className="text-xl font-bold text-ds-text mb-2 font-display flex items-center gap-2"><Icon name="check-circle" className="w-5 h-5" />Inclusions</h3>
                         <ul className="list-disc list-inside text-stone-700 space-y-1 pl-4">
                             {yatra.inclusions.map((item, i) => <li key={i}>{item}</li>)}
                         </ul>
@@ -136,7 +136,7 @@ export const YatraDetailModal = ({ yatra, onClose, onBook, t }: YatraDetailModal
                 )}
                 {(yatra.thingsToCarry && yatra.thingsToCarry.length > 0) && (
                     <div className="mt-6">
-                        <h3 className="text-xl font-bold text-blue-700 mb-2 font-serif flex items-center gap-2"><Icon name="clipboard-list" className="w-5 h-5" />Things to Carry</h3>
+                        <h3 className="text-xl font-bold text-ds-text mb-2 font-display flex items-center gap-2"><Icon name="clipboard-list" className="w-5 h-5" />Things to Carry</h3>
                         <ul className="list-disc list-inside text-stone-700 space-y-1 pl-4">
                             {yatra.thingsToCarry.map((item, i) => <li key={i}>{item}</li>)}
                         </ul>

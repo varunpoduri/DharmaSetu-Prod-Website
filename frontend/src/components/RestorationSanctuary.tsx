@@ -6,6 +6,7 @@ import { DharmaLoader } from './DharmaLoader';
 import { motion, AnimatePresence } from 'motion/react';
 import { getTemples } from '../services/apiService';
 import { useToast } from '../contexts/ToastContext';
+import { SacredIcon } from './sacred';
 
 interface RestorationSanctuaryProps {
     t: I18nContent;
@@ -55,7 +56,7 @@ export const RestorationSanctuary = ({ t, language, onNavigate, onDonate, openMo
                             animate={{ opacity: 1, x: 0 }}
                             className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFFDF9] border border-[#E8DFC9] text-[#6B1717] font-serif font-bold tracking-wider uppercase text-xs shadow-sm"
                         >
-                            <span>🪷</span> {t.navRestorationSanctuary}
+                            <SacredIcon name="kamal" size={14} /> {t.navRestorationSanctuary}
                         </motion.div>
                         <h1 className="text-4xl md:text-5xl font-serif font-bold text-[#3B0F0F]">
                             {t.restorationSanctuaryTitle}

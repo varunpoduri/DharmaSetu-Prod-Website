@@ -82,7 +82,8 @@ export const YatraCard = React.memo(({ yatra, t, onViewItinerary, onViewImage, i
             aria-label={`View itinerary for ${yatraTitle}`}
             className="group relative flex flex-col cursor-pointer h-full overflow-hidden rounded-2xl bg-[#FFFDF9] border border-[#E8DFC9] hover:border-[#D4AF37]/60 shadow-sm hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1717] transition-all duration-300 hover:-translate-y-1.5"
         >
-            {/* Direct Image Change Access */}
+            {/* Image change is an admin tool */}
+            {isAdmin && (
             <div className="absolute top-3 left-3 z-20">
                 <button
                     onClick={handleChangePhoto}
@@ -93,12 +94,13 @@ export const YatraCard = React.memo(({ yatra, t, onViewItinerary, onViewImage, i
                     <Icon name="camera" className="w-3.5 h-3.5" />
                 </button>
             </div>
+            )}
             {isAdmin && (
                 <div className="absolute top-3 right-3 flex gap-2 z-20">
                     <button onClick={handleEdit} className="bg-[#6B1717]/90 backdrop-blur-md text-white p-2 rounded-full hover:bg-[#6B1717] transition-colors shadow-sm" aria-label={`Edit ${yatra.name}`}>
                         <Icon name="edit" className="w-4 h-4" />
                     </button>
-                    <button onClick={handleDelete} className="bg-red-600/90 backdrop-blur-md text-white p-2 rounded-full hover:bg-red-700 transition-colors shadow-sm" aria-label={`Delete ${yatra.name}`}>
+                    <button onClick={handleDelete} className="bg-[#8B1E1E] text-white p-2 rounded-full hover:bg-[#6B1717] transition-colors shadow-sm" aria-label={`Delete ${yatra.name}`}>
                         <Icon name="trash" className="w-4 h-4" />
                     </button>
                 </div>
@@ -119,7 +121,7 @@ export const YatraCard = React.memo(({ yatra, t, onViewItinerary, onViewImage, i
                     <div className="absolute inset-0 bg-gradient-to-t from-[#2D0B0E]/90 via-[#2D0B0E]/20 to-transparent pointer-events-none" />
                     {/* Name overlay at bottom of image */}
                     <div className="absolute bottom-4 left-4 right-4 text-[#FFFDF9] pointer-events-none">
-                        <h3 className="text-xl font-serif font-bold leading-tight drop-shadow-md text-[#FFFDF9]">{yatra.name}</h3>
+                        <h3 className="text-2xl font-cormorant font-semibold leading-tight text-[#FFFDF9]">{yatra.name}</h3>
                     </div>
                 </SacredImage>
             </div>
@@ -129,7 +131,7 @@ export const YatraCard = React.memo(({ yatra, t, onViewItinerary, onViewImage, i
                 <p className="text-[#5D4037] text-xs mb-4 flex-grow line-clamp-2 leading-relaxed mt-1">{yatra.description}</p>
 
                 <div className="flex items-center text-xs mb-4 gap-2 border-b border-[#E8DFC9] pb-3.5">
-                    <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider bg-[#FAF5ED] text-[#8B2500] px-2.5 py-1 rounded-md border border-[#D4AF37]/30">
+                    <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider bg-[#FAF5ED] text-ds-maroon px-2.5 py-1 rounded-md border border-[#D4AF37]/30">
                         <Icon name="clock" className="w-3 h-3 text-[#6B1717]" />
                         <span>{yatra.durationDays ?? 'N/A'} Days</span>
                     </span>
@@ -144,7 +146,7 @@ export const YatraCard = React.memo(({ yatra, t, onViewItinerary, onViewImage, i
                         {startingPrice !== null ? (
                             <>
                                 <p className="text-xs text-[#7D5A50] uppercase tracking-widest font-bold mb-0.5">Starts from</p>
-                                <p className="text-2xl font-serif font-bold text-[#3B0F0F] flex items-center gap-0.5">
+                                <p className="text-2xl font-cormorant font-semibold text-ds-text flex items-center gap-0.5">
                                     <span className="text-[#6B1717] text-lg font-semibold">₹</span>{startingPrice.toLocaleString('en-IN')}
                                 </p>
                             </>

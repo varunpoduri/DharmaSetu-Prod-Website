@@ -4,6 +4,7 @@ import { I18nContent, Language } from '../types';
 import { Icon } from './Icon';
 import { motion } from 'motion/react';
 import { useToast } from '../contexts/ToastContext';
+import { SacredIcon } from './sacred';
 
 interface RestorationSubmissionProps {
     t: I18nContent;
@@ -49,7 +50,7 @@ export const RestorationSubmission = ({ t, language, onNavigate, onSubmit }: Res
 
                 <header className="space-y-3 mb-10">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFFDF9] border border-[#E8DFC9] text-[#6B1717] text-xs font-serif font-bold">
-                        <span>🪷</span> Sacred Restoration Seva
+                        <SacredIcon name="kamal" size={14} /> Sacred Restoration Seva
                     </div>
                     <h1 className="text-4xl md:text-5xl font-bold font-serif text-[#3B0F0F]">
                         Revive a Sacred Flame

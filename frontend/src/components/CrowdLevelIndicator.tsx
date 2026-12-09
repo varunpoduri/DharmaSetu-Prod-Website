@@ -1,75 +1,64 @@
-
 import React from 'react';
 import { CrowdLevel } from '../types';
-import { Icon } from './Icon';
+import { SacredIcon } from './sacred';
 
 interface CrowdLevelIndicatorProps {
     level: CrowdLevel;
     size: 'small' | 'large';
+    /** Use on dark photographs (card image overlays). */
+    onDark?: boolean;
 }
 
-const levelConfig: Record<CrowdLevel, { 
-    text: string; 
-    badgeColor: string; 
-    dotColor: string;
-    panelColor: string;
-    icon: React.ReactNode;
-}> = {
-    Low: { 
-        text: 'Low', 
-        badgeColor: 'bg-green-100 text-green-800', 
-        dotColor: 'bg-green-500',
-        panelColor: 'bg-green-100 text-green-800 border-green-500',
-        icon: <Icon name="users" className="w-6 h-6" /> 
-    },
-    Medium: { 
-        text: 'Medium', 
-        badgeColor: 'bg-yellow-100 text-yellow-800', 
-        dotColor: 'bg-yellow-500',
-        panelColor: 'bg-yellow-100 text-yellow-800 border-yellow-500',
-        icon: <Icon name="users" className="w-6 h-6" />
-    },
-    High: { 
-        text: 'High', 
-        badgeColor: 'bg-orange-100 text-orange-800', 
-        dotColor: 'bg-orange-500',
-        panelColor: 'bg-orange-100 text-orange-800 border-orange-500',
-        icon: <Icon name="users" className="w-6 h-6" /> 
-    },
-    'Very High': { 
-        text: 'Very High', 
-        badgeColor: 'bg-red-100 text-red-800', 
-        dotColor: 'bg-red-500',
-        panelColor: 'bg-red-100 text-red-800 border-red-500',
-        icon: <Icon name="users" className="w-6 h-6" /> 
-    },
+/**
+ * Crowd data in the catalogue is the usual footfall, not a live count,
+ * so it is always labelled "Typical crowd". One maroon scale, four steps.
+ */
+export const CROWD_SCALE: Record<CrowdLevel, { label: string; steps: number; opacity: number; advice: string }> = {
+    Low: { label: 'Light', steps: 1, opacity: 0.3, advice: 'Usually calm. A good time for an unhurried darshan.' },
+    Medium: { label: 'Moderate', steps: 2, opacity: 0.55, advice: 'Usually a steady flow of devotees.' },
+    High: { label: 'Busy', steps: 3, opacity: 0.8, advice: 'Usually busy. Allow extra time for the queue.' },
+    'Very High': { label: 'Very busy', steps: 4, opacity: 1, advice: 'Usually very busy, especially on festivals and weekends. Plan for long queues.' },
 };
 
-export const CrowdLevelIndicator = ({ level, size }: CrowdLevelIndicatorProps) => {
-    const config = levelConfig[level] || levelConfig.Low;
-    
+const Scale = ({ steps, onDark }: { steps: number; onDark?: boolean }) => (
+    <span aria-hidden="true" className="inline-flex items-end gap-[2px]">
+        {[1, 2, 3, 4].map(i => (
+            <span
+                key={i}
+                className={`w-[3px] rounded-sm ${i <= steps ? (onDark ? 'bg-ds-gold' : 'bg-ds-maroon') : onDark ? 'bg-white/30' : 'bg-ds-border'}`}
+                style={{ height: `${4 + i * 2}px` }}
+            />
+        ))}
+    </span>
+);
+
+export const CrowdLevelIndicator = ({ level, size, onDark }: CrowdLevelIndicatorProps) => {
+    const config = CROWD_SCALE[level] || CROWD_SCALE.Low;
+
     if (size === 'small') {
         return (
-            <div className={`px-3 py-1 text-xs font-bold rounded-full shadow-md flex items-center space-x-1.5 ${config.badgeColor} backdrop-blur-sm bg-opacity-90`}>
-                <div className={`w-2 h-2 rounded-full ${config.dotColor}`}></div>
-                <span>{config.text}</span>
-            </div>
+            <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                    onDark ? 'border-white/25 bg-[#1E0711]/70 text-ds-ivory' : 'border-ds-border bg-white text-ds-text'
+                }`}
+                title="Typical crowd, based on usual footfall"
+            >
+                <Scale steps={config.steps} onDark={onDark} />
+                <span>Typical crowd: {config.label.toLowerCase()}</span>
+            </span>
         );
     }
-    
-    const advisory: Record<CrowdLevel, string> = {
-        Low: "It's a great time for a peaceful visit.",
-        Medium: "Expect a moderate number of devotees.",
-        High: "The temple is busy. Please plan accordingly.",
-        'Very High': "Extreme crowding. Plan your visit carefully.",
-    };
 
     return (
-        <div className={`p-4 rounded-lg flex items-center space-x-4 border-l-4 ${config.panelColor}`}>
-            <div className="flex-shrink-0">{config.icon}</div>
-            <div>
-                <p className="font-bold text-lg">Crowd Level: {config.text}</p>
-                <p className="text-sm">{advisory[level]}</p>
+        <div className="flex items-start gap-3">
+            <SacredIcon name="sangha" size={22} className="mt-0.5 shrink-0 text-ds-gold-ink" />
+            <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ds-text-muted">Typical crowd</p>
+                <p className="mt-0.5 flex items-center gap-2 font-semibold text-ds-text">
+                    <Scale steps={config.steps} />
+                    {config.label}
+                </p>
+                <p className="mt-1 text-sm text-ds-text-muted">{config.advice}</p>
             </div>
         </div>
     );

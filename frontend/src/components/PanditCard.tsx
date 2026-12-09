@@ -1,9 +1,8 @@
-
 import React from 'react';
 import type { Pandit, I18nContent } from '../types';
-import { PLACEHOLDER_IMAGE_URL } from '../constants';
 import { Icon } from './Icon';
-import { SacredImage } from './SacredImage';
+import { IconMedallion } from './sacred';
+import { formatINR } from './SevaModalFrame';
 
 interface PanditCardProps {
     pandit: Pandit;
@@ -14,57 +13,48 @@ interface PanditCardProps {
     onDelete?: (id: number) => void;
 }
 
+/**
+ * Pandit listing. Ratings and years of experience are not shown: they are
+ * seed values, not verified records. Only name, specialisation, place,
+ * services and dakshina appear until pandits are onboarded.
+ */
 export const PanditCard = React.memo(({ pandit, t, onBook, isAdmin, onEdit, onDelete }: PanditCardProps) => {
+    const services = (pandit.services || []).map(s => (s === 'Online' ? 'Online' : 'In person'));
     return (
-        <div className="group flex flex-col h-full relative overflow-hidden rounded-2xl bg-[#FFFDF9] border border-[#E8DFC9] hover:border-[#D4AF37]/60 shadow-sm hover:shadow-md hover:-translate-y-1.5 transition-all duration-300">
-            <div className="relative h-52 overflow-hidden">
-                <SacredImage
-                    src={pandit.imageUrl}
-                    fallbackSrc={PLACEHOLDER_IMAGE_URL}
-                    alt={pandit.name}
-                    itemName={pandit.name}
-                    itemType="general"
-                    className="group-hover:scale-105"
-                    containerClassName="w-full h-full"
-                >
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#2D0B0E]/90 via-[#2D0B0E]/20 to-transparent pointer-events-none" />
-                    <div className="absolute top-3 right-3 bg-[#FAF5ED] text-[#8B2500] border border-[#D4AF37]/50 px-3 py-1 text-xs font-bold rounded-full shadow-sm flex items-center">
-                        <Icon name="star" className="w-3.5 h-3.5 mr-1 text-[#D4AF37]" />
-                        {pandit.rating.toFixed(1)}
-                    </div>
-                    {isAdmin && (
-                        <div className="absolute top-3 left-3 flex gap-2 z-10">
-                            <button onClick={() => onEdit && onEdit(pandit)} className="bg-[#6B1717]/90 backdrop-blur-md text-white p-2 rounded-full hover:bg-[#6B1717] transition-colors shadow-lg">
-                                <Icon name="edit" className="w-4 h-4" />
-                            </button>
-                            <button onClick={() => onDelete && onDelete(pandit.id)} className="bg-red-600/90 backdrop-blur-md text-white p-2 rounded-full hover:bg-red-700 transition-colors shadow-lg">
-                                <Icon name="trash" className="w-4 h-4" />
-                            </button>
-                        </div>
-                    )}
-                </SacredImage>
-            </div>
-            <div className="p-5 flex flex-col flex-grow bg-[#FFFDF9]">
-                <h3 className="text-xl font-serif font-bold text-[#3B0F0F]">{pandit.name}</h3>
-                <p className="text-xs text-[#7D5A50] mb-2">{pandit.specialization}</p>
-                <p className="text-xs font-semibold text-[#8B2500] mb-4 flex items-center gap-1.5">
-                    <Icon name="shield-check" className="w-3.5 h-3.5 text-[#6B1717]" />
-                    <span>{pandit.experience} years of Vedic experience</span>
-                </p>
-
-                <div className="mt-auto pt-4 border-t border-[#E8DFC9] flex items-center justify-between">
-                    <div>
-                        <p className="text-xs uppercase tracking-widest text-[#7D5A50] font-bold">Dakshina</p>
-                        <p className="text-xl font-serif font-bold text-[#3B0F0F]">₹{pandit.cost.toLocaleString()}</p>
-                    </div>
-                    <button
-                        onClick={() => onBook && onBook(pandit)}
-                        className="btn-primary py-2.5 px-5 text-xs uppercase tracking-widest rounded-full"
-                    >
-                        {t.bookPandit}
+        <article className="relative flex h-full flex-col rounded-2xl border border-ds-border bg-white p-6 text-center shadow-[0_1px_2px_rgba(66,43,28,0.04),0_10px_28px_-16px_rgba(66,43,28,0.18)]">
+            {isAdmin && (
+                <div className="absolute right-3 top-3 flex gap-1.5">
+                    <button type="button" onClick={() => onEdit && onEdit(pandit)} aria-label={`Edit ${pandit.name}`} className="flex h-8 w-8 items-center justify-center rounded-full border border-ds-border text-ds-maroon hover:bg-ds-parchment focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon/40">
+                        <Icon name="edit" className="h-3.5 w-3.5" />
+                    </button>
+                    <button type="button" onClick={() => onDelete && onDelete(pandit.id)} aria-label={`Delete ${pandit.name}`} className="flex h-8 w-8 items-center justify-center rounded-full border border-ds-border text-[#8B1E1E] hover:bg-ds-parchment focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon/40">
+                        <Icon name="trash" className="h-3.5 w-3.5" />
                     </button>
                 </div>
+            )}
+            <IconMedallion icon="pandit" size="lg" className="mx-auto" />
+            <h3 className="mt-4 font-cormorant text-2xl font-semibold leading-tight text-ds-text">{pandit.name}</h3>
+            {pandit.specialization && <p className="mt-1 text-sm text-ds-text-muted">{pandit.specialization}</p>}
+            <ul className="mb-5 mt-3 space-y-1 text-sm text-ds-text-muted">
+                {pandit.location && (
+                    <li className="flex items-center justify-center gap-1.5">
+                        <Icon name="map-pin" className="h-4 w-4 text-ds-gold-ink" />
+                        {pandit.location}
+                    </li>
+                )}
+                {services.length > 0 && <li>{services.join(' and ')}</li>}
+            </ul>
+            <div className="mt-auto flex items-center justify-between gap-3 border-t border-ds-border pt-4 text-left">
+                <div>
+                    <p className="text-xs text-ds-text-muted">Dakshina</p>
+                    <p className="font-cormorant text-2xl font-semibold text-ds-text">{formatINR(pandit.cost)}</p>
+                </div>
+                {onBook && (
+                    <button type="button" onClick={() => onBook(pandit)} className="btn-primary">
+                        {t.bookPandit || 'Book pandit'}
+                    </button>
+                )}
             </div>
-        </div>
+        </article>
     );
 });

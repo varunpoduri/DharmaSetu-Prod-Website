@@ -1,33 +1,26 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNotifications } from '../contexts/NotificationContext';
-import { Icon } from './Icon';
-import { AppNotification, IconName } from '../types';
+import { AppNotification } from '../types';
+import { SacredIcon, type SacredIconName } from './sacred';
 
-const ICON_MAP: Record<AppNotification['type'], IconName> = {
-    booking: 'calendar',
-    sankalpa: 'flame',
-    achievement: 'star',
+/** One line-art icon per notification type, all in gold ink. */
+const ICON_MAP: Record<AppNotification['type'], SacredIconName> = {
+    booking: 'calendar-panchang',
+    sankalpa: 'sankalpa',
+    achievement: 'kamal',
     reminder: 'bell',
-    system: 'info',
-};
-
-const COLOR_MAP: Record<AppNotification['type'], string> = {
-    booking: 'text-blue-500',
-    sankalpa: 'text-orange-500',
-    achievement: 'text-amber-500',
-    reminder: 'text-green-500',
-    system: 'text-stone-500',
+    system: 'om',
 };
 
 function timeAgo(ts: string): string {
     const diff = Date.now() - new Date(ts).getTime();
     const mins = Math.floor(diff / 60000);
     if (mins < 1) return 'Just now';
-    if (mins < 60) return `${mins}m ago`;
+    if (mins < 60) return `${mins} min ago`;
     const hrs = Math.floor(mins / 60);
-    if (hrs < 24) return `${hrs}h ago`;
+    if (hrs < 24) return `${hrs} h ago`;
     const days = Math.floor(hrs / 24);
-    return `${days}d ago`;
+    return days === 1 ? 'Yesterday' : `${days} days ago`;
 }
 
 export const NotificationBell: React.FC<{ className?: string }> = ({ className = '' }) => {
@@ -36,77 +29,86 @@ export const NotificationBell: React.FC<{ className?: string }> = ({ className =
     const panelRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
+        if (!isOpen) return;
         const handleClickOutside = (e: MouseEvent) => {
-            if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
-                setIsOpen(false);
-            }
+            if (panelRef.current && !panelRef.current.contains(e.target as Node)) setIsOpen(false);
         };
-        if (isOpen) document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
+        const handleKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setIsOpen(false);
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        document.addEventListener('keydown', handleKey);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('keydown', handleKey);
+        };
     }, [isOpen]);
 
     return (
         <div className={`relative ${className}`} ref={panelRef}>
             <button
+                type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="relative p-2 text-stone-500 hover:text-primary transition-colors rounded-full hover:bg-stone-100"
+                aria-expanded={isOpen}
+                aria-haspopup="dialog"
+                className="relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-ds-gold-ink transition-colors hover:bg-[#F3EAD8] hover:text-ds-maroon"
                 aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
             >
-                <Icon name="bell" className="w-5 h-5" />
+                <SacredIcon name="bell" size={22} />
                 {unreadCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-red-500 text-white text-xs font-black rounded-full flex items-center justify-center animate-pulse">
+                    <span
+                        aria-hidden="true"
+                        className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-ds-parchment bg-ds-maroon px-1 text-[10px] font-semibold leading-none text-ds-ivory"
+                    >
                         {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
                 )}
             </button>
 
             {isOpen && (
-                <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 max-h-[70vh] bg-white rounded-2xl shadow-2xl border border-stone-200 z-50 overflow-hidden flex flex-col">
-                    {/* Header */}
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-stone-100 bg-stone-50">
-                        <h3 className="font-bold text-stone-800 text-sm">Notifications</h3>
-                        <div className="flex items-center gap-2">
+                <div
+                    role="dialog"
+                    aria-label="Notifications"
+                    className="absolute right-0 top-full z-50 mt-2 flex max-h-[70vh] w-[min(22rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-ds-border bg-white shadow-ds-2"
+                >
+                    <div className="flex items-center justify-between border-b border-ds-border bg-ds-parchment px-4 py-3">
+                        <h3 className="font-cormorant text-lg font-semibold text-ds-text">Notifications</h3>
+                        <div className="flex items-center gap-3">
                             {unreadCount > 0 && (
-                                <button onClick={markAllAsRead} className="text-xs text-primary font-semibold hover:underline">
+                                <button type="button" onClick={markAllAsRead} className="text-xs font-semibold text-ds-maroon hover:underline underline-offset-4">
                                     Mark all read
                                 </button>
                             )}
                             {notifications.length > 0 && (
-                                <button onClick={clearAll} className="text-xs text-stone-500 hover:text-red-500 font-semibold">
+                                <button type="button" onClick={clearAll} className="text-xs font-semibold text-ds-text-muted hover:text-ds-maroon">
                                     Clear
                                 </button>
                             )}
                         </div>
                     </div>
 
-                    {/* Notification List */}
-                    <div className="overflow-y-auto flex-1">
+                    <div className="flex-1 overflow-y-auto">
                         {notifications.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center py-12 text-stone-500">
-                                <Icon name="bell" className="w-10 h-10 mb-2 opacity-30" />
-                                <p className="text-sm font-medium">No notifications yet</p>
-                                <p className="text-xs mt-1">We'll notify you about bookings & updates</p>
+                            <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
+                                <SacredIcon name="bell" size={32} className="mb-3 text-ds-gold-ink/60" />
+                                <p className="text-sm font-medium text-ds-text">No notifications yet</p>
+                                <p className="mt-1 text-xs text-ds-text-muted">Booking updates and reminders will appear here.</p>
                             </div>
                         ) : (
                             notifications.map(notif => (
                                 <button
+                                    type="button"
                                     key={notif.id}
-                                    onClick={() => { markAsRead(notif.id); }}
-                                    className={`w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-stone-50 transition-colors border-b border-stone-50 ${!notif.read ? 'bg-primary/5' : ''}`}
+                                    onClick={() => markAsRead(notif.id)}
+                                    className={`flex w-full items-start gap-3 border-b border-ds-border/60 px-4 py-3 text-left transition-colors hover:bg-ds-parchment ${!notif.read ? 'bg-[#FBF6EC]' : ''}`}
                                 >
-                                    <div className={`mt-0.5 flex-shrink-0 ${COLOR_MAP[notif.type]}`}>
-                                        <Icon name={(notif.icon as IconName) || ICON_MAP[notif.type]} className="w-5 h-5" />
+                                    <SacredIcon name={ICON_MAP[notif.type] ?? 'om'} size={20} className="mt-0.5 shrink-0 text-ds-gold-ink" />
+                                    <div className="min-w-0 flex-1">
+                                        <p className={`text-sm leading-tight ${!notif.read ? 'font-semibold text-ds-text' : 'text-ds-text'}`}>{notif.title}</p>
+                                        <p className="mt-0.5 line-clamp-2 text-xs text-ds-text-muted">{notif.message}</p>
+                                        <p className="mt-1 text-xs text-ds-text-muted">{timeAgo(notif.timestamp)}</p>
                                     </div>
-                                    <div className="flex-1 min-w-0">
-                                        <p className={`text-sm leading-tight ${!notif.read ? 'font-semibold text-stone-900' : 'text-stone-700'}`}>
-                                            {notif.title}
-                                        </p>
-                                        <p className="text-xs text-stone-500 mt-0.5 line-clamp-2">{notif.message}</p>
-                                        <p className="text-xs text-stone-500 mt-1">{timeAgo(notif.timestamp)}</p>
-                                    </div>
-                                    {!notif.read && (
-                                        <div className="w-2 h-2 bg-primary rounded-full mt-1.5 flex-shrink-0" />
-                                    )}
+                                    {!notif.read && <span aria-label="Unread" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-ds-maroon" />}
                                 </button>
                             ))
                         )}

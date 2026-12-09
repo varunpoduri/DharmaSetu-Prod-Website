@@ -7,6 +7,7 @@ import { fuzzySearch, calculateDistance } from '../utils/geolocation';
 import { useToast } from '../contexts/ToastContext';
 
 import { useSpiritualJourney } from '../contexts/SpiritualJourneyContext';
+import { SacredIcon } from './sacred';
 
 interface StateSanctuaryProps {
     t: I18nContent;
@@ -175,7 +176,7 @@ export const StateSanctuary = ({ t, language, onNavigate }: StateSanctuaryProps)
                     className="text-center pt-6"
                 >
                     <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFFDF9] border border-[#E8DFC9] text-[#6B1717] text-xs font-serif font-semibold uppercase tracking-wider mb-4 shadow-sm">
-                        <span>🪷</span>
+                        <SacredIcon name="kamal" size={14} />
                         <span>Sacred Regional Sanctuary</span>
                     </div>
                     <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif font-bold text-[#3B0F0F] mb-3">
@@ -330,7 +331,7 @@ export const StateSanctuary = ({ t, language, onNavigate }: StateSanctuaryProps)
                                                 <div className="mt-6 flex items-center justify-between">
                                                     <div className="flex flex-col gap-1">
                                                         <span className="text-xs text-[#6B1717] font-serif font-bold tracking-wide uppercase">{temple.deity}</span>
-                                                        <span className="text-xs text-emerald-700 font-bold tracking-wider uppercase">
+                                                        <span className="text-xs text-ds-gold-ink font-bold tracking-wider uppercase">
                                                             {temple.distance < 10 ? 'Very Close' : `${Math.round(temple.distance)} km away`}
                                                         </span>
                                                     </div>

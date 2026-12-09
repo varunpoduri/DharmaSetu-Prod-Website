@@ -5,6 +5,7 @@ import { Icon } from './Icon';
 import { useModal } from '../contexts/ModalContext';
 import { useAuth } from '../contexts/AuthContext';
 import { SacredImage } from './SacredImage';
+import { navigate } from '../routes';
 
 interface ProductRecommendationCardProps {
     recommendation: ShoppingRecommendation;
@@ -36,7 +37,7 @@ export const ProductRecommendationCard = ({ recommendation, allPoojas, t, onBook
         if (onBuyItem) {
             onBuyItem();
         } else {
-            window.location.hash = '/mart';
+            navigate('mart');
         }
     };
 
@@ -51,9 +52,8 @@ export const ProductRecommendationCard = ({ recommendation, allPoojas, t, onBook
             return (
                 <button
                     onClick={handleBookClick}
-                    className="bg-primary text-white text-sm font-bold px-4 py-2 rounded-full hover:bg-secondary transition-colors flex items-center gap-2"
+                    className="btn-primary px-4 py-2 text-sm"
                 >
-                    <Icon name="bell" className="w-4 h-4" />
                     {t.bookPooja}
                 </button>
             );
@@ -64,27 +64,25 @@ export const ProductRecommendationCard = ({ recommendation, allPoojas, t, onBook
                     href={recommendation.purchaseUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-orange-600 text-white text-sm font-bold px-4 py-2 rounded-full hover:bg-orange-700 transition-colors flex items-center gap-2"
+                    className="btn-secondary px-4 py-2 text-sm"
                 >
-                    <Icon name="shopping-bag" className="w-4 h-4" />
-                    Buy Now
+                    Buy now
                 </a>
             );
         }
         return (
             <button
                 onClick={handleBuyClick}
-                className="bg-orange-600 text-white text-sm font-bold px-4 py-2 rounded-full hover:bg-orange-700 transition-colors flex items-center gap-2"
+                className="btn-secondary px-4 py-2 text-sm"
             >
-                <Icon name="shopping-bag" className="w-4 h-4" />
-                Buy Now
+                View in Mart
             </button>
         );
     };
 
     return (
-        <div className="bg-white rounded-lg shadow-md overflow-hidden flex flex-col w-64 flex-shrink-0 border border-amber-200 group">
-            <div className="h-40 overflow-hidden relative">
+        <div className="group flex w-64 flex-shrink-0 flex-col overflow-hidden rounded-2xl border border-ds-border bg-white">
+            <div className="relative h-40 overflow-hidden border-b border-ds-border">
                 <SacredImage
                     src={recommendation.imageUrl}
                     fallbackSrc={PLACEHOLDER_IMAGE_URL}
@@ -92,22 +90,22 @@ export const ProductRecommendationCard = ({ recommendation, allPoojas, t, onBook
                     itemName={recommendation.itemName}
                     itemType="product"
                     onClick={handleImageClick}
-                    className="object-contain p-2 group-hover:scale-105"
+                    className="object-contain p-2"
                     containerClassName="w-full h-full bg-[#FFFDF9]"
                 >
                     <button
                         onClick={handleImageClick}
                         aria-label={`View image of ${recommendation.itemName}`}
-                        className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/40 cursor-pointer">
-                        <Icon name="zoom-in" className="w-10 h-10 text-white" />
+                        className="btn-unstyled ignore-theme-hover absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-300 bg-ds-mocha/40 cursor-pointer">
+                        <Icon name="zoom-in" className="w-8 h-8 text-white" />
                     </button>
                 </SacredImage>
             </div>
             <div className="p-4 flex flex-col flex-grow">
-                <h3 className="font-bold text-stone-800">{recommendation.itemName}</h3>
-                <p className="text-sm text-stone-600 mt-1 flex-grow line-clamp-3">{recommendation.description}</p>
-                <div className="mt-4 flex justify-between items-center">
-                    <p className="font-semibold text-primary">{recommendation.estimatedPrice}</p>
+                <h3 className="font-cormorant text-xl font-semibold leading-snug text-ds-text">{recommendation.itemName}</h3>
+                <p className="mt-1 flex-grow line-clamp-3 text-sm leading-relaxed text-ds-text-muted">{recommendation.description}</p>
+                <div className="mt-4 flex items-center justify-between gap-2">
+                    <p className="text-sm font-semibold text-ds-text">{recommendation.estimatedPrice}</p>
                     {renderButton()}
                 </div>
             </div>
