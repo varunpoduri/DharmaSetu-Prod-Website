@@ -100,6 +100,7 @@ export const MVP_LIVE_VIEWS = new Set<string>([
   'mart',            // Dharma Mart
   'knowledge',       // Dharma Gurukul
   'meditationZone',  // Meditation Zone
+  'chantingZone',    // Chanting Zone (part of Meditation Zone experience)
   // Supporting pages the live modules link to
   'templeDetail',
   'eventDetail',
@@ -154,6 +155,10 @@ export const PAGE_META: Record<string, PageMeta> = {
   meditationZone: {
     title: 'Meditation Zone — dhyana and pranayama',
     description: 'Guided dhyana, pranayama and mantra meditation sessions rooted in the yogic tradition.',
+  },
+  chantingZone: {
+    title: 'Chanting Zone — japa and slokas',
+    description: 'Learn and chant sacred mantras and slokas with meanings, audio and a 108-bead japa counter.',
   },
   temples: {
     title: 'Temple Histories and Sthala Puranams',

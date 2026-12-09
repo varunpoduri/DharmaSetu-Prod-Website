@@ -146,16 +146,16 @@ export const SettingsView = ({ user, t, currentLang, setLang }: SettingsViewProp
                         </SettingsCard>
 
                         <SettingsCard title="Brand Assets" icon={<Icon name="download" className="w-7 h-7 text-primary" />}>
-                            <p className="text-sm text-text-muted mb-4">Get the official Dharma Setu premium logo for your personal use.</p>
+                            <p className="text-sm text-text-muted mb-4">The official Dharma Setu primary logo, from the brand book.</p>
                             <div className="relative group rounded-xl overflow-hidden mb-4 border border-stone-200">
-                                <img src="/logo-premium.jpg" alt="Logo Preview" className="w-full h-32 object-cover" />
+                                <img src="/brand/dharmasetu-primary-logo.png" alt="Dharma Setu primary logo" className="w-full h-40 object-contain bg-[#440523]" />
                                 <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                                     <Icon name="eye" className="w-8 h-8 text-white" />
                                 </div>
                             </div>
                             <a 
-                                href="/logo-premium.jpg" 
-                                download="DharmaSetu_Premium_Logo.jpg"
+                                href="/brand/dharmasetu-primary-logo.png" 
+                                download="DharmaSetu_Primary_Logo.png"
                                 className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-primary to-secondary text-white font-bold py-2 px-4 rounded-full hover:shadow-lg transition-all transform active:scale-95"
                             >
                                 <Icon name="download" className="w-5 h-5" />

@@ -4,7 +4,7 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 import { Icon } from './Icon';
 import { useTheme } from '../contexts/ThemeContext';
 import { NotificationBell } from './NotificationBell';
-import { DharmaLogo } from './DharmaLogo';
+import { DharmaLogo, BrandWordmark } from './DharmaLogo';
 import { templeAudio } from '../utils/templeAudio';
 import { useToast } from '../contexts/ToastContext';
 import { PRIMARY_NAV, routeToPath, navigate } from '../routes';
@@ -93,8 +93,8 @@ export const Header = ({
                     <span className="hidden sm:inline font-serif text-xs font-semibold">Menu</span>
                 </button>
                 <div className="flex items-center gap-2">
-                    <DharmaLogo size="sm" showGlow={false} />
-                    <span className="font-cormorant font-bold text-lg text-[#3B0F0F] tracking-tight">{t.heroTitle || 'Dharma Setu'}</span>
+                    <DharmaLogo size="sm" />
+                    <BrandWordmark height={18} />
                 </div>
 
                 {/* Sacred Mantra Badge */}

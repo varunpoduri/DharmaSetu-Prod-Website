@@ -4,7 +4,7 @@ import { I18nContent, Language, User } from '../types';
 import { templeAudio } from '../utils/templeAudio';
 import { useToast } from '../contexts/ToastContext';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { DharmaLogo } from './DharmaLogo';
+import { DharmaLogo, BrandWordmark, BRAND_TAGLINE } from './DharmaLogo';
 
 export type TimeOfDay = 'morning' | 'afternoon' | 'sunset' | 'night';
 
@@ -200,15 +200,13 @@ export const TempleHero: React.FC<TempleHeroProps> = ({
                         onClick={() => onNavigate('/')}
                         className="cursor-pointer group flex items-center gap-3"
                     >
-                        <DharmaLogo size="md" showGlow={true} />
+                        <DharmaLogo size="lg" />
                         <div className="flex flex-col items-start">
-                            <span className="font-cormorant text-3xl sm:text-4xl font-bold tracking-tight text-[#3B0F0F] group-hover:text-[#6B1717] transition-colors leading-none">
-                                Dharma Setu
-                            </span>
+                            <BrandWordmark height={26} />
                             {/* Golden Ornament Under Logo */}
                             <div className="flex items-center gap-1.5 mt-1 opacity-80 group-hover:opacity-100 transition-opacity">
                                 <div className="w-5 h-px bg-[#B8860B]/60"></div>
-                                <span className="text-[10px] uppercase font-serif tracking-[0.2em] text-amber-800">Bridge to Divine</span>
+                                <span className="text-[10px] uppercase font-serif tracking-[0.2em] text-[#422B1C]">{BRAND_TAGLINE}</span>
                                 <div className="w-5 h-px bg-[#B8860B]/60"></div>
                             </div>
                         </div>

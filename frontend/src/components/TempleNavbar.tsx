@@ -5,7 +5,7 @@ import { templeAudio } from '../utils/templeAudio';
 import { useToast } from '../contexts/ToastContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useModal } from '../contexts/ModalContext';
-import { DharmaLogo } from './DharmaLogo';
+import { DharmaLogo, BrandWordmark, BRAND_TAGLINE } from './DharmaLogo';
 
 interface TempleNavbarProps {
     onNavigate: (path: string) => void;
@@ -40,13 +40,11 @@ export const TempleNavbar: React.FC<TempleNavbarProps> = ({ onNavigate }) => {
                         onClick={() => onNavigate('/')} 
                         className="flex items-center gap-3 cursor-pointer group"
                     >
-                        <DharmaLogo size="md" showGlow={true} />
-                        <div>
-                            <span className="font-cormorant text-2xl sm:text-3xl font-bold tracking-wide text-[#3E1212] group-hover:text-[#6B1717] transition-colors">
-                                Dharma Setu
-                            </span>
-                            <span className="hidden sm:block text-[10px] tracking-[0.25em] uppercase text-[#8D6E63] font-semibold">
-                                The Bridge Between Faith & Future
+                        <DharmaLogo size="md" />
+                        <div className="flex flex-col gap-1">
+                            <BrandWordmark height={22} />
+                            <span className="hidden sm:block text-[10px] tracking-[0.25em] uppercase text-[#422B1C] font-semibold">
+                                {BRAND_TAGLINE}
                             </span>
                         </div>
                     </div>

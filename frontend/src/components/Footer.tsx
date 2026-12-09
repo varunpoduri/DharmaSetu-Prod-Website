@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Icon } from './Icon';
-import { DharmaLogo } from './DharmaLogo';
+import { DharmaLogo, BRAND_TAGLINE } from './DharmaLogo';
 import type { I18nContent } from '../types';
 import { navigate, routeToPath } from '../routes';
 
@@ -23,13 +23,11 @@ export const Footer = ({ t }: FooterProps) => {
 
             <div className="container mx-auto px-4 py-16 relative z-10">
                 <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-12">
-                    <DharmaLogo size="lg" showGlow={true} className="mb-4" />
-
-                    <h2 className="font-cormorant text-3xl md:text-4xl font-bold text-amber-100 tracking-wide mb-2">
-                        {t.heroTitle || 'Dharma Setu'}
-                    </h2>
-                    <p className="text-xs uppercase tracking-[0.25em] text-amber-300/80 font-serif mb-6">
-                        The Bridge Between Faith & Future
+                    {/* Main logo (emblem above wordmark), gold on dark, per the brand book */}
+                    <h2 className="sr-only">{t.heroTitle || 'Dharma Setu'}</h2>
+                    <DharmaLogo variant="lockup" tone="onDark" customSize={150} className="mb-6" />
+                    <p className="text-xs uppercase tracking-[0.25em] text-[#E7C056]/90 font-serif mb-6">
+                        {BRAND_TAGLINE}
                     </p>
 
                     <div className="flex items-center gap-3 my-2 opacity-70">

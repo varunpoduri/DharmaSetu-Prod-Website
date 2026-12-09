@@ -1,25 +1,17 @@
 {
   "name": "Dharma Setu",
-  "short_name": "DharmaSetu",
-  "description": "India's Phygital Spiritual Infrastructure — Temple bookings, Poojas, Yatras, Darshan & more",
+  "short_name": "Dharma Setu",
+  "description": "Bridging Faith & Technology: Paroksha Seva, Dharma Mart, Dharma Gurukul and Meditation Zone.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FFFDF7",
-  "theme_color": "#B45309",
+  "background_color": "#440523",
+  "theme_color": "#440523",
   "orientation": "any",
-  "categories": ["lifestyle", "social"],
+  "categories": ["lifestyle", "education"],
   "lang": "en",
   "icons": [
-    {
-      "src": "/logo-premium.jpg",
-      "sizes": "1024x1024",
-      "type": "image/jpeg"
-    },
-    {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

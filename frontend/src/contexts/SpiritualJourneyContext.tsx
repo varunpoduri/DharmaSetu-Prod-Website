@@ -123,7 +123,7 @@ export const SpiritualJourneyProvider = ({ children }: { children: ReactNode }) 
               const taskName = task.itemName || 'Scheduled Task';
               new Notification(`Task Due: ${taskName}`, {
                 body: task.note || `It's time for your scheduled event.`,
-                icon: '/favicon.svg',
+                icon: '/icon-192.png',
                 tag: String(task.id)
               });
             } catch (error) {

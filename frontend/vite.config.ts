@@ -64,13 +64,14 @@ export default defineConfig(({ mode }) => {
           name: 'Dharma Setu',
           short_name: 'DharmaSetu',
           description: 'Sanatana Dharma Digital Public Infrastructure',
-          theme_color: '#B45309',
-          background_color: '#1a2a5e',
+          theme_color: '#440523',
+          background_color: '#440523',
           display: 'standalone',
           start_url: '/',
           icons: [
             { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
             { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+            { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           ],
         },
         workbox: {

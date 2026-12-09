@@ -170,6 +170,16 @@
    "target": "",
    "note": "Removed from the public site (R9); specifications live in the internal Claude dashboard",
    "rank": 22
+  },
+  {
+   "id": "chanting-zone",
+   "name": "Chanting Zone",
+   "mvp": false,
+   "status": "Live",
+   "current": "/chanting-zone",
+   "target": "/chanting-zone",
+   "note": "Japa counter and slokas; redesigned in the site theme; live as part of the Meditation Zone experience",
+   "rank": 5
   }
  ]
 }

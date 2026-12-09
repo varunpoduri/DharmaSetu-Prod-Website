@@ -1,328 +1,195 @@
-<div align="center">
+# Dharma Setu
 
-# 🙏 Dharma Setu
+Dharma Setu is a Sanatana Dharma platform that brings temple services, sacred commerce, learning and practice online. The MVP launches with four modules:
 
-**India's Phygital Spiritual Infrastructure**
+- **Paroksha Seva** - remote poojas and sevas at temples
+- **Dharma Mart** - pooja samagri, prasadam and devotional products
+- **Dharma Gurukul** - courses, stories and texts on Sanatana Dharma
+- **Meditation Zone** - guided meditation, including the Chanting Zone
 
-*Temple Bookings, Poojas, Yatras, Live Darshan, Sacred Texts, Panchang, Patent-Pending Spiritual Engines & Community — all in one unified platform.*
+All other modules show a "Coming soon" page until temples and partners are onboarded. Which views are live is controlled by `MVP_LIVE_VIEWS` in `frontend/src/routes.ts`.
 
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev)
-[![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)](https://expressjs.com)
-[![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vite.dev)
-[![TailwindCSS](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![Database](https://img.shields.io/badge/Database-Postgres%20%7C%20JSON--Driver-336791?logo=postgresql&logoColor=white)](#-database)
-[![Docs](https://img.shields.io/badge/Specifications-21%20Documents-FF6F00)](#-comprehensive-engineering-documentation-portal)
-[![Patents](https://img.shields.io/badge/Patents-4%20Proprietary%20Engines-8E24AA)](./DHARMA_SETU_ALGORITHMIC_PATENT_SPECIFICATION.md)
-[![PWA](https://img.shields.io/badge/PWA-Ready-5A0FC8?logo=pwa&logoColor=white)](#)
-[![i18n](https://img.shields.io/badge/Languages-EN%20%7C%20HI%20%7C%20TE-FF9800)](#)
+## Live site and MVP dashboard
 
-</div>
+The site deploys on Vercel from this repository. An internal **MVP Launch Control dashboard** is served at `/mvp-dashboard`:
 
----
+- Local: `http://localhost:3000/mvp-dashboard`
+- Vercel: `https://<deployment>/mvp-dashboard`
 
-## 📑 Table of Contents
+It is a read-only snapshot, sent with `X-Robots-Tag: noindex, nofollow` and disallowed in `robots.txt`. It has no backend; it reads two static files:
 
-- [Overview](#-overview)
-- [Comprehensive Engineering Documentation Portal](#-comprehensive-engineering-documentation-portal)
-- [Patent-Pending Algorithmic Core](#-patent-pending-algorithmic-core)
-- [AI Architecture & Multi-Provider Design](#-ai-architecture--multi-provider-design)
-- [Features & Capabilities](#-features--capabilities)
-- [System Architecture](#-system-architecture)
-- [Tech Stack](#-tech-stack)
-- [Getting Started](#-getting-started)
-- [Database Architecture (Dual-Driver)](#-database-architecture-dual-driver)
-- [Docker Deployment](#-docker-deployment)
-- [Available Scripts](#-available-scripts)
-- [License](#-license)
+| File | Content |
+|------|---------|
+| `frontend/public/mvp-dashboard/tracker.json` | Work items (id, group, module, title, rank, status, note), including the critical launch blockers C01-C07 |
+| `frontend/public/mvp-dashboard/modules.json` | Per-module MVP status, current and target path, note |
 
----
+To update the dashboard, edit those JSON files (and the top-level `updated` date), then commit and redeploy. There is no build step for it.
 
-## 🌟 Overview
+## Tech stack
 
-**Dharma Setu** is an enterprise-grade, phygital spiritual infrastructure platform designed to bridge ancient Indian spiritual traditions with modern digital systems. It powers verified temple darshan, pooja scheduling, customized pilgrimage (*yatra*) itineraries, digital scripture libraries, daily panchang calculations, authentic spiritual products (*Dharma Mart*), and satsang community interactions.
+- **Frontend:** React 19, TypeScript, Vite 6, Tailwind CSS v4, `motion`, `react-router-dom`, PWA via `vite-plugin-pwa`
+- **Backend:** Node.js 20+, Express 5, Joi validation, JWT auth, Helmet, CORS, rate limiting, Pino logging
+- **Storage:** SQLite by default (`backend/data/dharmasetu.db`); PostgreSQL when `DATABASE_URL` is set (`backend/db/`)
+- **Realtime:** WebSockets via `ws` (the Vite dev server proxies `/ws`)
+- **AI:** Gemini through `@google/genai`, called from the server only; the API key is never sent to the browser
 
-The platform is engineered according to a complete suite of **21 formal engineering specifications** covering product vision, IEEE 830 system requirements, high- and low-level designs, database schemas, threat models, testing suites, and infrastructure security protocols.
+## Quick start
 
----
-
-## 📚 Comprehensive Engineering Documentation Portal
-
-Dharma Setu features an exhaustive, production-grade documentation library located in [`project_docs/`](./project_docs/20_DOCUMENTATION_HUB.md) and the root repository:
-
-```
-                               ┌─────────────────────────────┐
-                               │   DHARMA SETU DOCS PORTAL   │
-                               └──────────────┬──────────────┘
-                                              │
-    ┌──────────────────┬──────────────────────┼──────────────────────┬──────────────────┐
-    │                  │                      │                      │                  │
-┌───┴────┐        ┌────┴───┐             ┌────┴───┐             ┌────┴───┐         ┌────┴───┐
-│ PHASE 1│        │ PHASE 2│             │ PHASE 3│             │ PHASE 4│         │ PHASE 5│
-│PLANNING│        │ DESIGN │             │SECURITY│             │ OPS    │         │ MAINT  │
-└───┬────┘        └────┬───┘             └────┬───┘             └────┬───┘         └───┬────┘
-    │                  │                      │                      │                  │
- 01. Vision         04. SRS                10. Threat Model       12. Deployment     14. User Manual
- 02. BRD            05. HLD                11. Test Plan          13. Runbook        15. Maintenance
- 03. PRD            06. LLD                18. Testing Suite      17. Monitoring     19. Performance
-                    07. ERD                21. Infra Security                        20. Master Hub
-                    08. API Spec
-                    09. UI/UX Spec
-```
-
-### 1. Product Strategy & Business Specifications
-- **[01_VISION_DOCUMENT.md](./project_docs/01_VISION_DOCUMENT.md)** — Vision, Digital Public Infrastructure (DPI) positioning, competitive analysis, and long-term roadmap.
-- **[02_BRD.md](./project_docs/02_BRD.md)** — Business Requirements Document, revenue models, financial projections, stakeholder RACI matrix.
-- **[03_PRD.md](./project_docs/03_PRD.md)** — Product Requirements Document, 50+ user stories across 8 core modules with explicit acceptance criteria.
-
-### 2. System Architecture & Database Design
-- **[04_SRS.md](./project_docs/04_SRS.md)** — Software Requirements Specification (IEEE 830 compliant).
-- **[05_HLD.md](./project_docs/05_HLD.md)** — High-Level Design, distributed micro-modular topologies, and sequence flows.
-- **[06_LLD.md](./project_docs/06_LLD.md)** — Low-Level Design, service layer design, and pseudo-code implementations.
-- **[07_ERD.md](./project_docs/07_ERD.md)** — Entity Relationship Diagram covering 22+ relational entities and JSON document structures.
-- **[ARCHITECTURE.md](./ARCHITECTURE.md)** — Clean Architecture refactoring guide, component decoupling, and repository layering.
-- **[DHARMA_SETU_ALGORITHMIC_PATENT_SPECIFICATION.md](./DHARMA_SETU_ALGORITHMIC_PATENT_SPECIFICATION.md)** — Formal algorithmic patent disclosures for proprietary spiritual compute engines.
-
-### 3. Interface & Experience Specifications
-- **[08_API_SPECIFICATION.md](./project_docs/08_API_SPECIFICATION.md)** — Complete OpenAPI/REST API specification across 13 routing domains.
-- **[09_UI_UX_SPECIFICATION.md](./project_docs/09_UI_UX_SPECIFICATION.md)** — Design system tokens, typography, 27 views, 37 modals, motion micro-interactions, and i18n matrix.
-
-### 4. Security, Testing & Quality Assurance
-- **[10_THREAT_MODEL.md](./project_docs/10_THREAT_MODEL.md)** — STRIDE threat matrix, OWASP Top 10 mitigations, and data classification.
-- **[11_TEST_PLAN.md](./project_docs/11_TEST_PLAN.md)** — Comprehensive QA test strategy, test matrix, and CI check pipelines.
-- **[18_TESTING_SUITE_GUIDE.md](./project_docs/18_TESTING_SUITE_GUIDE.md)** — 10 Testing Domains: Unit, Integration, API, Security, Pentest, Load, Stress, UI, Regression, and AI Eval.
-- **[21_INFRASTRUCTURE_SECURITY.md](./project_docs/21_INFRASTRUCTURE_SECURITY.md)** — Defense-in-depth perimeter, Cloudflare WAF, private VPC subnets, AWS KMS, and HIDS audit logging.
-
-### 5. Deployment, Operations & SRE
-- **[12_DEPLOYMENT_GUIDE.md](./project_docs/12_DEPLOYMENT_GUIDE.md)** — Multi-stage Docker builds, Nginx reverse proxy configuration, and PostgreSQL provisioning.
-- **[13_RUNBOOK.md](./project_docs/13_RUNBOOK.md)** — SRE Incident Runbook containing alert remediation procedures (INC-001 through INC-006).
-- **[17_MONITORING_GUIDE.md](./project_docs/17_MONITORING_GUIDE.md)** — Pino structured logging, Prometheus metric definitions, OpenTelemetry tracing, and Grafana dashboards.
-- **[DEPLOYMENT.md](./DEPLOYMENT.md)** — Fast-track production rollout and database verification guide.
-
-### 6. User Guides, Performance & Documentation Portal
-- **[14_USER_MANUAL.md](./project_docs/14_USER_MANUAL.md)** — End-user manual, temple administrator guide, pandit portal guide, and troubleshooting FAQ.
-- **[15_MAINTENANCE_PLAN.md](./project_docs/15_MAINTENANCE_PLAN.md)** — Planned maintenance cycles, database vacuum schedules, and disaster recovery SLA.
-- **[19_PERFORMANCE_OPTIMIZATION.md](./project_docs/19_PERFORMANCE_OPTIMIZATION.md)** — In-memory caching (`DataCache`), lazy loading, code splitting, and index tuning.
-- **[20_DOCUMENTATION_HUB.md](./project_docs/20_DOCUMENTATION_HUB.md)** — Central navigation portal and document cross-reference index.
-
----
-
-## ⚙️ Patent-Pending Algorithmic Core
-
-Dharma Setu is distinguished by 4 proprietary algorithms documented in the [Algorithmic Patent Specification](./DHARMA_SETU_ALGORITHMIC_PATENT_SPECIFICATION.md):
-
-1. **Proof-of-Sankalpa™ (PoS)**: Cryptographic verification of spiritual commitments and decentralized merit/Amrit reward minting.
-2. **KarmicPath™**: Dynamic spiritual progression graph utilizing topological sorting and personalized daily habit milestones.
-3. **Dharma-AI Engine**: Sacred context-grounded reasoning engine featuring verifiable scriptural attribution and multi-provider failover.
-4. **Japa Sadhana Engine**: Real-time phonetic cadence and mantra repetition verification engine.
-
----
-
-## 🤖 AI Architecture & Multi-Provider Design
-
-Dharma Setu implements an **AI Provider Adapter Pattern** (`backend/adapters/aiAdapter.js`) that abstracts external LLM services into an interchangeable interface:
-
-- **Primary Provider**: Google Gemini (`gemini-2.5-flash`) via the official `@google/genai` SDK.
-- **Secondary / Fallback Provider**: Groq (`llama-3.3-70b-versatile`) via `groq-sdk`.
-- **Offline / Local Fallback**: Rule-based scriptural fallback system providing pre-indexed authentic verse answers if no external AI keys are configured.
-
-> [!NOTE]
-> **External AI keys are completely optional for local development and core features.**
-> Temple exploration, darshan bookings, pooja ceremonies, sacred scriptures, panchang calculations, yatra planning, dharma mart, and community satsang operate fully offline or with the built-in database without requiring any third-party AI keys.
-
----
-
-## ✨ Features & Capabilities
-
-### 🛕 Temple & Darshan Management
-- **Temple Explorer**: Search 100+ historic temples across India with crowd level estimators and darshan timings.
-- **Online Darshan & Pooja Booking**: Automated scheduling with instant digital confirmation tokens.
-- **VR Darshan**: Immersive 360° virtual temple experiences.
-
-### 📖 Sacred Knowledge & Scripture Hub
-- **Vedic Library**: Comprehensive reader for Avadhuta Gita, Vedas, Upanishads, and sacred stotras.
-- **Sloka of the Day**: Curated daily verses with Sanskrit originals, transliterations, and spiritual interpretations.
-- **AI Guru Guidance**: Scripture-grounded interactive counselor providing contextual spiritual insights.
-
-### 🧘 Spiritual Practice & Sadhana
-- **Meditation Sanctuary**: Guided meditation sessions with ambient singing bowls and cosmic audio landscapes.
-- **Chakra Balancing**: Interactive 7-chakra resonance visualizers and affirmations.
-- **Vedic Panchang**: Precise Hindu lunar calendar displaying Tithi, Nakshatra, Rahu Kalam, and auspicious muhurtas.
-
-### 🚌 Yatra (Pilgrimages)
-- **Dynamic Yatra Planner**: Multi-day itinerary builder with transit calculation and custom packing lists.
-- **Sacred Circuits**: Curated routes for 12 Jyotirlingas, Char Dham, and Shakti Peethas.
-- **State Sanctuary**: Interactive state-by-state pilgrimage navigator.
-
-### 🛒 Dharma Mart & Community
-- **Authentic Spiritual Commerce**: Certified rudraksha, pooja samagri, and sacred literature.
-- **Satsang Discussions**: Community sharing, experience logs, and discussion forums.
-- **Pandit Registry**: Verified pandit directory for Vedic home rituals.
-
----
-
-## 🏗️ System Architecture
-
-```mermaid
-graph TD
-    Client[React 19 Frontend<br/>Tailwind CSS v4 + Motion] -->|HTTPS / WAF| Express[Express 5 API Gateway<br/>Port 5000]
-    Express -->|Auth & Validation| Middleware[JWT & Joi Middleware]
-    Middleware -->|Routing| Routes[13 Domain Routers]
-    Routes -->|Service Layer| Services[Business Domain Services]
-    Services -->|Dual-Driver ORM/DB| DBAdapter[Database Driver db.js]
-    DBAdapter -->|Local Dev| JSONDB[(JSON Flat-File Database)]
-    DBAdapter -->|Production| PGDB[(PostgreSQL RDS Cluster)]
-    Services -->|AI Engine| AIAdapter[AIProviderAdapter]
-    AIAdapter -->|Primary| Gemini[Google Gemini API]
-    AIAdapter -->|Failover| Groq[Groq Llama-3 API]
-    AIAdapter -->|Fallback| LocalRules[Scriptural Rule Engine]
-```
-
----
-
-## 💻 Tech Stack
-
-| Layer | Technology | Purpose |
-|-------|------------|---------|
-| **Frontend** | React 19, TypeScript, Vite 6 | High-performance reactive client application |
-| **Styling** | Tailwind CSS 4, CSS Variables | Divine spiritual aesthetic with theme switching |
-| **Animations** | Motion (Framer Motion) | Sacred micro-interactions and smooth transitions |
-| **Backend** | Node.js (v20+), Express 5 | High-throughput REST API server |
-| **Database** | PostgreSQL (Prod) / JSON Driver (Dev) | Flexible dual-storage data layer |
-| **AI Layer** | Multi-Provider (Gemini & Groq) | Context-grounded Dharma-AI spiritual guidance |
-| **Security** | Helmet, CORS, Express Rate Limit, JWT | Defense-in-depth API protection |
-| **PWA** | Vite PWA Plugin, Service Workers | Offline-first mobile and desktop installability |
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- **[Node.js](https://nodejs.org)** (v20 or higher)
-- **npm** (v10 or higher)
-- *(Optional)* Gemini or Groq API key for live AI Guru chat features.
-
-### 1. Clone & Install
+Prerequisites: Node.js >= 20 and npm.
 
 ```bash
-# Clone the repository
-git clone https://github.com/your-username/dharma-setu.git
-cd dharma-setu
-
-# Install frontend and backend dependencies
-npm install
+npm ci
+cp .env.example .env     # then edit the values
+npm run dev              # frontend only, http://localhost:3000
+npm run server           # backend API, http://localhost:5000
+npm run dev:fullstack    # both together
 ```
 
-### 2. Environment Configuration
+The frontend reads static data from `frontend/public/data/*.json`, so the site browses (temples, products, poojas, scriptures, and so on) with only `npm run dev`. Login, bookings, payments and the AI Guru need the backend running.
 
-Create a local `.env` file from the example:
+In dev, Vite proxies `/api` to `http://localhost:5000` and `/ws` to `ws://localhost:5000`.
+
+Note: `.env.example` ships a placeholder `DATABASE_URL`. If you leave it in, the backend tries PostgreSQL. For the default SQLite store, remove or comment out that line in your `.env`.
+
+## Scripts
+
+| Script | What it does |
+|--------|--------------|
+| `npm run dev` | Vite dev server for the frontend on port 3000 |
+| `npm run build` | Production frontend build into `dist/` (also writes `sitemap.xml` and `robots.txt`) |
+| `npm run build:prod` | Same build; used by the Dockerfile |
+| `npm run preview` | Serve the built frontend on port 4173 |
+| `npm run typecheck` | `tsc --noEmit` against `frontend/tsconfig.json` |
+| `npm run lint` | Alias of the type check (there is no separate linter) |
+| `npm run server` | Start the Express backend with `.env` loaded |
+| `npm run start` | Same command as `server` (used for production start) |
+| `npm run dev:fullstack` | Frontend dev server and backend together |
+| `npm run preview:fullstack` | Built-frontend preview and backend together |
+| `npm test` | Backend test suite: `node --test backend/tests/*.test.js` |
+| `npm run ci:check` | `typecheck`, then `build`, then `test` |
+| `npm run analyze` | Build with `--mode analyze` |
+| `npm run db:migrate` | Apply `backend/scripts/schema.sql` (idempotent) |
+| `npm run db:seed` | Seed JSON data into the database |
+| `npm run db:reset` | Run migrations with `--reset` |
+| `npm run db:backup` | Run `backend/scripts/db-backup.js` |
+| `npm run db:audit` | Run `backend/scripts/disaster-recovery.js` |
+
+Scripts that start the backend, run tests or touch the database use `node --env-file=.env`, so a `.env` file must exist.
+
+## Environment variables
+
+Copy `.env.example` to `.env`. Never commit `.env`.
+
+| Variable | Required | Purpose |
+|----------|----------|---------|
+| `NODE_ENV` | Yes | `development` locally, `production` when deployed |
+| `PORT` | No | Backend port (default 5000) |
+| `FRONTEND_URL` | Yes | Allowed browser origin for CORS (`http://localhost:3000` locally) |
+| `JWT_SECRET` | Yes | Secret for signing access tokens |
+| `JWT_REFRESH_SECRET` | Yes | Separate secret for refresh tokens |
+| `GOOGLE_CLIENT_ID` | For Google sign-in | Google OAuth 2.0 client ID |
+| `GEMINI_API_KEY` | No | Enables live AI Guru answers; the core site runs without it |
+| `DATABASE_URL` | Production | PostgreSQL connection string; when unset, SQLite is used |
+| `SITE_URL` | No (build time) | Public site address for `sitemap.xml` and `robots.txt`; not listed in `.env.example`. Falls back to Vercel's `VERCEL_PROJECT_PRODUCTION_URL` or `VERCEL_URL` |
+
+The backend reads further optional variables not listed in `.env.example`, among them `SQLITE_DB_PATH`, `PG_POOL_MAX`, `PGSSL`, `LOG_LEVEL`, `CLUSTER_MODE`, `RAZORPAY_KEY_ID`, `PAYMENT_SECRET_KEY`, `PAYMENT_WEBHOOK_SECRET`, `WEBHOOK_SIGNING_SECRET`, `SECURITY_ALERT_WEBHOOK_URL` and `GOOGLE_SHEETS_WEBHOOK_URL`. Search `process.env` in `backend/` before relying on one.
+
+## Routes
+
+Pages live at real paths, defined in `frontend/src/routes.ts`. Old `#/...` hash links are converted to the matching path on load.
+
+| Path | Module | Live in MVP |
+|------|--------|-------------|
+| `/` | Home | Yes |
+| `/paroksha-seva` | Paroksha Seva | Yes |
+| `/dharma-mart` | Dharma Mart | Yes |
+| `/dharma-gurukul` | Dharma Gurukul | Yes |
+| `/meditation-zone` | Meditation Zone | Yes |
+| `/chanting-zone` | Chanting Zone (japa and slokas) | Yes |
+| `/temple/:id`, `/event/:id`, `/read/:id` | Detail pages linked from live modules | Yes |
+| `/saved-insights`, `/admin`, `/privacy` | Supporting pages | Yes |
+| `/mvp-dashboard` | MVP Launch Control (static, noindex) | Internal |
+| `/daily-sadhana` | Daily Sadhana | Coming soon |
+| `/my-bookings` | My bookings (inside Paroksha Seva) | Live (bookings tab of Paroksha Seva) |
+| `/temple-histories`, `/vedic-scriptures` | Temples, Vedic Scriptures | Coming soon |
+| `/pooja-services`, `/yatras`, `/yatra-planner` | Poojas, Yatras, Yatra Planner | Coming soon |
+| `/state-sanctuary`, `/temple-restoration`, `/submit-temple` | Sanctuary and restoration | Coming soon |
+| `/chakra-sanctuary`, `/cosmic-alignment` | Practice pages | Coming soon |
+
+Check `MVP_LIVE_VIEWS` and `isLive()` in `routes.ts` for the authoritative list; the table above reflects it at the time of writing.
+
+## Project structure
+
+```
+backend/            Express 5 API (index.js entry)
+  adapters/ builders/ container/ cqrs/ data/ db/ eventSourcing/ events/
+  middleware/ migrations/ repositories/ routes/ scripts/ services/
+  strategies/ tests/ utils/
+frontend/           Vite + React app (root of the Vite project)
+  src/              App.tsx, routes.ts, components, contexts, hooks, services
+  public/           data/*.json, images, manifest, mvp-dashboard/
+  vite.config.ts
+docs/               image-inventory.csv (catalogue of site imagery)
+project_docs/       Specifications and guides
+infrastructure/     nginx and terraform
+.github/workflows/  ci.yml
+dist/               Build output (generated, not committed)
+Dockerfile  docker-compose.yml  vercel.json
+ARCHITECTURE.md  DEPLOYMENT.md
+```
+
+`docs/image-inventory.csv` lists the images used on the site; update it when imagery changes.
+
+## Deploying
+
+### Vercel (frontend)
+
+Import the GitHub repository in Vercel, or run `npx vercel deploy --prod`. `vercel.json` sets the Vite framework, `npm ci` and `npm run build`, the `dist` output directory, SPA rewrites to `/index.html`, noindex headers for `/mvp-dashboard`, and long-lived caching for `/assets/`.
+
+For a custom domain, set `SITE_URL` (for example `https://example.com`) in the Vercel project settings so the sitemap and `robots.txt` use it.
+
+The backend is **not** deployed on Vercel. Without it the deployed site is a static browse-only site; login, bookings, payments and the AI Guru will not work.
+
+### Docker (full stack)
+
+`Dockerfile` is a two-stage build that serves the backend on port 5000 with the built `dist/` and the static data. `docker-compose.yml` runs nginx, the backend and PostgreSQL 16 on separate networks (database has no published port).
 
 ```bash
-cp .env.example .env
-```
-
-Default configuration for local development:
-
-```env
-NODE_ENV=development
-PORT=5000
-FRONTEND_URL=http://localhost:5173
-JWT_SECRET=super_secret_jwt_key_for_development_purposes_only
-JWT_REFRESH_SECRET=super_secret_refresh_jwt_key_for_development_purposes
-
-# Optional: Add your AI API key if testing the AI Guru live model
-GEMINI_API_KEY=your_gemini_api_key_here
-GROQ_API_KEY=your_groq_api_key_here
-```
-
-### 3. Run the Development Server
-
-You can run both the frontend and backend concurrently with a single command:
-
-```bash
-npm run dev:fullstack
-```
-
-Or run them individually in separate terminal sessions:
-
-```bash
-# Terminal 1: Frontend (Vite on http://localhost:5173)
-npm run dev
-
-# Terminal 2: Backend (Express on http://localhost:5000)
-npm run server
-```
-
-Open your browser at `http://localhost:5173`.
-
----
-
-## 🗄️ Database Architecture (Dual-Driver)
-
-Dharma Setu features an abstract storage layer (`backend/db/`):
-
-1. **JSON Driver (Zero-Setup Default)**:
-   - Data stored in `backend/database/*.json`.
-   - Out-of-the-box readiness with zero database configuration required for rapid local development.
-2. **PostgreSQL Driver (Production)**:
-   - Activated automatically whenever `DATABASE_URL` is configured in `.env`.
-   - Schema defined in `backend/scripts/schema.sql`.
-
-### Database Management Commands
-
-```bash
-# Apply schema to PostgreSQL
-npm run db:migrate
-
-# Seed existing JSON data into PostgreSQL
-npm run db:seed
-
-# Reset and re-apply PostgreSQL schema
-npm run db:reset
-```
-
----
-
-## 🐳 Docker Deployment
-
-A multi-stage production container image is ready for container orchestrators (Kubernetes, AWS ECS, GCP Cloud Run):
-
-```bash
-# Build Docker image
 docker build -t dharma-setu:latest .
-
-# Run container with environment configuration
 docker run -p 5000:5000 --env-file .env dharma-setu:latest
 ```
 
----
+For compose, `POSTGRES_PASSWORD` and `JWT_SECRET` are required in the host environment; see `docker-compose.yml` and the nginx and certificate paths under `infrastructure/`. `DEPLOYMENT.md` covers migrations (`npm run db:migrate`, `npm run db:seed`), health checks (`GET /api/health`, `GET /api/readiness`) and backups. `ARCHITECTURE.md` describes the code layering.
 
-## 📜 Available Scripts
+## Testing and CI
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Starts the Vite frontend dev server |
-| `npm run server` | Starts the Express 5 backend API server |
-| `npm run dev:fullstack` | Concurrently runs both frontend and backend |
-| `npm run build` | Compiles the production TypeScript & React bundle |
-| `npm run lint` | Runs TypeScript type checking across the project |
-| `npm run preview` | Previews the compiled production build locally |
-| `npm run db:migrate` | Applies the idempotent PostgreSQL schema |
-| `npm run db:seed` | Seeds JSON records into PostgreSQL |
-| `npm run db:reset` | Resets the PostgreSQL database and re-runs migrations |
+```bash
+npm test             # backend tests (node --test)
+npm run typecheck    # TypeScript
+npm run ci:check     # typecheck + build + test
+```
 
----
+`.github/workflows/ci.yml` runs on pushes to `main` and `develop` and on pull requests to `main`, with three jobs on Node 20:
 
-## 📄 License
+1. **Typecheck & Build:** `npm ci`, `npm run typecheck`, `npm run build`, uploads `dist/` as an artifact.
+2. **Backend Tests:** `node --test backend/tests/*.test.js` (after job 1).
+3. **Quality Checks:** `npm audit --audit-level=high` and a TruffleHog secret scan, both non-blocking.
 
-Private and proprietary. All rights reserved. © 2026 Dharma Setu Technologies.
+There are no frontend tests.
 
-<div align="center">
+## Security notes
 
-**Built with reverence for the global spiritual community.**
+- Never commit `.env`; it is git-ignored. Secrets come from environment variables only.
+- Generate strong, distinct values for `JWT_SECRET` and `JWT_REFRESH_SECRET`.
+- Open launch blockers are tracked in the MVP dashboard (critical items C01-C07 in `tracker.json`). The backend is **not production-ready** until those are closed.
 
-*Dharma Setu — The Bridge to Dharma*
+## Contributing
 
-</div>
-#   D h a r m a - s e t u  
- 
+1. Branch from `main`.
+2. Make your change and run `npm run typecheck` and `npm run build` (or `npm run ci:check`, which also runs the tests).
+3. Open a pull request to `main`.
+4. If your change affects launch status, update `tracker.json` / `modules.json`.
+
+## License
+
+No licence file yet.

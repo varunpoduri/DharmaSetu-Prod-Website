@@ -7,7 +7,7 @@ import { NotificationBell } from './NotificationBell';
 import { useTheme } from '../contexts/ThemeContext';
 
 import { useModal } from '../contexts/ModalContext';
-import { DharmaLogo } from './DharmaLogo';
+import { DharmaLogo, BrandWordmark, BRAND_TAGLINE } from './DharmaLogo';
 import { routeToPath, isLive } from '../routes';
 
 interface SidebarProps {
@@ -193,15 +193,15 @@ const SidebarInner = ({
                     className="cursor-pointer flex-shrink-0"
                     title="Dharma Setu — Home"
                 >
-                    <DharmaLogo size="md" showGlow={true} />
+                    <DharmaLogo size="md" />
                 </div>
 
                 <div className="min-w-0 flex-1 cursor-pointer" onClick={() => { onSetView(''); setIsOpen(false); }}>
-                    <h1 className="text-xl font-cormorant font-bold tracking-tight text-[#3B0F0F] leading-tight">
-                        {t.heroTitle || 'Dharma Setu'}
+                    <h1 className="leading-none">
+                        <BrandWordmark height={20} />
                     </h1>
-                    <p className="text-[10px] text-[#8D6E63] font-serif tracking-[0.2em] uppercase truncate mt-0.5">
-                        Bridge to Dharma
+                    <p className="text-[10px] text-[#422B1C] font-serif tracking-[0.2em] uppercase truncate mt-1">
+                        {BRAND_TAGLINE}
                     </p>
                 </div>
 

@@ -439,8 +439,8 @@
    "title": "Real app icons, one manifest, one theme colour",
    "where": "frontend/public",
    "rank": 503,
-   "status": "Not started",
-   "note": ""
+   "status": "In progress",
+   "note": "Brand-book icons (real PNGs), favicon, touch icon and one theme colour #440523; two manifest files still served"
   },
   {
    "id": "L04",
@@ -450,8 +450,8 @@
    "title": "Fix README; clear AI scratch docs",
    "where": "README.md, project_docs",
    "rank": 504,
-   "status": "Not started",
-   "note": ""
+   "status": "In progress",
+   "note": "README rewritten (ports, scripts, env, routes, deploy); project_docs/.agents scratch files still to clear"
   },
   {
    "id": "L05",

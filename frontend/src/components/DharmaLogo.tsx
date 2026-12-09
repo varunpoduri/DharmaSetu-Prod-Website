@@ -1,14 +1,30 @@
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import React from 'react';
+
+/**
+ * Dharma Setu brand marks, from the Brand Book v1.0 (2026) primary logo.
+ *
+ * Brand rules: keep proportions, use only the approved colours (gold #E7C056
+ * on dark backgrounds, dark pink #440523 on light ones), no shadows, glows,
+ * gradients or rotation, and keep clear space around the mark.
+ * Assets live in /public/brand and are generated from docs/brand/primary-logo-source.png.
+ */
+
+export type BrandTone = 'onLight' | 'onDark';
+
+const toneFile = (tone: BrandTone) => (tone === 'onDark' ? 'gold' : 'darkpink');
 
 export interface DharmaLogoProps {
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   customSize?: number;
-  showGlow?: boolean;
-  animate?: boolean;
+  /** Background the mark sits on: dark pink mark on light backgrounds, gold on dark ones. */
+  tone?: BrandTone;
+  /** 'emblem' is the standalone emblem; 'lockup' is the main logo (emblem above the wordmark). */
+  variant?: 'emblem' | 'lockup';
   className?: string;
   onClick?: () => void;
-  variant?: 'official' | 'vector';
+  /** Kept for compatibility; the brand book does not allow glow or motion effects on the logo. */
+  showGlow?: boolean;
+  animate?: boolean;
 }
 
 const sizeMap = {
@@ -22,173 +38,52 @@ const sizeMap = {
 export const DharmaLogo: React.FC<DharmaLogoProps> = ({
   size = 'md',
   customSize,
-  showGlow = true,
-  animate = true,
+  tone = 'onLight',
+  variant = 'emblem',
   className = '',
   onClick,
-  variant = 'vector',
 }) => {
-  const [imageError, setImageError] = useState(false);
-  const pixelSize = customSize || sizeMap[size] || 44;
-
-  const showOfficialImage = variant === 'official' && !imageError;
+  const px = customSize || sizeMap[size] || 44;
+  const isLockup = variant === 'lockup';
+  const src = `/brand/dharmasetu-${isLockup ? 'logo' : 'emblem'}-${toneFile(tone)}.webp`;
+  // The lockup is 512 x 623; size it by width.
+  const width = px;
+  const height = isLockup ? Math.round((px * 623) / 512) : px;
 
   return (
-    <div
+    <img
+      src={src}
+      alt="Dharma Setu"
+      width={width}
+      height={height}
       onClick={onClick}
-      style={{ width: pixelSize, height: pixelSize }}
-      className={`relative inline-flex items-center justify-center flex-shrink-0 select-none group ${
-        onClick ? 'cursor-pointer' : ''
-      } ${className}`}
-    >
-      {/* Sacred Corona Radiance Glow */}
-      {showGlow && (
-        <div
-          className="absolute inset-0 rounded-full pointer-events-none filter blur-md opacity-40 group-hover:opacity-75 transition-opacity duration-700"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(212, 168, 83, 0.7) 0%, rgba(184, 51, 42, 0.3) 60%, transparent 80%)',
-            transform: 'scale(1.35)',
-          }}
-        />
-      )}
-
-      {/* Rotating Outer Celestial Rays (Chakra / Sunburst) */}
-      <motion.svg
-        viewBox="0 0 100 100"
-        className="absolute inset-0 w-full h-full pointer-events-none text-[#D4AF37] opacity-65 group-hover:opacity-100 transition-opacity"
-        animate={animate ? { rotate: 360 } : undefined}
-        transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
-      >
-        <defs>
-          <linearGradient id="dharmaGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#F9E498" />
-            <stop offset="50%" stopColor="#D4AF37" />
-            <stop offset="100%" stopColor="#AA7A1E" />
-          </linearGradient>
-          <linearGradient id="dharmaCoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#801C1C" />
-            <stop offset="60%" stopColor="#4A0E0E" />
-            <stop offset="100%" stopColor="#2A0505" />
-          </linearGradient>
-        </defs>
-
-        {/* 12 Outer Celestial Rays */}
-        {Array.from({ length: 12 }).map((_, i) => (
-          <line
-            key={i}
-            x1="50"
-            y1="5"
-            x2="50"
-            y2="12"
-            stroke="url(#dharmaGoldGrad)"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            transform={`rotate(${i * 30} 50 50)`}
-          />
-        ))}
-
-        {/* Outer Fine Dotted Ring */}
-        <circle
-          cx="50"
-          cy="50"
-          r="41"
-          fill="none"
-          stroke="url(#dharmaGoldGrad)"
-          strokeWidth="1.2"
-          strokeDasharray="2.5 3.5"
-          opacity="0.8"
-        />
-      </motion.svg>
-
-      {/* Official Emblem: Features the Temple, Crystal Lotus, and Sacred Swastik */}
-      {showOfficialImage ? (
-        <div
-          className="relative w-[78%] h-[78%] rounded-full overflow-hidden border border-[#D4AF37]/80 shadow-md bg-[#161616] flex items-center justify-center transform transition-transform duration-500 group-hover:scale-105"
-        >
-          <img
-            src="/logo-premium.jpg"
-            alt="Dharma Setu Emblem"
-            className="w-full h-full object-cover transform scale-110"
-            onError={() => setImageError(true)}
-            loading="eager"
-          />
-        </div>
-      ) : (
-        /* Vector Medallion with Sacred Lotus & Authentic Vedic Swastik (卐) */
-        <svg
-          viewBox="0 0 100 100"
-          className="w-full h-full transform transition-transform duration-500 group-hover:scale-105"
-        >
-          {/* Core Base Disc */}
-          <circle
-            cx="50"
-            cy="50"
-            r="36"
-            fill="url(#dharmaCoreGrad)"
-            stroke="url(#dharmaGoldGrad)"
-            strokeWidth="2.5"
-            className="shadow-inner"
-          />
-
-          {/* Inner Concentric Golden Ring */}
-          <circle
-            cx="50"
-            cy="50"
-            r="31"
-            fill="none"
-            stroke="#D4AF37"
-            strokeWidth="0.8"
-            opacity="0.6"
-          />
-
-          {/* Sacred Lotus Petals Foundation */}
-          <g transform="translate(50, 52) scale(0.92)" textAnchor="middle">
-            {/* Base Calyx */}
-            <path
-              d="M -14 6 C -10 12, 10 12, 14 6 C 8 10, -8 10, -14 6 Z"
-              fill="#D4AF37"
-              opacity="0.85"
-            />
-            {/* Outer Petals */}
-            <path
-              d="M 0 5 C -18 3, -22 -10, -11 -16 C -7 -10, -3 0, 0 5 Z"
-              fill="url(#dharmaGoldGrad)"
-              opacity="0.9"
-            />
-            <path
-              d="M 0 5 C 18 3, 22 -10, 11 -16 C 7 -10, 3 0, 0 5 Z"
-              fill="url(#dharmaGoldGrad)"
-              opacity="0.9"
-            />
-          </g>
-
-          {/* Authentic Vedic Swastik (卐) with 4 Sacred Bindus at Center */}
-          <g
-            stroke="#FFF5DC"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-            transform="translate(50, 48) scale(0.75)"
-          >
-            {/* Vertical & Horizontal Cross */}
-            <path d="M 0 -15 L 0 15" />
-            <path d="M -15 0 L 15 0" />
-            {/* Clockwise Arms */}
-            <path d="M 0 -15 L 12 -15" />
-            <path d="M 15 0 L 15 12" />
-            <path d="M 0 15 L -12 15" />
-            <path d="M -15 0 L -15 -12" />
-
-            {/* 4 Sacred Bindus */}
-            <circle cx="7" cy="-7" r="1.8" fill="#FCE38A" stroke="none" />
-            <circle cx="7" cy="7" r="1.8" fill="#FCE38A" stroke="none" />
-            <circle cx="-7" cy="7" r="1.8" fill="#FCE38A" stroke="none" />
-            <circle cx="-7" cy="-7" r="1.8" fill="#FCE38A" stroke="none" />
-          </g>
-        </svg>
-      )}
-    </div>
+      draggable={false}
+      decoding="async"
+      className={`inline-block flex-shrink-0 select-none object-contain ${onClick ? 'cursor-pointer' : ''} ${className}`}
+      style={{ width, height }}
+    />
   );
 };
+
+/** The DHARMASETU wordmark. Height in px; width follows the wordmark's 480 x 112 proportions. */
+export const BrandWordmark: React.FC<{ height?: number; tone?: BrandTone; className?: string }> = ({
+  height = 20,
+  tone = 'onLight',
+  className = '',
+}) => {
+  const width = Math.round((height * 480) / 112);
+  return (
+    <img
+      src={`/brand/dharmasetu-wordmark-${toneFile(tone)}.webp`}
+      alt="Dharma Setu"
+      width={width}
+      height={height}
+      draggable={false}
+      decoding="async"
+      className={`inline-block select-none ${className}`}
+      style={{ width, height }}
+    />
+  );
+};
+
+export const BRAND_TAGLINE = 'Bridging Faith & Technology';
