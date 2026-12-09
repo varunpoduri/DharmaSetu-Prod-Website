@@ -297,9 +297,14 @@
     "backend/services/paymentService.js",
     "README.md"
   ],
-  "updatedAt": "2026-12-09T15:01:00.370Z",
+  "updatedAt": "2026-12-09T17:06:29.391Z",
   "updatedBy": "agent",
   "history": [
+    {
+      "at": "2026-12-09T17:06:29.391Z",
+      "by": "agent",
+      "note": "Dharmic redesign shipped (f45ad9c): custom 77-icon SacredIcon set + medallions replace all UI emoji; purple chakra theme removed; welcome tour, home, Paroksha Seva, temples, Meditation, Chanting, Daily Sadhana, Panchang (real sun/moon calc), Mart, Gurukul, Vedas, AI Guru redesigned; fake orders, lab results, ratings, rural badges and unverifiable claims removed. Audit: docs/ui-audit.md."
+    },
     {
       "at": "2026-12-09T15:01:00.370Z",
       "by": "agent",
