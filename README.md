@@ -13,19 +13,15 @@ All other modules show a "Coming soon" page until temples and partners are onboa
 
 ## Live site and MVP dashboard
 
-The site deploys on Vercel from this repository. An internal **MVP Launch Control dashboard** is served at `/mvp-dashboard`:
+The site deploys on Vercel from this repository. An internal **MVP Launch Control dashboard** (board, modules and scope, Razorpay steps, launch checklist, specifications, activity) is served at `/admin/mvp-dashboard`:
 
-- Local: `http://localhost:3000/mvp-dashboard`
-- Vercel: `https://dharmasetu-prod-website.vercel.app/mvp-dashboard`
+- Vercel: `https://dharmasetu-prod-website.vercel.app/admin/mvp-dashboard` (read-only snapshot)
+- Local, editable: `http://localhost:4322/admin/mvp-dashboard` (run `node server.js` in `D:\Dharmasetu\launch-control`)
+- Local, read-only copy through the Vite dev server: `http://localhost:3000/admin/mvp-dashboard`
 
-It is a read-only snapshot, sent with `X-Robots-Tag: noindex, nofollow` and disallowed in `robots.txt`. It has no backend; it reads two static files:
+The old `/mvp-dashboard` address redirects there. The pages are sent with `X-Robots-Tag: noindex, nofollow` and `/admin/` is disallowed in `robots.txt`, but **they are not password-protected**: anyone with the address can read them.
 
-| File | Content |
-|------|---------|
-| `frontend/public/mvp-dashboard/tracker.json` | Work items (id, group, module, title, rank, status, note), including the critical launch blockers C01-C07 |
-| `frontend/public/mvp-dashboard/modules.json` | Per-module MVP status, current and target path, note |
-
-To update the dashboard, edit those JSON files (and the top-level `updated` date), then commit and redeploy. There is no build step for it.
+The source of truth is `APP_STATUS.json` in the repository root, edited through the local dashboard. To update the website copy, run `node publish.js --push` in the launch-control folder: it writes `frontend/public/admin/mvp-dashboard/` (the page, `data/snapshot.json` and `data/specs.json`), commits it with `APP_STATUS.json` and pushes, and Vercel redeploys.
 
 ## Tech stack
 
@@ -110,7 +106,7 @@ Pages live at real paths, defined in `frontend/src/routes.ts`. Old `#/...` hash 
 | `/chanting-zone` | Chanting Zone (japa and slokas) | Yes |
 | `/temple/:id`, `/event/:id`, `/read/:id` | Detail pages linked from live modules | Yes |
 | `/saved-insights`, `/admin`, `/privacy` | Supporting pages | Yes |
-| `/mvp-dashboard` | MVP Launch Control (static, noindex) | Internal |
+| `/admin/mvp-dashboard` | MVP Launch Control (read-only snapshot, noindex) | Internal |
 | `/daily-sadhana` | Daily Sadhana | Coming soon |
 | `/my-bookings` | My bookings (inside Paroksha Seva) | Live (bookings tab of Paroksha Seva) |
 | `/temple-histories`, `/vedic-scriptures` | Temples, Vedic Scriptures | Coming soon |
@@ -129,7 +125,7 @@ backend/            Express 5 API (index.js entry)
   strategies/ tests/ utils/
 frontend/           Vite + React app (root of the Vite project)
   src/              App.tsx, routes.ts, components, contexts, hooks, services
-  public/           data/*.json, images, manifest, mvp-dashboard/
+  public/           data/*.json, images, manifest, admin/mvp-dashboard/
   vite.config.ts
 docs/               image-inventory.csv (catalogue of site imagery)
 project_docs/       Specifications and guides
@@ -146,7 +142,7 @@ ARCHITECTURE.md  DEPLOYMENT.md
 
 ### Vercel (frontend)
 
-Import the GitHub repository in Vercel, or run `npx vercel deploy --prod`. `vercel.json` sets the Vite framework, `npm ci` and `npm run build`, the `dist` output directory, SPA rewrites to `/index.html`, noindex headers for `/mvp-dashboard`, and long-lived caching for `/assets/`.
+Import the GitHub repository in Vercel, or run `npx vercel deploy --prod`. `vercel.json` sets the Vite framework, `npm ci` and `npm run build`, the `dist` output directory, SPA rewrites to `/index.html`, noindex headers for `/admin/`, a redirect from the old `/mvp-dashboard`, and long-lived caching for `/assets/`.
 
 For a custom domain, set `SITE_URL` (for example `https://example.com`) in the Vercel project settings so the sitemap and `robots.txt` use it.
 

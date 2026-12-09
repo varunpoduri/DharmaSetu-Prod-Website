@@ -4,19 +4,35 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [
+  "redirects": [
     {
-      "source": "/mvp-dashboard",
-      "destination": "/mvp-dashboard/index.html"
+      "source": "/mvp-dashboard/:path*",
+      "destination": "/admin/mvp-dashboard",
+      "permanent": false
     },
     {
-      "source": "/((?!api/|assets/|data/|images/|brand/|mvp-dashboard/).*)",
+      "source": "/mvp-dashboard",
+      "destination": "/admin/mvp-dashboard",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/admin/mvp-dashboard",
+      "destination": "/admin/mvp-dashboard/index.html"
+    },
+    {
+      "source": "/admin/mvp-dashboard/",
+      "destination": "/admin/mvp-dashboard/index.html"
+    },
+    {
+      "source": "/((?!api/|assets/|data/|images/|brand/|admin/mvp-dashboard/).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
     {
-      "source": "/mvp-dashboard/(.*)",
+      "source": "/admin/(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -29,7 +45,7 @@
       ]
     },
     {
-      "source": "/mvp-dashboard",
+      "source": "/admin",
       "headers": [
         {
           "key": "X-Robots-Tag",

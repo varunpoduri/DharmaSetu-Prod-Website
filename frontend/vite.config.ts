@@ -23,9 +23,20 @@ function seoFiles(siteUrl: string) {
       const today = new Date().toISOString().slice(0, 10);
       const urls = pages.map(p => `  <url><loc>${base}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n');
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n` });
-      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\nDisallow: /mvp-dashboard/\nDisallow: /api/\n\nSitemap: ${base}/sitemap.xml\n` });
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: ${base}/sitemap.xml\n` });
     },
   };
+}
+
+function mvpDashboardPath(req: any, res: any, next: () => void) {
+  const url = (req.url || '').split('?')[0];
+  if (url === '/mvp-dashboard' || url.startsWith('/mvp-dashboard/')) {
+    res.statusCode = 302;
+    res.setHeader('Location', '/admin/mvp-dashboard');
+    return res.end();
+  }
+  if (url === '/admin/mvp-dashboard' || url === '/admin/mvp-dashboard/') req.url = '/admin/mvp-dashboard/index.html';
+  next();
 }
 
 export default defineConfig(({ mode }) => {
@@ -76,7 +87,7 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           // The MVP dashboard and the API are not part of the single-page app.
-          navigateFallbackDenylist: [/^\/mvp-dashboard/, /^\/api\//, /^\/sitemap\.xml$/, /^\/robots\.txt$/],
+          navigateFallbackDenylist: [/^\/admin\//, /^\/mvp-dashboard/, /^\/api\//, /^\/sitemap\.xml$/, /^\/robots\.txt$/],
           runtimeCaching: [
             {
               urlPattern: /\/data\/.*/,
@@ -90,20 +101,14 @@ export default defineConfig(({ mode }) => {
         },
       }),
       seoFiles(siteUrl),
-      // Serve the MVP dashboard at /mvp-dashboard (no trailing slash) in dev and preview
+      // Serve the MVP dashboard at /admin/mvp-dashboard in dev and preview (old /mvp-dashboard links redirect there)
       {
         name: 'mvp-dashboard-path',
         configureServer(server) {
-          server.middlewares.use((req, _res, next) => {
-            if (req.url === '/mvp-dashboard' || req.url === '/mvp-dashboard/') req.url = '/mvp-dashboard/index.html';
-            next();
-          });
+          server.middlewares.use(mvpDashboardPath);
         },
         configurePreviewServer(server) {
-          server.middlewares.use((req, _res, next) => {
-            if (req.url === '/mvp-dashboard' || req.url === '/mvp-dashboard/') req.url = '/mvp-dashboard/index.html';
-            next();
-          });
+          server.middlewares.use(mvpDashboardPath);
         },
       },
       // Custom plugin to serve the frontend public data directory at /data/*
