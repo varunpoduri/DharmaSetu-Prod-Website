@@ -219,9 +219,11 @@ export default defineConfig(({ mode }) => {
           runtimeCaching: [
             {
               urlPattern: /\/data\/.*/,
-              handler: 'CacheFirst',
+              // Network first so a deploy's new data shows at once; the cache is the offline fallback.
+              handler: 'NetworkFirst',
               options: {
                 cacheName: 'dharma-data-cache',
+                networkTimeoutSeconds: 4,
                 expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 },
               },
             },
