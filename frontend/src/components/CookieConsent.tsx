@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Link } from 'react-router-dom';
+import { navigate, routeToPath } from '../routes';
 
 export const CookieConsent = () => {
     const [isVisible, setIsVisible] = useState(false);
@@ -32,13 +32,17 @@ export const CookieConsent = () => {
                             🪷 This sacred platform uses cookies to preserve your spiritual preferences, daily sankalpas, and authentic experience.
                         </p>
                         <div className="flex items-center gap-3 shrink-0">
-                            <Link
-                                to="/privacy"
+                            <a
+                                href={routeToPath('privacy')}
                                 className="px-4 py-2 text-xs font-serif font-medium text-[#E8C56A] hover:text-white transition-colors"
-                                onClick={() => setIsVisible(false)}
+                                onClick={(e) => {
+                                    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                                    e.preventDefault();
+                                    navigate('privacy');
+                                }}
                             >
                                 Learn More
-                            </Link>
+                            </a>
                             <button
                                 onClick={handleAccept}
                                 className="px-6 py-2 text-xs font-serif font-bold bg-[#6B1717] hover:bg-[#801C1C] text-white border border-[#D4AF37]/40 rounded-full transition-all shadow-md active:scale-95 cursor-pointer"

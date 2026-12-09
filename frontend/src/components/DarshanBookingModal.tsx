@@ -182,7 +182,7 @@ export const DarshanBookingModal = ({ temple, onClose, onConfirm, t }: DarshanBo
                             <div className="ml-3 flex-grow">
                                 <span className="font-bold text-text-base">{tier.name}</span>
                             </div>
-                            <span className="font-bold text-primary">?{tier.cost}</span>
+                            <span className="font-bold text-primary">₹{tier.cost}</span>
                         </label>
                     </div>
                 ))}
@@ -199,7 +199,7 @@ export const DarshanBookingModal = ({ temple, onClose, onConfirm, t }: DarshanBo
                 <p><strong>Date:</strong> {selectedDate?.toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
                 <p><strong>Time Slot:</strong> {selectedTime}</p>
                 <p><strong>Tier:</strong> {selectedTier.name}</p>
-                <p className="text-xl font-bold text-primary mt-2"><strong>Total:</strong> ?{selectedTier.cost}</p>
+                <p className="text-xl font-bold text-primary mt-2"><strong>Total:</strong> ₹{selectedTier.cost}</p>
             </div>
         </div>
     );
@@ -232,7 +232,7 @@ export const DarshanBookingModal = ({ temple, onClose, onConfirm, t }: DarshanBo
                             </>
                         ) : (
                             <>
-                                <span>{t.confirmBooking} (?{selectedTier.cost})</span>
+                                <span>{t.confirmBooking} (₹{selectedTier.cost})</span>
                                 <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 pointer-events-none rounded-full"></div>
                             </>
                         )}

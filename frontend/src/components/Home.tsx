@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { I18nContent, Temple, Pooja, Yatra, Book, Sloka, Testimonial, MajorEvent, Language } from '../types';
 import { useModal } from '../contexts/ModalContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -221,6 +221,7 @@ export const Home = ({
                                         t={t}
                                         onSelectTemple={() => navigateTo(`/templeDetail/${temple.id}`)}
                                         onBookDarshan={() => onDarshanClick(temple)}
+                                        primaryAction="history"
                                         onVirtualDarshan={() => openModal('vrDarshan')}
                                         onViewImage={() => openModal('imageDetail', { imageUrl: temple.imageUrl, altText: temple.name })}
                                         onAskGuru={() => openModal('aiGuruChat', { temple })}
@@ -341,8 +342,8 @@ export const Home = ({
                     id="featured-pandits" 
                     title="Featured Vedic Pandits" 
                     icon={<Icon name="users" className="w-8 h-8" />}
-                    onViewAll={() => navigateTo('/poojas')}
-                    viewAllText="View All Pandits"
+                    onViewAll={() => navigateTo('/divyaMarga')}
+                    viewAllText="Explore Paroksha Seva"
                 >
                     {isLoading.pandits ? (
                         <div className="flex gap-4 overflow-hidden py-2 px-1">

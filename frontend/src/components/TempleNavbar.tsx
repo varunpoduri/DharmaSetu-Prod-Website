@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PRIMARY_NAV, routeToPath, navigate } from '../routes';
 import { motion } from 'motion/react';
 import { templeAudio } from '../utils/templeAudio';
 import { useToast } from '../contexts/ToastContext';
@@ -52,39 +53,16 @@ export const TempleNavbar: React.FC<TempleNavbarProps> = ({ onNavigate }) => {
 
                     {/* Nav Links */}
                     <div className="hidden md:flex items-center gap-6 lg:gap-8">
-                        <button
-                            onClick={() => onNavigate('/')}
-                            className="text-sm font-medium text-[#4A0E0E] hover:text-[#801C1C] transition-colors border-b-2 border-transparent hover:border-[#801C1C] py-1"
-                        >
-                            Home
-                        </button>
-                        <button
-                            onClick={() => onNavigate('/divyaMarga')}
-                            className="text-sm font-semibold text-[#D84315] hover:text-[#BF360C] transition-colors flex items-center gap-1.5 py-1 group"
-                        >
-                            <span className="w-2 h-2 rounded-full bg-[#FF5722] group-hover:animate-ping"></span>
-                            Paroksha Seva
-                        </button>
-                        <button
-                            onClick={() => onNavigate('/mart')}
-                            className="text-sm font-semibold text-[#2E7D32] hover:text-[#1B5E20] transition-colors flex items-center gap-1.5 py-1 group"
-                        >
-                            <span className="w-2 h-2 rounded-full bg-[#00C853] group-hover:animate-ping"></span>
-                            Dharma Mart
-                        </button>
-                        <button
-                            onClick={() => onNavigate('/knowledge')}
-                            className="text-sm font-semibold text-[#512DA8] hover:text-[#311B92] transition-colors flex items-center gap-1.5 py-1 group"
-                        >
-                            <span className="w-2 h-2 rounded-full bg-[#7C4DFF] group-hover:animate-ping"></span>
-                            Dharma Vidya
-                        </button>
-                        <button
-                            onClick={() => onNavigate('/temples')}
-                            className="text-sm font-medium text-[#5D4037] hover:text-[#3E2723] transition-colors py-1"
-                        >
-                            Temples
-                        </button>
+                        {PRIMARY_NAV.map(item => (
+                            <a
+                                key={item.route}
+                                href={routeToPath(item.route)}
+                                onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); navigate(item.route); }}
+                                className="text-sm font-semibold text-[#4A0E0E] hover:text-[#801C1C] transition-colors border-b-2 border-transparent hover:border-[#801C1C] py-1"
+                            >
+                                {item.label}
+                            </a>
+                        ))}
                         <button
                             onClick={() => {
                                 const el = document.getElementById('how-it-works');

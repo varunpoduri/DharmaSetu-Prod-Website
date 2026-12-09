@@ -1,40 +1,28 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   HomeTempleIcon,
-  GopuramIcon,
   DeepamIcon,
-  ChakraIcon,
   DevoteeIcon
 } from './icons/HeritageIcons';
+import { Icon } from './Icon';
+import { useHashRouter } from '../hooks/useHashRouter';
+import { useModal } from '../contexts/ModalContext';
+import { useAuth } from '../contexts/AuthContext';
+import { navigate } from '../routes';
 
 const spring = { type: 'spring' as const, stiffness: 500, damping: 30 };
 const gentleSpring = { type: 'spring' as const, stiffness: 300, damping: 25 };
 
-/** Extracts the current view from the hash (e.g. "#/temples/1" → "temples") */
-const getViewFromHash = (): string => {
-  const hash = window.location.hash.replace(/^#\/?|\/$/g, '');
-  return hash.split('/')[0] || 'home';
-};
-
 export const FloatingDock = () => {
-  const [currentView, setCurrentView] = useState(getViewFromHash);
+  const { view: currentView } = useHashRouter();
+  const { openModal } = useModal();
+  const { currentUser } = useAuth();
   const [ripples, setRipples] = useState<{ id: number; x: number; y: number; idx: number }[]>([]);
   const rippleId = useRef(0);
 
-  // Keep currentView in sync with hash changes
-  useEffect(() => {
-    const onHashChange = () => setCurrentView(getViewFromHash());
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
-
-  const navigateHash = (view: string) => {
-    window.location.hash = view === 'home' ? '#/' : `#/${view}`;
-  };
-
   const isActive = (view: string) => {
-    if (view === 'home') return currentView === 'home' || currentView === '';
+    if (view === 'home') return currentView === 'home' || (currentView as string) === '';
     return currentView === view;
   };
 
@@ -46,37 +34,39 @@ export const FloatingDock = () => {
     isPrimary?: boolean;
   }
 
+  // Panchang and AI Guru live in the bottom bar on mobile instead of floating
+  // over page content (requested change 2, Medium item 1).
   const navItems: DockItem[] = [
     {
       label: 'Home',
       view: 'home',
       icon: <HomeTempleIcon className="w-5 h-5" />,
-      action: () => navigateHash('home'),
+      action: () => navigate('home'),
     },
     {
-      label: 'Temples',
-      view: 'temples',
-      icon: <GopuramIcon className="w-5 h-5" />,
-      action: () => navigateHash('temples'),
+      label: 'Seva',
+      view: 'divyaMarga',
+      icon: <DeepamIcon className="w-5 h-5" />,
+      action: () => navigate('divyaMarga'),
     },
     {
-      label: 'Book',
-      view: 'poojas',
-      icon: <DeepamIcon className="w-6 h-6" />,
-      action: () => navigateHash('poojas'),
+      label: 'AI Guru',
+      view: '__aiGuru',
+      icon: <Icon name="chat" className="w-6 h-6" />,
+      action: () => openModal('aiGuruChat'),
       isPrimary: true,
     },
     {
-      label: 'Explore',
-      view: 'explore',
-      icon: <ChakraIcon className="w-5 h-5" />,
-      action: () => navigateHash('explore'),
+      label: 'Panchang',
+      view: '__panchang',
+      icon: <Icon name="calendar" className="w-5 h-5" />,
+      action: () => openModal('panchang'),
     },
     {
       label: 'You',
       view: 'settings',
       icon: <DevoteeIcon className="w-5 h-5" />,
-      action: () => navigateHash('settings'),
+      action: () => (currentUser ? navigate('settings') : openModal('login')),
     },
   ];
 

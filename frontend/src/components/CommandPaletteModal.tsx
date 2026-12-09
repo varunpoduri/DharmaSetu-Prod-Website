@@ -130,7 +130,7 @@ export const CommandPaletteModal = ({ onClose, language }: CommandPaletteModalPr
 
                                 {results?.books.length ? (
                                     <div>
-                                        <h3 className="text-xs font-bold text-stone-500 uppercase tracking-wider mb-2 px-3 mt-4">Knowledge Hub</h3>
+                                        <h3 className="text-xs font-bold text-stone-500 uppercase tracking-wider mb-2 px-3 mt-4">Dharma Gurukul</h3>
                                         <div className="space-y-1">
                                             {results.books.slice(0, 3).map(b => (
                                                 <button

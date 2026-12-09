@@ -118,7 +118,7 @@ export const YatraBookingModal = ({ yatra, onClose, onConfirm, t }: YatraBooking
                                             <span className="font-bold text-stone-800">{tier.name}</span>
                                             <p className="text-xs text-stone-600">{tier.description}</p>
                                         </div>
-                                        <span className="font-bold text-orange-700">?{tier.cost.toLocaleString('en-IN')}</span>
+                                        <span className="font-bold text-orange-700">₹{tier.cost.toLocaleString('en-IN')}</span>
                                     </label>
                                 </div>
                             ))}
@@ -198,7 +198,7 @@ export const YatraBookingModal = ({ yatra, onClose, onConfirm, t }: YatraBooking
                     {/* Total Cost */}
                     <div className="pt-4 border-t-2 border-dashed border-orange-200 flex justify-between items-center">
                         <span className="text-lg font-bold text-orange-800">{t.totalCost}</span>
-                        <span className="text-2xl font-bold text-orange-900">?{totalCost.toLocaleString('en-IN')}</span>
+                        <span className="text-2xl font-bold text-orange-900">₹{totalCost.toLocaleString('en-IN')}</span>
                     </div>
 
                 </div>

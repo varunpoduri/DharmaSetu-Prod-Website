@@ -19,7 +19,8 @@ interface TempleWithDistance extends Temple {
 }
 
 export const StateSanctuary = ({ t, language, onNavigate }: StateSanctuaryProps) => {
-    const { userLocation } = useSpiritualJourney();
+    const { userLocation, requestUserLocation } = useSpiritualJourney();
+    React.useEffect(() => { requestUserLocation(); }, [requestUserLocation]);
     const [searchQuery, setSearchQuery] = useState('');
     const [allTemples, setAllTemples] = useState<Temple[]>([]);
     const [loading, setLoading] = useState(true);

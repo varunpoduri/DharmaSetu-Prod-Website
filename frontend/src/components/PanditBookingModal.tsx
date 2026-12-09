@@ -153,7 +153,7 @@ export const PanditBookingModal = ({ event, pandit, t, onClose, onConfirm }: Pan
                 <p><strong>Event:</strong> {event.name}</p>
                 <p><strong>Date:</strong> {selectedDate?.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                 <p><strong>Time:</strong> {selectedTime}</p>
-                <p className="text-xl font-bold text-primary mt-2"><strong>Fee:</strong> ?{pandit.cost}</p>
+                <p className="text-xl font-bold text-primary mt-2"><strong>Fee:</strong> ₹{pandit.cost}</p>
             </div>
         </div>
     );

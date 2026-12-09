@@ -64,7 +64,7 @@ export const YatraQuoteModal = ({ details, t, onClose, onSubmit }: YatraQuoteMod
                     </ul>
                     <div className="mt-4 pt-4 border-t border-secondary/30 flex justify-between items-center">
                         <p className="font-semibold">Estimated Cost:</p>
-                        <p className="font-bold text-2xl text-primary">?{details.totalCost.toLocaleString('en-IN')}</p>
+                        <p className="font-bold text-2xl text-primary">₹{details.totalCost.toLocaleString('en-IN')}</p>
                     </div>
                 </div>
 

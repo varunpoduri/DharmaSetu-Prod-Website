@@ -8,6 +8,7 @@ import { useTheme } from '../contexts/ThemeContext';
 
 import { useModal } from '../contexts/ModalContext';
 import { DharmaLogo } from './DharmaLogo';
+import { routeToPath, isLive } from '../routes';
 
 interface SidebarProps {
     currentLang: Language;
@@ -85,25 +86,25 @@ export const Sidebar = ({
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [isOpen, setIsOpen]);
 
+    // Live MVP modules first; the rest show a "Coming soon" page until partners are onboarded.
     const navItems: NavItem[] = [
         { id: 'home', label: t.navHome, icon: 'home' },
+        { id: 'divyaMarga', label: 'Paroksha Seva', icon: 'diya' },
+        { id: 'mart', label: 'Dharma Mart', icon: 'shopping-bag' },
+        { id: 'knowledge', label: 'Dharma Gurukul', icon: 'book-open' },
+        { id: 'meditationZone', label: 'Meditation Zone', icon: 'lotus' },
+        { id: 'panchang', label: 'Panchang & Muhurat', icon: 'calendar', isModal: true, modalType: 'panchang' },
         { id: 'temples', label: 'Divya Darshan', icon: 'temple' },
         { id: 'poojas', label: 'Pooja Services', icon: 'diya' },
-        { id: 'divyaMarga', label: 'Paroksha Seva', icon: 'diya' },
         { id: 'divyaMarga/sadhana', label: 'Daily Sadhana', icon: 'flame' },
-        { id: 'knowledge', label: 'Dharma Gurukul', icon: 'book-open' },
-        { id: 'mart', label: 'Dharma Mart', icon: 'shopping-bag' },
         { id: 'library', label: 'Vedic Scriptures', icon: 'om' },
-        { id: 'panchang', label: 'Panchang & Muhurat', icon: 'sun', isModal: true, modalType: 'panchang' },
         { id: 'stateSanctuary', label: 'State Sanctuary', icon: 'map-pin' },
         { id: 'cosmos', label: 'Cosmic Alignment', icon: 'compass' },
         { id: 'restorationSanctuary', label: 'Temple Restoration', icon: 'heart-hand' },
-        { id: 'ecoInnovation', label: 'Eco-Dharma Hub', icon: 'leaf', isModal: true, modalType: 'ecoInnovation' },
-        { id: 'meditationZone', label: 'Meditation Zone', icon: 'lotus' },
+        { id: 'ecoInnovation', label: 'Eco-Dharma Hub', icon: 'leaf' },
         { id: 'chakraSanctuary', label: 'Chakra Sanctuary', icon: 'chakra' },
         { id: 'satsang', label: 'Satsang Community', icon: 'users-group' },
         { id: 'yatraPlanner', label: 'Yatra Planner', icon: 'compass' },
-        { id: 'docs', label: 'Docs & Architecture', icon: 'book-open' },
         { id: 'settings', label: t.navSettings, icon: 'settings' },
         { id: 'dashboard', label: t.navDashboard, icon: 'layout-dashboard', adminOnly: true },
     ];
@@ -120,7 +121,7 @@ export const Sidebar = ({
 
     const isActive = (id: string) => {
         if (id === 'home') return currentView === 'home' || currentView === '' as any;
-        return currentView === id;
+        return currentView === id && window.location.pathname !== routeToPath('divyaMarga', 'sadhana');
     };
 
     const filteredItems = navItems.filter(item => !item.adminOnly || currentUser?.role === 'admin');
@@ -316,17 +317,15 @@ const NavButton = ({
     active,
     onClick,
 }: { item: NavItem; active: boolean; onClick: () => void }) => {
-    return (
-        <motion.button
-            onClick={onClick}
-            className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-serif transition-all relative overflow-hidden group cursor-pointer ${
-                active 
-                    ? 'bg-[#6B1717] text-white font-bold shadow-md border border-amber-400/30' 
-                    : 'text-[#5D4037] hover:text-[#3B0F0F] hover:bg-[#F3EAD8]/80'
-            }`}
-            whileTap={{ scale: 0.98 }}
-            aria-current={active ? 'page' : undefined}
-        >
+    const [view, sub] = item.id.split('/');
+    const soon = !item.isModal && !isLive(view, sub ?? null);
+    const className = `w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-serif transition-all relative overflow-hidden group cursor-pointer ${
+        active
+            ? 'bg-[#6B1717] text-white font-bold shadow-md border border-amber-400/30'
+            : 'text-[#5D4037] hover:text-[#3B0F0F] hover:bg-[#F3EAD8]/80'
+    }`;
+    const content = (
+        <>
             <div className={`flex-shrink-0 transition-transform ${active ? 'text-amber-300 scale-110' : 'text-[#8C6D35] group-hover:scale-105'}`}>
                 <Icon
                     name={item.icon}
@@ -337,14 +336,44 @@ const NavButton = ({
             <span className="truncate relative z-10 text-[13px]">{item.label}</span>
 
             {item.adminOnly && (
-                <span className="ml-auto text-[9px] bg-amber-100 text-[#8C6D35] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider border border-amber-300/40">
+                <span className="ml-auto text-[10px] bg-amber-100 text-[#8C6D35] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider border border-amber-300/40">
                     Admin
                 </span>
             )}
-            
-            {active && (
-                <span className="ml-auto text-amber-300 text-xs">🪷</span>
+
+            {soon && !active && (
+                <span className="ml-auto text-[10px] bg-[#F3EAD8] text-[#6B4F2A] px-2 py-0.5 rounded-full font-semibold tracking-wide border border-[#E8DFC9]">
+                    Soon
+                </span>
             )}
-        </motion.button>
+
+            {active && (
+                <span className="ml-auto text-amber-300 text-xs" aria-hidden="true">🪷</span>
+            )}
+        </>
+    );
+
+    // Modal items are buttons; pages are real links so they can open in a new tab and be crawled.
+    if (item.isModal) {
+        return (
+            <motion.button onClick={onClick} className={className} whileTap={{ scale: 0.98 }}>
+                {content}
+            </motion.button>
+        );
+    }
+    return (
+        <motion.a
+            href={routeToPath(item.id === 'home' ? 'home' : item.id)}
+            onClick={(e: React.MouseEvent) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+                e.preventDefault();
+                onClick();
+            }}
+            className={className}
+            whileTap={{ scale: 0.98 }}
+            aria-current={active ? 'page' : undefined}
+        >
+            {content}
+        </motion.a>
     );
 };

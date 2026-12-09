@@ -3,19 +3,21 @@ import React from 'react';
 import { Icon } from './Icon';
 import { DharmaLogo } from './DharmaLogo';
 import type { I18nContent } from '../types';
+import { navigate, routeToPath } from '../routes';
 
 interface FooterProps {
     t: I18nContent;
 }
 
 export const Footer = ({ t }: FooterProps) => {
-    const navigateTo = (path: string) => {
-        window.location.hash = path;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+    const go = (route: string) => (e: React.MouseEvent) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        navigate(route);
     };
 
     return (
-        <footer className="bg-[#2D0B0E] text-[#FFF8E7] border-t-2 border-[#D4AF37]/40 relative overflow-hidden">
+        <footer id="contact" className="bg-[#2D0B0E] text-[#FFF8E7] border-t-2 border-[#D4AF37]/40 relative overflow-hidden">
             {/* Ambient subtle warm glow */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-32 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -45,46 +47,51 @@ export const Footer = ({ t }: FooterProps) => {
                     <div>
                         <h4 className="text-amber-200 font-bold text-xs uppercase tracking-widest mb-3">Sacred Pillars</h4>
                         <ul className="space-y-2 text-[#E8DFC9]/80 text-xs">
-                            <li><button onClick={() => navigateTo('/divyaMarga')} className="footer-link hover:text-amber-300 transition-colors">Paroksha Seva</button></li>
-                            <li><button onClick={() => navigateTo('/mart')} className="footer-link hover:text-amber-300 transition-colors">Dharma Mart</button></li>
-                            <li><button onClick={() => navigateTo('/knowledge')} className="footer-link hover:text-amber-300 transition-colors">Dharma Vidya</button></li>
-                            <li><button onClick={() => navigateTo('/divyaMarga/sadhana')} className="footer-link hover:text-amber-300 transition-colors">Daily Sadhana</button></li>
+                            <li><a href={routeToPath('divyaMarga')} onClick={go('divyaMarga')} className="footer-link hover:text-amber-300 transition-colors">Paroksha Seva</a></li>
+                            <li><a href={routeToPath('mart')} onClick={go('mart')} className="footer-link hover:text-amber-300 transition-colors">Dharma Mart</a></li>
+                            <li><a href={routeToPath('knowledge')} onClick={go('knowledge')} className="footer-link hover:text-amber-300 transition-colors">Dharma Gurukul</a></li>
+                            <li><a href={routeToPath('divyaMarga/sadhana')} onClick={go('divyaMarga/sadhana')} className="footer-link hover:text-amber-300 transition-colors">Daily Sadhana</a></li>
                         </ul>
                     </div>
 
                     <div>
                         <h4 className="text-amber-200 font-bold text-xs uppercase tracking-widest mb-3">Divine Gateways</h4>
                         <ul className="space-y-2 text-[#E8DFC9]/80 text-xs">
-                            <li><button onClick={() => navigateTo('/temples')} className="footer-link hover:text-amber-300 transition-colors">Divya Darshan</button></li>
-                            <li><button onClick={() => navigateTo('/poojas')} className="footer-link hover:text-amber-300 transition-colors">Pooja Services</button></li>
-                            <li><button onClick={() => navigateTo('/yatras')} className="footer-link hover:text-amber-300 transition-colors">Pilgrimage Yatras</button></li>
-                            <li><button onClick={() => navigateTo('/library')} className="footer-link hover:text-amber-300 transition-colors">Vedic Scriptures</button></li>
+                            <li><a href={routeToPath('temples')} onClick={go('temples')} className="footer-link hover:text-amber-300 transition-colors">Divya Darshan</a></li>
+                            <li><a href={routeToPath('poojas')} onClick={go('poojas')} className="footer-link hover:text-amber-300 transition-colors">Pooja Services</a></li>
+                            <li><a href={routeToPath('yatras')} onClick={go('yatras')} className="footer-link hover:text-amber-300 transition-colors">Pilgrimage Yatras</a></li>
+                            <li><a href={routeToPath('library')} onClick={go('library')} className="footer-link hover:text-amber-300 transition-colors">Vedic Scriptures</a></li>
                         </ul>
                     </div>
 
                     <div>
                         <h4 className="text-amber-200 font-bold text-xs uppercase tracking-widest mb-3">Spiritual Tools</h4>
                         <ul className="space-y-2 text-[#E8DFC9]/80 text-xs">
-                            <li><button onClick={() => navigateTo('/chantingZone')} className="footer-link hover:text-amber-300 transition-colors">Bal-Vihar Japa</button></li>
-                            <li><button onClick={() => navigateTo('/chakraSanctuary')} className="footer-link hover:text-amber-300 transition-colors">Chakra Sanctuary</button></li>
-                            <li><button onClick={() => navigateTo('/meditationZone')} className="footer-link hover:text-amber-300 transition-colors">Dhyana Mandir</button></li>
-                            <li><button onClick={() => navigateTo('/cosmos')} className="footer-link hover:text-amber-300 transition-colors">Cosmic Alignment</button></li>
+                            <li><a href={routeToPath('chantingZone')} onClick={go('chantingZone')} className="footer-link hover:text-amber-300 transition-colors">Bal-Vihar Japa</a></li>
+                            <li><a href={routeToPath('chakraSanctuary')} onClick={go('chakraSanctuary')} className="footer-link hover:text-amber-300 transition-colors">Chakra Sanctuary</a></li>
+                            <li><a href={routeToPath('meditationZone')} onClick={go('meditationZone')} className="footer-link hover:text-amber-300 transition-colors">Meditation Zone</a></li>
+                            <li><a href={routeToPath('cosmos')} onClick={go('cosmos')} className="footer-link hover:text-amber-300 transition-colors">Cosmic Alignment</a></li>
                         </ul>
                     </div>
 
                     <div>
                         <h4 className="text-amber-200 font-bold text-xs uppercase tracking-widest mb-3">Community & Seva</h4>
                         <ul className="space-y-2 text-[#E8DFC9]/80 text-xs">
-                            <li><button onClick={() => navigateTo('/restorationSanctuary')} className="footer-link hover:text-amber-300 transition-colors">Temple Restoration</button></li>
-                            <li><button onClick={() => navigateTo('/satsang')} className="footer-link hover:text-amber-300 transition-colors">Satsang Community</button></li>
-                            <li><button onClick={() => navigateTo('/stateSanctuary')} className="footer-link hover:text-amber-300 transition-colors">State Sanctuary</button></li>
-                            <li><button onClick={() => navigateTo('/docs')} className="footer-link hover:text-amber-300 transition-colors">Docs & Architecture</button></li>
+                            <li><a href={routeToPath('restorationSanctuary')} onClick={go('restorationSanctuary')} className="footer-link hover:text-amber-300 transition-colors">Temple Restoration</a></li>
+                            <li><a href={routeToPath('satsang')} onClick={go('satsang')} className="footer-link hover:text-amber-300 transition-colors">Satsang Community</a></li>
+                            <li><a href={routeToPath('stateSanctuary')} onClick={go('stateSanctuary')} className="footer-link hover:text-amber-300 transition-colors">State Sanctuary</a></li>
+                            <li><a href={routeToPath('explore')} onClick={go('explore')} className="footer-link hover:text-amber-300 transition-colors">Explore all sections</a></li>
                         </ul>
                     </div>
                 </div>
 
                 <div className="pt-8 text-center text-xs text-[#E8DFC9]/60 font-serif">
                     <p>&copy; {new Date().getFullYear()} Dharma Setu. Bridging Devotion and the Divine. All Rights Reserved.</p>
+                    <p className="mt-2 flex items-center justify-center gap-4">
+                        <a href={routeToPath('privacy')} onClick={go('privacy')} className="footer-link hover:text-amber-300 transition-colors">Privacy Policy</a>
+                        <span aria-hidden="true" className="opacity-40">&middot;</span>
+                        <a href="mailto:privacy@dharmasetu.com" className="footer-link hover:text-amber-300 transition-colors">Contact</a>
+                    </p>
                 </div>
             </div>
         </footer>

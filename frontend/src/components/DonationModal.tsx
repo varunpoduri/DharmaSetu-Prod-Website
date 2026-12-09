@@ -102,7 +102,7 @@ export const DonationModal = ({ temple, onClose, onConfirm, t }: DonationModalPr
                                     onClick={() => handleAmountSelect(predefinedAmount)}
                                     className={`p-3 text-center rounded-lg font-bold transition-colors ${amount === predefinedAmount ? 'bg-orange-600 text-white' : 'bg-white hover:bg-orange-100'}`}
                                 >
-                                    ?{predefinedAmount}
+                                    ₹{predefinedAmount}
                                 </button>
                             ))}
                         </div>
@@ -154,7 +154,7 @@ export const DonationModal = ({ temple, onClose, onConfirm, t }: DonationModalPr
                         </>
                     ) : (
                         <>
-                            <span>{t.donateNow} (?{amount || 0})</span>
+                            <span>{t.donateNow} (₹{amount || 0})</span>
                             <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 pointer-events-none rounded-full"></div>
                         </>
                     )}

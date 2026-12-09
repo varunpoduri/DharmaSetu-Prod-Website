@@ -21,6 +21,8 @@ interface TempleCardProps {
     onEdit?: () => void;
     onDelete?: () => void;
     onChangeImage?: (temple: Temple) => void;
+    /** 'history' makes the main button open the temple's history and sthala puranam instead of booking. */
+    primaryAction?: 'darshan' | 'history';
 }
 
 export const TempleCard = React.memo(({
@@ -37,6 +39,7 @@ export const TempleCard = React.memo(({
     onEdit,
     onDelete,
     onChangeImage,
+    primaryAction = 'darshan',
 }: TempleCardProps) => {
     const templeName = temple?.name || 'Sacred Temple';
     const fallbackImg = getItemFallbackImage(templeName, 'temple');
@@ -73,7 +76,8 @@ export const TempleCard = React.memo(({
     const handleBookDarshan = (e: React.MouseEvent) => {
         e.stopPropagation();
         e.preventDefault();
-        onBookDarshan();
+        if (primaryAction === 'history') onSelectTemple();
+        else onBookDarshan();
     };
 
     const handleVirtualDarshan = (e: React.MouseEvent) => {
@@ -253,8 +257,8 @@ export const TempleCard = React.memo(({
                         onClick={handleBookDarshan}
                         className="flex-1 bg-gradient-to-r from-[#6B1717] via-[#8B2500] to-[#6B1717] text-white hover:brightness-110 active:scale-[0.98] transition-all font-serif font-bold text-[11px] uppercase tracking-wider py-2.5 px-3 rounded-full shadow-xs flex items-center justify-center gap-1.5"
                     >
-                        <Icon name="temple" className="w-3.5 h-3.5 text-amber-200" />
-                        <span>{t?.bookDarshan || 'Book Darshan'}</span>
+                        <Icon name={primaryAction === 'history' ? 'book-open' : 'temple'} className="w-3.5 h-3.5 text-amber-200" />
+                        <span>{primaryAction === 'history' ? 'History & Sthala Puranam' : (t?.bookDarshan || 'Book Darshan')}</span>
                     </button>
 
                     <div className="flex items-center gap-1.5 shrink-0">

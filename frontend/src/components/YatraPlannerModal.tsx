@@ -72,14 +72,14 @@ export const YatraPlannerModal = ({ plan, settings, onRemove, onUpdate, onClose,
                                 <div><dt className="text-sm text-stone-600">Temples</dt><dd className="font-bold text-lg">{plan.length}</dd></div>
                                 <div><dt className="text-sm text-stone-600">Est. Days</dt><dd className="font-bold text-lg">{totalDays}</dd></div>
                                 <div><dt className="text-sm text-stone-600">Travelers</dt><dd className="font-bold text-lg">{settings.numberOfPersons}</dd></div>
-                                <div className="col-span-2"><dt className="text-sm text-stone-600">Est. Cost</dt><dd className="font-bold text-2xl text-primary">?{totalCost.toLocaleString()}</dd></div>
+                                <div className="col-span-2"><dt className="text-sm text-stone-600">Est. Cost</dt><dd className="font-bold text-2xl text-primary">₹{totalCost.toLocaleString()}</dd></div>
                             </div>
                         </PlannerCard>
                          <PlannerCard title="Budget Status">
                             <div className="flex flex-col items-center justify-center h-full">
                                 <p className={`text-3xl font-bold ${budgetStatus.color}`}>{budgetStatus.text.split(' ')[0]}</p>
                                 <p className="text-sm text-stone-600">{budgetStatus.text.split(' ').slice(1).join(' ')}</p>
-                                <p className="text-xs text-stone-500 mt-2">Budget: ?{settings.budget.toLocaleString()}</p>
+                                <p className="text-xs text-stone-500 mt-2">Budget: ₹{settings.budget.toLocaleString()}</p>
                             </div>
                         </PlannerCard>
                     </div>

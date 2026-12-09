@@ -289,9 +289,9 @@ export const AIShopper = ({ onClose }: { onClose: () => void }) => {
 
                                             <div className="mt-auto flex items-center justify-between">
                                                 <div>
-                                                    <span className="text-white font-black text-lg">?{product.price}</span>
+                                                    <span className="text-white font-black text-lg">₹{product.price}</span>
                                                     {product.originalPrice > product.price && (
-                                                        <span className="text-white/30 text-xs ml-2 line-through">?{product.originalPrice}</span>
+                                                        <span className="text-white/30 text-xs ml-2 line-through">₹{product.originalPrice}</span>
                                                     )}
                                                 </div>
                                                 <div className="flex gap-1.5">

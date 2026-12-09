@@ -50,13 +50,16 @@ export const SubscreenLoader: React.FC = () => {
   );
 };
 
+const pickerImage = (name: string) =>
+  `/images/ishta-devata/ishta-devata__picker__${name.toLowerCase()}__1x1.webp`;
+
 export const IshtaDevataModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl p-6 max-w-md w-full text-center shadow-xl">
-        <h3 className="text-xl font-serif font-bold text-stone-800 mb-4">Select Ishta Devata</h3>
-        <p className="text-stone-600 text-sm mb-6">Choose your preferred deity for customized daily slokas and themes.</p>
-        <div className="grid grid-cols-3 gap-3 max-h-60 overflow-y-auto mb-6 p-1">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="ishta-devata-title">
+      <div className="bg-[#FAF5ED] rounded-2xl p-6 max-w-lg w-full text-center shadow-xl border border-[#E8DFC9]">
+        <h3 id="ishta-devata-title" className="text-2xl font-cormorant font-bold text-[#3B0F0F] mb-2">Choose your Ishta Devata</h3>
+        <p className="text-[#5C4A3A] text-sm font-serif mb-5">We will theme the site and pick daily slokas for your chosen deity. You can change this later.</p>
+        <div className="grid grid-cols-3 gap-3 max-h-[60vh] overflow-y-auto mb-5 p-1">
           {DEITY_THEMES.slice(0, 9).map((d, i) => (
             <button
               key={d.name}
@@ -64,18 +67,29 @@ export const IshtaDevataModal: React.FC<{ onClose: () => void }> = ({ onClose })
                 localStorage.setItem(STORAGE_KEY, i.toString());
                 onClose();
               }}
-              className="p-3 rounded-xl border border-stone-200 hover:border-amber-500 hover:bg-amber-50/50 transition-all text-center"
+              className="group rounded-xl border border-[#E8DFC9] bg-white hover:border-[#6B1717]/60 hover:shadow-md transition-all text-center overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1717]"
             >
-              <div className="text-2xl mb-1">{d.emoji}</div>
-              <div className="text-xs font-medium text-stone-800">{d.name}</div>
+              <img
+                src={pickerImage(d.name)}
+                alt=""
+                width={120}
+                height={120}
+                loading="lazy"
+                className="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300"
+                onError={e => { (e.currentTarget as HTMLImageElement).src = d.imageUrl; }}
+              />
+              <div className="py-1.5 px-1">
+                <div className="text-xs font-serif font-semibold text-[#3B0F0F]">{d.name}</div>
+                <div className="text-[11px] text-[#8C6D35]">{d.devanagari}</div>
+              </div>
             </button>
           ))}
         </div>
         <button
           onClick={onClose}
-          className="w-full py-2.5 bg-stone-100 text-stone-700 font-medium rounded-xl hover:bg-stone-200 transition-colors text-sm"
+          className="w-full py-2.5 bg-white border border-[#E8DFC9] text-[#5C4A3A] font-serif font-semibold rounded-xl hover:bg-[#F3EAD8] transition-colors text-sm"
         >
-          Close
+          Not now
         </button>
       </div>
     </div>

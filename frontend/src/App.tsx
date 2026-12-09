@@ -1,6 +1,6 @@
 
 import React, { useMemo, useState, useEffect, useCallback, Suspense, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import * as api from './services/apiService';
 import { Language, DarshanBookingDetails, PoojaBookingDetails, DonationOption, Pandit, View, Temple, MajorEvent, TempleSubmissionData, Book, Festival, Pooja, Yatra, User, TaskType, YatraBookingDetails, CustomYatraBookingDetails, YatraQuoteRequest, YatraPlanItem, TravelMode, Task, YatraPlanSettings, FamilyMember, Category } from './types';
 import { I18N_DATA } from './constants';
@@ -8,6 +8,8 @@ import { useAuth } from './contexts/AuthContext';
 import { useToast } from './contexts/ToastContext';
 import { useModal } from './contexts/ModalContext';
 import { useHashRouter } from './hooks/useHashRouter';
+import { navigate, isLive, getPageMeta, routeToPath } from './routes';
+import { ComingSoon } from './components/ComingSoon';
 import { useTaskManager } from './hooks/useTaskManager';
 import { useYatraPlan } from './hooks/useYatraPlan';
 import { useTheme } from './contexts/ThemeContext';
@@ -27,6 +29,7 @@ import { Home } from './components/Home';
 import { WelcomeFlow } from './components/WelcomeFlow';
 
 import { ModalRenderer } from './components/ModalRenderer';
+import { CookieConsent } from './components/CookieConsent';
 
 // Lazy-loaded page views
 const GridView = React.lazy(() => import('./components/GridView').then(m => ({ default: m.GridView })));
@@ -53,7 +56,7 @@ const CosmosView = React.lazy(() => import('./components/CosmosView').then(m => 
 const DharmaMart = React.lazy(() => import('./components/DharmaMart').then(m => ({ default: m.DharmaMart })));
 const VedasView = React.lazy(() => import('./components/VedasView').then(m => ({ default: m.VedasView })));
 const ExploreView = React.lazy(() => import('./components/ExploreView').then(m => ({ default: m.ExploreView })));
-const DocsView = React.lazy(() => import('./components/DocsView').then(m => ({ default: m.DocsView })));
+const PrivacyPolicy = React.lazy(() => import('./components/PrivacyPolicy').then(m => ({ default: m.PrivacyPolicy })));
 
 import { SubscreenLoader, IshtaDevataModal } from './components/SubscreenLoader';
 import { DharmaLoader } from './components/DharmaLoader';
@@ -66,25 +69,58 @@ interface PanditBookingDetails {
 }
 
 export const App = () => {
-  const [language, setLanguage] = React.useState<Language>(Language.EN);
+  // Language choice persists across visits and sets <html lang> (Medium item 3).
+  const [language, setLanguageState] = React.useState<Language>(() => {
+    const saved = localStorage.getItem('dharmasetu_language');
+    return saved && (Object.values(Language) as string[]).includes(saved) ? (saved as Language) : Language.EN;
+  });
+  const setLanguage = useCallback((lang: Language) => {
+    setLanguageState(lang);
+    try { localStorage.setItem('dharmasetu_language', lang); } catch { /* storage unavailable */ }
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
   const { currentUser, userLoading, logout } = useAuth();
   const { modalProps, openModal, closeModal } = useModal();
   const { addToast } = useToast();
   const { view, id } = useHashRouter();
 
-  const [showSplash, setShowSplash] = React.useState(true);
+  // The splash plays once per browser, and never on a deep link (High UX item 1).
+  const [showSplash, setShowSplash] = React.useState(() => {
+    if (localStorage.getItem('dharmasetu_splash_seen')) return false;
+    return window.location.pathname === '/' || window.location.pathname === '';
+  });
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [showWelcome, setShowWelcome] = useState(() => !localStorage.getItem('dharmasetu_onboarded'));
   const { theme } = useTheme();
   const { addNotification } = useNotifications();
 
   const [showDevataModal, setShowDevataModal] = useState(false);
+  // Don't stack the deity picker straight after the welcome tour: offer it on a later visit.
+  const welcomeShownThisSession = useRef(showWelcome);
 
   useEffect(() => {
-    if (!showSplash && !showWelcome && localStorage.getItem('dharmasetu_ishta_devata') === null) {
+    if (!showSplash && !showWelcome && !welcomeShownThisSession.current && localStorage.getItem('dharmasetu_ishta_devata') === null) {
       setShowDevataModal(true);
     }
   }, [showSplash, showWelcome]);
+
+  // Per-page title, description and canonical address (requested change 12).
+  useEffect(() => {
+    const meta = getPageMeta(view, id);
+    document.title = meta.title.includes('Dharma Setu') ? meta.title : `${meta.title} | Dharma Setu`;
+    const setMeta = (selector: string, attr: string, value: string) => {
+      const el = document.head.querySelector<HTMLMetaElement | HTMLLinkElement>(selector);
+      if (el) el.setAttribute(attr, value);
+    };
+    setMeta('meta[name="description"]', 'content', meta.description);
+    setMeta('meta[property="og:title"]', 'content', document.title);
+    setMeta('meta[property="og:description"]', 'content', meta.description);
+    const canonical = window.location.origin + routeToPath(view, id);
+    setMeta('link[rel="canonical"]', 'href', canonical);
+    setMeta('meta[property="og:url"]', 'content', canonical);
+  }, [view, id]);
 
   const {
     tasks,
@@ -107,12 +143,12 @@ export const App = () => {
   const t = useMemo(() => I18N_DATA[language], [language]);
 
   const handleSplashFinished = useCallback(() => {
+    try { localStorage.setItem('dharmasetu_splash_seen', '1'); } catch { /* storage unavailable */ }
     setShowSplash(false);
   }, []);
 
   const setView = useCallback((newView: View, newId?: string | number) => {
-    const clean = newView === 'home' || !newView ? 'home' : newView;
-    window.location.hash = newId ? `#/${clean}/${newId}` : `#/${clean}`;
+    navigate(newView || 'home', newId);
   }, []);
 
   useEffect(() => {
@@ -120,6 +156,13 @@ export const App = () => {
       setView('settings');
     }
   }, [view]);
+
+  // Logged-out visitors who open their profile get the login prompt instead of a silent redirect (Medium item 5).
+  useEffect(() => {
+    if (!userLoading && !currentUser && (view === 'settings' || view === 'savedInsights')) {
+      openModal('login');
+    }
+  }, [view, currentUser, userLoading, openModal]);
 
 
   useEffect(() => {
@@ -344,6 +387,10 @@ export const App = () => {
 
 
   const renderView = () => {
+    // MVP scope: modules outside the four launch modules show "Coming soon".
+    if (!isLive(view, id)) {
+      return <ComingSoon view={view} id={id} onNavigate={setView} />;
+    }
     const yatraPlanProps = { yatraPlan: yatraPlan.map(item => item.temple), isInYatraPlan, onToggleYatraPlan: toggleInYatraPlan, onMenuClick: () => setIsSidebarOpen(true) };
     switch (view) {
       case 'home':
@@ -399,10 +446,10 @@ export const App = () => {
         return <VedasView t={t} />;
       case 'explore':
         return <ExploreView t={t} />;
+      case 'privacy':
+        return <PrivacyPolicy t={t} language={language} />;
       case 'nearby':
         return <NearbyView t={t} language={language} {...yatraPlanProps} />;
-      case 'docs':
-        return <DocsView t={t} initialDocId={id} />;
       default:
         return <Home t={t} language={language} onDarshanClick={handleDarshanClick} {...yatraPlanProps} />;
     }
@@ -421,6 +468,7 @@ export const App = () => {
         Skip to main content
       </a>
       <NetworkStatus />
+      <CookieConsent />
       <AnimatedBackground />
       <Sidebar
         currentLang={language}
@@ -455,13 +503,13 @@ export const App = () => {
           onLoginClick={() => openModal('login')}
           isHomeOnDesktop={isHomeView}
         />
-        <main id="main-content" className="flex-1 overflow-y-auto transition-colors duration-500 pb-24 bg-paper" aria-live="polite" aria-busy={userLoading}>
+        <main id="main-content" className="flex-1 overflow-y-auto transition-colors duration-500 pb-24 bg-paper" aria-busy={userLoading}>
           {userLoading ? (
             <div role="status" className="flex justify-center items-center h-full min-h-[60vh]" aria-label={t.festivalsLoading}>
               <DharmaLoader text="Awakening Dharma Setu..." subtext="धर्मो रक्षति रक्षितः" size="lg" />
             </div>
           ) : (
-            <ErrorBoundary>
+            <ErrorBoundary key={view}>
               <Suspense fallback={<SubscreenLoader />}>
                   <AnimatePresence mode="wait">
                     <motion.div
@@ -483,8 +531,8 @@ export const App = () => {
 
       {/* Floating Yatra Plan Button with Tooltip */}
       {yatraPlan.length > 0 && view !== 'satsang' && (
-        <div className="fixed bottom-24 left-4 sm:left-auto sm:bottom-6 sm:right-28 z-40 group flex items-center">
-          <div className="mr-3 px-3 py-1.5 rounded-full bg-[#3B0F0F]/90 backdrop-blur-md text-amber-200 text-xs font-serif font-bold shadow-lg border border-amber-400/30 whitespace-nowrap opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-300 pointer-events-none hidden sm:flex items-center gap-1.5">
+        <div className="fixed bottom-24 left-4 md:left-6 md:bottom-6 z-40 group flex flex-row-reverse items-center">
+          <div className="ml-3 px-3 py-1.5 rounded-full bg-[#3B0F0F]/90 backdrop-blur-md text-amber-200 text-xs font-serif font-bold shadow-lg border border-amber-400/30 whitespace-nowrap opacity-0 group-hover:opacity-100 translate-x-2 group-hover:translate-x-0 transition-all duration-300 pointer-events-none hidden sm:flex items-center gap-1.5">
             <span>🧭</span>
             <span>Sacred Yatra Plan ({yatraPlan.length})</span>
           </div>
@@ -533,53 +581,25 @@ export const App = () => {
       {currentUser && <AmritCollector />}
       <FloatingDock />
 
-      {/* Daily Panchang Floating Button with Solar Radiance & Tooltip */}
+      {/* Quick tools: labelled Panchang and AI Guru buttons, grouped together on desktop.
+          On mobile they live in the bottom bar (FloatingDock) so nothing covers page content. */}
       {view !== 'satsang' && (
-        <div className="fixed bottom-44 right-4 sm:right-6 sm:bottom-[170px] z-30 group flex items-center">
-          {/* Tooltip on left */}
-          <div className="mr-3 px-3 py-1.5 rounded-full bg-[#3B0F0F]/90 backdrop-blur-md text-amber-200 text-xs font-serif font-bold shadow-lg border border-amber-400/30 whitespace-nowrap opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-300 pointer-events-none hidden sm:flex items-center gap-1.5">
-            <span className="text-amber-400">☀️</span>
-            <span>Daily Vedic Panchang</span>
-          </div>
-
+        <nav aria-label="Quick tools" className="hidden md:flex fixed bottom-6 right-6 z-30 flex-col items-end gap-2">
           <button
             onClick={() => openModal('panchang')}
-            className="relative w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-[#D4AF37] via-[#E67E22] to-[#B85C00] text-white rounded-full shadow-[0_0_25px_rgba(212,175,55,0.5)] flex items-center justify-center transform hover:scale-110 active:scale-95 transition-all duration-300 border-2 border-amber-200/60 cursor-pointer"
-            aria-label="Daily Panchang & Muhurat"
+            className="flex items-center gap-2 pl-3 pr-4 py-2 rounded-full bg-[#FAF5ED] text-[#6B1717] border border-[#D4AF37]/60 shadow-lg hover:bg-[#F3EAD8] transition-colors font-serif text-sm font-semibold cursor-pointer"
           >
-            {/* Solar Aura Radiance Ring */}
-            <div className="absolute inset-0 rounded-full animate-ping opacity-25 bg-amber-400 pointer-events-none" style={{ animationDuration: '3s' }} />
-            <div className="absolute -inset-1 rounded-full border border-amber-400/40 pointer-events-none group-hover:border-amber-300 group-hover:scale-105 transition-all duration-500" />
-            
-            <Icon name="sun" className="w-7 h-7 sm:w-8 sm:h-8 text-white drop-shadow group-hover:rotate-180 transition-transform duration-1000" />
+            <Icon name="calendar" className="w-5 h-5" />
+            <span>Today's Panchang</span>
           </button>
-        </div>
-      )}
-
-      {/* Global AI Guru Floating Button with Cosmic Halo & Tooltip */}
-      {view !== 'satsang' && (
-        <div className="fixed bottom-24 right-4 sm:right-6 z-30 group flex items-center">
-          {/* Tooltip on left */}
-          <div className="mr-3 px-3 py-1.5 rounded-full bg-[#2A0E3D]/95 backdrop-blur-md text-amber-200 text-xs font-serif font-bold shadow-lg border border-purple-400/30 whitespace-nowrap opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-300 pointer-events-none hidden sm:flex items-center gap-1.5">
-            <span className="text-amber-300">🪷</span>
-            <span>Ask Dharma-AI Guru</span>
-          </div>
-
           <button
             onClick={() => openModal('aiGuruChat')}
-            className="relative w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-[#5C1A6E] via-[#801C1C] to-[#C4521A] text-white rounded-full shadow-[0_0_25px_rgba(180,83,9,0.5)] flex items-center justify-center transform hover:scale-110 active:scale-95 transition-all duration-300 border-2 border-amber-300/60 cursor-pointer"
-            aria-label="Open Dharma-AI Guru"
+            className="flex items-center gap-2 pl-3 pr-4 py-2 rounded-full bg-[#6B1717] text-amber-50 border border-[#D4AF37]/60 shadow-lg hover:bg-[#801C1C] transition-colors font-serif text-sm font-semibold cursor-pointer"
           >
-            {/* Breathing Aura Ring */}
-            <div className="absolute inset-0 rounded-full animate-pulse opacity-30 bg-purple-400 pointer-events-none" />
-            <div className="absolute -inset-1 rounded-full border border-amber-400/40 pointer-events-none group-hover:border-amber-300 group-hover:scale-105 transition-all duration-500" />
-
-            <Icon name="lotus" className="w-7 h-7 sm:w-8 sm:h-8 text-amber-200 drop-shadow group-hover:animate-om-pulse" />
-
-            {/* Sacred Live Indicator Bindu */}
-            <span className="absolute top-1 right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white shadow-xs animate-pulse" title="Guru Online" />
+            <Icon name="chat" className="w-5 h-5" />
+            <span>Ask AI Guru</span>
           </button>
-        </div>
+        </nav>
       )}
       {/* Welcome Onboarding Flow */}
       {showWelcome && !showSplash && (

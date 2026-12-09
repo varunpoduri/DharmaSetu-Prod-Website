@@ -93,7 +93,7 @@ export const YatraDetailModal = ({ yatra, onClose, onBook, t }: YatraDetailModal
                                         <h4 className="font-bold text-lg text-stone-800">{tier.name}</h4>
                                         <p className="text-sm text-stone-600">{tier.description}</p>
                                     </div>
-                                    <p className="font-bold text-xl text-orange-800 whitespace-nowrap ml-4">?{tier.cost.toLocaleString('en-IN')}</p>
+                                    <p className="font-bold text-xl text-orange-800 whitespace-nowrap ml-4">₹{tier.cost.toLocaleString('en-IN')}</p>
                                 </div>
                             </div>
                         ))}

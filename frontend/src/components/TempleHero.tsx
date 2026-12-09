@@ -218,7 +218,11 @@ export const TempleHero: React.FC<TempleHeroProps> = ({
                 {/* Center Navigation Links Matching Image */}
                 <nav className="hidden lg:flex items-center gap-8">
                     <button
-                        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                        onClick={() => {
+                            // The page scrolls inside <main>, not the window.
+                            document.getElementById('main-content')?.scrollTo({ top: 0, behavior: 'smooth' });
+                            onNavigate('/');
+                        }}
                         className="font-serif text-sm font-semibold text-[#3B0F0F] hover:text-[#781D1D] transition-colors border-b-2 border-[#781D1D] pb-0.5 cursor-pointer"
                     >
                         Home
@@ -242,7 +246,7 @@ export const TempleHero: React.FC<TempleHeroProps> = ({
                         Blog
                     </button>
                     <button
-                        onClick={() => scrollToSection('satsang')}
+                        onClick={() => scrollToSection('contact')}
                         className="font-serif text-sm font-normal text-[#5D4037] hover:text-[#781D1D] transition-colors pb-0.5 cursor-pointer"
                     >
                         Contact

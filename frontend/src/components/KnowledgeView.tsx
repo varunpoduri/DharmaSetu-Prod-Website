@@ -272,7 +272,7 @@ export const KnowledgeView = ({ t, language }: { t: I18nContent, language: Langu
       if (relevantBook?.contentKey) {
         navigateTo(`/bookReader/${relevantBook.contentKey}`);
       } else {
-        addToast(`${course.title} — Course content coming soon! Check the Knowledge Hub.`, 'info');
+        addToast(`${course.title} — Course content coming soon! Check Dharma Gurukul.`, 'info');
       }
     }
   };

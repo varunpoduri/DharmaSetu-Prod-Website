@@ -60,8 +60,6 @@ export const DivyaMarga = ({ t, language, onNavigate, openModal, initialTab }: D
     useEffect(() => {
         if (initialTab) {
             setDevoteeSubTab(initialTab);
-        } else if (typeof window !== 'undefined' && window.location.hash.includes('sadhana')) {
-            setDevoteeSubTab('sadhana');
         }
     }, [initialTab]);
 
@@ -219,7 +217,7 @@ export const DivyaMarga = ({ t, language, onNavigate, openModal, initialTab }: D
 
     if (loading) return (
         <div className="min-h-screen bg-[#FAF5ED] flex items-center justify-center">
-            <DharmaLoader text="Ascending Divya Marga..." subtext="दिव्य मार्ग..." fullScreen={false} size="lg" />
+            <DharmaLoader text="Opening Paroksha Seva..." subtext="परोक्ष सेवा..." fullScreen={false} size="lg" />
         </div>
     );
 
@@ -276,14 +274,7 @@ export const DivyaMarga = ({ t, language, onNavigate, openModal, initialTab }: D
                                     <Icon name="temple" className="w-4 h-4" />
                                     Explore Remote Sevas
                                 </button>
-                                <button
-                                    onClick={() => { setDevoteeSubTab('sadhana'); setSelectedSeva(null); }}
-                                    className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${devoteeSubTab === 'sadhana' ? 'bg-[#6B1717] text-white shadow-sm' : 'bg-[#FFFDF9] text-[#6D4C41] border border-[#E8DFC9] hover:bg-[#FAF5ED]'}`}
-                                >
-                                    <Icon name="flame" className="w-4 h-4 text-amber-500" />
-                                    Daily Sadhana & Quests
-                                    <span className="bg-[#FAF5ED] text-[#8B2500] text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#D4AF37]/30">Level {currentUser?.level || 1}</span>
-                                </button>
+                                {/* Daily Sadhana moves to its own page (/daily-sadhana) after the MVP launch. */}
                                 <button
                                     onClick={() => { setDevoteeSubTab('bookings'); setSelectedSeva(null); }}
                                     className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${devoteeSubTab === 'bookings' ? 'bg-[#6B1717] text-white shadow-sm' : 'bg-[#FFFDF9] text-[#6D4C41] border border-[#E8DFC9] hover:bg-[#FAF5ED]'}`}

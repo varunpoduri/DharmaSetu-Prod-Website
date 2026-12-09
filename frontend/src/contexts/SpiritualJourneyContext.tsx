@@ -9,6 +9,7 @@ interface SpiritualJourneyContextType {
   setCategories: React.Dispatch<React.SetStateAction<Category[]>>;
   notificationPermission: 'granted' | 'denied' | 'default';
   userLocation: { latitude: number; longitude: number } | null;
+  requestUserLocation: () => void;
   getUserLocation: () => Promise<{ latitude: number; longitude: number }>;
   requestNotificationPermission: () => Promise<'granted' | 'denied' | 'default'>;
   deleteTask: (id: number) => void;
@@ -62,16 +63,14 @@ export const SpiritualJourneyProvider = ({ children }: { children: ReactNode }) 
     }
   }, []);
 
-  useEffect(() => {
-    const fetchLocation = async () => {
-      try {
-        const coords = await getUserLocation();
-        setUserLocation(coords);
-      } catch (error) {
-        console.warn("Could not fetch user location for sanctuary:", error);
-      }
-    };
-    fetchLocation();
+  // Location is requested only when a feature needs it (e.g. State Sanctuary), not on every visit.
+  const requestUserLocation = useCallback(async () => {
+    try {
+      const coords = await getUserLocation();
+      setUserLocation(coords);
+    } catch (error) {
+      console.warn("Could not fetch user location for sanctuary:", error);
+    }
   }, [getUserLocation]);
 
   useEffect(() => {
@@ -168,6 +167,7 @@ export const SpiritualJourneyProvider = ({ children }: { children: ReactNode }) 
     setCategories,
     notificationPermission,
     userLocation,
+    requestUserLocation,
     getUserLocation,
     requestNotificationPermission,
     deleteTask,

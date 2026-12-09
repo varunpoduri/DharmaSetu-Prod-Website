@@ -1,0 +1,226 @@
+/**
+ * Central routing, SEO and MVP-scope configuration.
+ *
+ * The app used hash routing (`#/mart`). Pages now live at real, crawlable
+ * addresses (`/dharma-mart`). Old hash links still work: the router converts
+ * them to the matching path on load and whenever a component sets
+ * `window.location.hash`.
+ */
+
+export interface Route {
+  view: string;
+  id: string | null;
+}
+
+/** Public path slug -> internal route ("view" or "view/id"). */
+const SLUG_TO_ROUTE: Record<string, string> = {
+  'paroksha-seva': 'divyaMarga',
+  'daily-sadhana': 'divyaMarga/sadhana',
+  'my-bookings': 'divyaMarga/bookings',
+  'dharma-mart': 'mart',
+  'dharma-gurukul': 'knowledge',
+  'meditation-zone': 'meditationZone',
+  'vedic-scriptures': 'library',
+  'temple-histories': 'temples',
+  'temple': 'templeDetail',
+  'event': 'eventDetail',
+  'read': 'bookReader',
+  'saved-insights': 'savedInsights',
+  'state-sanctuary': 'stateSanctuary',
+  'temple-restoration': 'restorationSanctuary',
+  'submit-temple': 'restorationSubmission',
+  'chakra-sanctuary': 'chakraSanctuary',
+  'yatra-planner': 'yatraPlanner',
+  'chanting-zone': 'chantingZone',
+  'cosmic-alignment': 'cosmos',
+  'pooja-services': 'poojas',
+  'yatras': 'yatras',
+  'admin': 'dashboard',
+};
+
+/** Internal route -> public path slug (reverse of the map above). */
+const ROUTE_TO_SLUG: Record<string, string> = Object.fromEntries(
+  Object.entries(SLUG_TO_ROUTE).map(([slug, route]) => [route, slug]),
+);
+
+/** Old names that should land on their renamed page. */
+const LEGACY_VIEWS: Record<string, string> = {
+  divyamarga: 'divyaMarga',
+  profile: 'settings',
+};
+
+const splitRoute = (raw: string): Route => {
+  const clean = raw.replace(/^#/, '').split(/[?]/)[0].replace(/^\/+|\/+$/g, '').replace(/\/{2,}/g, '/');
+  if (!clean) return { view: 'home', id: null };
+  const [first, ...rest] = clean.split('/');
+  const view = LEGACY_VIEWS[first.toLowerCase()] ?? first;
+  return { view, id: rest.length ? decodeURIComponent(rest.join('/')) : null };
+};
+
+/** Convert an internal route (as used by `setView` / hash links) to a public path. */
+export const routeToPath = (view: string, id?: string | number | null): string => {
+  const { view: v, id: parsedId } = splitRoute(id != null && id !== '' ? `${view}/${id}` : view);
+  if (v === 'home') return '/';
+  const full = parsedId ? `${v}/${parsedId}` : v;
+  if (ROUTE_TO_SLUG[full]) return `/${ROUTE_TO_SLUG[full]}`;
+  const slug = ROUTE_TO_SLUG[v] ?? v;
+  return parsedId ? `/${slug}/${encodeURIComponent(parsedId)}` : `/${slug}`;
+};
+
+/** Convert a public path to an internal route. */
+export const pathToRoute = (pathname: string): Route => {
+  const clean = pathname.replace(/^\/+|\/+$/g, '');
+  if (!clean || clean === 'index.html') return { view: 'home', id: null };
+  const [first, ...rest] = clean.split('/');
+  const mapped = SLUG_TO_ROUTE[first.toLowerCase()];
+  if (mapped) {
+    const base = splitRoute(mapped);
+    return rest.length ? { view: base.view, id: decodeURIComponent(rest.join('/')) } : base;
+  }
+  return splitRoute(clean);
+};
+
+/** Parse a legacy hash such as `#/mart` or `#/temples/3`. Returns null for in-page anchors. */
+export const hashToRoute = (hash: string): Route | null => {
+  if (!hash || hash === '#' || !hash.startsWith('#/')) return null;
+  return splitRoute(hash);
+};
+
+// ---------------------------------------------------------------------------
+// MVP scope
+// ---------------------------------------------------------------------------
+
+/**
+ * Views that are live in the MVP. Everything else shows a "Coming soon" page
+ * until temples and partners are onboarded. Edit this list to launch a module.
+ */
+export const MVP_LIVE_VIEWS = new Set<string>([
+  'home',
+  'divyaMarga',      // Paroksha Seva
+  'mart',            // Dharma Mart
+  'knowledge',       // Dharma Gurukul
+  'meditationZone',  // Meditation Zone
+  // Supporting pages the live modules link to
+  'templeDetail',
+  'eventDetail',
+  'bookReader',
+  'search',
+  'settings',
+  'savedInsights',
+  'dashboard',
+  'explore',
+  'privacy',
+]);
+
+/** Sub-routes of live views that are not live yet. */
+const COMING_SOON_SUBROUTES = new Set<string>(['divyaMarga/sadhana']);
+
+export const isLive = (view: string, id?: string | null): boolean => {
+  if (id && COMING_SOON_SUBROUTES.has(`${view}/${id}`)) return false;
+  return MVP_LIVE_VIEWS.has(view);
+};
+
+// ---------------------------------------------------------------------------
+// Page metadata (titles and descriptions for search engines and sharing)
+// ---------------------------------------------------------------------------
+
+export interface PageMeta {
+  title: string;
+  description: string;
+}
+
+const SITE = 'Dharma Setu';
+const DEFAULT_DESCRIPTION =
+  'Dharma Setu brings Sanatana Dharma online: Paroksha Seva remote poojas, the Dharma Mart, Dharma Gurukul learning and a Meditation Zone.';
+
+export const PAGE_META: Record<string, PageMeta> = {
+  home: { title: `${SITE} — Sanatana Dharma, online`, description: DEFAULT_DESCRIPTION },
+  divyaMarga: {
+    title: 'Paroksha Seva — remote poojas and sevas',
+    description: 'Book poojas, archanas and sevas at temples across India from wherever you are, with sankalpa in your name.',
+  },
+  'divyaMarga/sadhana': {
+    title: 'Daily Sadhana',
+    description: 'A daily practice of japa, slokas and reflection, guided by the Panchang.',
+  },
+  mart: {
+    title: 'Dharma Mart — sacred and satvik essentials',
+    description: 'Pooja samagri, temple prasadam and eco-friendly devotional products from Indian artisans and temples.',
+  },
+  knowledge: {
+    title: 'Dharma Gurukul — learn Sanatana Dharma',
+    description: 'Courses, stories and texts on Sanatana Dharma, from the Vedas and Itihasas to daily practice.',
+  },
+  meditationZone: {
+    title: 'Meditation Zone — dhyana and pranayama',
+    description: 'Guided dhyana, pranayama and mantra meditation sessions rooted in the yogic tradition.',
+  },
+  temples: {
+    title: 'Temple Histories and Sthala Puranams',
+    description: 'The history and sthala puranam of temples across Bharat.',
+  },
+  templeDetail: {
+    title: 'Temple history',
+    description: 'History, sthala puranam and darshan details for this temple.',
+  },
+  library: {
+    title: 'Vedic Scriptures — Rig, Yajur, Sama and Atharva Veda',
+    description: 'Overviews of the four Vedas: their structure, suktas, rishis and deities.',
+  },
+  satsang: { title: 'Satsang Community', description: 'Join conversations with fellow devotees.' },
+  explore: { title: 'Explore Dharma Setu', description: DEFAULT_DESCRIPTION },
+  search: { title: 'Search', description: DEFAULT_DESCRIPTION },
+  settings: { title: 'Your profile', description: DEFAULT_DESCRIPTION },
+  privacy: {
+    title: 'Privacy Policy',
+    description: 'How Dharma Setu collects, uses and protects your personal and spiritual data.',
+  },
+};
+
+/** Human names for modules, used on the "Coming soon" page. */
+export const MODULE_NAMES: Record<string, string> = {
+  temples: 'Divya Darshan',
+  poojas: 'Pooja Services',
+  yatras: 'Pilgrimage Yatras',
+  events: 'Festivals and Events',
+  'divyaMarga/sadhana': 'Daily Sadhana',
+  library: 'Vedic Scriptures',
+  stateSanctuary: 'State Sanctuary',
+  cosmos: 'Cosmic Alignment',
+  restorationSanctuary: 'Temple Restoration',
+  restorationSubmission: 'Temple Restoration',
+  chakraSanctuary: 'Chakra Sanctuary',
+  satsang: 'Satsang Community',
+  yatraPlanner: 'Yatra Planner',
+  chantingZone: 'Chanting Zone',
+  nearby: 'Nearby Temples',
+  ecoInnovation: 'Eco-Dharma Hub',
+};
+
+export const getPageMeta = (view: string, id?: string | null): PageMeta => {
+  const key = id && PAGE_META[`${view}/${id}`] ? `${view}/${id}` : view;
+  const meta = PAGE_META[key];
+  if (meta) return meta;
+  const name = MODULE_NAMES[key] ?? MODULE_NAMES[view];
+  return name ? { title: name, description: DEFAULT_DESCRIPTION } : PAGE_META.home;
+};
+
+/** Pages listed in the header navigation and sitemap (the live MVP modules). */
+export const PRIMARY_NAV: { route: string; label: string }[] = [
+  { route: 'home', label: 'Home' },
+  { route: 'divyaMarga', label: 'Paroksha Seva' },
+  { route: 'mart', label: 'Dharma Mart' },
+  { route: 'knowledge', label: 'Dharma Gurukul' },
+  { route: 'meditationZone', label: 'Meditation Zone' },
+];
+
+export const NAVIGATE_EVENT = 'dharmasetu:navigate';
+
+/** Navigate to an internal route using a real path (pushState). */
+export const navigate = (view: string, id?: string | number | null) => {
+  const path = routeToPath(view, id);
+  if (path !== window.location.pathname || window.location.hash) {
+    window.history.pushState({}, '', path);
+  }
+  window.dispatchEvent(new Event(NAVIGATE_EVENT));
+};

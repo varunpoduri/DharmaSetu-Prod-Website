@@ -212,27 +212,6 @@ export const DharmaMart = ({ t, language }: { t: any, language: Language }) => {
                 style={{ top: 0, left: 0 }}
             />
 
-            {/* --- LAYER 1: THE SANKALPA FEED (CSS Animation) --- */}
-            <div className="relative z-[60] bg-[#FFFDF9] backdrop-blur-md border-b border-[#E8DFC9] py-2.5 overflow-hidden shadow-xs">
-                <div className="flex animate-marquee whitespace-nowrap gap-20 text-[10px] font-bold uppercase tracking-[0.25em] text-[#7A6B58]">
-                    {[1,2].map(i => (
-                        <div key={i} className="flex items-center gap-20">
-                            <span className="flex items-center gap-3">
-                                <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                                <span className="text-[#3B0F0F] font-semibold">Recent Sankalpa:</span> Rahul S. from Pune just booked a <span className="text-[#6B1717] font-bold">Sudarshana Homa</span>
-                            </span>
-                            <span className="flex items-center gap-3">
-                                <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                                <span className="text-[#3B0F0F] font-semibold">Inventory Update:</span> Only <span className="text-[#6B1717] font-bold">2 Vedic Brass Shankus</span> left
-                            </span>
-                            <span className="flex items-center gap-3">
-                                <div className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-                                <span className="text-[#3B0F0F] font-semibold">Community Impact:</span> <span className="text-[#2D5A27] font-bold">12,400kg</span> of floral waste upcycled
-                            </span>
-                        </div>
-                    ))}
-                </div>
-            </div>
 
             {/* --- LAYER 2: CINEMATIC HERO --- */}
             <div className="relative h-[80vh] flex flex-col items-center justify-center overflow-hidden">

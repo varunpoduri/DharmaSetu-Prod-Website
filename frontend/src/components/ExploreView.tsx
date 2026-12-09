@@ -127,8 +127,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ t }) => {
       emoji: '🪔',
     },
     {
-      title: 'Divya Marga',
-      description: 'Embark on specialized spiritual growth and activity tracks.',
+      title: 'Paroksha Seva',
+      description: 'Book poojas and sevas at temples across India, performed in your name.',
       icon: 'star',
       path: '/divyaMarga',
       colorClass: 'text-indigo-700',

@@ -7,6 +7,7 @@ import { NotificationBell } from './NotificationBell';
 import { DharmaLogo } from './DharmaLogo';
 import { templeAudio } from '../utils/templeAudio';
 import { useToast } from '../contexts/ToastContext';
+import { PRIMARY_NAV, routeToPath, navigate } from '../routes';
 
 export interface HeaderProps {
     currentUser: User | null;
@@ -107,10 +108,25 @@ export const Header = ({
                 </button>
             </div>
             
+            {/* Section links: real addresses that search engines can follow (requested change 12) */}
+            <nav aria-label="Main sections" className="hidden xl:flex items-center gap-5">
+                {PRIMARY_NAV.map(item => (
+                    <a
+                        key={item.route}
+                        href={routeToPath(item.route)}
+                        onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); navigate(item.route); }}
+                        className="text-sm font-serif font-semibold text-[#4A0E0E] hover:text-[#801C1C] border-b-2 border-transparent hover:border-[#801C1C] py-1 transition-colors"
+                    >
+                        {item.label}
+                    </a>
+                ))}
+            </nav>
+
             <div className="flex items-center gap-1.5 sm:gap-2">
                 {/* Devotional Altar Quick Offerings: Bell & Diya */}
                 <button
                     onClick={handleRingBell}
+                    aria-label="Ring the temple bell"
                     title="घण्टानाद: Ring Sacred Ashtadhatu Temple Bell"
                     className="relative p-2 rounded-full border border-amber-400/40 bg-amber-500/10 hover:bg-amber-500/20 hover:border-amber-500/70 transition-all cursor-pointer shadow-xs active:scale-95 flex items-center justify-center"
                 >
@@ -122,6 +138,7 @@ export const Header = ({
 
                 <button
                     onClick={handleLightDiya}
+                    aria-label="Light a diya"
                     title="दीपदानम्: Light Auspicious Sacred Diya"
                     className="relative p-2 rounded-full border border-amber-400/40 bg-amber-500/10 hover:bg-amber-500/20 hover:border-amber-500/70 transition-all cursor-pointer shadow-xs active:scale-95 flex items-center justify-center"
                 >

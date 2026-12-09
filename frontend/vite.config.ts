@@ -5,8 +5,33 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import fs from 'fs';
 
+/**
+ * Emits sitemap.xml and robots.txt at build time. The site address comes from
+ * SITE_URL, or Vercel's VERCEL_PROJECT_PRODUCTION_URL / VERCEL_URL.
+ */
+function seoFiles(siteUrl: string) {
+  return {
+    name: 'dharmasetu-seo-files',
+    apply: 'build' as const,
+    generateBundle(this: any) {
+      const base = siteUrl.replace(/\/+$/, '');
+      const pages = ['/', '/paroksha-seva', '/dharma-mart', '/dharma-gurukul', '/meditation-zone'];
+      try {
+        const temples = JSON.parse(fs.readFileSync(path.resolve(__dirname, './public/data/temples.json'), 'utf-8'));
+        for (const t of temples) if (t && t.id != null) pages.push(`/temple/${t.id}`);
+      } catch { /* temples list optional */ }
+      const today = new Date().toISOString().slice(0, 10);
+      const urls = pages.map(p => `  <url><loc>${base}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n');
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n` });
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\nDisallow: /mvp-dashboard/\nDisallow: /api/\n\nSitemap: ${base}/sitemap.xml\n` });
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '../', '');
+  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  const siteUrl = env.SITE_URL || process.env.SITE_URL || (vercelHost ? `https://${vercelHost}` : 'http://localhost:3000');
   return {
     server: {
       port: 3000,
@@ -39,7 +64,7 @@ export default defineConfig(({ mode }) => {
           name: 'Dharma Setu',
           short_name: 'DharmaSetu',
           description: 'Sanatana Dharma Digital Public Infrastructure',
-          theme_color: '#E07A10',
+          theme_color: '#B45309',
           background_color: '#1a2a5e',
           display: 'standalone',
           start_url: '/',
@@ -49,6 +74,8 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
+          // The MVP dashboard and the API are not part of the single-page app.
+          navigateFallbackDenylist: [/^\/mvp-dashboard/, /^\/api\//, /^\/sitemap\.xml$/, /^\/robots\.txt$/],
           runtimeCaching: [
             {
               urlPattern: /\/data\/.*/,
@@ -61,6 +88,23 @@ export default defineConfig(({ mode }) => {
           ],
         },
       }),
+      seoFiles(siteUrl),
+      // Serve the MVP dashboard at /mvp-dashboard (no trailing slash) in dev and preview
+      {
+        name: 'mvp-dashboard-path',
+        configureServer(server) {
+          server.middlewares.use((req, _res, next) => {
+            if (req.url === '/mvp-dashboard' || req.url === '/mvp-dashboard/') req.url = '/mvp-dashboard/index.html';
+            next();
+          });
+        },
+        configurePreviewServer(server) {
+          server.middlewares.use((req, _res, next) => {
+            if (req.url === '/mvp-dashboard' || req.url === '/mvp-dashboard/') req.url = '/mvp-dashboard/index.html';
+            next();
+          });
+        },
+      },
       // Custom plugin to serve the frontend public data directory at /data/*
       {
         name: 'serve-data-directory',
