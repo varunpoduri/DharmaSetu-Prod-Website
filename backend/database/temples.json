@@ -19,69 +19,6 @@
     "id": 637
   },
   {
-    "name": "Shri Somnath Jyotirlinga Temple",
-    "location": "Prabhas Patan, Veraval, Gujarat",
-    "history": "Somnath is honoured as the first of the twelve Jyotirlingas of Lord Shiva.",
-    "sthalaPuranam": {
-      "summary": "The Shiva Purana relates that Chandra, the Moon, was cursed by Daksha to waste away for favouring Rohini among his wives. He worshipped Shiva at Prabhasa, was restored to wax and wane, and Shiva remained there as Somanatha, Lord of Soma.",
-      "sections": [
-        {
-          "title": "Daksha's curse on Chandra",
-          "body": "According to the Shiva Purana, Daksha Prajapati gave twenty-seven of his daughters in marriage to Chandra, the Moon. Chandra lavished his affection on Rohini alone, and her sisters, grieved by this neglect, complained to their father.\n\nDaksha counselled his son-in-law to treat all his wives equally. When Chandra did not change, Daksha cursed him to waste away, and the Moon began to lose his radiance, to the distress of gods and beings alike."
-        },
-        {
-          "title": "Worship at Prabhasa",
-          "body": "On the advice of Brahma, Chandra went to the sacred shore of Prabhasa and worshipped Shiva with steadfast devotion. Pleased, Shiva appeared before him and softened the curse, since Daksha's word could not be wholly undone.\n\nTradition holds that Shiva ordained that the Moon would wane during one fortnight and wax during the other. In this way the Puranas explain the phases of the Moon, and devotees regard Prabhasa as the place where Chandra regained his lustre."
-        },
-        {
-          "title": "Somanatha, Lord of Soma",
-          "body": "At the request of Chandra and the gods, Shiva agreed to dwell at Prabhasa as a Jyotirlinga. Because he was worshipped here by Soma, the Moon, and restored him, he came to be known as Somanatha or Someshwara.\n\nTradition counts Somnath as the first of the twelve Jyotirlingas. The shrine's long history of destruction and rebuilding is often seen by devotees as an echo of the waning and waxing at the heart of its legend."
-        }
-      ],
-      "keyMoments": [
-        "Chandra favours Rohini over his other wives, the daughters of Daksha.",
-        "Daksha curses Chandra to waste away.",
-        "Chandra worships Shiva at Prabhasa and is granted the waxing and waning of the Moon.",
-        "Shiva remains at Prabhasa as the Jyotirlinga Somanatha."
-      ],
-      "faqs": [
-        {
-          "q": "Why is Somnath called Somnath?",
-          "a": "Soma is a name of the Moon. Tradition holds that Shiva was worshipped here by Chandra and freed him from Daksha's curse, so the Jyotirlinga is called Somanatha, the Lord of Soma."
-        },
-        {
-          "q": "What is the legend of Somnath Jyotirlinga?",
-          "a": "The Shiva Purana relates that Daksha cursed Chandra to waste away for favouring Rohini. Chandra worshipped Shiva at Prabhasa, was granted the waxing and waning of the Moon, and Shiva remained there as a Jyotirlinga."
-        },
-        {
-          "q": "Which is the first Jyotirlinga?",
-          "a": "By tradition Somnath at Prabhas Patan in Gujarat is counted as the first of the twelve Jyotirlingas of Shiva."
-        }
-      ],
-      "sources": [
-        "Shiva Purana (Kotirudra Samhita)",
-        "Temple tradition"
-      ]
-    },
-    "sthalaPuranamReviewStatus": "pending-scholar-review",
-    "imageUrl": "https://images.unsplash.com/photo-1609766857041-ed402ea8069a?q=80&w=1200&auto=format&fit=crop",
-    "lat": 20.888,
-    "lng": 70.4013,
-    "crowdLevel": "Medium",
-    "darshanTimings": "6:00 AM - 8:00 PM",
-    "deity": "Lord Shiva (Someshwar)",
-    "tags": [
-      "jyotirlinga",
-      "somnath",
-      "shiva"
-    ],
-    "estimatedCost": 1000,
-    "estimatedDays": 1,
-    "verificationStatus": "community",
-    "id": 636,
-    "bestTimeToVisit": "October to March"
-  },
-  {
     "name": "Brihadisvara Temple Tanjore",
     "location": "Thanjavur, Tamil Nadu",
     "history": "Magnificent Chola dynasty temple dedicated to Lord Shiva.",
@@ -447,7 +384,10 @@
   {
     "id": 2,
     "name": "Somnath Temple",
-    "location": "Veraval, Gujarat",
+    "alternateNames": [
+      "Shri Somnath Jyotirlinga Temple"
+    ],
+    "location": "Prabhas Patan, Veraval, Gujarat",
     "history": "The Somnath Temple, located on the western coast of Gujarat, is traditionally considered the first of the twelve Jyotirlinga shrines of Lord Shiva. It has been destroyed and rebuilt numerous times throughout history, standing today as a symbol of eternal faith and resilience. Its seaside location adds to its profound spiritual ambiance.",
     "sthalaPuranam": {
       "summary": "The Shiva Purana relates that Chandra, the Moon, was cursed by Daksha to waste away for favouring Rohini among his wives. He worshipped Shiva at Prabhasa, was restored to wax and wane, and Shiva remained there as Somanatha, Lord of Soma.",
@@ -496,10 +436,11 @@
     "lng": 70.4013,
     "crowdLevel": "Very High",
     "darshanTimings": "6 AM - 9 PM",
-    "deity": "Lord Shiva",
+    "deity": "Lord Shiva (Someshwar)",
     "tags": [
       "jyotirlinga",
-      "shiva"
+      "shiva",
+      "somnath"
     ],
     "estimatedCost": 2500,
     "estimatedDays": 1,
@@ -961,8 +902,11 @@
   {
     "id": 11,
     "name": "Rameswaram Temple",
+    "alternateNames": [
+      "Ramanathaswamy Temple"
+    ],
     "location": "Rameswaram, Tamil Nadu",
-    "history": "Located on Rameswaram island, this Jyotirlinga is closely associated with the Ramayana. It is believed that Lord Rama worshipped Shiva here to atone for the sin of killing Ravana, a Brahmin. The temple is renowned for its magnificent corridors and 22 holy water tanks (tirthas).",
+    "history": "Located on Rameswaram island, this Jyotirlinga is closely associated with the Ramayana. It is believed that Lord Rama worshipped Shiva here to atone for the sin of killing Ravana, a Brahmin, in his war against the demon-king in Sri Lanka. It is a key site in the Char Dham pilgrimage. The temple is renowned for its magnificent corridors, the longest among all Hindu temples in India, and its 22 holy water tanks (tirthas).",
     "sthalaPuranam": {
       "summary": "Tradition holds that Rama, with Sita, worshipped Shiva at Rameswaram in a linga of sand, while a second linga brought by Hanuman from Kailasa was installed beside it as the Vishwalingam, to be worshipped first.",
       "sections": [
@@ -1020,6 +964,7 @@
     "estimatedCost": 2800,
     "estimatedDays": 2,
     "circuitOrder": {
+      "char_dham": 2,
       "jyotirlinga": 8
     },
     "featuredOrder": 12,
@@ -1818,73 +1763,6 @@
     "featuredOrder": 47
   },
   {
-    "id": 120,
-    "name": "Ramanathaswamy Temple",
-    "location": "Rameswaram, Tamil Nadu",
-    "history": "This temple is significant as Lord Rama is believed to have prayed to Lord Shiva here to absolve any sins he might have committed during his war against the demon-king Ravana in Sri Lanka. It is a key site in the Char Dham pilgrimage. The temple is famous for its magnificent corridors, which are the longest among all Hindu temples in India.",
-    "sthalaPuranam": {
-      "summary": "Tradition holds that Rama, with Sita, worshipped Shiva at Rameswaram in a linga of sand, while a second linga brought by Hanuman from Kailasa was installed beside it as the Vishwalingam, to be worshipped first.",
-      "sections": [
-        {
-          "title": "Rama's worship of Shiva",
-          "body": "According to the sthala purana, after returning victorious from Lanka, Rama wished to worship Shiva at this shore to be cleansed of the sin of slaying Ravana, who was of Brahmin descent. He sent Hanuman to Kailasa to bring a linga for the worship.\n\nThe Shiva Purana gives a different setting, telling that Rama worshipped Shiva here before crossing to Lanka and sought his blessing for victory. In both tellings Shiva is honoured as Rameshwara, the Lord worshipped by Rama."
-        },
-        {
-          "title": "The linga of sand",
-          "body": "Tradition relates that as the auspicious time drew near and Hanuman had not returned, Sita fashioned a linga from sand on the shore. Rama worshipped Shiva in this linga, and it is venerated in the sanctum as Ramanathaswamy.\n\nWhen Hanuman arrived with the linga from Kailasa, he was saddened that the worship had already taken place. Popular tellings add that he tried to move the sand linga and could not. Devotees regard the sand linga as a sign that sincere devotion is never refused."
-        },
-        {
-          "title": "The Vishwalingam worshipped first",
-          "body": "To honour Hanuman's devotion, Rama installed the linga from Kailasa beside the first and named it Vishwalingam. He decreed that it should receive worship before Ramanathaswamy.\n\nTemple tradition continues this custom, and worship is offered to the Vishwalingam first. Rameswaram is honoured both as one of the twelve Jyotirlingas and as one of the four Char Dham. Pilgrims traditionally bathe in the temple's sacred tirthas before entering the sanctum."
-        }
-      ],
-      "keyMoments": [
-        "Rama seeks to worship Shiva at the shore and sends Hanuman to Kailasa.",
-        "Sita fashions a linga of sand, which Rama worships.",
-        "Hanuman returns with the Vishwalingam, which Rama installs beside the first.",
-        "Rama decrees that the Vishwalingam be worshipped first."
-      ],
-      "faqs": [
-        {
-          "q": "What is the legend of Rameswaram Jyotirlinga?",
-          "a": "Tradition holds that Rama, with Sita, worshipped Shiva here in a linga of sand when Hanuman's journey to Kailasa was delayed. That linga is worshipped as Ramanathaswamy, and the linga Hanuman brought is the Vishwalingam."
-        },
-        {
-          "q": "Why is the Vishwalingam worshipped first at Rameswaram?",
-          "a": "Tradition holds that Rama decreed it to honour Hanuman, who brought this linga from Kailasa. The temple continues to offer worship to the Vishwalingam before Ramanathaswamy."
-        },
-        {
-          "q": "Did Rama worship Shiva at Rameswaram before or after the war?",
-          "a": "Tellings differ. The sthala purana places the worship after the return from Lanka, while the Shiva Purana places it before the crossing to Lanka."
-        }
-      ],
-      "sources": [
-        "Shiva Purana (Kotirudra Samhita)",
-        "Skanda Purana (Setu Mahatmya)",
-        "Temple tradition"
-      ]
-    },
-    "sthalaPuranamReviewStatus": "pending-scholar-review",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Rameswaram_Temple.jpg",
-    "lat": 9.2881,
-    "lng": 79.3174,
-    "crowdLevel": "Very High",
-    "darshanTimings": "5 AM - 1 PM, 3 PM - 9 PM",
-    "deity": "Lord Shiva",
-    "tags": [
-      "char dham",
-      "jyotirlinga",
-      "shiva"
-    ],
-    "circuitOrder": {
-      "char_dham": 2,
-      "jyotirlinga": 8
-    },
-    "estimatedCost": 2800,
-    "estimatedDays": 2,
-    "featuredOrder": 4
-  },
-  {
     "id": 122,
     "name": "Kamakshi Amman Temple",
     "location": "Kanchipuram, Tamil Nadu",
@@ -2609,7 +2487,7 @@
     "id": 136,
     "name": "Srikalahasti Temple",
     "location": "Srikalahasti, Andhra Pradesh",
-    "history": "Representing the element of Air (Vayu Lingam), this temple is famous for its Vayu linga, which is one of the Panchabhoota Sthalams. An interesting feature is a lamp inside the inner sanctum that constantly flickers despite the lack of air movement.",
+    "history": "Representing the element of Air (Vayu Lingam), this temple is famous for its Vayu linga, which is one of the Panchabhoota Sthalams. Known as the Kailash of the South, it is one of the most famous Shiva temples in South India. An interesting feature is a lamp inside the inner sanctum that constantly flickers despite the lack of air movement. It offers a powerful alternative for those visiting Tirupati but seeking a calmer, immensely deep spiritual experience.",
     "sthalaPuranam": {
       "summary": "Tradition holds that a spider (Sri), a serpent (Kala) and an elephant (Hasti) each worshipped the Vayu Lingam here and attained liberation, giving Srikalahasti its name, and that the hunter Kannappa offered his own eyes to Shiva here.",
       "sections": [
@@ -2653,14 +2531,16 @@
     },
     "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/56/Srikalahasti_temple_1.jpg",
-    "lat": 13.759,
+    "lat": 13.7505,
     "lng": 79.697,
     "crowdLevel": "High",
     "darshanTimings": "6:00 AM - 9:00 PM",
     "deity": "Lord Shiva",
     "tags": [
       "panchabhoota",
-      "shiva"
+      "shiva",
+      "jyotirlinga_alternative",
+      "vayu_linga"
     ],
     "estimatedCost": 2600,
     "estimatedDays": 1,
@@ -2922,67 +2802,6 @@
     "estimatedDays": 4,
     "featuredOrder": 15,
     "image": "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?q=80&w=1200&auto=format&fit=crop"
-  },
-  {
-    "id": 151,
-    "name": "Srikalahasti Temple",
-    "location": "Srikalahasti, Andhra Pradesh",
-    "history": "Known as the Kailash of the South, Srikalahasti Temple is one of the most famous Shiva temples in South India. It is specifically renowned for the Vayu Lingam (representing wind). It offers a powerful alternative for those visiting Tirupati but seeking a calmer, immensely deep spiritual experience.",
-    "sthalaPuranam": {
-      "summary": "Tradition holds that a spider (Sri), a serpent (Kala) and an elephant (Hasti) each worshipped the Vayu Lingam here and attained liberation, giving Srikalahasti its name, and that the hunter Kannappa offered his own eyes to Shiva here.",
-      "sections": [
-        {
-          "title": "Sri, Kala and Hasti",
-          "body": "According to the sthala purana, three creatures worshipped the linga in their own ways. The spider wove webs over it as a canopy, the serpent placed gems upon it, and the elephant bathed it with river water and offered leaves.\n\nEach, unaware of the others, found the offerings of the rest disturbed and took them as defilement. The serpent at last entered the elephant's trunk, and in the struggle that followed all three died. Shiva granted them liberation, and the place took its name from all three. Tellings differ in the details of the conflict."
-        },
-        {
-          "title": "Kannappa's offering",
-          "body": "The Periya Puranam relates the story of Thinnan, a hunter who worshipped the linga on the hill with simple devotion. He bathed it with water carried in his mouth, decorated it with flowers from his hair, and offered meat from his hunt.\n\nTo reveal his devotion, Shiva caused blood to flow from one eye of the linga. Thinnan plucked out his own eye and placed it there. When the other eye began to bleed, he set his foot on the linga to mark the spot and began to remove his second eye, but Shiva stopped him and restored his sight. He is remembered as Kannappa Nayanar, one of the sixty-three Nayanars."
-        },
-        {
-          "title": "The Vayu Lingam",
-          "body": "Srikalahasti is revered as the shrine of the wind element among the Pancha Bhoota Sthalams, and is also known as Dakshina Kailasa, the Kailasa of the south. Devotees point to the lamp in the sanctum, whose flame moves as if stirred by breath."
-        }
-      ],
-      "keyMoments": [
-        "A spider, a serpent and an elephant each worship the linga in their own way.",
-        "The three clash and die, and Shiva grants them liberation.",
-        "The hunter Thinnan offers his own eye to the bleeding linga.",
-        "Shiva stops him from giving his second eye, and he becomes Kannappa Nayanar."
-      ],
-      "faqs": [
-        {
-          "q": "Why is the temple called Srikalahasti?",
-          "a": "Tradition holds that a spider (Sri), a serpent (Kala) and an elephant (Hasti) worshipped the linga here and attained liberation, and the place is named after all three."
-        },
-        {
-          "q": "Who was Kannappa?",
-          "a": "Kannappa was a hunter named Thinnan who, according to the Periya Puranam, offered his own eye to Shiva at Srikalahasti. He is revered as one of the sixty-three Nayanars."
-        },
-        {
-          "q": "Which element does Srikalahasti represent?",
-          "a": "Srikalahasti is the Vayu Lingam, the shrine of the wind element among the five Pancha Bhoota Sthalams."
-        }
-      ],
-      "sources": [
-        "Periya Puranam (life of Kannappa Nayanar)",
-        "Temple tradition"
-      ]
-    },
-    "sthalaPuranamReviewStatus": "pending-scholar-review",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/56/Srikalahasti_temple_1.jpg",
-    "lat": 13.7505,
-    "lng": 79.697,
-    "crowdLevel": "Medium",
-    "darshanTimings": "6:00 AM - 9:00 PM",
-    "deity": "Shiva",
-    "tags": [
-      "shiva",
-      "jyotirlinga_alternative",
-      "vayu_linga"
-    ],
-    "estimatedCost": 500,
-    "estimatedDays": 1
   },
   {
     "id": 152,

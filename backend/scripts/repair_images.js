@@ -37,7 +37,7 @@ const templeImageMap = {
   117: 'Padmanabhaswamy_Temple.jpg',
   118: 'Prem_Mandir_-_Vrindavan_2013-02-22_4800.jpg',
   119: 'Shankaranarayanan_Temple.jpg',
-  120: 'Ramanathaswamy_Temple_Rameswaram.jpg',
+  120: 'Ramanathaswamy_Temple_Rameswaram.jpg', // temple 120 merged into 11
   122: 'Kamakshi_Amman_Temple.jpg',
   123: 'Jogulamba_Temple.jpg',
   124: 'Pashupatinath_Temple_Kathmandu.jpg',

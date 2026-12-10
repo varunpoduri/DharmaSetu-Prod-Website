@@ -35,7 +35,7 @@ const templeImages = {
   117: 'https://upload.wikimedia.org/wikipedia/commons/5/5e/Padmanabhaswamy_Temple.jpg',
   118: 'https://upload.wikimedia.org/wikipedia/commons/8/87/Prem_Mandir_-_Vrindavan_2013-02-22_4800.jpg',
   119: 'https://upload.wikimedia.org/wikipedia/commons/c/c5/Harsiddhi_temple_Ujjain.jpg',
-  120: 'https://upload.wikimedia.org/wikipedia/commons/b/b3/Rameswaram_Temple.jpg',
+  120: 'https://upload.wikimedia.org/wikipedia/commons/b/b3/Rameswaram_Temple.jpg', // temple 120 merged into 11
   122: 'https://upload.wikimedia.org/wikipedia/commons/0/07/Kamakshi_Amman_Temple_Kanchipuram.jpg',
   123: 'https://upload.wikimedia.org/wikipedia/commons/8/84/Jogulamba_temple_Alampur.jpg',
   124: 'https://upload.wikimedia.org/wikipedia/commons/6/65/Pashupatinath_Temple_Kathmandu.jpg',
@@ -55,7 +55,7 @@ const templeImages = {
   140: 'https://upload.wikimedia.org/wikipedia/commons/b/b5/Yamunotri_temple.jpg',
   141: '/images/temples/puri_jagannath.jpg',
   142: '/assets/temples/amarnath.png',
-  151: 'https://upload.wikimedia.org/wikipedia/commons/5/56/Srikalahasti_temple_1.jpg',
+  151: 'https://upload.wikimedia.org/wikipedia/commons/5/56/Srikalahasti_temple_1.jpg', // temple 151 merged into 136
   152: 'https://upload.wikimedia.org/wikipedia/commons/9/90/Yadadri_Temple_Gopuram.jpg',
   153: 'https://upload.wikimedia.org/wikipedia/commons/3/3d/Bhadrachalam_Temple.jpg',
   154: 'https://upload.wikimedia.org/wikipedia/commons/9/97/Basar_Saraswati_Temple.jpg',

@@ -206,7 +206,7 @@ export const searchAll = async (
 
     if (query) {
         const maxDistance = query.length < 5 ? 1 : 2;
-        const fuzzyResults = fuzzySearch(allTemples, query, ['name', 'location'], maxDistance);
+        const fuzzyResults = fuzzySearch(allTemples, query, ['name', 'alternateNames', 'location'], maxDistance);
         templeResults = fuzzyResults.map(r => r.item);
     } else {
         templeResults = allTemples;

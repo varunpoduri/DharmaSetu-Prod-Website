@@ -64,7 +64,7 @@ export const StateSanctuary = ({ t, language, onNavigate }: StateSanctuaryProps)
     // Search
     const filteredTemples = useMemo(() => {
         if (!searchQuery) return templesByDistance;
-        const results = fuzzySearch(templesByDistance, searchQuery, ['name', 'location', 'deity', 'tags'] as (keyof Temple)[]);
+        const results = fuzzySearch(templesByDistance, searchQuery, ['name', 'alternateNames', 'location', 'deity', 'tags'] as (keyof Temple)[]);
         return results.map(r => r.item);
     }, [searchQuery, templesByDistance]);
 

@@ -49,6 +49,23 @@ const LEGACY_VIEWS: Record<string, string> = {
   profile: 'settings',
 };
 
+/**
+ * Temples that were listed twice and have been merged into one record.
+ * Old addresses (`/temple/636`) land on the surviving temple and the address
+ * bar is rewritten to its canonical path. Keep in step with `vercel.json` redirects.
+ */
+export const MERGED_TEMPLE_IDS: Record<string, string> = {
+  '636': '2',   // Shri Somnath Jyotirlinga Temple -> Somnath Temple
+  '120': '11',  // Ramanathaswamy Temple -> Rameswaram Temple
+  '151': '136', // Srikalahasti Temple (second listing) -> Srikalahasti Temple
+};
+
+/** Point a temple route at the surviving id when its temple was merged into another. */
+const resolveMergedTemple = (route: Route): Route =>
+  route.view === 'templeDetail' && route.id != null && MERGED_TEMPLE_IDS[route.id]
+    ? { view: route.view, id: MERGED_TEMPLE_IDS[route.id] }
+    : route;
+
 const splitRoute = (raw: string): Route => {
   const clean = raw.replace(/^#/, '').split(/[?]/)[0].replace(/^\/+|\/+$/g, '').replace(/\/{2,}/g, '/');
   if (!clean) return { view: 'home', id: null };
@@ -57,7 +74,7 @@ const splitRoute = (raw: string): Route => {
   const id = rest.length ? decodeURIComponent(rest.join('/')) : null;
   // Daily Sadhana used to be a tab of Paroksha Seva (`#/divyaMarga/sadhana`).
   if (view === 'divyaMarga' && id === 'sadhana') return { view: 'dailySadhana', id: null };
-  return { view, id };
+  return resolveMergedTemple({ view, id });
 };
 
 /** Convert an internal route (as used by `setView` / hash links) to a public path. */
@@ -78,7 +95,7 @@ export const pathToRoute = (pathname: string): Route => {
   const mapped = SLUG_TO_ROUTE[first.toLowerCase()];
   if (mapped) {
     const base = splitRoute(mapped);
-    return rest.length ? { view: base.view, id: decodeURIComponent(rest.join('/')) } : base;
+    return rest.length ? resolveMergedTemple({ view: base.view, id: decodeURIComponent(rest.join('/')) }) : base;
   }
   return splitRoute(clean);
 };

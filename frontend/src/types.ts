@@ -116,6 +116,8 @@ export interface Temple {
     /** Structured sthala puranam for the temple page. */
     sthalaPuranam?: SthalaPuranam;
     sthalaPuranamReviewStatus?: 'pending-scholar-review' | 'scholar-reviewed';
+    /** Set on hi/te overlays until a native speaker has reviewed the translation. */
+    translationReviewStatus?: 'pending-native-review' | 'native-reviewed';
     historicalAttacks?: string[];
     imageUrl: string;
     lat: number;
@@ -124,6 +126,8 @@ export interface Temple {
     darshanTimings: string;
     deity: string;
     distance?: number;
+    /** Other names the temple is known by (kept when duplicate listings were merged). */
+    alternateNames?: string[];
     tags?: string[];
     region?: string;
     estimatedCost: number;
