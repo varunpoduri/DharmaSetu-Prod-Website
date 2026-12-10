@@ -221,16 +221,16 @@ export const EcoInnovationModal = ({ onClose, t }: EcoInnovationModalProps) => {
                                         <div className="p-6 bg-[#FAF5ED] rounded-2xl border border-[#E8DFC9]">
                                             <div className="flex justify-between items-center mb-4">
                                                 <span className="text-[#7A6B58] text-sm">{t.ecoTotalEstimate}</span>
-                                                <span className="text-3xl font-cormorant font-semibold text-[#3B0F0F]">₹{totalCost.toLocaleString()}</span>
+                                                <span className="text-3xl font-cormorant font-semibold text-[#3B0F0F]">₹{totalCost.toLocaleString('en-IN')}</span>
                                             </div>
                                             <div className="grid grid-cols-2 gap-3 text-xs pt-3 border-t border-[#E8DFC9]">
                                                 <div className="flex justify-between text-[#7A6B58]">
                                                     <span>Bricks ({brickCount}):</span>
-                                                    <span className="font-semibold text-[#3B0F0F]">₹{(brickCount * brickPrice).toLocaleString()}</span>
+                                                    <span className="font-semibold text-[#3B0F0F]">₹{(brickCount * brickPrice).toLocaleString('en-IN')}</span>
                                                 </div>
                                                 <div className="flex justify-between text-[#7A6B58]">
                                                     <span>Labour ({laborType}):</span>
-                                                    <span className="font-semibold text-[#3B0F0F]">₹{(brickCount * laborRate).toLocaleString()}</span>
+                                                    <span className="font-semibold text-[#3B0F0F]">₹{(brickCount * laborRate).toLocaleString('en-IN')}</span>
                                                 </div>
                                             </div>
                                         </div>

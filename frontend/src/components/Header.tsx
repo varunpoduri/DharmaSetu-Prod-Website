@@ -54,7 +54,7 @@ export const Header = ({
                     <button
                         type="button"
                         onClick={onMenuClick}
-                        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-ds-border bg-white text-ds-text transition-colors hover:border-ds-gold hover:text-ds-maroon lg:hidden"
+                        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-ds-border bg-white text-ds-text transition-colors hover:border-ds-gold hover:text-ds-maroon"
                         aria-label="Open menu"
                     >
                         <Icon name="menu" className="h-5 w-5" />

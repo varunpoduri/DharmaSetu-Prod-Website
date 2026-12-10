@@ -295,7 +295,7 @@ const PanditDetailCard = React.memo(({ pandit, t, onBook }: { pandit: Pandit; t:
                     <p className="text-xs text-text-muted">Years Exp.</p>
                 </div>
                 <div className="text-center border-x border-stone-100">
-                    <p className="text-lg font-bold text-primary">₹{pandit.cost.toLocaleString()}</p>
+                    <p className="text-lg font-bold text-primary">₹{pandit.cost.toLocaleString('en-IN')}</p>
                     <p className="text-xs text-text-muted">Starting</p>
                 </div>
                 <div className="text-center">

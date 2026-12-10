@@ -3518,5 +3518,277 @@
       "Remote"
     ],
     "estimatedDays": 0
+  },
+  {
+    "name": "Tirumala Sri Venkateswara Temple",
+    "location": "Tirumala, Andhra Pradesh",
+    "history": "The Sri Venkateswara Temple stands on Venkatadri, one of the seven hills of the Seshachalam range at Tirumala, above the town of Tirupati. It is among the most visited Hindu shrines in the world. Inscriptions record the patronage of Pallava, Chola, Pandya and Vijayanagara rulers, and the Vijayanagara emperor Krishnadevaraya visited the temple several times. The temple is administered by Tirumala Tirupati Devasthanams (TTD).\n\nThe chief festival is the annual Brahmotsavam, usually in September or October; Vaikuntha Ekadasi and Rathasaptami are also observed with great devotion. Many pilgrims offer their hair as a vow, and the laddu prasadam of Tirumala is known across India.",
+    "sthalaPuranam": {
+      "summary": "According to the Venkatachala Mahatmya, Lord Vishnu came down from Vaikuntha and made his home on the Venkata hill as Srinivasa. There he married Padmavati, and he remains on the hill to bless devotees through the Kali Yuga.",
+      "sections": [
+        {
+          "title": "Bhrigu's test and the descent of Vishnu",
+          "body": "Tradition holds that sages performing a great yajna asked the sage Bhrigu to find which of the Trimurti was most worthy of its offering. Bhrigu was not received at the abodes of Brahma and Shiva. At Vaikuntha, finding Vishnu apparently not noticing him, he struck Vishnu on the chest, the place where Lakshmi dwells. Vishnu rose humbly, pressed the sage's foot and asked whether he had been hurt.\n\nLakshmi, offended that the insult to her abode had gone unanswered, left Vaikuntha for the earth; many tellings say she went to Karavirapura (Kolhapur). Vishnu followed her and, according to the sthala purana, came to the Venkata hill, where he lived in an anthill near the Swami Pushkarini tank."
+        },
+        {
+          "title": "Srinivasa and Padmavati",
+          "body": "Living on the hill as Srinivasa, the Lord was cared for by Vakula Devi, whom tradition identifies with Yashoda of the Krishna avatara. While hunting in the forest he met Padmavati, the daughter of Akasha Raja, the king of the region. Tradition holds that the king found her as an infant in a lotus while ploughing the ground for a yajna. With Vakula Devi's help the marriage was arranged, and the gods are said to have attended the wedding."
+        },
+        {
+          "title": "The loan from Kubera",
+          "body": "To meet the cost of a royal wedding, Srinivasa borrowed a great sum from Kubera, the treasurer of the gods, with a written promise to repay it. Tradition holds that the interest is being repaid through the Kali Yuga and the principal will be cleared at its end. Devotees understand their offerings in the temple hundi as a share in this repayment."
+        },
+        {
+          "title": "Varaha and the Swami Pushkarini",
+          "body": "Tradition holds that the hill was first the abode of Varaha, the boar avatara of Vishnu, who allowed Srinivasa to stay on the condition that pilgrims would worship him first. His shrine stands on the bank of the Swami Pushkarini, the sacred tank beside the temple, and pilgrims traditionally bathe there and visit Varaha before the darshan of Venkateswara. Tellings differ in detail; the account above follows the outline most widely told."
+        }
+      ],
+      "keyMoments": [
+        "Bhrigu tests the Trimurti and strikes Vishnu's chest; Lakshmi leaves Vaikuntha.",
+        "Vishnu comes to the Venkata hill and lives as Srinivasa, cared for by Vakula Devi.",
+        "Srinivasa marries Padmavati, the daughter of Akasha Raja.",
+        "He borrows from Kubera for the wedding, a debt devotees help to repay."
+      ],
+      "faqs": [
+        {
+          "q": "Why do devotees make offerings in the Tirumala hundi?",
+          "a": "Tradition holds that Srinivasa borrowed from Kubera to pay for his marriage to Padmavati and is repaying the interest through the Kali Yuga. Devotees regard their offerings as a share in that repayment."
+        },
+        {
+          "q": "Who is Padmavati?",
+          "a": "According to the Venkatachala Mahatmya, Padmavati is the daughter of Akasha Raja, who found her in a lotus. She married Srinivasa and is honoured as a form of Lakshmi; her temple is at Tiruchanur, near Tirupati."
+        },
+        {
+          "q": "Why is Varaha worshipped before Venkateswara at Tirumala?",
+          "a": "Tradition holds that the hill was first the abode of Varaha, who let Srinivasa stay there on the condition that pilgrims worship him first. His shrine stands beside the Swami Pushkarini."
+        }
+      ],
+      "sources": [
+        "Venkatachala Mahatmya",
+        "Regional tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
+    "imageUrl": "/images/deities/deity_venkateswara.png",
+    "lat": 13.6833,
+    "lng": 79.3472,
+    "crowdLevel": "Very High",
+    "darshanTimings": "About 3 AM (Suprabhatam) to around midnight, by darshan slots. Timings vary on festival days; check with the temple.",
+    "deity": "Lord Venkateswara (Vishnu)",
+    "tags": [
+      "vishnu",
+      "vaishnava",
+      "tirumala",
+      "hill"
+    ],
+    "estimatedCost": 3000,
+    "estimatedDays": 2,
+    "featuredOrder": 50,
+    "id": 9001,
+    "image": "/images/deities/deity_venkateswara.png",
+    "bestTimeToVisit": "September to February; Brahmotsavam usually falls in September or October"
+  },
+  {
+    "name": "Sri Ranganathaswamy Temple, Srirangam",
+    "location": "Srirangam, Tamil Nadu",
+    "history": "The Sri Ranganathaswamy Temple stands on Srirangam, an island formed by the Kaveri and Kollidam (Coleroon) rivers beside Tiruchirappalli. Lord Vishnu is worshipped here as Ranganatha, reclining on the serpent Adisesha. Counted first among the 108 Divya Desams praised by the Alvars, it is one of the largest functioning Hindu temple complexes in India, enclosed by seven concentric prakarams (walls). The acharya Ramanuja lived and taught here, and the temple remains a great centre of the Sri Vaishnava tradition. Its Rajagopuram, completed in 1987, is among the tallest temple towers in Asia.\n\nThe chief festival is Vaikuntha Ekadasi in the Tamil month of Margazhi (December to January), celebrated over about twenty days, when the Paramapada Vasal (gate of Vaikuntha) is opened.",
+    "sthalaPuranam": {
+      "summary": "According to the Sri Ranga Mahatmya, the image of Ranganatha came from Brahma to the Ikshvaku kings of Ayodhya and was given by Sri Rama to Vibhishana. Vibhishana set it down on the island between the Kaveri and Kollidam, and there it remained.",
+      "sections": [
+        {
+          "title": "From Brahma to the Ikshvakus",
+          "body": "Tradition holds that the Sriranga Vimana, the shrine with the reclining image of Vishnu, rose from the ocean of milk in answer to the penance of Brahma, who worshipped it in his own world. It later passed to the line of the Sun, and King Ikshvaku brought it to Ayodhya. There it was worshipped by the kings of the solar dynasty, the ancestors of Sri Rama."
+        },
+        {
+          "title": "Rama's gift to Vibhishana",
+          "body": "After his coronation, Sri Rama gave the image to Vibhishana, who had taken refuge with him, as a parting gift. Vibhishana set out for Lanka carrying it, and tradition holds that he was not to set it down on the way. When he reached the island between the Kaveri and Kollidam, he placed it on the ground to perform his worship, and afterwards it could not be lifted.\n\nVersions differ here. A popular telling says that Ganesha, in the form of a boy, set the image down, and links this with the Uchchi Pillaiyar shrine on the Rock Fort at Tiruchirappalli."
+        },
+        {
+          "title": "Facing south toward Lanka",
+          "body": "Ranganatha told the grieving Vibhishana that he wished to remain on the banks of the Kaveri. Tradition names the Chola king Dharma Varma, who had long prayed for the Lord to dwell in his land, as the one who built a shrine for him. To comfort Vibhishana, Ranganatha promised to face south toward Lanka and watch over him always; this is why the reclining image at Srirangam faces south."
+        },
+        {
+          "title": "First of the Divya Desams",
+          "body": "Srirangam is counted first among the 108 Divya Desams, the shrines of Vishnu praised in the Tamil hymns of the Alvars, and it is honoured in more of those hymns than any other. Devotees call it Bhuloka Vaikuntham, Vaikuntha on earth, and in Sri Vaishnava usage the word \"Koil\", the temple, on its own means Srirangam."
+        }
+      ],
+      "keyMoments": [
+        "The Sriranga Vimana appears to Brahma and passes to the Ikshvaku kings of Ayodhya.",
+        "Sri Rama gives the image of Ranganatha to Vibhishana.",
+        "Vibhishana sets it down between the Kaveri and Kollidam, and it cannot be lifted.",
+        "Ranganatha remains at Srirangam, facing south toward Lanka."
+      ],
+      "faqs": [
+        {
+          "q": "Why does Lord Ranganatha face south at Srirangam?",
+          "a": "According to the sthala purana, when the image remained at Srirangam, Ranganatha promised Vibhishana that he would face south toward Lanka and watch over him. The reclining image therefore faces south."
+        },
+        {
+          "q": "Why is Srirangam called the first Divya Desam?",
+          "a": "Srirangam is counted first among the 108 Divya Desams, the Vishnu shrines praised by the Alvars, and it is praised in more of their hymns than any other shrine. It is the foremost temple of the Sri Vaishnava tradition."
+        }
+      ],
+      "sources": [
+        "Sri Ranga Mahatmya",
+        "Nalayira Divya Prabandham (hymns of the Alvars)",
+        "Regional tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
+    "imageUrl": "/images/temple-placeholder.webp",
+    "lat": 10.8625,
+    "lng": 78.6897,
+    "crowdLevel": "High",
+    "darshanTimings": "About 6 AM - 9 PM, with breaks for pujas. Timings vary on festival days; check with the temple.",
+    "deity": "Lord Ranganatha (Vishnu)",
+    "tags": [
+      "vishnu",
+      "vaishnava",
+      "divya desam",
+      "river"
+    ],
+    "estimatedCost": 2000,
+    "estimatedDays": 1,
+    "featuredOrder": 51,
+    "id": 9002,
+    "image": "/images/temple-placeholder.webp",
+    "bestTimeToVisit": "October to March; Vaikuntha Ekadasi falls in December or January"
+  },
+  {
+    "name": "Sabarimala Sri Ayyappa Temple",
+    "location": "Sabarimala, Kerala",
+    "history": "The Sabarimala temple of Lord Ayyappa (Dharma Sastha) stands on a forested hilltop in the Western Ghats, in Pathanamthitta district, within the Periyar Tiger Reserve. Pilgrims walk up from Pampa after a period of vratam, carrying the irumudi, a two-part bundle of offerings, on their heads, and climb the Pathinettam Padi, the eighteen sacred steps, to the shrine. Near the steps stands a shrine to Vavar, honoured in tradition as a companion of Ayyappa. The temple is administered by the Travancore Devaswom Board.\n\nThe temple is not open all year. It opens for the Mandala-Makaravilakku season, from about mid-November to mid-January, for the first days of each Malayalam month, and for certain festivals. The season's high points are Mandala Puja and Makaravilakku.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that Ayyappa, born of Shiva and of Vishnu in the form of Mohini, grew up as Manikandan, the foster son of the king of Pandalam. After slaying the demoness Mahishi he chose Sabarimala as his abode, where he sits in yogic meditation.",
+      "sections": [
+        {
+          "title": "The birth of Manikandan",
+          "body": "According to tradition, the demoness Mahishi had won a boon that she could be slain only by a son born of Shiva and Vishnu. Ayyappa was born of Shiva and of Vishnu in his Mohini form. King Rajasekhara of Pandalam, who had no child, found the infant on the banks of the Pampa while hunting, with a bell around his neck, and named him Manikandan, 'the one with a bell at his neck'."
+        },
+        {
+          "title": "The tiger's milk and the slaying of Mahishi",
+          "body": "The queen later bore a son of her own and, misled by a minister, feigned illness and asked for tigress's milk as a cure. Young Manikandan went into the forest to fetch it. There he fought and slew Mahishi, and he returned to Pandalam riding a tigress, followed by tigers. Versions differ on the order of these events.\n\nRecognising his divinity, the king asked how he might honour him. Tradition holds that Manikandan shot an arrow, and where it fell, at Sabarimala, a temple was built for him."
+        },
+        {
+          "title": "The vratam and the eighteen steps",
+          "body": "Pilgrims prepare with a 41-day vratam of celibacy, simple food and prayer, wearing a sacred mala and dark clothes and addressing one another as 'Swami', for devotee and deity are regarded as one; the words 'Tat Tvam Asi' appear above the shrine. Only those who have kept the vratam and carry the irumudi climb the Pathinettam Padi. Interpretations of the eighteen steps vary; one common reading links them to the senses, feelings and qualities a seeker must rise above."
+        },
+        {
+          "title": "Makaravilakku",
+          "body": "The main season reaches its height at Makara Sankranti in mid-January. The Thiruvabharanam, the sacred ornaments kept at Pandalam, are carried in procession to Sabarimala to adorn the deity, and devotees gather for the Makaravilakku darshan."
+        }
+      ],
+      "keyMoments": [
+        "Ayyappa is born of Shiva and Mohini to overcome Mahishi.",
+        "The king of Pandalam finds the infant by the Pampa and names him Manikandan.",
+        "Manikandan slays Mahishi and returns to Pandalam riding a tigress.",
+        "His arrow marks Sabarimala as his abode."
+      ],
+      "faqs": [
+        {
+          "q": "Why do Sabarimala pilgrims observe a 41-day vratam?",
+          "a": "The vratam is a period of discipline, with celibacy, simple vegetarian food, prayer and a sacred mala, that prepares body and mind for the pilgrimage. By tradition, only pilgrims who have kept it and carry the irumudi climb the eighteen sacred steps."
+        },
+        {
+          "q": "What is the Pathinettam Padi?",
+          "a": "It is the flight of eighteen sacred steps leading to the shrine of Ayyappa at Sabarimala. Pilgrims climb it carrying the irumudi after completing the vratam; interpretations of what the eighteen steps represent vary."
+        },
+        {
+          "q": "What is Makaravilakku?",
+          "a": "Makaravilakku is the festival at Makara Sankranti in mid-January that marks the height of the main pilgrimage season, when the Thiruvabharanam ornaments are brought from Pandalam to adorn Ayyappa."
+        }
+      ],
+      "sources": [
+        "Kerala devotional tradition",
+        "Pandalam tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
+    "imageUrl": "/images/deities/deity_ayyappa.png",
+    "lat": 9.4347,
+    "lng": 77.0811,
+    "crowdLevel": "Very High",
+    "darshanTimings": "Open in the Mandala-Makaravilakku season (mid-November to mid-January) and the first days of each Malayalam month; usually about 3 AM - 1 PM and 3 PM - 11 PM when open. Timings vary on festival days; check with the temple.",
+    "deity": "Lord Ayyappa (Dharma Sastha)",
+    "tags": [
+      "ayyappa",
+      "kerala",
+      "other_major",
+      "hill"
+    ],
+    "estimatedCost": 3500,
+    "estimatedDays": 2,
+    "featuredOrder": 52,
+    "id": 9003,
+    "image": "/images/deities/deity_ayyappa.png",
+    "bestTimeToVisit": "Mandala-Makaravilakku season, mid-November to mid-January"
+  },
+  {
+    "name": "Sri Krishna Matha, Udupi",
+    "location": "Udupi, Karnataka",
+    "history": "Sri Krishna Matha in Udupi, on the coast of Karnataka, was founded in the 13th century by Sri Madhvacharya, the teacher of Dvaita Vedanta. Krishna is worshipped here as a child holding a churning rod and rope. Devotees take darshan through the Navagraha Kindi, a silver-plated window with nine openings. The worship is conducted in turn by the eight Ashta Mathas founded by Madhvacharya, under the Paryaya system. Beside the matha stand the Anantheshwara and Chandramouleeshwara temples.\n\nUdupi is known for its daily annadana (free meals) and for its place in the Haridasa tradition of Kannada devotional song. Major festivals include Sri Krishna Janmashtami and the Paryaya festival, held in January every two years when charge of the worship passes to the next matha.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that Sri Madhvacharya received the image of Bala Krishna from a ship's cargo on the Udupi coast, found within a block of gopichandana clay, and installed it at Udupi in the 13th century.",
+      "sections": [
+        {
+          "title": "The image from the sea",
+          "body": "According to Madhva tradition, a ship caught in a storm off the coast was brought safely to shore when Madhvacharya, standing on the beach, waved his upper cloth. In gratitude the captain offered him anything from the cargo, and Madhvacharya chose a large block of gopichandana, the sacred clay, that the ship carried as ballast. Within it was an image of Krishna as a child, holding a churning rod and rope. Tradition holds that the image had once been worshipped by Rukmini at Dwaraka."
+        },
+        {
+          "title": "Installation at Udupi",
+          "body": "Madhvacharya carried the image to Udupi, and tradition holds that he composed the Dvadasha Stotra in praise of Krishna on the way. He bathed the image in the tank now called Madhva Sarovara and installed it at the matha. The town's name is traditionally linked with Udupa, the moon, who is said to have done penance here."
+        },
+        {
+          "title": "Kanakadasa's window",
+          "body": "Tradition holds that the saint-poet Kanakadasa, who was not admitted into the shrine, stood outside its rear wall and sang to Krishna with deep longing. The wall cracked and the image turned to face west so that he could have darshan. The opening is honoured as the Kanakana Kindi, Kanaka's window, and the Krishna image at Udupi faces west, though most temples face east. Accounts of the turning differ in detail, but this is the one most widely told."
+        },
+        {
+          "title": "The Ashta Mathas and the Paryaya",
+          "body": "Madhvacharya entrusted the worship of Krishna to eight disciples, from whom come the eight Ashta Mathas: Pejavara, Puttige, Palimaru, Adamaru, Sodhe, Kaniyooru, Shirur and Krishnapura. Under the Paryaya system their heads take charge of the worship in turn. Each term was once two months; since the time of Sri Vadiraja Tirtha in the 16th century it has been two years, so each matha's turn comes round every sixteen years."
+        }
+      ],
+      "keyMoments": [
+        "Madhvacharya saves a ship and receives a block of gopichandana from its cargo.",
+        "Within it he finds the image of Bala Krishna and installs it at Udupi.",
+        "Krishna turns to face west to give darshan to Kanakadasa.",
+        "The eight Ashta Mathas share the worship under the Paryaya system."
+      ],
+      "faqs": [
+        {
+          "q": "Why does the Krishna image at Udupi face west?",
+          "a": "Tradition holds that the image turned to face west to give darshan to the saint-poet Kanakadasa, who sang outside the rear wall of the shrine. The window through which he saw Krishna is honoured as the Kanakana Kindi."
+        },
+        {
+          "q": "What is the Paryaya at Udupi?",
+          "a": "The Paryaya is the system by which the heads of the eight Ashta Mathas founded by Madhvacharya take charge of the worship of Krishna in turn, each for two years. The handover is celebrated as the Paryaya festival in January."
+        },
+        {
+          "q": "Who installed the Krishna image at Udupi?",
+          "a": "Sri Madhvacharya, the 13th-century teacher of Dvaita Vedanta. Tradition holds that he found it inside a block of gopichandana carried as ballast in a ship."
+        }
+      ],
+      "sources": [
+        "Madhva sampradaya tradition",
+        "Udupi Ashta Matha tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
+    "imageUrl": "/images/temple-placeholder.webp",
+    "lat": 13.3411,
+    "lng": 74.7519,
+    "crowdLevel": "High",
+    "darshanTimings": "About 5 AM - 9 PM, with breaks for pujas. Timings vary on festival days; check with the matha.",
+    "deity": "Lord Krishna (Bala Krishna)",
+    "tags": [
+      "krishna",
+      "vaishnava",
+      "madhva"
+    ],
+    "estimatedCost": 2000,
+    "estimatedDays": 1,
+    "featuredOrder": 53,
+    "id": 9004,
+    "image": "/images/temple-placeholder.webp",
+    "bestTimeToVisit": "October to March; Krishna Janmashtami falls in August or September"
   }
 ]

@@ -134,7 +134,7 @@ export const ChangeTempleImageModal: React.FC<ChangeTempleImageModalProps> = ({
     const itemName = targetItem?.name || ((activeType === 'pooja' ? 'Pooja' : activeType === 'yatra' ? 'Yatra' : 'Temple'));
     const headerTitle = (activeType === 'pooja' ? 'Change pooja photo' : activeType === 'yatra' ? 'Change yatra photo' : 'Change temple photo');
     const subtitle = temple ? `${temple.location || 'Bharat'}`
-        : pooja ? `Duration: ${pooja.duration || 'Daily'} • ₹${(pooja.cost || 0).toLocaleString()}`
+        : pooja ? `Duration: ${pooja.duration || 'Daily'} • ₹${(pooja.cost || 0).toLocaleString('en-IN')}`
         : yatra ? `Duration: ${yatra.durationDays ? `${yatra.durationDays} Days` : 'Sacred Pilgrimage'}`
         : 'Sanatana Dharma Sanctuary';
     const presetsList = activeType === 'pooja' ? PRESET_POOJA_IMAGES : activeType === 'yatra' ? PRESET_YATRA_IMAGES : PRESET_TEMPLE_IMAGES;

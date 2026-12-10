@@ -160,9 +160,9 @@ export const ItineraryCustomizerPanel = ({ allTemples, itinerary, setItinerary, 
                         <input id="budget" type="number" value={settings.budget || ''} onChange={e => handleSettingChange('budget', Number(e.target.value))} placeholder="e.g., 50000" className="w-full p-2 rounded-lg border border-[#E8DFC9] bg-[#FFFDF9] text-xs text-[#3B0F0F] focus:outline-none focus:border-[#6B1717]" />
                     </div>
                     <div className="mt-2 text-xs space-y-1 text-[#6D4C41]">
-                        <div className="flex justify-between"><span>Temple Entries:</span><span className="font-semibold text-[#3B0F0F]">₹{templeEntryCost.toLocaleString()}</span></div>
-                        <div className="flex justify-between"><span>Accommodation ({totalDays} days):</span><span className="font-semibold text-[#3B0F0F]">₹{accommodationCost.toLocaleString()}</span></div>
-                        <div className="flex justify-between"><span>Transport:</span><span className="font-semibold text-[#3B0F0F]">₹{transportCost.toLocaleString()}</span></div>
+                        <div className="flex justify-between"><span>Temple Entries:</span><span className="font-semibold text-[#3B0F0F]">₹{templeEntryCost.toLocaleString('en-IN')}</span></div>
+                        <div className="flex justify-between"><span>Accommodation ({totalDays} days):</span><span className="font-semibold text-[#3B0F0F]">₹{accommodationCost.toLocaleString('en-IN')}</span></div>
+                        <div className="flex justify-between"><span>Transport:</span><span className="font-semibold text-[#3B0F0F]">₹{transportCost.toLocaleString('en-IN')}</span></div>
                     </div>
                     <div className="mt-2 pt-2 border-t border-dashed border-[#D4AF37]/40 flex justify-between items-center">
                         <span className="font-bold text-xs text-[#3B0F0F]">Estimated Cost:</span>

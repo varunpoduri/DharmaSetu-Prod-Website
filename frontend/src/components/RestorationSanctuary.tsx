@@ -146,11 +146,11 @@ const RestorationCard = ({ temple, onDonate }: { temple: Temple; onDonate: () =>
                         <div className="grid grid-cols-2 gap-3 pb-2">
                             <div className="p-3 rounded-2xl bg-[#FAF5ED] border border-[#E8DFC9]">
                                 <p className="text-xs text-[#7A5B43] font-serif font-bold uppercase">Heritage Goal</p>
-                                <p className="text-lg font-serif font-bold text-[#3B0F0F]">₹{temple.restorationGoal?.toLocaleString()}</p>
+                                <p className="text-lg font-serif font-bold text-[#3B0F0F]">₹{temple.restorationGoal?.toLocaleString('en-IN')}</p>
                             </div>
                             <div className="p-3 rounded-2xl bg-[#FAF5ED] border border-[#E8DFC9]">
                                 <p className="text-xs text-[#7A5B43] font-serif font-bold uppercase">Raised So Far</p>
-                                <p className="text-lg font-serif font-bold text-[#6B1717]">₹{temple.restorationReceived?.toLocaleString()}</p>
+                                <p className="text-lg font-serif font-bold text-[#6B1717]">₹{temple.restorationReceived?.toLocaleString('en-IN')}</p>
                             </div>
                         </div>
 
