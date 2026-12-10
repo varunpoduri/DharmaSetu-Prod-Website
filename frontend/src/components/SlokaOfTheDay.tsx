@@ -9,6 +9,7 @@ import { useToast } from '../contexts/ToastContext';
 import { DeepamIcon } from './icons/HeritageIcons';
 import { slokaAudioEngine } from '../utils/slokaAudioEngine';
 import { SacredIcon } from './sacred';
+import { FEATURES } from '../features';
 
 interface SlokaOfTheDayProps {
     sloka?: Sloka;
@@ -517,7 +518,8 @@ export const SlokaOfTheDay: React.FC<SlokaOfTheDayProps> = ({
                     </span>
                 </button>
 
-                {/* 3. AI Guru Deeper Wisdom Button */}
+                {/* 3. AI Guru Deeper Wisdom Button (held back for a later release: FEATURES.aiGuru) */}
+                {FEATURES.aiGuru && (
                 <button
                     type="button"
                     onClick={handleExplainDeeper}
@@ -535,6 +537,7 @@ export const SlokaOfTheDay: React.FC<SlokaOfTheDayProps> = ({
                             : (selectedLang === Language.HI ? 'गहन आध्यात्मिक रहस्य' : selectedLang === Language.TE ? 'లోతైన తత్వ రహస్యం' : 'Explain with Guru')}
                     </span>
                 </button>
+                )}
 
                 {/* 4. Cycle Next Verse Quick Button */}
                 <button
@@ -648,7 +651,7 @@ export const SlokaOfTheDay: React.FC<SlokaOfTheDayProps> = ({
 
             {/* Deeper AI Guru Discourse Box */}
             <AnimatePresence>
-                {showExplanation && (
+                {FEATURES.aiGuru && showExplanation && (
                     <motion.div
                         initial={{ opacity: 0, height: 0, y: 10 }}
                         animate={{ opacity: 1, height: 'auto', y: 0 }}

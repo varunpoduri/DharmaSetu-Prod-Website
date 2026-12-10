@@ -4,7 +4,6 @@
     "name": "Mahakaleshwar Jyotirlinga",
     "location": "Ujjain, Madhya Pradesh",
     "history": "Mahakaleshwar Temple in Ujjain is one of the twelve Jyotirlingas, revered as the Lord of Time and Death. It is the only 'dakshinamurti' (south-facing) idol.",
-    "history_old": "Mahakaleshwar Temple in Ujjain is one of the twelve Jyotirlingas, revered as the Lord of Time and Death. It is the only 'dakshinamurti' (south-facing) idol.",
     "sthalaPurana": "According to the Shiva Purana, a demon named Dushana tormented the people of Avanti (Ujjain). The Brahmins prayed to Lord Shiva, who appeared from the ground, vanquished the demon, and at the request of the devotees, took up permanent residence as Mahakaleshwar Jyotirlinga to protect them.",
     "historicalAttacks": [
       "In 1234-35 CE, the temple complex was destroyed by Sultan Shams-ud-din Iltutmish of Delhi. The Jyotirlinga was dismantled and thrown into a nearby pond (Kotitirth).",
@@ -61,7 +60,7 @@
     "image": "/images/temples/temples__temple-card__somnath-temple__4x3.webp"
   },
   {
-    "id": 3,
+    "id": 4,
     "name": "Kashi Vishwanath Jyotirlinga",
     "location": "Varanasi, Uttar Pradesh",
     "history": "Located on the western bank of the holy river Ganga in Varanasi, one of the oldest surviving cities in the world. The temple is dedicated to Lord Shiva, known as Vishvanatha, the 'Ruler of the Universe'.",
@@ -72,7 +71,7 @@
       "1669 CE: Destroyed by Mughal Emperor Aurangzeb, who built the Gyanvapi Mosque on its site.",
       "The original Jyotirlinga was hidden by the head priest in the Gyanvapi well to protect it from Aurangzeb's forces. The current temple was built adjacent to the mosque by Maratha ruler Ahilyabai Holkar in 1780."
     ],
-    "imageUrl": "/images/temple-placeholder.webp",
+    "imageUrl": "/images/temples/temples__temple-card__kashi-vishwanath-temple__4x3.webp",
     "lat": 25.3109,
     "lng": 83.0104,
     "crowdLevel": "Very High",
@@ -88,10 +87,10 @@
       "jyotirlinga": 9
     },
     "featuredOrder": 3,
-    "image": "/images/temple-placeholder.webp"
+    "image": "/images/temples/temples__temple-card__kashi-vishwanath-temple__4x3.webp"
   },
   {
-    "id": 4,
+    "id": 9001,
     "name": "Sri Venkateswara Temple (TTD)",
     "location": "Tirumala, Andhra Pradesh",
     "history": "Situated in the Seshachalam Hills, this ancient temple is dedicated to Lord Venkateswara, an incarnation of Vishnu, who is believed to have appeared to save mankind from the trials of Kali Yuga.",
@@ -117,7 +116,7 @@
     "image": "/images/temples/temples__temple-card__kashi-vishwanath-temple__4x3.webp"
   },
   {
-    "id": 5,
+    "id": 133,
     "name": "Arunachaleswarar Temple",
     "location": "Tiruvannamalai, Tamil Nadu",
     "history": "Representing the element of Fire (Agni Lingam), this grand temple is at the base of the Arunachala hill, considered a manifestation of Shiva. It is a major center for the Shaiva sect.",
@@ -126,7 +125,7 @@
       "The temple was briefly occupied and damaged during the Carnatic Wars and the invasion by Tipu Sultan in the 18th century.",
       "Despite these conflicts, the massive temple complex and its towering gopurams stood firm, heavily supported and restored by the Vijayanagara kings and Nayakas."
     ],
-    "imageUrl": "/images/temple-placeholder.webp",
+    "imageUrl": "/images/temples/temples__temple-card__arunachaleswarar-temple__1x1.webp",
     "lat": 12.2319,
     "lng": 79.0677,
     "crowdLevel": "High",
@@ -142,10 +141,10 @@
       "panchabhoota": 3
     },
     "featuredOrder": 5,
-    "image": "/images/temple-placeholder.webp"
+    "image": "/images/temples/temples__temple-card__arunachaleswarar-temple__1x1.webp"
   },
   {
-    "id": 6,
+    "id": 10,
     "name": "Kedarnath Jyotirlinga",
     "location": "Kedarnath, Uttarakhand",
     "history": "Nestled in the Garhwal Himalayas, Kedarnath is one of the most revered Jyotirlingas and a part of the Chota Char Dham Yatra. It is accessible only for six months a year due to extreme weather.",
@@ -154,7 +153,7 @@
       "The temple has faced extreme natural disasters rather than human invasions. The most significant was the 2013 North India floods.",
       "Despite massive devastation in the surrounding area, a large boulder famously stopped right behind the temple, diverting the floodwaters and miraculously saving the ancient structure and the devotees inside."
     ],
-    "imageUrl": "/images/temples/temples__temple-card__bhimashankar-temple__1x1.webp",
+    "imageUrl": "/images/temples/temples__temple-card__kedarnath-temple__16x9.webp",
     "lat": 30.7352,
     "lng": 79.0669,
     "crowdLevel": "Very High",
@@ -172,10 +171,10 @@
       "himalayan_char_dham": 3
     },
     "featuredOrder": 6,
-    "image": "/images/temples/temples__temple-card__bhimashankar-temple__1x1.webp"
+    "image": "/images/temples/temples__temple-card__kedarnath-temple__16x9.webp"
   },
   {
-    "id": 7,
+    "id": 13,
     "name": "Badrinath Temple",
     "location": "Badrinath, Uttarakhand",
     "history": "Located on the banks of the Alaknanda River, Badrinath Temple is a sacred abode of Lord Vishnu. The main idol is a black Saligram stone believed to be self-manifested.",
@@ -184,7 +183,7 @@
       "In the past, the region faced attacks and the idol was thrown into the Alaknanda River by invaders (or Buddhists, according to some historical accounts).",
       "Adi Shankaracharya recovered the idol from the Narad Kund and re-established it in a cave near the Tapt Kund in the 8th century. It was later moved to the present temple."
     ],
-    "imageUrl": "/images/temples/temples__temple-card__mallikarjuna-temple__3x2.webp",
+    "imageUrl": "/images/temples/temples__temple-card__badrinath-temple__1x1.webp",
     "lat": 30.7433,
     "lng": 79.4938,
     "crowdLevel": "High",
@@ -203,10 +202,10 @@
       "himalayan_char_dham": 4
     },
     "featuredOrder": 7,
-    "image": "/images/temples/temples__temple-card__mallikarjuna-temple__3x2.webp"
+    "image": "/images/temples/temples__temple-card__badrinath-temple__1x1.webp"
   },
   {
-    "id": 8,
+    "id": 141,
     "name": "Jagannath Temple",
     "location": "Puri, Odisha",
     "history": "A monumental temple dedicated to Lord Jagannath (a form of Vishnu), along with his siblings Balabhadra and Subhadra. It is one of the Char Dham pilgrimage sites, famous for its annual Ratha Yatra.",
@@ -215,7 +214,7 @@
       "The temple was attacked 18 times between 1340 and 1733 CE by various Muslim rulers and generals, including Firoz Shah Tughlaq and Kalapahad.",
       "During these invasions, the servitors (Pandas) would secretly move the sacred idols to hidden locations in the mountains or islands of Chilika Lake, enduring immense hardships to protect the Lord."
     ],
-    "imageUrl": "/images/temples/temples__temple-card__somnath-temple__4x3.webp",
+    "imageUrl": "/images/temples/temples__temple-card__jagannath-temple-puri__1x1.webp",
     "lat": 19.8048,
     "lng": 85.8182,
     "crowdLevel": "Very High",
@@ -233,10 +232,10 @@
       "char_dham": 1
     },
     "featuredOrder": 8,
-    "image": "/images/temples/temples__temple-card__somnath-temple__4x3.webp"
+    "image": "/images/temples/temples__temple-card__jagannath-temple-puri__1x1.webp"
   },
   {
-    "id": 9,
+    "id": 7,
     "name": "Mallikarjuna Jyotirlinga",
     "location": "Srisailam, Andhra Pradesh",
     "history": "Situated on the banks of the Krishna River, Mallikarjuna is unique as it is both a Jyotirlinga and a Shakti Peeth.",
@@ -266,17 +265,16 @@
     "image": "/images/temples/temples__temple-card__mallikarjuna-temple__3x2.webp"
   },
   {
-    "id": 10,
+    "id": 3,
     "name": "Baidyanath Jyotirlinga",
     "location": "Deoghar, Jharkhand",
     "history": "Baidyanath Jyotirlinga is one of the twelve Jyotirlingas, known as a place where diseases are cured. It is also a Shakti Peeth where the heart of Sati fell.",
-    "history_old": "Baidyanath Jyotirlinga is one of the twelve Jyotirlingas, known as a place where diseases are cured. It is also a Shakti Peeth where the heart of Sati fell.",
     "sthalaPurana": "The demon king Ravana performed severe penance here to get Shiva's boon. He cut off his heads one by one and offered them to Shiva. Pleased, Shiva descended to cure Ravana, acting as a physician (Vaidya), hence the name Baidyanath. Shiva also gave Ravana a Jyotirlinga, on the condition that he shouldn't place it on the ground until he reached Lanka. The gods tricked Ravana into placing it here, and it became fixed to the earth.",
     "historicalAttacks": [
       "The region of Deoghar was relatively insulated from major Islamic invasions, though it suffered minor raids.",
       "Local tribal leaders and later Rajput kings fiercely defended the sacred site, ensuring continuous worship."
     ],
-    "imageUrl": "/images/temples/temples__temple-card__kedarnath-temple__16x9.webp",
+    "imageUrl": "/images/temple-placeholder.webp",
     "lat": 24.4925,
     "lng": 86.6997,
     "crowdLevel": "High",
@@ -293,6 +291,6 @@
       "jyotirlinga": 9
     },
     "featuredOrder": 10,
-    "image": "/images/temples/temples__temple-card__kedarnath-temple__16x9.webp"
+    "image": "/images/temple-placeholder.webp"
   }
 ]

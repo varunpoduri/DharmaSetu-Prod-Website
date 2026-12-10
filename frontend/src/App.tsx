@@ -8,7 +8,14 @@ import { useAuth } from './contexts/AuthContext';
 import { useToast } from './contexts/ToastContext';
 import { useModal } from './contexts/ModalContext';
 import { useHashRouter } from './hooks/useHashRouter';
-import { navigate, isLive, getPageMeta, routeToPath } from './routes';
+import { navigate, isLive, getPageMeta, routeToPath, SECTION_EVENT } from './routes';
+import { useStructuredData, clearPrerenderedStructuredData, siteOrigin } from './seo/useStructuredData';
+import { pageGraph, breadcrumbsFor, VIEW_SEO } from './seo/schemas';
+import { faqsFor } from './seo/faqs';
+
+/** Views kept out of search results. */
+const NOINDEX_VIEWS = new Set(['dashboard', 'settings', 'savedInsights', 'search']);
+import { FEATURES } from './features';
 import { ComingSoon } from './components/ComingSoon';
 import { useTaskManager } from './hooks/useTaskManager';
 import { useYatraPlan } from './hooks/useYatraPlan';
@@ -20,10 +27,6 @@ import { Header } from './components/Header';
 import { Icon } from './components/Icon';
 import { FloatingDock } from './components/FloatingDock';
 import { Footer } from './components/Footer';
-import { AnimatedBackground } from './components/AnimatedBackground';
-import { AmritCollector } from './components/AmritCollector';
-import { useTheme } from './contexts/ThemeContext';
-import { useContentVersion, ContentVersionToggle } from './contexts/ContentVersion';
 import { SacredIcon } from './components/sacred';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SplashScreen } from './components/SplashScreen';
@@ -59,6 +62,7 @@ const DailySadhana = React.lazy(() => import('./components/DailySadhana').then(m
 const MeditationZone = React.lazy(() => import('./components/MeditationZone').then(m => ({ default: m.MeditationZone })));
 const CosmosView = React.lazy(() => import('./components/CosmosView').then(m => ({ default: m.CosmosView })));
 const DharmaMart = React.lazy(() => import('./components/DharmaMart').then(m => ({ default: m.DharmaMart })));
+const ProductPage = React.lazy(() => import('./components/ProductPage').then(m => ({ default: m.ProductPage })));
 const VedasView = React.lazy(() => import('./components/VedasView').then(m => ({ default: m.VedasView })));
 const ExploreView = React.lazy(() => import('./components/ExploreView').then(m => ({ default: m.ExploreView })));
 const PrivacyPolicy = React.lazy(() => import('./components/PrivacyPolicy').then(m => ({ default: m.PrivacyPolicy })));
@@ -102,8 +106,6 @@ export const App = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [showWelcome, setShowWelcome] = useState(() => !localStorage.getItem('dharmasetu_onboarded'));
   const { addNotification } = useNotifications();
-  const { isOld } = useContentVersion();
-  const { themeClassName } = useTheme();
 
   const [showDevataModal, setShowDevataModal] = useState(false);
   // Don't stack the deity picker straight after the welcome tour: offer it on a later visit.
@@ -129,7 +131,103 @@ export const App = () => {
     const canonical = window.location.origin + routeToPath(view, id);
     setMeta('link[rel="canonical"]', 'href', canonical);
     setMeta('meta[property="og:url"]', 'content', canonical);
+    setMeta('meta[name="twitter:title"]', 'content', document.title);
+    setMeta('meta[name="twitter:description"]', 'content', meta.description);
+    // Personal and admin pages stay out of search results (robots.txt disallows them too).
+    setMeta('meta[name="robots"]', 'content', NOINDEX_VIEWS.has(view) ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1');
   }, [view, id]);
+
+  // Page JSON-LD (WebPage, BreadcrumbList, FAQPage for pages with a visible FAQ). Detail pages
+  // add their entity (temple, product, article) as #ld-detail with useStructuredData.
+  const pageStructuredData = useMemo(() => {
+    const meta = getPageMeta(view, id);
+    const seo = VIEW_SEO[view];
+    const path = routeToPath(view, id);
+    const name = meta.title.replace(/\s*\|\s*Dharma Setu$/, '');
+    const leaf = id ? { name, path } : undefined;
+    // The Panchang FAQ is marked up once, on /panchang, not on every day page.
+    const faqs = view === 'panchang' && id ? [] : faqsFor(view);
+    return pageGraph(siteOrigin(), {
+      path,
+      name,
+      description: meta.description,
+      type: id && seo?.type === 'CollectionPage' ? 'WebPage' : seo?.type,
+      about: seo?.about,
+      breadcrumbs: breadcrumbsFor(view, leaf),
+      faqs,
+    });
+  }, [view, id]);
+  useStructuredData(pageStructuredData, 'ld-page');
+
+  // Entity JSON-LD that came with the pre-rendered first page goes once the visitor moves on.
+  const firstRoute = useRef(`${view}/${id ?? ''}`);
+  useEffect(() => {
+    if (`${view}/${id ?? ''}` !== firstRoute.current) clearPrerenderedStructuredData();
+  }, [view, id]);
+
+  // Section links (`/paroksha-seva#how-it-works`): scroll that element into view inside <main>,
+  // on first load and after every navigation. Pages load lazily, so keep looking for ~2s.
+  useEffect(() => {
+    let timer: number | undefined;
+    let lastPath = window.location.pathname;
+    const scrollToAnchor = () => {
+      window.clearTimeout(timer);
+      const hash = window.location.hash;
+      if (!hash || hash === '#' || hash.startsWith('#/')) return;
+      const targetId = decodeURIComponent(hash.slice(1));
+      if (targetId === 'main-content') return;
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      // After a page change, wait for the outgoing page's exit transition (it may share ids).
+      const pageChanged = window.location.pathname !== lastPath;
+      lastPath = window.location.pathname;
+      const started = Date.now();
+      const attempt = () => {
+        const el = document.getElementById(targetId);
+        const main = document.getElementById('main-content');
+        if (el && main && main.contains(el)) {
+          // Honour the target's scroll-margin-top. Without one, leave room for whatever header
+          // covers the top of <main>: the site header, or a sticky bar inside the page (home hero nav).
+          const mainTop = main.getBoundingClientRect().top;
+          let offset = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+          if (!offset) {
+            const bars = [
+              document.querySelector<HTMLElement>('header[role="banner"]'),
+              ...Array.from(main.querySelectorAll<HTMLElement>('header, nav, [data-sticky-header]')).filter(n => {
+                const pos = getComputedStyle(n).position;
+                return pos === 'sticky' || pos === 'fixed';
+              }),
+            ];
+            const covered = bars.reduce((max, bar) => {
+              if (!bar) return max;
+              const r = bar.getBoundingClientRect();
+              // Skip hidden bars, narrow widgets and anything that doesn't reach the top of <main>.
+              if (r.height === 0 || r.width < main.clientWidth / 2 || r.top > mainTop + r.height) return max;
+              // A sticky bar inside <main> pins at its top, so its full height covers the target;
+              // the site header sits above <main>, so it only covers what overlaps.
+              const height = main.contains(bar) ? r.height : r.bottom - mainTop;
+              return Math.max(max, height);
+            }, 0);
+            offset = covered + 16;
+          }
+          const top = el.getBoundingClientRect().top - mainTop + main.scrollTop - offset;
+          main.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
+          return;
+        }
+        if (Date.now() - started < 2000) timer = window.setTimeout(attempt, 100);
+      };
+      timer = window.setTimeout(attempt, pageChanged ? 300 : 40);
+    };
+    scrollToAnchor();
+    window.addEventListener(SECTION_EVENT, scrollToAnchor);
+    window.addEventListener('popstate', scrollToAnchor);
+    window.addEventListener('hashchange', scrollToAnchor);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener(SECTION_EVENT, scrollToAnchor);
+      window.removeEventListener('popstate', scrollToAnchor);
+      window.removeEventListener('hashchange', scrollToAnchor);
+    };
+  }, []);
 
   const {
     tasks,
@@ -199,7 +297,7 @@ export const App = () => {
   const handleLogout = () => {
     logout();
     setView('home');
-    addToast(isOld ? "You've been logged out." : 'Signed out.', 'info');
+    addToast('Signed out.', 'info');
   };
 
 
@@ -453,6 +551,8 @@ export const App = () => {
       case 'cosmos':
         return <CosmosView t={t} />;
       case 'mart':
+        // /dharma-mart/<slug> is a product page; /dharma-mart is the catalogue.
+        if (id) return <ProductPage slug={id} t={t} language={language} />;
         return <DharmaMart t={t} language={language} />;
       case 'library':
         return <VedasView t={t} id={id} onNavigate={setView} />;
@@ -476,15 +576,13 @@ export const App = () => {
   const isHomeView = view === 'home' || (view as string) === '';
 
   return (
-    <div className={`relative flex h-screen flex-col bg-ds-parchment ${themeClassName}`}>
+    <div className="relative flex h-screen flex-col bg-ds-parchment">
       {/* Skip to main content link for keyboard/screen reader users */}
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[200] focus:bg-ds-maroon focus:text-ds-ivory focus:px-4 focus:py-2 focus:rounded-full focus:font-semibold focus:text-sm">
         Skip to main content
       </a>
       <NetworkStatus />
       <CookieConsent hidden={showWelcome || showDevataModal} />
-      {/* Restored under the Old content version (removed in the redesign). */}
-      {isOld && <AnimatedBackground />}
       <Sidebar
         currentLang={language}
         setLang={setLanguage}
@@ -518,10 +616,10 @@ export const App = () => {
           onLoginClick={() => openModal('login')}
           isHomeOnDesktop={isHomeView}
         />
-        <main id="main-content" className={`flex-1 overflow-y-auto ${isOld ? 'bg-transparent' : 'bg-ds-parchment'} pb-[60px] md:pb-0`} aria-busy={userLoading}>
+        <main id="main-content" className="flex-1 overflow-y-auto bg-ds-parchment pb-[60px] md:pb-0" aria-busy={userLoading}>
           {userLoading ? (
             <div role="status" className="flex justify-center items-center h-full min-h-[60vh]" aria-label={t.festivalsLoading}>
-              {isOld ? <DharmaLoader text="Awakening Dharma Setu..." subtext="धर्मो रक्षति रक्षितः" size="lg" /> : <DharmaLoader size="lg" />}
+              <DharmaLoader size="lg" />
             </div>
           ) : (
             <ErrorBoundary key={view}>
@@ -537,7 +635,7 @@ export const App = () => {
                     >
                       {renderView()}
                       {/* Home renders its own footer as the last section; every other page gets it here. */}
-                      {!isHomeView && <Footer t={t} />}
+                      {!isHomeView && <Footer t={t} currentLang={language} setLang={setLanguage} />}
                     </motion.div>
                   </AnimatePresence>
               </Suspense>
@@ -565,7 +663,7 @@ export const App = () => {
             aria-label={`Open your yatra plan, ${yatraPlan.length} ${yatraPlan.length === 1 ? 'temple' : 'temples'}`}
           >
             <SacredIcon name="compass-mandala" size={18} />
-            <span>{isOld ? 'Sacred Yatra Plan' : 'Yatra plan'}</span>
+            <span>Yatra plan</span>
             <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-ds-maroon px-1.5 text-[11px] font-semibold text-ds-ivory">
               {yatraPlan.length}
             </span>
@@ -592,11 +690,9 @@ export const App = () => {
         onUpdateCategory={updateCategory}
       />
 
-      {isOld && currentUser && <AmritCollector />}
       <FloatingDock />
-      <ContentVersionToggle />
 
-      {/* Quick tools: labelled Panchang and AI Guru buttons, grouped together on desktop.
+      {/* Quick tools: labelled Panchang (and, in a later release, AI Guru) buttons, grouped on desktop.
           On mobile they live in the bottom bar (FloatingDock) so nothing covers page content. */}
       {view !== 'satsang' && (
         <nav aria-label="Quick tools" className="fixed bottom-6 right-6 z-30 hidden flex-col items-end gap-2 md:flex">
@@ -604,10 +700,12 @@ export const App = () => {
             <SacredIcon name="calendar-panchang" size={18} />
             <span>Today's Panchang</span>
           </button>
-          <button type="button" onClick={() => openModal('aiGuruChat')} className="btn-primary btn-sm shadow-ds-2">
-            <SacredIcon name="guru" size={18} />
-            <span>Ask AI Guru</span>
-          </button>
+          {FEATURES.aiGuru && (
+            <button type="button" onClick={() => openModal('aiGuruChat')} className="btn-primary btn-sm shadow-ds-2">
+              <SacredIcon name="guru" size={18} />
+              <span>Ask AI Guru</span>
+            </button>
+          )}
         </nav>
       )}
       {/* Welcome Onboarding Flow */}

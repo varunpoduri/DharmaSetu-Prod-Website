@@ -9,7 +9,6 @@ import * as api from '../services/apiService';
 import { ProductRecommendationCard } from './ProductRecommendationCard';
 import { useModal } from '../contexts/ModalContext';
 import { IconMedallion } from './sacred';
-import { useContentVersion } from '../contexts/ContentVersion';
 
 interface AIGuruProps {
     t: I18nContent;
@@ -34,30 +33,8 @@ export const AIGuru = ({ t, temple, book, pooja, pillar, onBookPooja, onBuyItem,
     const { currentUser } = useAuth();
     const { addToast } = useToast();
     const { openModal } = useModal();
-    const { isOld } = useContentVersion();
 
-    /** Pre-redesign greeting (Old / New switch), restored without emoji. */
-    const getOldGreeting = () => {
-        const name = currentUser?.name?.split(' ')[0] || 'Bhakta';
-        const greetingPrefix = language === Language.TE ? 'స్వాగతం!' : language === Language.HI ? 'स्वागतम!' : 'Swagatam!';
-        const sevakText = language === Language.TE ? 'నేను మీ డిజిటల్ సేవకుడిని, దేవా-జిపిటి.' : language === Language.HI ? 'मैं आपका डिजिटल सेवक, देवा-जीपीटी हूँ।' : 'I am Deva-GPT, your digital sevak.';
-
-        if (pillar) {
-            return `${greetingPrefix} I can assist you with ${pillar.title}. ${pillar.details}`;
-        }
-        if (temple) {
-            return `${greetingPrefix} ${sevakText} Ask me anything about ${temple.name}.`;
-        }
-        if (book) {
-            return `${greetingPrefix} ${name}ji! ${sevakText} How may I assist you with your reading of ${book.name}?`;
-        }
-        if (pooja) {
-            return `Pranam! I can provide more details about the ${pooja.name} ritual. What would you like to know?`;
-        }
-        return `${greetingPrefix} ${sevakText}\n\nI can also set your **Spiritual Task Plan** in this app.\nTell me:\n1) How many minutes you want to meditate daily\n2) Whether you want to learn slokas/padyas\n3) Morning or evening preference\n\nI will generate your personalized routine.`;
-    };
-
-    const getNewGreeting = () => {
+    const getGreeting = () => {
         const firstName = currentUser?.name?.split(' ')[0];
         const hello = language === Language.TE ? 'నమస్తే.' : language === Language.HI ? 'नमस्ते।' : 'Namaste.';
         if (pillar) {
@@ -79,8 +56,6 @@ export const AIGuru = ({ t, temple, book, pooja, pillar, onBookPooja, onBuyItem,
                 : 'Ask me about the scriptures, festivals, rituals or temples.';
         return `${hello} ${intro}\n\nI can also suggest a daily practice. Tell me how many minutes you have each day, whether you would like to learn shlokas, and whether you prefer mornings or evenings.`;
     };
-
-    const getGreeting = () => (isOld ? getOldGreeting() : getNewGreeting());
 
     const [messages, setMessages] = useState<Message[]>([]);
     const [query, setQuery] = useState('');
@@ -259,16 +234,10 @@ export const AIGuru = ({ t, temple, book, pooja, pillar, onBookPooja, onBuyItem,
                     const isGuru = msg.role === 'guru';
                     const isStreamingThis = isLoading && isGuru && index === messages.length - 1;
                     const isSaved = (bookmarks || []).some(b => b.text === msg.text);
-                    // The opening greeting follows the Old / New switch even after the chat has started.
-                    const isGreeting = index === 0 && isGuru && (msg.text === getOldGreeting() || msg.text === getNewGreeting());
-                    const displayText = isGreeting ? getGreeting() : msg.text;
+                    const displayText = msg.text;
                     return (
                         <div key={index} className={`my-4 flex items-start gap-3 ${isGuru ? 'justify-start' : 'justify-end'}`}>
-                            {isGuru && (isOld ? (
-                                <span className={`mt-0.5 shrink-0 rounded-full transition-shadow ${isStreamingThis ? 'ring-2 ring-ds-gold/70' : ''}`}>
-                                    <IconMedallion icon="guru" size="sm" />
-                                </span>
-                            ) : <IconMedallion icon="guru" size="sm" className="mt-0.5" />)}
+                            {isGuru && <IconMedallion icon="guru" size="sm" className="mt-0.5" />}
                             <div className={`group relative max-w-[85%] sm:max-w-md ${isGuru ? '' : 'order-2'}`}>
                                 <span className="sr-only">{isGuru ? 'AI Guru:' : 'You:'}</span>
                                 <div className={`px-4 py-3 text-[15px] leading-relaxed ${
@@ -281,11 +250,10 @@ export const AIGuru = ({ t, temple, book, pooja, pillar, onBookPooja, onBuyItem,
                                         {isStreamingThis && <span aria-hidden="true" className="ml-1 inline-block h-4 w-1.5 translate-y-0.5 bg-ds-gold-ink/60" />}
                                     </p>
                                 </div>
-                                {isGuru && !isLoading && (isOld || index > 0) && msg.text && (
+                                {isGuru && !isLoading && index > 0 && msg.text && (
                                     <button
                                         type="button"
                                         onClick={() => handleBookmark(displayText)}
-                                        title={isOld ? 'Save this divine insight' : undefined}
                                         aria-label={isSaved ? 'Saved to your insights' : 'Save this answer'}
                                         aria-pressed={isSaved}
                                         className="btn-unstyled ignore-theme-hover mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs text-ds-text-muted transition-colors hover:text-ds-maroon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-maroon"
@@ -306,20 +274,7 @@ export const AIGuru = ({ t, temple, book, pooja, pillar, onBookPooja, onBuyItem,
                 {isLoading && messages[messages.length - 1]?.role === 'user' && (
                     <div className="my-4 flex items-center gap-3" role="status">
                         <IconMedallion icon="guru" size="sm" />
-                        {isOld ? (
-                            <>
-                                <div className="rounded-2xl rounded-tl-md border border-ds-border bg-white px-4 py-3">
-                                    <div className="flex items-center gap-2 px-1 py-0.5" aria-hidden="true">
-                                        <span className="h-2.5 w-2.5 rounded-full bg-ds-maroon animate-typing-dot" style={{ animationDelay: '0ms' }} />
-                                        <span className="h-2.5 w-2.5 rounded-full bg-ds-gold-ink animate-typing-dot" style={{ animationDelay: '180ms' }} />
-                                        <span className="h-2.5 w-2.5 rounded-full bg-ds-gold animate-typing-dot" style={{ animationDelay: '360ms' }} />
-                                    </div>
-                                </div>
-                                <span className="sr-only">Writing a reply…</span>
-                            </>
-                        ) : (
-                            <span className="text-sm text-ds-text-muted">Writing a reply…</span>
-                        )}
+                        <span className="text-sm text-ds-text-muted">Writing a reply…</span>
                     </div>
                 )}
                 {error && (
@@ -332,7 +287,7 @@ export const AIGuru = ({ t, temple, book, pooja, pillar, onBookPooja, onBuyItem,
 
             {recommendations.length > 0 && (
                 <div className="relative shrink-0 border-t border-ds-border bg-ds-ivory px-4 pt-4 sm:px-6">
-                    <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-ds-gold-ink">{isOld ? 'Divine Recommendations' : 'Suggested items'}</h3>
+                    <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-ds-gold-ink">Suggested items</h3>
                     <div className="flex space-x-4 overflow-x-auto pb-3">
                         {recommendations.map((rec, index) => (
                             <ProductRecommendationCard

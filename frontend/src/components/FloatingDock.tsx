@@ -5,7 +5,7 @@ import { useModal } from '../contexts/ModalContext';
 import { useAuth } from '../contexts/AuthContext';
 import { navigate } from '../routes';
 import { SacredIcon } from './sacred';
-import { useContentVersion } from '../contexts/ContentVersion';
+import { FEATURES } from '../features';
 
 interface DockItem {
   label: string;
@@ -17,13 +17,12 @@ interface DockItem {
 
 /**
  * Mobile bottom bar: a solid parchment strip with a hairline rule.
- * Panchang and AI Guru live here on mobile so nothing floats over page content.
+ * Panchang (and, in a later release, AI Guru) live here on mobile so nothing floats over page content.
  */
 export const FloatingDock = () => {
   const { view: currentView } = useHashRouter();
   const { openModal } = useModal();
   const { currentUser } = useAuth();
-  const { isOld } = useContentVersion();
 
   const isActive = (view: string) => {
     if (!view) return false;
@@ -34,10 +33,12 @@ export const FloatingDock = () => {
   const items: DockItem[] = [
     { label: 'Home', view: 'home', icon: <SacredIcon name="griha" size={22} />, action: () => navigate('home') },
     { label: 'Seva', view: 'divyaMarga', icon: <SacredIcon name="diya" size={22} />, action: () => navigate('divyaMarga') },
-    { label: 'AI Guru', view: '', icon: <SacredIcon name="guru" size={22} />, action: () => openModal('aiGuruChat') },
+    ...(FEATURES.aiGuru
+      ? [{ label: 'AI Guru', view: '', icon: <SacredIcon name="guru" size={22} />, action: () => openModal('aiGuruChat') }]
+      : []),
     { label: 'Panchang', view: 'panchang', icon: <SacredIcon name="calendar-panchang" size={22} />, action: () => navigate('panchang') },
     {
-      label: isOld ? 'You' : currentUser ? 'Profile' : 'Sign in',
+      label: currentUser ? 'Profile' : 'Sign in',
       view: 'settings',
       icon: <Icon name="user-circle" className="h-[22px] w-[22px]" />,
       action: () => (currentUser ? navigate('settings') : openModal('login')),

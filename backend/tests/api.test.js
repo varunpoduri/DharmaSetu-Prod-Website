@@ -70,8 +70,8 @@ test('HTTP API - /api/books', async () => {
     assert.ok(Array.isArray(json.data));
 });
 
-test('HTTP API - /api/chats/satsang/rooms', async () => {
-    const res = await fetch(`${baseUrl}/api/chats/satsang/rooms`);
+test('HTTP API - /api/chats/satsang/circles', async () => {
+    const res = await fetch(`${baseUrl}/api/chats/satsang/circles`);
     assert.equal(res.status, 200);
     const json = await res.json();
     assert.equal(json.success, true);

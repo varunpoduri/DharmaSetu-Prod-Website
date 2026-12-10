@@ -9,7 +9,7 @@
   "github": "https://github.com/varunpoduri/DharmaSetu-Prod-Website",
   "version": "0.1.0",
   "bundleId": null,
-  "lastActivity": "2026-12-09",
+  "lastActivity": "2026-12-10",
   "progress": 24,
   "stage": "in-development",
   "onlyAuthAndPaywallLeft": false,
@@ -297,9 +297,49 @@
     "backend/services/paymentService.js",
     "README.md"
   ],
-  "updatedAt": "2026-12-09T17:06:29.391Z",
+  "updatedAt": "2026-12-10T09:10:01.760Z",
   "updatedBy": "agent",
   "history": [
+    {
+      "at": "2026-12-10T09:10:01.760Z",
+      "by": "agent",
+      "note": "Shipped: header mega-menu with section dropdowns, slimmer footer, Paroksha/Gurukul/Vedas heroes, Satsang live with secured chat (R8, M7), product pages for 34 items, 37 new Vedic Scriptures pages, sthala puranams for 46 temples, SEO/AEO/GEO on 552 pages, C7 audit at 0. AI Guru and VR 360 hidden for later release."
+    },
+    {
+      "at": "2026-12-10T09:10:01.300Z",
+      "by": "agent",
+      "note": "H7 · Per-page titles, sitemap, robots.txt, sharing image → Done"
+    },
+    {
+      "at": "2026-12-10T09:10:00.856Z",
+      "by": "agent",
+      "note": "R12 · SEO: real page per section, linked in header → Done"
+    },
+    {
+      "at": "2026-12-10T09:10:00.384Z",
+      "by": "agent",
+      "note": "M7 · Secure live chat WebSocket → Done"
+    },
+    {
+      "at": "2026-12-10T09:09:59.916Z",
+      "by": "agent",
+      "note": "R8 · Satsang: real conversations, remove fake data → Done"
+    },
+    {
+      "at": "2026-12-10T09:09:59.451Z",
+      "by": "agent",
+      "note": "C7 · Fix 14 production npm vulnerabilities → Done"
+    },
+    {
+      "at": "2026-12-10T08:07:44.902Z",
+      "by": "agent",
+      "note": "added task: Nice to have (later release): VR / 360 darshan"
+    },
+    {
+      "at": "2026-12-10T08:07:44.399Z",
+      "by": "agent",
+      "note": "added task: Nice to have (later release): Ask AI Guru"
+    },
     {
       "at": "2026-12-09T17:06:29.391Z",
       "by": "agent",
@@ -524,13 +564,13 @@
       "id": "t-r08",
       "title": "R8 · Satsang: real conversations, remove fake data",
       "description": "Module: Satsang Community\nWhere: `components/SatsangView.tsx`\nOwner-requested change (from the website review, 9 Dec 2026)",
-      "status": "in-progress",
+      "status": "done",
       "priority": "high",
       "category": "feature",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T15:00:56.605Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-10T09:09:59.916Z",
+      "completedAt": "2026-12-10T09:09:59.913Z",
       "order": 108,
       "source": "mvp-tracker"
     },
@@ -585,7 +625,7 @@
       "category": "growth",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T15:00:51.152Z",
+      "updatedAt": "2026-12-10T09:10:00.852Z",
       "completedAt": "2026-12-09T15:00:51.150Z",
       "order": 112,
       "source": "mvp-tracker"
@@ -678,13 +718,13 @@
       "id": "t-c07",
       "title": "C7 · Fix 14 production npm vulnerabilities",
       "description": "Module: Repository\nWhere: `package.json`\nCritical security fix (from the website review, 9 Dec 2026)",
-      "status": "in-progress",
+      "status": "done",
       "priority": "urgent",
       "category": "security",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T15:00:57.108Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-10T09:09:59.451Z",
+      "completedAt": "2026-12-10T09:09:59.447Z",
       "order": 207,
       "source": "mvp-tracker"
     },
@@ -781,7 +821,7 @@
       "category": "growth",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T15:00:51.639Z",
+      "updatedAt": "2026-12-10T09:10:01.297Z",
       "completedAt": "2026-12-09T15:00:51.637Z",
       "order": 307,
       "source": "mvp-tracker"
@@ -916,13 +956,13 @@
       "id": "t-m07",
       "title": "M7 · Secure live chat WebSocket",
       "description": "Module: Satsang Community\nWhere: `services/websocketService.js`\nMedium priority (from the website review, 9 Dec 2026)",
-      "status": "todo",
+      "status": "done",
       "priority": "medium",
       "category": "security",
       "due": null,
       "createdAt": "2026-12-09T00:00:00.000Z",
-      "updatedAt": "2026-12-09T00:00:00.000Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-10T09:10:00.384Z",
+      "completedAt": "2026-12-10T09:10:00.379Z",
       "order": 407,
       "source": "mvp-tracker"
     },
@@ -1009,6 +1049,34 @@
       "completedAt": null,
       "order": 505,
       "source": "mvp-tracker"
+    },
+    {
+      "id": "t-06dc7848",
+      "title": "Nice to have (later release): Ask AI Guru",
+      "description": "Built but hidden for MVP (FEATURES.aiGuru=false in frontend/src/features.ts): floating Ask AI Guru button, hero button, bottom-bar item, temple Ask Deva-GPT. Needs GEMINI_API_KEY, server-side prompt lock (C6) and review before release.",
+      "status": "backlog",
+      "priority": "low",
+      "category": "feature",
+      "due": null,
+      "createdAt": "2026-12-10T08:07:44.396Z",
+      "updatedAt": "2026-12-10T08:07:44.399Z",
+      "completedAt": null,
+      "order": 1,
+      "source": "agent"
+    },
+    {
+      "id": "t-70155029",
+      "title": "Nice to have (later release): VR / 360 darshan",
+      "description": "Built but hidden for MVP (FEATURES.vrDarshan=false in frontend/src/features.ts): Home VR 360 darshan card and temple virtual darshan buttons. Needs real 360 footage from partner temples before release.",
+      "status": "backlog",
+      "priority": "low",
+      "category": "feature",
+      "due": null,
+      "createdAt": "2026-12-10T08:07:44.899Z",
+      "updatedAt": "2026-12-10T08:07:44.902Z",
+      "completedAt": null,
+      "order": 2,
+      "source": "agent"
     }
   ]
 }

@@ -8,7 +8,6 @@ import { SacredImage } from './SacredImage';
 import { SacredIcon, deityToSacredIcon } from './sacred';
 import { pluralize } from '../utils/pluralize';
 import { formatINR, formatDuration } from './SevaModalFrame';
-import { useContentVersion } from '../contexts/ContentVersion';
 
 interface PoojaCardProps {
     pooja: Pooja;
@@ -24,8 +23,8 @@ interface PoojaCardProps {
 }
 
 export const PoojaCard = React.memo(({ pooja, t, onBook, onViewImage, onAskGuru, isAdmin, onEdit, onDelete, panditCount, onChangeImage }: PoojaCardProps) => {
-    const { isOld } = useContentVersion();
-    const poojaName = pooja?.name || (isOld ? 'Sacred Pooja' : 'Pooja');
+
+    const poojaName = pooja?.name || 'Pooja';
     const fallbackImg = getItemFallbackImage(poojaName, 'pooja');
     const { openModal } = useModal();
     const { currentUser } = useAuth();
@@ -38,12 +37,6 @@ export const PoojaCard = React.memo(({ pooja, t, onBook, onViewImage, onAskGuru,
         stop(e);
         if (onChangeImage) onChangeImage(pooja);
         else openModal('changePoojaImage', { pooja });
-    };
-
-    // Restored (Old version): add the pooja as a Daily Sadhana task.
-    const handleSetTask = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        openModal('task', { item: pooja, itemType: 'Pooja', t });
     };
 
     const adminButton = 'flex h-8 w-8 items-center justify-center rounded-full border border-white/30 bg-[#1E0711]/70 text-ds-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-gold';
@@ -86,48 +79,21 @@ export const PoojaCard = React.memo(({ pooja, t, onBook, onViewImage, onAskGuru,
                     {formatDuration(pooja.duration)}
                 </p>
                 <h3 className="font-cormorant text-2xl font-semibold leading-tight text-ds-text">{poojaName}</h3>
-                <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-ds-text-muted">{isOld ? pooja.description_old ?? pooja.description : pooja.description}</p>
+                <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-ds-text-muted">{pooja.description}</p>
 
                 <div className="mt-auto pt-5">
                     <div className="mb-4 flex items-baseline justify-between gap-3 border-t border-ds-border pt-4">
                         <p className="font-cormorant text-2xl font-semibold text-ds-text">{formatINR(pooja.cost)}</p>
                         {panditCount !== undefined && panditCount > 0 && (
-                            isOld ? (
-                                <p className="flex items-center gap-1.5 text-xs font-semibold text-ds-gold-ink">
-                                    <SacredIcon name="pandit" size={14} />
-                                    {panditCount} Pandits
-                                </p>
-                            ) : (
+                            (
                                 <p className="text-xs text-ds-text-muted">{pluralize(panditCount, 'pandit')} available</p>
                             )
                         )}
                     </div>
-                    <button type="button" onClick={() => onBook(pooja)} className={`btn-primary w-full${isOld ? ' inline-flex items-center justify-center gap-2' : ''}`}>
-                        {isOld && <SacredIcon name="bell" size={16} />}
-                        {isOld ? (t?.bookNow || 'Book Now') : (t?.bookNow && !/^book now$/i.test(t.bookNow) ? t.bookNow : 'Book pooja')}
+                    <button type="button" onClick={() => onBook(pooja)} className={`btn-primary w-full`}>
+
+                        {(t?.bookNow && !/^book now$/i.test(t.bookNow) ? t.bookNow : 'Book pooja')}
                     </button>
-                    {isOld && (
-                        <div className="mt-2 grid grid-cols-2 gap-2">
-                            <button
-                                type="button"
-                                onClick={handleSetTask}
-                                className="btn-secondary inline-flex items-center justify-center gap-1.5 text-xs"
-                                title={t?.setTask || 'Daily Sadhana Task'}
-                            >
-                                <SacredIcon name="hourglass-muhurat" size={14} />
-                                {t?.setTask || 'Daily Sadhana Task'}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => onAskGuru(pooja)}
-                                className="btn-secondary inline-flex items-center justify-center gap-1.5 text-xs"
-                                title={`Ask Guru about ${poojaName}`}
-                            >
-                                <SacredIcon name="guru" size={14} />
-                                Ask Guru
-                            </button>
-                        </div>
-                    )}
                 </div>
             </div>
         </article>

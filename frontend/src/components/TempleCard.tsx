@@ -8,7 +8,6 @@ import { useAuth } from '../contexts/AuthContext';
 import { VerifiedBadge } from './VerifiedBadge';
 import { SacredImage } from './SacredImage';
 import { Badge, SacredIcon, deityToSacredIcon } from './sacred';
-import { useContentVersion } from '../contexts/ContentVersion';
 
 interface TempleCardProps {
     temple: Temple & { distance?: number };
@@ -78,8 +77,8 @@ export const TempleCard = React.memo(({
     primaryAction = 'darshan',
     distanceFrom,
 }: TempleCardProps) => {
-    const { isOld } = useContentVersion();
-    const templeName = temple?.name || (isOld ? 'Sacred Temple' : 'Temple');
+
+    const templeName = temple?.name || 'Temple';
     const fallbackImg = getItemFallbackImage(templeName, 'temple');
     const { openModal } = useModal();
     const { currentUser } = useAuth();
@@ -88,9 +87,6 @@ export const TempleCard = React.memo(({
     const tags = Array.from(new Set((temple.tags || []).map(humaniseTempleTag).filter((x): x is string => Boolean(x)))).slice(0, 2);
 
     const stop = (e: React.MouseEvent) => { e.stopPropagation(); e.preventDefault(); };
-    // Old content version: original raw tags (first three, shown as #tag).
-    const oldTags = (temple.tags || []).slice(0, 3);
-    const oldActionClass = 'flex h-9 w-9 items-center justify-center rounded-full border border-ds-border bg-ds-parchment text-ds-maroon shadow-xs transition-colors hover:border-ds-maroon hover:bg-ds-maroon hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-maroon/40';
 
     const handleChangePhoto = (e: React.MouseEvent) => {
         stop(e);
@@ -140,18 +136,6 @@ export const TempleCard = React.memo(({
 
                 <div className="absolute right-3 top-3 z-[6] flex items-center gap-1.5">
                     {temple.verificationStatus && <VerifiedBadge status={temple.verificationStatus} compact />}
-                    {isOld && onToggleYatraPlan && (
-                        <button
-                            type="button"
-                            onClick={(e) => { stop(e); onToggleYatraPlan(temple); }}
-                            className={`flex h-8 w-8 items-center justify-center rounded-full border focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-gold ${isInYatraPlan ? 'border-ds-gold bg-ds-maroon text-white' : 'border-white/30 bg-[#1E0711]/70 text-ds-ivory hover:bg-ds-maroon'}`}
-                            aria-label={isInYatraPlan ? `Remove ${templeName} from Yatra Plan` : `Add ${templeName} to Yatra Plan`}
-                            aria-pressed={isInYatraPlan}
-                            title={isInYatraPlan ? 'Remove from Yatra Plan' : 'Add to Yatra Plan'}
-                        >
-                            <Icon name="map-pin" className="h-3.5 w-3.5" />
-                        </button>
-                    )}
                     {canAdmin && (
                         <>
                             <button type="button" onClick={handleChangePhoto} className="flex h-8 w-8 items-center justify-center rounded-full border border-white/30 bg-[#1E0711]/70 text-ds-ivory hover:bg-ds-maroon focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-gold" aria-label={`Change photo of ${templeName}`}>
@@ -174,7 +158,7 @@ export const TempleCard = React.memo(({
 
             <div className="flex flex-1 flex-col gap-3 p-5">
                 <div>
-                    {(temple.deity || isOld) && (
+                    {(temple.deity) && (
                         <p className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-ds-gold-ink">
                             <SacredIcon name={deityIcon} size={14} />
                             <span className="truncate">{temple.deity || 'Sanatana Shrine'}</span>
@@ -186,9 +170,9 @@ export const TempleCard = React.memo(({
                 <ul className="space-y-1.5 text-sm text-ds-text-muted">
                     <li className="flex items-start gap-2">
                         <Icon name="map-pin" className="mt-0.5 h-4 w-4 shrink-0 text-ds-gold-ink" />
-                        <span>{temple.location || (isOld ? 'Bharat' : '')}</span>
+                        <span>{temple.location || ''}</span>
                     </li>
-                    {(temple.darshanTimings || isOld) && (
+                    {(temple.darshanTimings) && (
                         <li className="flex items-start gap-2">
                             <Icon name="clock" className="mt-0.5 h-4 w-4 shrink-0 text-ds-gold-ink" />
                             <span>{temple.darshanTimings || 'Timings available on arrival'}</span>
@@ -197,46 +181,27 @@ export const TempleCard = React.memo(({
                     {typeof temple.distance === 'number' && Number.isFinite(temple.distance) && (
                         <li className="flex items-start gap-2">
                             <Icon name="compass" className="mt-0.5 h-4 w-4 shrink-0 text-ds-gold-ink" />
-                            <span>{formatKm(temple.distance)} km {distanceFrom ? `from ${distanceFrom}` : (isOld ? 'away from your location' : 'away')}</span>
+                            <span>{formatKm(temple.distance)} km {distanceFrom ? `from ${distanceFrom}` : 'away'}</span>
                         </li>
                     )}
                 </ul>
 
-                {isOld ? (
-                    oldTags.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5">
-                            {oldTags.map((tag, i) => <Badge key={`${tag}-${i}`}>#{tag}</Badge>)}
-                        </div>
-                    )
-                ) : tags.length > 0 && (
+                {tags.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
                         {tags.map(tag => <Badge key={tag}>{tag}</Badge>)}
                     </div>
                 )}
 
-                <div className={`mt-auto pt-2${isOld ? ' flex items-center gap-2' : ''}`}>
+                <div className={`mt-auto pt-2`}>
                     <button
                         type="button"
                         onClick={handlePrimary}
-                        className={`${primaryAction === 'history' ? 'btn-secondary' : 'btn-primary'} ${isOld ? 'min-w-0 flex-1' : 'w-full'}`}
+                        className={`${primaryAction === 'history' ? 'btn-secondary' : 'btn-primary'} w-full`}
                     >
                         {primaryAction === 'history'
-                            ? (isOld ? 'History & Sthala Puranam' : 'Read history and sthala puranam')
-                            : (t?.bookDarshan || (isOld ? 'Book Darshan' : 'Book darshan'))}
+                            ? 'Read history and sthala puranam'
+                            : (t?.bookDarshan || 'Book darshan')}
                     </button>
-                    {isOld && (
-                        <div className="flex shrink-0 items-center gap-1.5">
-                            <button type="button" onClick={(e) => { stop(e); onVirtualDarshan(); }} className={oldActionClass} aria-label={`Virtual Darshan of ${templeName}`} title="VR 360° Darshan">
-                                <Icon name="eye" className="h-3.5 w-3.5" />
-                            </button>
-                            <button type="button" onClick={(e) => { stop(e); openModal('task', { item: temple, itemType: 'Temple', t }); }} className={oldActionClass} title={t?.setTask || 'Daily Sadhana Task'} aria-label={t?.setTask || 'Daily Sadhana Task'}>
-                                <Icon name="clock" className="h-3.5 w-3.5" />
-                            </button>
-                            <button type="button" onClick={(e) => { stop(e); onAskGuru(); }} className={oldActionClass} aria-label={`Ask Guru about ${templeName}`} title="Ask AI Guru">
-                                <SacredIcon name="guru" size={16} />
-                            </button>
-                        </div>
-                    )}
                 </div>
             </div>
         </article>

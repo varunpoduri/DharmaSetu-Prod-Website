@@ -1,13 +1,9 @@
-﻿import React, { Component, ErrorInfo, ReactNode } from 'react';
+import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { Icon } from './Icon';
 import { IconMedallion } from './sacred';
-import { useContentVersion } from '../contexts/ContentVersion';
 
-/** Picks the original (Content: Old) or redesigned copy; hooks cannot run in the class below. */
-const VersionText: React.FC<{ old: ReactNode; next: ReactNode }> = ({ old, next }) => {
-    const { isOld } = useContentVersion();
-    return <>{isOld ? old : next}</>;
-};
+/** Renders the current copy (the Old/New comparison has been retired). */
+const VersionText: React.FC<{ old?: ReactNode; next: ReactNode }> = ({ next }) => <>{next}</>;
 
 interface Props {
     children: ReactNode;

@@ -1,13 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
 import { I18nContent, Language, ModalType, View } from '../types';
 import { Icon } from './Icon';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { SacredIcon, IconMedallion, type SacredIconName } from './sacred';
 import { pluralize } from '../utils/pluralize';
-import { useNotifications } from '../contexts/NotificationContext';
-import { useContentVersion } from '../contexts/ContentVersion';
+import { FaqSection } from '../seo/FaqSection';
+import { PAGE_FAQS } from '../seo/faqs';
 
 interface DailySadhanaProps {
     t: I18nContent;
@@ -96,308 +95,8 @@ const Diya = ({ lit, label }: { lit: boolean; label: string }) => (
     </svg>
 );
 
-/**
- * Daily Sadhana. "New" is the redesigned page; "Old" (content comparison switch) is the original
- * gamified page (XP, Dharma coins, Sadhaka levels, badges, five tasks) restored in the new visual style.
- */
-export const DailySadhana = (props: DailySadhanaProps) => {
-    const { isOld } = useContentVersion();
-    return isOld ? <DailySadhanaOld {...props} /> : <DailySadhanaNew {...props} />;
-};
-
-// ---------------------------------------------------------------------------
-// Old content (restored from 957575a): gamified Sadhaka XP, levels, coins, badges.
-// ---------------------------------------------------------------------------
-
-const LEVEL_TITLES = [
-    { max: 2, title: 'Novice Seeker (आरम्भक)' },
-    { max: 5, title: 'Dedicated Sadhaka (साधक)' },
-    { max: 10, title: 'Dharma Guardian (धर्मपाल)' },
-    { max: 20, title: 'Spiritual Guide (मार्गदर्शक)' },
-    { max: 50, title: 'Enlightened Master (आत्मज्ञानी)' }
-];
-
-const DailySadhanaOld = ({ onNavigate, t }: DailySadhanaProps) => {
-    const { currentUser: user } = useAuth();
-    const { addToast } = useToast();
-    const { addNotification } = useNotifications();
-    const reduceMotion = useReducedMotion();
-    const today = localDate();
-
-    const [diyaLit, setDiyaLit] = useState(() => { try { return localStorage.getItem('dharmasetu_diya_lit') === today; } catch { return false; } });
-    const [shlokaRecited, setShlokaRecited] = useState(() => { try { return localStorage.getItem('dharmasetu_shloka_recited') === today; } catch { return false; } });
-    // NOTE (owner decision): these fallbacks seed a new visitor with 240 XP, a 3-day streak and 120 coins, as the original page did.
-    const [localXp, setLocalXp] = useState<number>(user?.xp || 240);
-    const [localStreak] = useState<number>(user?.currentStreak || 3);
-
-    const level = Math.floor(localXp / 500) + 1;
-    const xpInCurrentLevel = localXp % 500;
-    const progressPercent = (xpInCurrentLevel / 500) * 100;
-    const currentTitle = LEVEL_TITLES.find(l => level <= l.max)?.title || 'Enlightened Master';
-
-    const handleLightDiya = () => {
-        if (diyaLit) {
-            addToast('Your virtual diya is already burning brightly for today!', 'info');
-            return;
-        }
-        setDiyaLit(true);
-        setLocalXp(prev => prev + 50);
-        try { localStorage.setItem('dharmasetu_diya_lit', today); } catch { /* storage unavailable */ }
-        addToast('You lit the Sacred Diya! +50 Sadhaka XP earned.', 'success');
-        addNotification({
-            title: 'Sacred Diya Lit',
-            message: 'Your sacred lamp is illuminating your inner sanctuary today. +50 XP',
-            type: 'achievement',
-            icon: 'flame'
-        });
-    };
-
-    const handleReciteShloka = () => {
-        if (shlokaRecited) {
-            addToast('You have already contemplated today’s Shloka!', 'info');
-            return;
-        }
-        setShlokaRecited(true);
-        setLocalXp(prev => prev + 50);
-        try { localStorage.setItem('dharmasetu_shloka_recited', today); } catch { /* storage unavailable */ }
-        addToast('Verse recitation complete! +50 Sadhaka XP earned.', 'success');
-        addNotification({
-            title: 'Shloka Recited',
-            message: 'Vedic resonance active in your consciousness. +50 XP',
-            type: 'achievement',
-            icon: 'book-open'
-        });
-    };
-
-    const tasks: { id: string; title: string; desc: string; xp: number; icon: SacredIconName; completed: boolean; actionLabel: string; action: () => void }[] = [
-        {
-            id: 'diya',
-            title: 'Light Daily Virtual Diya',
-            desc: 'Offer an auspicious ghee lamp for clarity, peace, and auspicious energy.',
-            xp: 50,
-            icon: 'diya',
-            completed: diyaLit,
-            actionLabel: diyaLit ? 'Lamp glowing' : 'Light diya',
-            action: handleLightDiya
-        },
-        {
-            id: 'japa',
-            title: '108 Japa Mantra Recitation',
-            desc: 'Rotate the sacred beads for Gayatri, Mahamrityunjaya, or Om Namah Shivaya in the Chanting Zone.',
-            xp: 100,
-            icon: 'mala',
-            completed: (user?.totalJapaCount || 0) > 0,
-            actionLabel: 'Open Chanting Zone',
-            action: () => onNavigate('chantingZone')
-        },
-        {
-            id: 'shloka',
-            title: 'Contemplate Verse of the Day',
-            desc: 'Recite Sanskrit shloka with meaning and philosophical reflection.',
-            xp: 50,
-            icon: 'scroll',
-            completed: shlokaRecited,
-            actionLabel: shlokaRecited ? 'Verse recited' : 'Recite verse',
-            action: handleReciteShloka
-        },
-        {
-            id: 'darshan',
-            title: 'Divine Temple Darshan',
-            desc: 'View live morning Aarti or 360° virtual tour at sacred Jyotirlingas.',
-            xp: 75,
-            icon: 'temple',
-            completed: false,
-            actionLabel: 'Explore temples',
-            action: () => onNavigate('temples')
-        },
-        {
-            id: 'seva',
-            title: 'Proof-of-Sankalpa Remote Seva',
-            desc: 'Sponsor a rural temple abhishek or annadanam for ancestors and family.',
-            xp: 150,
-            icon: 'donation-hands',
-            completed: false,
-            actionLabel: 'Book remote seva',
-            action: () => onNavigate('divyaMarga')
-        }
-    ];
-
-    // NOTE (owner decision): four of these badges are marked earned for every visitor, as on the original page.
-    const badges: { title: string; desc: string; icon: SacredIconName; earned: boolean }[] = [
-        { title: 'Brahma Muhurta', desc: 'Awakened before sunrise for meditation', icon: 'sunrise', earned: true },
-        { title: '7-Day Sadhaka', desc: 'Maintained spiritual discipline for 7 days', icon: 'diya', earned: localStreak >= 7 },
-        { title: 'Teertha Pilgrim', desc: 'Explored 10+ sacred ancient shrines', icon: 'gopuram', earned: true },
-        { title: 'Vedic Jnani', desc: 'Read sacred scriptures & upanishads', icon: 'palm-leaf-manuscript', earned: true },
-        { title: 'Karmic Guardian', desc: 'Supported rural temple restoration', icon: 'donation-hands', earned: true }
-    ];
-
-    const doneCount = tasks.filter(task => task.completed).length;
-    const dateLabel = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
-
-    return (
-        <div className="min-h-full bg-ds-parchment text-ds-text lining-nums px-4 pt-8 pb-32 md:px-8 md:py-12">
-            <style>{`
-                @media (prefers-reduced-motion: no-preference) {
-                    .sadhana-flame { transform-origin: 20px 18px; animation: sadhana-flicker 2.8s ease-in-out infinite; }
-                    @keyframes sadhana-flicker {
-                        0%, 100% { transform: scale(1) rotate(0deg); }
-                        40% { transform: scale(1.04, 0.97) rotate(-1.5deg); }
-                        70% { transform: scale(0.98, 1.03) rotate(1deg); }
-                    }
-                }
-            `}</style>
-
-            <div className="max-w-6xl mx-auto">
-                <header className="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-                    <div>
-                        <p className={`${EYEBROW} flex items-center gap-2`}>
-                            <SacredIcon name="sunrise" size={16} /> {dateLabel}
-                        </p>
-                        <h1 className="font-cormorant text-4xl md:text-5xl font-semibold text-ds-text mt-1">{t.dailySadhana || 'Daily Sadhana'}</h1>
-                        <p className="text-ds-text-muted mt-2 max-w-xl">
-                            Five short practices for today. Do them in any order; each one you finish lights a lamp.
-                        </p>
-                    </div>
-
-                    <section aria-labelledby="sadhana-today-heading" className={`${CARD} px-5 py-4 sm:px-6`}>
-                        <h2 id="sadhana-today-heading" className="sr-only">Today’s progress</h2>
-                        <div className="flex items-end justify-between gap-1 sm:gap-2 border-b border-ds-gold/60 pb-2">
-                            {tasks.map(task => (
-                                <Diya key={task.id} lit={task.completed} label={`${task.title}: ${task.completed ? 'done' : 'not done yet'}`} />
-                            ))}
-                        </div>
-                        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-sm">
-                            <p className="text-ds-text" aria-live="polite">
-                                <strong className="font-cormorant text-2xl font-semibold tabular-nums">{doneCount}</strong>
-                                <span className="text-ds-text-muted"> of {tasks.length} practices done</span>
-                            </p>
-                            <p className="flex items-center gap-1.5 text-ds-maroon font-semibold">
-                                <SacredIcon name="diya" size={16} /> {localStreak}-day streak
-                            </p>
-                        </div>
-                    </section>
-                </header>
-
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-                    <section aria-labelledby="sadhana-practice-heading" className={`${CARD} p-5 sm:p-7`}>
-                        <p className={EYEBROW}>Checklist</p>
-                        <h2 id="sadhana-practice-heading" className="font-cormorant text-2xl sm:text-3xl font-semibold text-ds-text mt-1">Today’s practice</h2>
-                        <p className="text-sm text-ds-text-muted mt-1">Each practice counts once a day and earns Sadhaka XP.</p>
-
-                        <ul className="mt-5 divide-y divide-ds-border">
-                            {tasks.map(task => (
-                                <li key={task.id} className="py-5 first:pt-2 last:pb-0 flex flex-col gap-4 sm:flex-row sm:items-center">
-                                    <div className="flex items-start gap-4 flex-1 min-w-0">
-                                        <IconMedallion icon={task.icon} size="sm" tone={task.completed ? 'darkpink' : 'gold'} />
-                                        <div className="min-w-0">
-                                            <h3 className="font-cormorant text-xl font-semibold text-ds-text leading-snug">
-                                                {task.title}
-                                                <span className="sr-only">{task.completed ? ' (done)' : ' (not done yet)'}</span>
-                                            </h3>
-                                            <p className="text-sm text-ds-text-muted leading-relaxed mt-0.5">{task.desc}</p>
-                                            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-ds-gold-ink mt-1.5">+{task.xp} XP</p>
-                                        </div>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={task.action}
-                                        disabled={task.completed && task.id === 'diya'}
-                                        className={`${task.completed ? BTN_DONE : BTN_PRIMARY} w-full sm:w-auto sm:min-w-[11rem] shrink-0 disabled:cursor-default`}
-                                    >
-                                        {task.completed && <Icon name="check-circle" className="w-4 h-4" />}
-                                        <span>{task.actionLabel}</span>
-                                        {!task.completed && <Icon name="arrow-right" className="w-4 h-4" />}
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    </section>
-
-                    <section aria-labelledby="sadhana-level-heading" className={`${CARD} p-5 sm:p-6 lg:sticky lg:top-24`}>
-                        <p className={EYEBROW}>Sadhaka level</p>
-                        <h2 id="sadhana-level-heading" className="font-cormorant text-3xl font-semibold text-ds-text mt-1">Level {level}</h2>
-                        <p className="text-ds-maroon font-semibold mt-0.5">{currentTitle}</p>
-
-                        <div className="mt-5">
-                            <div className="flex justify-between items-baseline text-sm mb-2">
-                                <span className="text-ds-text-muted">Progress to level {level + 1}</span>
-                                <span className="font-semibold text-ds-text tabular-nums">{xpInCurrentLevel} / 500 XP</span>
-                            </div>
-                            <div
-                                className="h-3 w-full rounded-full bg-ds-parchment border border-ds-border overflow-hidden"
-                                role="progressbar"
-                                aria-label={`Progress to level ${level + 1}`}
-                                aria-valuemin={0}
-                                aria-valuemax={500}
-                                aria-valuenow={xpInCurrentLevel}
-                            >
-                                <motion.div
-                                    initial={reduceMotion ? false : { width: 0 }}
-                                    animate={{ width: `${progressPercent}%` }}
-                                    transition={reduceMotion ? { duration: 0 } : { duration: 0.8, ease: 'easeOut' }}
-                                    className="h-full rounded-full bg-ds-maroon"
-                                />
-                            </div>
-                        </div>
-
-                        <dl className="mt-5 grid grid-cols-2 gap-3 text-center">
-                            <div className="rounded-xl bg-ds-parchment border border-ds-border px-3 py-2.5">
-                                <dt className="text-xs uppercase tracking-[0.15em] text-ds-gold-ink font-semibold">Total XP</dt>
-                                <dd className="font-cormorant text-3xl font-semibold text-ds-text tabular-nums">{localXp}</dd>
-                            </div>
-                            <div className="rounded-xl bg-ds-parchment border border-ds-border px-3 py-2.5">
-                                <dt className="text-xs uppercase tracking-[0.15em] text-ds-gold-ink font-semibold">Dharma coins</dt>
-                                <dd className="font-cormorant text-3xl font-semibold text-ds-text tabular-nums">{user?.dharmaCoins || 120}</dd>
-                            </div>
-                        </dl>
-
-                        <ul className="mt-5 space-y-1.5 text-sm text-ds-text-muted">
-                            {LEVEL_TITLES.map((l, i) => {
-                                const from = i === 0 ? 1 : LEVEL_TITLES[i - 1].max + 1;
-                                const current = l.title === currentTitle;
-                                return (
-                                    <li key={l.title} className={`flex justify-between gap-3 ${current ? 'text-ds-maroon font-semibold' : ''}`}>
-                                        <span>{l.title.split(' (')[0]}</span>
-                                        <span className="tabular-nums shrink-0">Lv {from}–{l.max}{current && <span className="sr-only"> (your rank)</span>}</span>
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    </section>
-                </div>
-
-                <section aria-labelledby="sadhana-badges-heading" className={`${CARD} mt-6 p-5 sm:p-7`}>
-                    <p className={EYEBROW}>Milestones</p>
-                    <h2 id="sadhana-badges-heading" className="font-cormorant text-2xl sm:text-3xl font-semibold text-ds-text mt-1">Sacred badges</h2>
-                    <p className="text-sm text-ds-text-muted mt-1">Earned through steady practice.</p>
-
-                    <ul className="mt-5 grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-                        {badges.map(badge => (
-                            <li
-                                key={badge.title}
-                                className={`flex flex-col items-center rounded-xl p-4 border text-center ${badge.earned ? 'bg-ds-parchment border-ds-gold/70' : 'bg-white border-dashed border-ds-border'}`}
-                            >
-                                <span className={badge.earned ? '' : 'opacity-50'}>
-                                    <IconMedallion icon={badge.icon} size="sm" tone={badge.earned ? 'gold' : 'mocha'} />
-                                </span>
-                                <h3 className="mt-2 font-cormorant text-lg font-semibold text-ds-text leading-tight">{badge.title}</h3>
-                                <p className="text-xs text-ds-text-muted mt-1 leading-relaxed">{badge.desc}</p>
-                                <p className={`mt-auto pt-2 text-xs font-semibold ${badge.earned ? 'text-ds-maroon' : 'text-ds-text-muted'}`}>
-                                    {badge.earned ? 'Earned' : 'Not earned yet'}
-                                </p>
-                            </li>
-                        ))}
-                    </ul>
-                </section>
-            </div>
-        </div>
-    );
-};
-
-// ---------------------------------------------------------------------------
-// New content (redesign): today's practice checklist, an honest record of days practised, and milestones.
-// ---------------------------------------------------------------------------
-const DailySadhanaNew = ({ onNavigate, openModal, t }: DailySadhanaProps) => {
+/** Daily Sadhana: today's practice checklist, an honest record of days practised, and milestones. */
+export const DailySadhana = ({ onNavigate, openModal, t }: DailySadhanaProps) => {
     const { currentUser: user } = useAuth();
     const { addToast } = useToast();
     const today = localDate();
@@ -543,7 +242,7 @@ const DailySadhanaNew = ({ onNavigate, openModal, t }: DailySadhanaProps) => {
 
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
                     {/* Today's practice checklist */}
-                    <section aria-labelledby="sadhana-practice-heading" className={`${CARD} p-5 sm:p-7`}>
+                    <section id="today" aria-labelledby="sadhana-practice-heading" className={`${CARD} scroll-mt-28 p-5 sm:p-7`}>
                         <p className={EYEBROW}>Checklist</p>
                         <h2 id="sadhana-practice-heading" className="font-cormorant text-2xl sm:text-3xl font-semibold text-ds-text mt-1">Today’s practice</h2>
                         <p className="text-sm text-ds-text-muted mt-1">Each practice counts once a day. Your record is kept on this device.</p>
@@ -585,7 +284,7 @@ const DailySadhanaNew = ({ onNavigate, openModal, t }: DailySadhanaProps) => {
                     </section>
 
                     {/* Record */}
-                    <section aria-labelledby="sadhana-record-heading" className={`${CARD} p-5 sm:p-6 lg:sticky lg:top-24`}>
+                    <section id="your-record" aria-labelledby="sadhana-record-heading" className={`${CARD} scroll-mt-28 p-5 sm:p-6 lg:sticky lg:top-24`}>
                         <p className={EYEBROW}>Your record</p>
                         <h2 id="sadhana-record-heading" className="font-cormorant text-3xl font-semibold text-ds-text mt-1">
                             {isNewDevotee ? 'Welcome' : `${pluralize(daysPractised, 'day')} of practice`}
@@ -623,7 +322,7 @@ const DailySadhanaNew = ({ onNavigate, openModal, t }: DailySadhanaProps) => {
                 </div>
 
                 {/* Milestones */}
-                <section aria-labelledby="sadhana-badges-heading" className={`${CARD} mt-6 p-5 sm:p-7`}>
+                <section id="milestones" aria-labelledby="sadhana-badges-heading" className={`${CARD} scroll-mt-28 mt-6 p-5 sm:p-7`}>
                     <div className="flex flex-wrap items-end justify-between gap-2">
                         <div>
                             <p className={EYEBROW}>Milestones</p>
@@ -650,6 +349,9 @@ const DailySadhanaNew = ({ onNavigate, openModal, t }: DailySadhanaProps) => {
                         ))}
                     </ul>
                 </section>
+
+                {/* Questions (same Q&As as the FAQPage structured data) */}
+                <FaqSection faqs={PAGE_FAQS.dailySadhana} className="mt-16" subtitle="The four practices, your streak and where your record is kept." />
             </div>
         </div>
     );

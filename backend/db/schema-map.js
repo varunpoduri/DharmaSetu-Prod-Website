@@ -342,6 +342,82 @@ export const COLLECTION_MAP = {
         ],
         extra: false,
     },
+    // --- Satsang Community (R8): migrations/004_satsang_community.sql ---
+    'satsang_circles': {
+        table: 'satsang_circles',
+        columns: [
+            T('id', 'id', 'int'),
+            T('name', 'name'),
+            T('description', 'description'),
+            T('visibility', 'visibility'),
+            T('inviteCode', 'invite_code'),
+            T('createdBy', 'created_by', 'int'),
+            T('createdAt', 'created_at', 'timestamp'),
+            T('lastActivityAt', 'last_activity_at', 'timestamp'),
+        ],
+        extra: true,
+    },
+    'satsang_members': {
+        table: 'satsang_members',
+        columns: [
+            T('id', 'id'),
+            T('circleId', 'circle_id', 'int'),
+            T('userId', 'user_id', 'int'),
+            T('role', 'role'),
+            T('joinedAt', 'joined_at', 'timestamp'),
+        ],
+        extra: false,
+    },
+    'satsang_posts': {
+        table: 'satsang_posts',
+        columns: [
+            T('id', 'id'),
+            T('circleId', 'circle_id', 'int'),
+            T('userId', 'user_id', 'int'),
+            T('text', 'text'),
+            T('createdAt', 'created_at', 'timestamp'),
+        ],
+        extra: false,
+    },
+    'satsang_replies': {
+        table: 'satsang_replies',
+        columns: [
+            T('id', 'id'),
+            T('postId', 'post_id'),
+            T('circleId', 'circle_id', 'int'),
+            T('userId', 'user_id', 'int'),
+            T('text', 'text'),
+            T('createdAt', 'created_at', 'timestamp'),
+        ],
+        extra: false,
+    },
+    'satsang_chat': {
+        table: 'satsang_chat',
+        columns: [
+            T('id', 'id'),
+            T('circleId', 'circle_id', 'int'),
+            T('userId', 'user_id', 'int'),
+            T('text', 'text'),
+            T('clientId', 'client_id'),
+            T('createdAt', 'created_at', 'timestamp'),
+        ],
+        extra: false,
+    },
+    'satsang_reports': {
+        table: 'satsang_reports',
+        columns: [
+            T('id', 'id'),
+            T('targetType', 'target_type'),
+            T('targetId', 'target_id'),
+            T('circleId', 'circle_id', 'int'),
+            T('reporterId', 'reporter_id', 'int'),
+            T('reportedUserId', 'reported_user_id', 'int'),
+            T('reason', 'reason'),
+            T('status', 'status'),
+            T('createdAt', 'created_at', 'timestamp'),
+        ],
+        extra: false,
+    },
     'chat_history': {
         table: 'chat_history',
         columns: [

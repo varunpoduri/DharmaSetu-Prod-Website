@@ -1,210 +1,199 @@
 /**
- * Real-time WebSocket Client — Zero-Latency Satsang Mesh
- * 
- * Implements WhatsApp & Telegram-grade real-time duplex communication:
- * - 0ms instant message delivery
- * - Instant sacred reactions (pranam, om, lotus, heart, flower)
- * - Live typing indicators ("Venkat is typing...")
- * - Real-time devotee presence tracking
- * - Resilient auto-reconnect with exponential backoff
+ * Satsang live connection (WebSocket /ws).
+ *
+ * - Signed-in members only: the session token is sent in the Sec-WebSocket-Protocol header
+ *   (`dharmasetu.v1, <token>`), never in the URL. The server checks it, the page origin and
+ *   circle access before anything is delivered.
+ * - One circle at a time: `subscribe(circleId, listener)` opens it and returns an unsubscribe.
+ * - Reconnects with backoff. Close code 4001 (session expired) reconnects at once with the
+ *   latest token; 4029 (rate limited) waits before reconnecting.
+ * - Sending goes over REST (reliable status for optimistic UI); this socket receives events
+ *   and carries the typing indicator.
  */
+import type { SatsangMessage, SatsangPost, SatsangReply } from './apiService';
 
-import { ChatMessage } from '../types';
+export type SatsangLiveEvent =
+    | { type: 'ready'; user: { id: number; name: string } }
+    | { type: 'joined_room'; roomId: number; isMember: boolean; online: number }
+    | { type: 'presence'; roomId: number; online: number }
+    | { type: 'new_message'; roomId: number; message: SatsangMessage }
+    | { type: 'new_post'; roomId: number; post: SatsangPost }
+    | { type: 'new_reply'; roomId: number; postId: string; reply: SatsangReply }
+    | { type: 'circle_update'; roomId: number; memberCount: number }
+    | { type: 'typing'; roomId: number; user: { id: number; name: string }; isTyping: boolean }
+    | { type: 'error'; code: string; message: string }
+    | { type: 'message_failed'; roomId: number; clientId: string };
 
-type MessageCallback = (msg: ChatMessage) => void;
-type ReactionCallback = (messageId: number | string, reactions: Record<string, number[]>) => void;
-type TypingCallback = (userId: number, userName: string, isTyping: boolean) => void;
-type PresenceCallback = (onlineCount: number) => void;
+export type SatsangConnectionStatus = 'idle' | 'connecting' | 'live' | 'reconnecting' | 'offline';
 
-class SatsangWebSocketClient {
+type Listener = (event: SatsangLiveEvent) => void;
+type StatusListener = (status: SatsangConnectionStatus) => void;
+
+const PROTOCOL = 'dharmasetu.v1';
+const CLOSE_TOKEN_EXPIRED = 4001;
+const CLOSE_RATE_LIMITED = 4029;
+const MAX_ATTEMPTS = 8;
+
+function socketUrl(): string {
+    const configured = (import.meta.env.VITE_WS_URL as string | undefined)?.trim();
+    if (configured) return configured;
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    // Vite dev/preview servers: talk to the API server directly (its origin allow-list includes them).
+    const isDev = ['3000', '5173', '4173'].includes(window.location.port);
+    const host = isDev ? `${window.location.hostname}:5000` : window.location.host;
+    return `${protocol}//${host}/ws`;
+}
+
+class SatsangSocket {
     private ws: WebSocket | null = null;
-    private token: string | null = null;
-    private activeRoomId: number | null = null;
-    private reconnectTimeout: any = null;
-    private isManuallyClosed = false;
-    private reconnectAttempts = 0;
-    private maxReconnectAttempts = 10;
+    private getToken: () => string | null | undefined = () => null;
+    private roomId: number | null = null;
+    private listeners = new Set<Listener>();
+    private statusListeners = new Set<StatusListener>();
+    private status: SatsangConnectionStatus = 'idle';
+    private attempts = 0;
+    private retryTimer: ReturnType<typeof setTimeout> | null = null;
 
-    // Listeners
-    private messageListeners: Set<MessageCallback> = new Set();
-    private reactionListeners: Set<ReactionCallback> = new Set();
-    private typingListeners: Set<TypingCallback> = new Set();
-    private presenceListeners: Set<PresenceCallback> = new Set();
-
-    private getWsUrl(): string {
-        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        // In local development with Vite dev server (e.g. port 3000 or 5173), connect directly to backend or use Vite proxy
-        const isDev = window.location.port === '3000' || window.location.port === '5173';
-        const host = isDev ? `${window.location.hostname}:5000` : window.location.host;
-        return `${protocol}//${host}/ws`;
+    /** Where to read the current session token from (called on every (re)connect). */
+    configure(getToken: () => string | null | undefined) {
+        this.getToken = getToken;
     }
 
-    public connect(token?: string) {
-        if (token) this.token = token;
-        if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
+    /** Open a circle's live feed. Returns an unsubscribe function. */
+    subscribe(roomId: number, listener: Listener): () => void {
+        this.listeners.add(listener);
+        if (this.roomId !== roomId) {
+            if (this.roomId !== null) this.send({ type: 'leave_room', roomId: this.roomId });
+            this.roomId = roomId;
+            if (this.ws?.readyState === WebSocket.OPEN) this.send({ type: 'join_room', roomId });
+        }
+        this.connect();
+        return () => {
+            this.listeners.delete(listener);
+            if (this.listeners.size === 0) {
+                if (this.roomId !== null) this.send({ type: 'leave_room', roomId: this.roomId });
+                this.roomId = null;
+                this.disconnect();
+            }
+        };
+    }
+
+    onStatus(cb: StatusListener): () => void {
+        this.statusListeners.add(cb);
+        cb(this.status);
+        return () => {
+            this.statusListeners.delete(cb);
+        };
+    }
+
+    sendTyping(isTyping: boolean) {
+        if (this.roomId !== null) this.send({ type: 'typing', isTyping });
+    }
+
+    /** Re-join the current circle (e.g. after becoming a member, so typing is allowed). */
+    rejoin() {
+        if (this.roomId !== null) this.send({ type: 'join_room', roomId: this.roomId });
+    }
+
+    /** Try again now (e.g. after signing in again). */
+    retry() {
+        this.attempts = 0;
+        this.connect();
+    }
+
+    private setStatus(next: SatsangConnectionStatus) {
+        if (this.status === next) return;
+        this.status = next;
+        this.statusListeners.forEach((cb) => cb(next));
+    }
+
+    private connect() {
+        if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) return;
+        if (this.retryTimer) {
+            clearTimeout(this.retryTimer);
+            this.retryTimer = null;
+        }
+        const token = this.getToken();
+        if (!token) {
+            this.setStatus('offline');
             return;
         }
-
-        this.isManuallyClosed = false;
-
+        this.setStatus(this.attempts === 0 ? 'connecting' : 'reconnecting');
+        let ws: WebSocket;
         try {
-            const url = this.getWsUrl();
-            this.ws = new WebSocket(url);
-
-            this.ws.onopen = () => {
-                this.reconnectAttempts = 0;
-                if (this.token) {
-                    this.send({ type: 'auth', token: this.token });
-                }
-                if (this.activeRoomId) {
-                    this.send({ type: 'join_room', roomId: this.activeRoomId });
-                }
-            };
-
-            this.ws.onmessage = (event) => {
-                try {
-                    const packet = JSON.parse(event.data);
-                    this.handlePacket(packet);
-                } catch {
-                    // Ignore malformed packets
-                }
-            };
-
-            this.ws.onclose = () => {
-                if (!this.isManuallyClosed) {
-                    this.scheduleReconnect();
-                }
-            };
-
-            this.ws.onerror = () => {
-                // Sockets close gracefully, handled by onclose
-            };
+            ws = new WebSocket(socketUrl(), [PROTOCOL, token]);
         } catch {
             this.scheduleReconnect();
+            return;
         }
+        this.ws = ws;
+
+        ws.onopen = () => {
+            this.attempts = 0;
+            this.setStatus('live');
+            if (this.roomId !== null) this.send({ type: 'join_room', roomId: this.roomId });
+        };
+        ws.onmessage = (e) => {
+            let packet: SatsangLiveEvent;
+            try {
+                packet = JSON.parse(String(e.data));
+            } catch {
+                return;
+            }
+            this.listeners.forEach((cb) => cb(packet));
+        };
+        ws.onclose = (e) => {
+            if (this.ws !== ws) return;
+            this.ws = null;
+            if (this.listeners.size === 0) {
+                this.setStatus('idle');
+                return;
+            }
+            if (e.code === CLOSE_TOKEN_EXPIRED) {
+                this.attempts = 0;
+                this.connect();
+                return;
+            }
+            this.scheduleReconnect(e.code === CLOSE_RATE_LIMITED ? 10_000 : undefined);
+        };
+        ws.onerror = () => {
+            /* onclose follows and handles reconnection */
+        };
     }
 
-    private scheduleReconnect() {
-        if (this.reconnectTimeout || this.reconnectAttempts >= this.maxReconnectAttempts) return;
-        const delay = Math.min(1000 * Math.pow(1.5, this.reconnectAttempts), 10000);
-        this.reconnectAttempts++;
-        this.reconnectTimeout = setTimeout(() => {
-            this.reconnectTimeout = null;
+    private scheduleReconnect(delayMs?: number) {
+        if (this.retryTimer || this.listeners.size === 0) return;
+        if (this.attempts >= MAX_ATTEMPTS) {
+            this.setStatus('offline');
+            return;
+        }
+        const delay = delayMs ?? Math.min(1000 * 1.7 ** this.attempts, 15_000);
+        this.attempts += 1;
+        this.setStatus('reconnecting');
+        this.retryTimer = setTimeout(() => {
+            this.retryTimer = null;
             this.connect();
         }, delay);
     }
 
-    private handlePacket(packet: any) {
-        switch (packet.type) {
-            case 'new_message':
-                if (packet.message) {
-                    this.messageListeners.forEach(cb => cb(packet.message));
-                }
-                break;
-            case 'reaction_updated':
-                if (packet.messageId && packet.reactions) {
-                    this.reactionListeners.forEach(cb => cb(packet.messageId, packet.reactions));
-                }
-                break;
-            case 'user_typing':
-                this.typingListeners.forEach(cb => cb(packet.userId, packet.userName, packet.isTyping));
-                break;
-            case 'presence_update':
-            case 'joined_room':
-                if (typeof packet.onlineCount === 'number') {
-                    this.presenceListeners.forEach(cb => cb(packet.onlineCount));
-                }
-                break;
-            default:
-                break;
+    private send(data: Record<string, unknown>) {
+        if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(data));
+    }
+
+    private disconnect() {
+        if (this.retryTimer) {
+            clearTimeout(this.retryTimer);
+            this.retryTimer = null;
         }
-    }
-
-    public joinRoom(roomId: number) {
-        this.activeRoomId = roomId;
-        this.connect();
-        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-            this.send({ type: 'join_room', roomId });
+        const ws = this.ws;
+        this.ws = null;
+        if (ws) {
+            ws.onclose = null;
+            ws.close(1000, 'Closed by client');
         }
-    }
-
-    public leaveRoom(roomId: number) {
-        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-            this.send({ type: 'leave_room', roomId });
-        }
-        if (this.activeRoomId === roomId) {
-            this.activeRoomId = null;
-        }
-    }
-
-    public sendMessage(roomId: number, text: string, replyTo?: any) {
-        this.send({
-            type: 'chat_message',
-            roomId,
-            text,
-            replyTo: replyTo || undefined
-        });
-    }
-
-    public toggleReaction(roomId: number, messageId: number | string, emoji: string) {
-        this.send({
-            type: 'reaction',
-            roomId,
-            messageId,
-            emoji
-        });
-    }
-
-    public sendTyping(isTyping: boolean) {
-        if (!this.activeRoomId) return;
-        this.send({
-            type: 'typing',
-            isTyping
-        });
-    }
-
-    private send(data: any) {
-        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-            this.ws.send(JSON.stringify(data));
-        }
-    }
-
-    // Event Subscriptions
-    public onMessage(cb: MessageCallback) {
-        this.messageListeners.add(cb);
-        return () => this.messageListeners.delete(cb);
-    }
-
-    public onReaction(cb: ReactionCallback) {
-        this.reactionListeners.add(cb);
-        return () => this.reactionListeners.delete(cb);
-    }
-
-    public onTyping(cb: TypingCallback) {
-        this.typingListeners.add(cb);
-        return () => this.typingListeners.delete(cb);
-    }
-
-    public onPresence(cb: PresenceCallback) {
-        this.presenceListeners.add(cb);
-        return () => this.presenceListeners.delete(cb);
-    }
-
-    public isConnected(): boolean {
-        return Boolean(this.ws && this.ws.readyState === WebSocket.OPEN);
-    }
-
-    public disconnect() {
-        this.isManuallyClosed = true;
-        if (this.reconnectTimeout) {
-            clearTimeout(this.reconnectTimeout);
-            this.reconnectTimeout = null;
-        }
-        if (this.ws) {
-            this.ws.close();
-            this.ws = null;
-        }
+        this.attempts = 0;
+        this.setStatus('idle');
     }
 }
 
-export const wsClient = new SatsangWebSocketClient();
+export const satsangSocket = new SatsangSocket();

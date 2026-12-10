@@ -730,85 +730,114 @@ export const deleteUserByAdmin = async (userId: number, token: string): Promise<
     return httpClient.delete<{ message: string }>(`/api/admin/users/${userId}`, { token, rawResponse: true });
 };
 
-// Satsang / Community Hub - Real API calls
-export const getChatRooms = async (): Promise<ChatRoom[]> => {
-    try {
-        return await httpClient.get<ChatRoom[]>('/api/chats/satsang/rooms');
-    } catch {
-        // No seeded rooms: Satsang shows real conversations only (requested change R8).
-        return [];
-    }
-};
+// --- Satsang Community (R8): real circles, posts, replies and chat. No seeded content. ---
 
-export const getChatMessages = async (roomId: number): Promise<ChatMessage[]> => {
-    try {
-        return await httpClient.get<ChatMessage[]>(`/api/chats/satsang/rooms/${roomId}/messages`);
-    } catch {
-        // No seeded messages: Satsang shows real conversations only (requested change R8).
-        return [];
-    }
-};
-
-export const getNewMessagesSince = async (roomId: number, lastId: number): Promise<ChatMessage[]> => {
-    try {
-        return await httpClient.get<ChatMessage[]>(`/api/chats/satsang/rooms/${roomId}/messages/since/${lastId}`);
-    } catch {
-        return [];
-    }
-};
-
-export const postChatMessage = async (
-    roomId: number,
-    text: string,
-    user: User,
-    replyTo?: { id: number | string; userName: string; text: string } | null
-): Promise<ChatMessage> => {
-    return httpClient.post<ChatMessage>(
-        `/api/chats/satsang/rooms/${roomId}/messages`,
-        { text, replyTo: replyTo || undefined },
-        { token: user.token }
-    );
-};
-
-export const toggleMessageReaction = async (
-    roomId: number,
-    messageId: number | string,
-    emoji: string,
-    token: string
-): Promise<Record<string, number[]>> => {
-    return httpClient.post<Record<string, number[]>>(
-        `/api/chats/satsang/rooms/${roomId}/messages/${messageId}/react`,
-        { emoji },
-        { token }
-    );
-};
-
-export const createChatRoom = async (
-    roomData: { name: string; description: string; category?: string; icon?: string; tags?: string[]; type?: string },
-    token: string
-): Promise<ChatRoom> => {
-    return httpClient.post<ChatRoom>('/api/chats/satsang/rooms', roomData, { token });
-};
-
-export interface OnlineUser {
+export interface SatsangPerson {
     id: number;
     name: string;
-    avatarUrl?: string;
+    avatarUrl?: string | null;
 }
 
-export const sendPresenceHeartbeat = async (roomId: number, token: string): Promise<OnlineUser[]> => {
-    try {
-        return await httpClient.post<OnlineUser[]>(`/api/chats/satsang/rooms/${roomId}/presence`, {}, { token });
-    } catch {
-        return [];
-    }
+export interface SatsangCircle {
+    id: number;
+    name: string;
+    description: string;
+    visibility: 'public' | 'private';
+    createdAt: string;
+    lastActivityAt: string;
+    memberCount: number;
+    postCount: number;
+    /** Distinct signed-in people with the circle open right now. */
+    onlineCount: number;
+    isMember: boolean;
+    role: 'owner' | 'member' | null;
+    createdBy: SatsangPerson | null;
+    /** Only returned to members of a private circle. */
+    inviteCode?: string;
+}
+
+export interface SatsangReply {
+    id: string;
+    postId: string;
+    circleId: number;
+    text: string;
+    createdAt: string;
+    author: SatsangPerson;
+}
+
+export interface SatsangPost {
+    id: string;
+    circleId: number;
+    text: string;
+    createdAt: string;
+    author: SatsangPerson;
+    replyCount: number;
+    replies: SatsangReply[];
+}
+
+export interface SatsangMessage {
+    id: string;
+    circleId: number;
+    text: string;
+    createdAt: string;
+    clientId?: string | null;
+    author: SatsangPerson;
+}
+
+export interface SatsangPage<T> {
+    items: T[];
+    nextCursor: string | null;
+}
+
+const SATSANG_API = '/api/chats/satsang';
+const pageQuery = (before?: string | null, limit?: number) => {
+    const q = new URLSearchParams();
+    if (before) q.set('before', before);
+    if (limit) q.set('limit', String(limit));
+    const s = q.toString();
+    return s ? `?${s}` : '';
 };
 
-export const leaveRoom = async (roomId: number, token: string): Promise<void> => {
-    try {
-        await httpClient.delete(`/api/chats/satsang/rooms/${roomId}/presence`, { token });
-    } catch { /* ignore */ }
-};
+export const getSatsangCircles = (token?: string): Promise<SatsangCircle[]> =>
+    httpClient.get<SatsangCircle[]>(`${SATSANG_API}/circles`, { token });
+
+export const getSatsangCircle = (circleId: number, token?: string): Promise<SatsangCircle> =>
+    httpClient.get<SatsangCircle>(`${SATSANG_API}/circles/${circleId}`, { token });
+
+export const createSatsangCircle = (
+    data: { name: string; description: string; visibility: 'public' | 'private' },
+    token: string
+): Promise<SatsangCircle> => httpClient.post<SatsangCircle>(`${SATSANG_API}/circles`, data, { token });
+
+export const joinSatsangCircle = (circleId: number, token: string): Promise<SatsangCircle> =>
+    httpClient.post<SatsangCircle>(`${SATSANG_API}/circles/${circleId}/join`, {}, { token });
+
+export const joinSatsangCircleWithCode = (inviteCode: string, token: string): Promise<SatsangCircle> =>
+    httpClient.post<SatsangCircle>(`${SATSANG_API}/circles/join`, { inviteCode }, { token });
+
+export const leaveSatsangCircle = (circleId: number, token: string): Promise<SatsangCircle> =>
+    httpClient.post<SatsangCircle>(`${SATSANG_API}/circles/${circleId}/leave`, {}, { token });
+
+export const getSatsangPosts = (circleId: number, before?: string | null, token?: string): Promise<SatsangPage<SatsangPost>> =>
+    httpClient.get<SatsangPage<SatsangPost>>(`${SATSANG_API}/circles/${circleId}/posts${pageQuery(before)}`, { token });
+
+export const createSatsangPost = (circleId: number, text: string, token: string): Promise<SatsangPost> =>
+    httpClient.post<SatsangPost>(`${SATSANG_API}/circles/${circleId}/posts`, { text }, { token });
+
+export const replyToSatsangPost = (circleId: number, postId: string, text: string, token: string): Promise<SatsangReply> =>
+    httpClient.post<SatsangReply>(`${SATSANG_API}/circles/${circleId}/posts/${encodeURIComponent(postId)}/replies`, { text }, { token });
+
+export const getSatsangMessages = (circleId: number, before?: string | null, token?: string): Promise<SatsangPage<SatsangMessage>> =>
+    httpClient.get<SatsangPage<SatsangMessage>>(`${SATSANG_API}/circles/${circleId}/messages${pageQuery(before)}`, { token });
+
+export const sendSatsangMessage = (circleId: number, text: string, clientId: string, token: string): Promise<SatsangMessage> =>
+    httpClient.post<SatsangMessage>(`${SATSANG_API}/circles/${circleId}/messages`, { text, clientId }, { token });
+
+export const reportSatsangContent = (
+    report: { targetType: 'post' | 'reply' | 'message'; targetId: string; reason?: string },
+    token: string
+): Promise<{ id: string; status: string; duplicate: boolean }> =>
+    httpClient.post(`${SATSANG_API}/reports`, report, { token });
 
 // --- Satsang Social Feed ---
 

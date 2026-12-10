@@ -1,999 +1,798 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { I18nContent, ChatMessage, ChatRoom as ChatRoomType } from '../types';
-import * as api from '../services/apiService';
-import { OnlineUser } from '../services/apiService';
-import { useToast } from '../contexts/ToastContext';
+/**
+ * Satsang Community — one circle (R8): discussions with one level of replies, and a live chat.
+ *
+ * Everything shown is real: posts, replies and messages written by members, member counts from
+ * the server and "here now" counts from the live connection. Public circles can be read while
+ * signed out; posting, replying and chatting need membership. Chat sends optimistically and
+ * offers Retry if delivery fails.
+ */
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { I18nContent } from '../types';
+import {
+    getSatsangCircle,
+    getSatsangPosts,
+    getSatsangMessages,
+    createSatsangPost,
+    replyToSatsangPost,
+    sendSatsangMessage,
+    joinSatsangCircle,
+    leaveSatsangCircle,
+    type SatsangCircle,
+    type SatsangMessage,
+    type SatsangPost,
+    type SatsangReply,
+} from '../services/apiService';
+import { ApiError } from '../services/httpClient';
+import { satsangSocket, type SatsangConnectionStatus, type SatsangLiveEvent } from '../services/websocketClient';
 import { useAuth } from '../contexts/AuthContext';
 import { useModal } from '../contexts/ModalContext';
-import { Icon } from './Icon';
-import { DharmaLoader } from './DharmaLoader';
-import { PLACEHOLDER_IMAGE_URL } from '../constants';
-import { wsClient } from '../services/websocketClient';
-import { templeAudio } from '../utils/templeAudio';
-import { SacredIcon, type SacredIconName } from './sacred';
+import { useToast } from '../contexts/ToastContext';
+import { navigate, routeToPath } from '../routes';
+import { Badge, SacredIcon } from './sacred';
+import { AssemblyRing, CARD, Composer, EYEBROW, Monogram, ReportAction, StateNote, Timestamp, fullTime, plural } from './satsang/SatsangParts';
 
 interface ChatRoomProps {
     roomId: number;
     t: I18nContent;
 }
 
-const SACRED_REACTIONS = ['🙏', '🕉️', '🪷', '🪔', '🚩', '🔱', '🌺', '❤️'];
+type ChatItem = SatsangMessage & { status?: 'sending' | 'failed'; error?: string };
+type LoadState = 'loading' | 'ready' | 'notfound' | 'error';
 
-const CHANT_CATEGORIES = [
-    {
-        id: 'all',
-        label: 'सर्व मन्त्राः (All)',
-        chants: [
-            'हर हर महादेव',
-            'जय श्री राम',
-            'राधे राधे',
-            'ॐ नमः शिवाय',
-            'जय माता दी',
-            'हरे कृष्ण',
-            'ॐ नमो नारायणाय',
-            'ॐ शान्तिः शान्तिः शान्तिः'
-        ]
-    },
-    {
-        id: 'shiva',
-        label: 'शिव (Shiva)',
-        chants: [
-            'हर हर महादेव',
-            'ॐ नमः शिवाय',
-            'कर्पूरगौरं करुणावतारम्',
-            'ॐ त्र्यम्बकं यजामहे सुगन्धिम्',
-            'जय शम्भो'
-        ]
-    },
-    {
-        id: 'krishna',
-        label: 'कृष्ण / विष्णु',
-        chants: [
-            'जय श्री राम',
-            'राधे राधे',
-            'हरे कृष्ण हरे राम',
-            'ॐ नमो भगवते वासुदेवाय',
-            'ॐ नमो नारायणाय'
-        ]
-    },
-    {
-        id: 'devi',
-        label: 'शक्ति (Devi)',
-        chants: [
-            'जय माता दी',
-            'सर्वमङ्गल माङ्गल्ये शिवे सर्वार्थ साधिके',
-            'ॐ ऐं ह्रीं क्लीं चामुण्डायै विच्चे',
-            'या देवी सर्वभूतेषु मातृरूपेण संस्थिता'
-        ]
-    },
-    {
-        id: 'shanti',
-        label: 'शान्ति & कल्याण',
-        chants: [
-            'ॐ शान्तिः शान्तिः शान्तिः',
-            'सर्वे भवन्तु सुखिनः',
-            'लोकाः समस्ताः सुखिनो भवन्तु',
-            'असतो मा सद्गमय'
-        ]
-    }
-];
+const errorText = (err: unknown, fallback: string) => (err instanceof Error && err.message ? err.message : fallback);
+const newClientId = () => `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
 
-const ROOM_MANTRAS: Record<number, { shloka: string; translation: string; deity: string }> = {
-    1: {
-        shloka: 'ॐ असतो मा सद्गमय । तमसो मा ज्योतिर्गमय । मृत्योर्मा अमृतं गमय ॥ ॐ शान्तिः शान्तिः शान्तिः ॥',
-        translation: 'Lead us from the unreal to the Real, from darkness to divine Light, from mortality to Immortality.',
-        deity: 'सर्वेश्वर (Supreme Divinity)'
-    },
-    2: {
-        shloka: 'योगेन चित्तस्य पदेन वाचां मलं शरीरस्य च वैद्यकेन । योऽपाकरोत्प्रवरं मुनीनां पतञ्जलिं प्राञ्जलिरानतोऽस्मि ॥',
-        translation: 'Salutations to sage Patanjali, who purified mind through Yoga, speech through grammar, and body through medicine.',
-        deity: 'सद्गुरु पतञ्जलि (Yoga Sadhana)'
-    },
-    3: {
-        shloka: 'हरे राम हरे राम राम राम हरे हरे । हरे कृष्ण हरे कृष्ण कृष्ण कृष्ण हरे हरे ॥',
-        translation: 'The sacred Maha-Mantra: Purifier of inner consciousness and fountain of transcendental Bhakti.',
-        deity: 'श्री राधा-कृष्ण (Bhakti Sangeet)'
-    },
-    4: {
-        shloka: 'न हि ज्ञानेन सदृशं पवित्रमिह विद्यते । तत्स्वयं योगसंसिद्धः कालेनात्मनि विन्दति ॥',
-        translation: 'In this world there is nothing so sanctifying as supreme knowledge (Bhagavad Gita 4.38).',
-        deity: 'श्री वेदव्यास (Scripture Study)'
-    },
-    5: {
-        shloka: 'गावो ममाग्रतो नित्यं गावः पृष्ठत एव च । गावो मे हृदये सन्तु गवां मध्ये वसाम्यहम् ॥',
-        translation: 'May Gau Mata reside before me, behind me, and within my heart forever.',
-        deity: 'कामधेनु (Gau Seva)'
-    },
-    6: {
-        shloka: 'धर्मो रक्षति रक्षितः । धर्म एव हतो हन्ति तस्माद्धर्मो न हन्तव्यः ॥',
-        translation: 'Dharma protects those who uphold Dharma. Sacred Mandir restoration is eternal civilizational duty.',
-        deity: 'धर्म रक्षक (Temple Rebuilding)'
+function mergeMessage(list: ChatItem[], incoming: SatsangMessage): ChatItem[] {
+    if (list.some((m) => m.id === incoming.id && !m.status)) {
+        return incoming.clientId ? list.filter((m) => !(m.status && m.clientId === incoming.clientId)) : list;
     }
+    if (incoming.clientId) {
+        const i = list.findIndex((m) => m.status && m.clientId === incoming.clientId);
+        if (i >= 0) {
+            const next = list.slice();
+            next[i] = incoming;
+            return next;
+        }
+    }
+    return [...list, incoming];
+}
+
+const typingText = (names: string[]) => {
+    if (names.length === 0) return '';
+    if (names.length === 1) return `${names[0]} is typing…`;
+    if (names.length === 2) return `${names[0]} and ${names[1]} are typing…`;
+    return 'Several people are typing…';
 };
 
-const DEFAULT_MANTRA = {
-    shloka: 'ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि धियो यो नः प्रचोदयात् ॥',
-    translation: 'May the Divine Solar Light inspire and illuminate our inner intellect toward truth and devotion.',
-    deity: 'दिव्य सत्संग मण्डलम्'
+const STATUS_LABEL: Record<SatsangConnectionStatus, string> = {
+    idle: 'Connecting…',
+    connecting: 'Connecting…',
+    live: 'Live',
+    reconnecting: 'Reconnecting…',
+    offline: 'Live updates paused',
 };
 
-const getVedicPeriod = (isoString: string) => {
-    try {
-        const date = new Date(isoString);
-        const h = date.getHours();
-        if (h >= 4 && h < 6) return 'ब्रह्ममुहूर्त';
-        if (h >= 6 && h < 12) return 'प्रातःकाल';
-        if (h >= 12 && h < 16) return 'मध्याह्न';
-        if (h >= 16 && h < 19) return 'सन्ध्याकाल';
-        return 'रात्रि';
-    } catch {
-        return '';
-    }
-};
-
-export const ChatRoom = ({ roomId, t }: ChatRoomProps) => {
-    const [room, setRoom] = useState<ChatRoomType | null>(null);
-    const [messages, setMessages] = useState<ChatMessage[]>([]);
-    const [newMessage, setNewMessage] = useState('');
-    const [isLoading, setIsLoading] = useState(true);
-    const [isSending, setIsSending] = useState(false);
-    const [onlineUsers, setOnlineUsers] = useState<OnlineUser[]>([]);
-    // Count reported by the realtime server; we never invent names for it.
-    const [presenceCount, setPresenceCount] = useState(0);
-    const [showMembers, setShowMembers] = useState(false);
-    const [activeReactionMsgId, setActiveReactionMsgId] = useState<number | string | null>(null);
-    const [replyingTo, setReplyingTo] = useState<{ id: number | string; userName: string; text: string } | null>(null);
-    const [typingUsers, setTypingUsers] = useState<string[]>([]);
-
-    // Devotional State
-    const [isBellRinging, setIsBellRinging] = useState(false);
-    const [isDiyaLit, setIsDiyaLit] = useState(false);
-    const [petals, setPetals] = useState<Array<{ id: number; left: number; duration: number; delay: number; symbol: SacredIconName; size: number }>>([]);
-    const [selectedChantCat, setSelectedChantCat] = useState('all');
-
-    const { currentUser } = useAuth();
-    const { addToast } = useToast();
-    const { openModal } = useModal();
-    const messagesEndRef = useRef<HTMLDivElement>(null);
-    const chatContainerRef = useRef<HTMLDivElement>(null);
-    const inputRef = useRef<HTMLInputElement>(null);
-    const lastMessageIdRef = useRef<number>(0);
-    const typingTimeoutRef = useRef<any>(null);
-
-    // Track latest message ID for incremental polling
-    const updateLastMessageId = useCallback((msgs: ChatMessage[]) => {
-        if (msgs.length > 0) {
-            const numericIds = msgs.map(m => Number(m.id)).filter(id => Number.isFinite(id));
-            if (numericIds.length > 0) {
-                const maxId = Math.max(...numericIds);
-                if (maxId > lastMessageIdRef.current) {
-                    lastMessageIdRef.current = maxId;
-                }
-            }
-        }
-    }, []);
-
-    useEffect(() => {
-        let isCancelled = false;
-
-        // 1. Initialize Real-Time WebSocket Connection
-        wsClient.connect(currentUser?.token);
-        wsClient.joinRoom(roomId);
-
-        const unsubMsg = wsClient.onMessage((msg) => {
-            if (msg.roomId === roomId && !isCancelled) {
-                setMessages(prev => {
-                    const exists = prev.some(m => String(m.id) === String(msg.id));
-                    if (exists) return prev;
-                    return [...prev, msg];
-                });
-                updateLastMessageId([msg]);
-            }
-        });
-
-        const unsubReaction = wsClient.onReaction((msgId, reactions) => {
-            if (!isCancelled) {
-                setMessages(prev => prev.map(m => String(m.id) === String(msgId) ? { ...m, reactions } : m));
-            }
-        });
-
-        const unsubTyping = wsClient.onTyping((userId, userName, isTyping) => {
-            if (userId !== currentUser?.id && !isCancelled) {
-                setTypingUsers(prev => {
-                    if (isTyping && !prev.includes(userName)) return [...prev, userName];
-                    if (!isTyping) return prev.filter(u => u !== userName);
-                    return prev;
-                });
-            }
-        });
-
-        const unsubPresence = wsClient.onPresence((count) => {
-            if (!isCancelled) setPresenceCount(count);
-        });
-
-        // 2. Initial Data fetch via HTTP
-        const fetchInitialData = async () => {
-            setIsLoading(true);
-            try {
-                const [rooms, initialMsgs] = await Promise.all([
-                    api.getChatRooms(),
-                    api.getChatMessages(roomId),
-                ]);
-
-                if (isCancelled) return;
-
-                const currentRoom = rooms.find(r => r.id === roomId);
-                if (currentRoom) setRoom(currentRoom);
-                else addToast("Chat circle not found.", 'error');
-
-                setMessages(initialMsgs);
-                updateLastMessageId(initialMsgs);
-
-                if (currentUser?.token) {
-                    const online = await api.sendPresenceHeartbeat(roomId, currentUser.token);
-                    if (!isCancelled) setOnlineUsers(online);
-                }
-            } catch {
-                if (!isCancelled) addToast("Could not load sacred circle messages.", 'error');
-            } finally {
-                if (!isCancelled) setIsLoading(false);
-            }
-        };
-
-        fetchInitialData();
-
-        // 3. Resilient Fallback Polling
-        const pollInterval = setInterval(async () => {
-            if (document.hidden || lastMessageIdRef.current === 0 || wsClient.isConnected()) return;
-            try {
-                const newMsgs = await api.getNewMessagesSince(roomId, lastMessageIdRef.current);
-                if (!isCancelled && newMsgs.length > 0) {
-                    setMessages(prev => {
-                        const existingIds = new Set(prev.map(m => String(m.id)));
-                        const trulyNew = newMsgs.filter(m => !existingIds.has(String(m.id)));
-                        if (trulyNew.length === 0) return prev;
-                        updateLastMessageId(trulyNew);
-                        return [...prev, ...trulyNew];
-                    });
-                }
-            } catch { /* Silent */ }
-        }, 4000);
-
-        return () => {
-            isCancelled = true;
-            unsubMsg();
-            unsubReaction();
-            unsubTyping();
-            unsubPresence();
-            clearInterval(pollInterval);
-            wsClient.leaveRoom(roomId);
-            if (currentUser?.token) {
-                api.leaveRoom(roomId, currentUser.token);
-            }
-        };
-    }, [roomId, addToast, currentUser?.token, updateLastMessageId]);
-
-    useEffect(() => {
-        const container = chatContainerRef.current;
-        if (container) {
-            const isScrolledNearBottom = container.scrollHeight - container.clientHeight <= container.scrollTop + 300;
-            if (isScrolledNearBottom) {
-                container.scrollTop = container.scrollHeight;
-            }
-        }
-    }, [messages]);
-
-    // ── Devotional Sound & Visual Actions ──
-
-    const handleRingBell = () => {
-        templeAudio.playTempleBell();
-        setIsBellRinging(true);
-        setTimeout(() => setIsBellRinging(false), 1200);
-        addToast('The temple bell was rung for the circle.', 'info');
-    };
-
-    const handleOfferDiya = () => {
-        templeAudio.playDiyaLight();
-        setIsDiyaLit(true);
-        setTimeout(() => setIsDiyaLit(false), 6000);
-        addToast('A diya was offered to the circle.', 'success');
-    };
-
-    const handleOfferFlowers = () => {
-        templeAudio.playDiyaLight();
-        const symbols: SacredIconName[] = ['kamal', 'pushpa', 'pushpa', 'kamal', 'leaf-eco'];
-        const newPetals = Array.from({ length: 24 }, (_, i) => ({
-            id: Date.now() + i,
-            left: Math.random() * 90 + 5,
-            duration: 3 + Math.random() * 2,
-            delay: Math.random() * 0.8,
-            symbol: symbols[Math.floor(Math.random() * symbols.length)],
-            size: 18 + Math.floor(Math.random() * 16)
-        }));
-        setPetals(newPetals);
-        setTimeout(() => setPetals([]), 5500);
-        addToast('Flowers were offered to the circle.', 'success');
-    };
-
-    const handleSendMessage = async (textToSend?: string) => {
-        const text = (textToSend || newMessage).trim();
-        if (!text || isSending) return;
-
-        if (!currentUser) {
-            openModal('login');
-            addToast('Please sign in to chant and converse in this sacred circle.', 'info');
-            return;
-        }
-
-        const optimisticMessage: ChatMessage = {
-            id: Date.now(),
-            roomId,
-            userId: currentUser.id,
-            userName: currentUser.name || 'Seeker',
-            userAvatar: currentUser.avatarUrl || null,
-            timestamp: new Date().toISOString(),
-            text,
-            replyTo: replyingTo ? { ...replyingTo } : null,
-            reactions: {}
-        };
-
-        setMessages(prev => [...prev, optimisticMessage]);
-        setNewMessage('');
-        setReplyingTo(null);
-        setIsSending(true);
-
-        try {
-            await api.postChatMessage(roomId, text, currentUser, replyingTo);
-        } catch (error) {
-            addToast(error instanceof Error ? error.message : "Failed to send message.", 'error');
-            setMessages(prev => prev.filter(m => m.id !== optimisticMessage.id));
-        } finally {
-            setIsSending(false);
-            if (inputRef.current) inputRef.current.focus();
-        }
-    };
-
-    const handleToggleReaction = async (messageId: number | string, emoji: string) => {
-        if (!currentUser) {
-            openModal('login');
-            addToast('Please sign in to react to messages.', 'info');
-            return;
-        }
-
-        // Optimistic reaction update
-        setMessages(prev => prev.map(m => {
-            if (String(m.id) !== String(messageId)) return m;
-            const currentReactions = { ...(m.reactions || {}) };
-            const userList = Array.isArray(currentReactions[emoji]) ? [...currentReactions[emoji]] : [];
-            const idx = userList.indexOf(currentUser.id);
-            if (idx > -1) {
-                userList.splice(idx, 1);
-            } else {
-                userList.push(currentUser.id);
-            }
-            currentReactions[emoji] = userList;
-            return { ...m, reactions: currentReactions };
-        }));
-
-        setActiveReactionMsgId(null);
-
-        try {
-            await api.toggleMessageReaction(roomId, messageId, emoji, currentUser.token || '');
-        } catch {
-            // Revert silently if error
-        }
-    };
-
-    const handleReplyClick = (msg: ChatMessage) => {
-        setReplyingTo({
-            id: msg.id,
-            userName: msg.userName,
-            text: msg.text.slice(0, 100)
-        });
-        if (inputRef.current) inputRef.current.focus();
-    };
-
-    const onBack = () => { window.location.hash = '#/satsang'; };
-
-    const formatTimestamp = (isoString: string) => {
-        return new Date(isoString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    };
-
-    const formatDateSeparator = (isoString: string) => {
-        const date = new Date(isoString);
-        const today = new Date();
-        const yesterday = new Date(today);
-        yesterday.setDate(yesterday.getDate() - 1);
-
-        if (date.toDateString() === today.toDateString()) return 'Today';
-        if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
-        return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-    };
-
-    if (isLoading) {
-        return (
-            <div className="flex justify-center items-center h-full min-h-[60vh] bg-[#FAF5ED]">
-                <DharmaLoader text="Entering Sacred Satsang Circle..." subtext="प्रविशामि सत्संग संगमम्..." />
-            </div>
-        );
-    }
-
-    if (!room) {
-        return (
-            <div className="flex flex-col items-center justify-center h-full bg-[#FAF5ED] p-8">
-                <div className="w-20 h-20 bg-[#6B1717]/10 rounded-full flex items-center justify-center mb-6 border border-[#6B1717]/20">
-                    <Icon name="x" className="w-10 h-10 text-[#6B1717]" />
-                </div>
-                <p className="text-xl text-[#3B0F0F] font-serif font-bold mb-2">Sacred Circle Not Found</p>
-                <p className="text-[#7A6B58] text-sm mb-6">This satsang circle may have been archived.</p>
-                <button onClick={onBack} className="px-6 py-2.5 bg-[#6B1717] text-white font-bold rounded-full hover:bg-[#8B2500] transition-colors text-sm shadow-md cursor-pointer">
-                    Back to Satsang Hub
-                </button>
-            </div>
-        );
-    }
-
-    const roomName = t[room.name as keyof I18nContent] || room.name;
-    const roomDesc = t[room.description as keyof I18nContent] || room.description;
-    const currentMantra = ROOM_MANTRAS[roomId] || DEFAULT_MANTRA;
-    const activeChants = CHANT_CATEGORIES.find(c => c.id === selectedChantCat)?.chants || CHANT_CATEGORIES[0].chants;
-
-    let lastDate = '';
-
-    return (
-        <div className="h-full flex flex-col bg-[#FAF5ED] relative overflow-hidden select-text">
-            {/* Ambient Spiritual Wallpaper Texture */}
-            <div
-                className="absolute inset-0 opacity-[0.035] pointer-events-none bg-repeat"
-                style={{ backgroundImage: `radial-gradient(#D4AF37 1.5px, transparent 1.5px)`, backgroundSize: '24px 24px' }}
-            />
-
-            {/* Sacred Diya Glow Halo Overlay (When user lights Diya) */}
-            {isDiyaLit && (
-                <div className="absolute inset-0 bg-radial from-amber-400/20 via-orange-400/5 to-transparent pointer-events-none animate-pulse z-30 transition-opacity duration-1000" />
-            )}
-
-            {/* Falling Sacred Petals (Pushpanjali Overlay) */}
-            {petals.length > 0 && (
-                <div className="absolute inset-0 pointer-events-none z-40 overflow-hidden">
-                    {petals.map(p => (
-                        <span
-                            key={p.id}
-                            className="absolute block animate-fall opacity-90 select-none text-ds-gold-ink"
-                            style={{
-                                left: `${p.left}%`,
-                                top: '-40px',
-                                animationDuration: `${p.duration}s`,
-                                animationDelay: `${p.delay}s`,
-                                animationTimingFunction: 'ease-in-out',
-                                animationIterationCount: 1,
-                            }}
-                        >
-                            <SacredIcon name={p.symbol} size={p.size} />
-                        </span>
-                    ))}
-                </div>
-            )}
-
-            {/* Header: Sacred Temple Altar Style */}
-            <header className="flex-shrink-0 relative z-20 bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#E8DFC9] px-4 py-3 shadow-xs">
-                <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                        <button
-                            onClick={onBack}
-                            className="p-2 hover:bg-[#FAF5ED] rounded-xl transition-colors border border-transparent hover:border-[#E8DFC9] cursor-pointer"
-                            title="Back to Satsang"
-                        >
-                            <Icon name="arrow-left" className="w-5 h-5 text-[#6B1717]" />
-                        </button>
-
-                        <div className="relative">
-                            <div className="w-10 h-10 bg-[#FAF5ED] rounded-2xl flex items-center justify-center border border-[#D4AF37]/50 shadow-xs">
-                                <Icon name={room.icon} className="w-5 h-5 text-[#6B1717]" />
-                            </div>
-                            <span className="absolute -bottom-1 -right-1 text-xs bg-[#6B1717] text-amber-200 px-1 rounded-full font-serif font-bold border border-amber-300">
-                                ॐ
-                            </span>
-                        </div>
-
-                        <div>
-                            <h1 className="text-sm sm:text-base font-serif font-bold text-[#3B0F0F] leading-tight flex items-center gap-1.5">
-                                <span className="text-[#D4AF37] text-xs">॥</span>
-                                <span>{roomName}</span>
-                                <span className="text-[#D4AF37] text-xs">॥</span>
-                            </h1>
-                            <p className="text-xs text-[#7A6B58] leading-tight mt-0.5 max-w-[160px] sm:max-w-md truncate">
-                                {roomDesc}
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Altar Offerings Quick Bar in Header */}
-                    <div className="flex items-center gap-1.5 sm:gap-2">
-                        {/* Ring Temple Bell */}
-                        <button
-                            onClick={handleRingBell}
-                            className="p-2 rounded-full border border-amber-300/60 bg-[#FFFDF9] hover:bg-amber-50 text-[#8B2500] shadow-xs transition-all duration-300 cursor-pointer flex items-center gap-1 relative hover:scale-105 active:scale-95"
-                            title="Ring Temple Bell (घण्टानाद)"
-                        >
-                            {isBellRinging && (
-                                <span className="absolute -inset-1 rounded-full border border-amber-400 animate-bell-resonance pointer-events-none" />
-                            )}
-                            <span className={`inline-flex ${isBellRinging ? 'animate-bell-ring' : ''}`}><SacredIcon name="bell" size={16} /></span>
-                            <span className="hidden sm:inline text-xs font-serif font-bold text-[#6B1717]">घण्टा</span>
-                        </button>
-
-                        {/* Light Diya */}
-                        <button
-                            onClick={handleOfferDiya}
-                            className="p-2 rounded-full border border-amber-300/60 bg-[#FFFDF9] hover:bg-amber-50 text-[#8B2500] shadow-xs transition-all duration-300 cursor-pointer flex items-center gap-1 relative hover:scale-105 active:scale-95"
-                            title="Offer Aarti Diya (दीपदान)"
-                        >
-                            {isDiyaLit && (
-                                <span className="absolute -inset-1.5 rounded-full animate-aarti-aura pointer-events-none" />
-                            )}
-                            <span className={`inline-flex ${isDiyaLit ? 'animate-diya-bloom' : ''}`}><SacredIcon name="diya" size={16} /></span>
-                            <span className="hidden sm:inline text-xs font-serif font-bold text-[#6B1717]">दीप</span>
-                        </button>
-
-                        {/* Shower Flowers */}
-                        <button
-                            onClick={handleOfferFlowers}
-                            className="p-2 rounded-full border border-amber-300/60 bg-[#FFFDF9] hover:bg-amber-50 text-[#8B2500] shadow-xs hover:scale-105 transition-all duration-300 cursor-pointer flex items-center gap-1"
-                            title="Offer Pushpanjali (पुष्पाञ्जलि)"
-                        >
-                            <span className="inline-flex"><SacredIcon name="kamal" size={16} /></span>
-                            <span className="hidden sm:inline text-xs font-serif font-bold text-[#6B1717]">पुष्प</span>
-                        </button>
-
-                        {/* Devotees Online Counter (only when the server reports someone present) */}
-                        {Math.max(onlineUsers.length, presenceCount) > 0 && (
-                        <button
-                            onClick={() => setShowMembers(!showMembers)}
-                            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-[#FAF5ED] hover:bg-[#F3ECE0] rounded-full border border-[#E8DFC9] transition-all cursor-pointer shadow-xs ml-1"
-                        >
-                            <div className="flex -space-x-1.5">
-                                {onlineUsers.slice(0, 2).map(u => (
-                                    <img
-                                        key={u.id}
-                                        src={u.avatarUrl || PLACEHOLDER_IMAGE_URL}
-                                        alt={u.name}
-                                        className="w-5 h-5 rounded-full border-2 border-[#FFFDF9] object-cover"
-                                    />
-                                ))}
-                            </div>
-                            <span className="text-xs sm:text-xs text-[#2D5A27] font-semibold flex items-center gap-1">
-                                <span className="w-1.5 h-1.5 rounded-full bg-ds-success" />
-                                {Math.max(onlineUsers.length, presenceCount)}
-                                <span className="sr-only"> online</span>
-                            </span>
-                        </button>
-                        )}
-                    </div>
-                </div>
-
-                {/* Online Devotees Dropdown */}
-                {showMembers && onlineUsers.length > 0 && (
-                    <div className="mt-3 pt-3 border-t border-[#E8DFC9] animate-fade-in">
-                        <p className="text-xs uppercase tracking-widest text-[#8C7A6B] mb-2 font-serif font-semibold">
-                            Devotees present in this Sacred Circle ({onlineUsers.length})
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                            {onlineUsers.map(u => (
-                                <div
-                                    key={u.id}
-                                    className="flex items-center gap-1.5 px-3 py-1 bg-[#FFFDF9] rounded-full border border-[#E8DFC9] shadow-2xs"
-                                >
-                                    <img src={u.avatarUrl || PLACEHOLDER_IMAGE_URL} alt={u.name} className="w-5 h-5 rounded-full object-cover" />
-                                    <span className="text-xs text-[#3B0F0F] font-medium">{u.name}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                )}
-            </header>
-
-            {/* Messages & Altar Scroll Area */}
-            <div ref={chatContainerRef} className="flex-grow overflow-y-auto px-4 py-4 space-y-2 relative z-10">
-                {/* When No Messages: Render the Deeply Devotional Garbhagriha Altar */}
-                {messages.length === 0 && (
-                    <div className="flex flex-col items-center justify-center min-h-[70vh] text-center px-4 py-8 animate-fade-in">
-                        {/* Sacred Mandir Altar Box */}
-                        <div className="relative max-w-xl w-full bg-gradient-to-b from-[#FFFDF9] via-[#FAF5ED] to-[#FFFDF9] rounded-3xl border-2 border-[#D4AF37]/50 p-6 sm:p-8 shadow-xl">
-                            {/* Decorative Corner Filigrees */}
-                            <SacredIcon name="kamal" size={14} className="absolute top-3 left-3 text-ds-gold" />
-                            <SacredIcon name="kamal" size={14} className="absolute top-3 right-3 text-ds-gold" />
-                            <SacredIcon name="kamal" size={14} className="absolute bottom-3 left-3 text-ds-gold" />
-                            <SacredIcon name="kamal" size={14} className="absolute bottom-3 right-3 text-ds-gold" />
-
-                            {/* Ornate Living Diya Flame Altar Centerpiece */}
-                            <div className="relative w-28 h-28 mx-auto mb-4 flex items-center justify-center">
-                                {/* Golden Radiance Breathing Rings */}
-                                <div className={`absolute inset-0 rounded-full bg-amber-400/20 blur-xl transition-all duration-700 pointer-events-none ${isDiyaLit ? 'scale-150 bg-amber-400/40 blur-2xl' : 'animate-pulse'}`} />
-                                {isDiyaLit && (
-                                    <div className="absolute -inset-4 rounded-full animate-aarti-aura pointer-events-none" />
-                                )}
-                                <div className="absolute -inset-2 rounded-full border border-amber-400/30 animate-spin-slow pointer-events-none" />
-
-                                {/* Traditional Brass Diya SVG */}
-                                <svg viewBox="0 0 100 100" className="w-24 h-24 drop-shadow-md overflow-visible">
-                                    {/* Diya Base / Bowl */}
-                                    <ellipse cx="50" cy="72" rx="36" ry="14" fill="#D4AF37" stroke="#8B6914" strokeWidth="2" />
-                                    <ellipse cx="50" cy="70" rx="32" ry="10" fill="#B8860B" />
-                                    <path d="M 20 68 Q 50 82 80 68 Q 50 90 20 68" fill="#8B5A2B" />
-                                    {/* Oil Surface */}
-                                    <ellipse cx="50" cy="69" rx="26" ry="6" fill="#DAA520" />
-                                    {/* Wick */}
-                                    <line x1="50" y1="68" x2="50" y2="52" stroke="#4A2E12" strokeWidth="3" strokeLinecap="round" />
-                                    {/* Living Aarti Flame with Organic Flickering Animation */}
-                                    <g className={isDiyaLit ? 'animate-diya-bloom origin-bottom' : 'animate-diya-flame origin-bottom'}>
-                                        <path
-                                            d="M 50 18 Q 36 40 46 54 Q 50 58 54 54 Q 64 40 50 18 Z"
-                                            fill="url(#flameGradient)"
-                                        />
-                                        <path
-                                            d="M 50 28 Q 43 43 48 52 Q 50 54 52 52 Q 57 43 50 28 Z"
-                                            fill="#FFFBE8"
-                                            className="opacity-95"
-                                        />
-                                        {/* Golden Aura Bindu inside flame */}
-                                        <circle cx="50" cy="46" r="3" fill="#FFFFFF" />
-                                    </g>
-                                    <defs>
-                                        <radialGradient id="flameGradient" cx="50%" cy="80%" r="70%">
-                                            <stop offset="0%" stopColor="#FFF785" />
-                                            <stop offset="35%" stopColor="#FFA500" />
-                                            <stop offset="85%" stopColor="#FF4500" />
-                                            <stop offset="100%" stopColor="transparent" />
-                                        </radialGradient>
-                                    </defs>
-                                </svg>
-                            </div>
-
-                            {/* Honest empty state: no seeded conversation is shown */}
-                            <h2 className="font-serif font-bold text-xl text-[#3B0F0F] mb-1">No conversations yet</h2>
-                            <p className="text-xs text-[#7A5B43] font-serif mb-4">Be the first to share a chant or reflection in this circle.</p>
-
-                            {/* Sanctum Subtitle */}
-                            <span className="text-xs font-serif uppercase tracking-widest text-[#8C6D53] font-bold bg-[#FAF5ED] px-3.5 py-1 rounded-full border border-[#E8DFC9] inline-block mb-3">
-                                ॥ {currentMantra.deity} ॥
-                            </span>
-
-                            {/* Sacred Sanskrit Shloka */}
-                            <p className="font-serif font-bold text-lg sm:text-xl text-[#3B0F0F] leading-relaxed mb-2 px-2">
-                                {currentMantra.shloka}
-                            </p>
-
-                            {/* English Spiritual Translation */}
-                            <p className="text-xs sm:text-sm text-[#7A5B43] font-serif italic max-w-md mx-auto mb-6 leading-relaxed">
-                                "{currentMantra.translation}"
-                            </p>
-
-                            {/* Interactive Sacred Altar Offerings */}
-                            <div className="flex flex-wrap items-center justify-center gap-3 pt-4 border-t border-[#E8DFC9]/80 mb-6">
-                                <button
-                                    onClick={handleRingBell}
-                                    className="px-4 py-2 rounded-full bg-[#FFFDF9] hover:bg-amber-50 border border-amber-300/80 text-[#6B1717] font-serif font-bold text-xs shadow-xs hover:shadow transition-all flex items-center gap-2 cursor-pointer"
-                                >
-                                    <SacredIcon name="bell" size={18} />
-                                    <span>घण्टा वादनम् (Ring Bell)</span>
-                                </button>
-
-                                <button
-                                    onClick={handleOfferDiya}
-                                    className="px-4 py-2 rounded-full bg-[#FFFDF9] hover:bg-amber-50 border border-amber-300/80 text-[#6B1717] font-serif font-bold text-xs shadow-xs hover:shadow transition-all flex items-center gap-2 cursor-pointer"
-                                >
-                                    <SacredIcon name="diya" size={18} />
-                                    <span>दीपदानम् (Offer Aarti)</span>
-                                </button>
-
-                                <button
-                                    onClick={handleOfferFlowers}
-                                    className="px-4 py-2 rounded-full bg-[#FFFDF9] hover:bg-amber-50 border border-amber-300/80 text-[#6B1717] font-serif font-bold text-xs shadow-xs hover:shadow transition-all flex items-center gap-2 cursor-pointer"
-                                >
-                                    <SacredIcon name="kamal" size={18} />
-                                    <span>पुष्पाञ्जलि (Offer Lotus)</span>
-                                </button>
-                            </div>
-
-                            {/* Opening Vedic Chants on Altar */}
-                            <div>
-                                <p className="text-xs font-serif text-[#8C6D53] uppercase tracking-wider font-semibold mb-2">
-                                    Awaken this Sacred Circle with an Auspicious Chant:
-                                </p>
-                                <div className="flex flex-wrap justify-center gap-2">
-                                    {['हर हर महादेव', 'जय श्री राम', 'राधे राधे', 'ॐ नमः शिवाय', 'ॐ शान्तिः'].map(chant => (
-                                        <button
-                                            key={chant}
-                                            onClick={() => handleSendMessage(chant)}
-                                            className="px-3 py-1.5 rounded-full bg-white hover:bg-[#6B1717] text-[#5C3A21] hover:text-white border border-[#E8DFC9] hover:border-[#6B1717] font-serif text-xs font-semibold shadow-2xs hover:shadow transition-all cursor-pointer"
-                                        >
-                                            {chant}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {/* Messages Stream */}
-                {messages.map((msg, idx) => {
-                    const isOwn = msg.userId === currentUser?.id;
-                    const currentDate = formatDateSeparator(msg.timestamp);
-                    const showDateSep = currentDate !== lastDate;
-                    if (showDateSep) lastDate = currentDate;
-
-                    const prevMsg = idx > 0 ? messages[idx - 1] : null;
-                    const isGrouped = prevMsg && prevMsg.userId === msg.userId && !showDateSep;
-                    const avatarUrl = msg.userAvatar || PLACEHOLDER_IMAGE_URL;
-
-                    const reactions = msg.reactions || {};
-                    const reactionEntries = Object.entries(reactions).filter(([_, users]) => users && users.length > 0);
-                    const vedicPeriod = getVedicPeriod(msg.timestamp);
-
-                    return (
-                        <React.Fragment key={msg.id}>
-                            {showDateSep && (
-                                <div className="flex items-center gap-3 py-3">
-                                    <div className="flex-1 h-[1px] bg-[#E8DFC9]" />
-                                    <span className="text-xs font-serif tracking-widest text-[#8C7A6B] uppercase font-semibold bg-[#FAF5ED] px-3.5 py-1 rounded-full border border-[#E8DFC9] flex items-center gap-1.5">
-                                        <span className="text-amber-500">ॐ</span>
-                                        <span>{currentDate}</span>
-                                        <span className="text-amber-500">ॐ</span>
-                                    </span>
-                                    <div className="flex-1 h-[1px] bg-[#E8DFC9]" />
-                                </div>
-                            )}
-
-                            <div className={`group relative flex items-end gap-2.5 ${isGrouped ? 'mt-0.5' : 'mt-3'} ${isOwn ? 'justify-end' : 'justify-start'}`}>
-                                {/* Avatar for others */}
-                                {!isOwn && (
-                                    <div className={`flex-shrink-0 ${isGrouped ? 'invisible' : ''}`}>
-                                        <img src={avatarUrl} alt={msg.userName} className="w-8 h-8 rounded-full object-cover border border-[#E8DFC9] shadow-xs" />
-                                    </div>
-                                )}
-
-                                <div className={`relative max-w-[85%] sm:max-w-md ${isOwn ? 'order-1' : 'order-2'}`}>
-                                    {/* Author Name + Auspicious Symbol */}
-                                    {!isOwn && !isGrouped && (
-                                        <p className="text-xs font-bold text-[#6B1717] mb-0.5 ml-2 font-serif flex items-center gap-1">
-                                            <span className="text-amber-600 text-xs">॥ श्री ॥</span>
-                                            <span>{msg.userName}</span>
-                                        </p>
-                                    )}
-
-                                    {/* Sacred Message Bubble */}
-                                    <div
-                                        className={`relative px-4 py-2.5 transition-all shadow-xs border ${
-                                            isOwn
-                                                ? 'bg-[#6B1717] text-white rounded-2xl rounded-br-2xs border-[#851D1D]'
-                                                : 'bg-[#FFFDF9] text-[#3B0F0F] rounded-2xl rounded-bl-2xs border-[#E8DFC9]'
-                                        }`}
-                                    >
-                                        {/* Quoted Message / Reply Preview Banner */}
-                                        {msg.replyTo && (
-                                            <div className={`mb-2 pl-2.5 py-1 rounded-lg text-xs border-l-4 leading-tight ${
-                                                isOwn
-                                                    ? 'bg-black/20 border-[#D4AF37] text-stone-200'
-                                                    : 'bg-[#FAF5ED] border-[#6B1717] text-[#5C3A21]'
-                                            }`}>
-                                                <p className="font-bold text-xs text-[#D4AF37]">{msg.replyTo.userName}</p>
-                                                <p className="truncate line-clamp-1 italic">{msg.replyTo.text}</p>
-                                            </div>
-                                        )}
-
-                                        <p className="text-sm leading-relaxed whitespace-pre-wrap select-text">{msg.text}</p>
-
-                                        {/* Vedic Sandhya Period + Timestamp + Auspicious Ticks */}
-                                        <div className={`flex items-center justify-end gap-1.5 text-xs mt-1 ${isOwn ? 'text-stone-300' : 'text-[#8C7A6B]'}`}>
-                                            {vedicPeriod && (
-                                                <span className="font-serif italic opacity-75">{vedicPeriod}</span>
-                                            )}
-                                            <span>•</span>
-                                            <span>{formatTimestamp(msg.timestamp)}</span>
-                                            {isOwn && (
-                                                <span className="inline-flex text-ds-gold" title="Delivered"><Icon name="check" className="w-3.5 h-3.5" /><span className="sr-only">Delivered</span></span>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    {/* Sacred Reaction Badges Pill */}
-                                    {reactionEntries.length > 0 && (
-                                        <div className={`flex flex-wrap gap-1 mt-1 ${isOwn ? 'justify-end' : 'justify-start'}`}>
-                                            {reactionEntries.map(([emoji, users]) => {
-                                                const hasReacted = currentUser && users.includes(currentUser.id);
-                                                return (
-                                                    <button
-                                                        key={emoji}
-                                                        onClick={() => handleToggleReaction(msg.id, emoji)}
-                                                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs border transition-all cursor-pointer ${
-                                                            hasReacted
-                                                                ? 'bg-[#6B1717]/10 border-[#6B1717] text-[#6B1717] font-bold scale-105'
-                                                                : 'bg-[#FFFDF9] border-[#E8DFC9] text-[#5C3A21] hover:bg-[#FAF5ED]'
-                                                        }`}
-                                                    >
-                                                        <span>{emoji}</span>
-                                                        <span className="text-xs font-semibold">{users.length}</span>
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-                                    )}
-
-                                    {/* Hover Action Bar: Reply & Sacred Reactions */}
-                                    <div className={`absolute top-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center gap-1 z-30 ${
-                                        isOwn ? '-left-20' : '-right-20'
-                                    }`}>
-                                        <button
-                                            onClick={() => handleReplyClick(msg)}
-                                            className="p-1.5 bg-[#FFFDF9] hover:bg-[#FAF5ED] text-[#6B1717] rounded-full shadow-md border border-[#E8DFC9] transition-transform hover:scale-110 cursor-pointer"
-                                            title="Reply in thread"
-                                        >
-                                            <Icon name="chat" className="w-3.5 h-3.5" />
-                                        </button>
-                                        <button
-                                            onClick={() => setActiveReactionMsgId(activeReactionMsgId === msg.id ? null : msg.id)}
-                                            className="p-1.5 bg-[#FFFDF9] hover:bg-[#FAF5ED] text-[#D4AF37] rounded-full shadow-md border border-[#E8DFC9] transition-transform hover:scale-110 cursor-pointer"
-                                            title="Add Sacred Reaction"
-                                        >
-                                            <SacredIcon name="pranam" size={14} />
-                                        </button>
-                                    </div>
-
-                                    {/* Floating Sacred Reaction Picker */}
-                                    {activeReactionMsgId === msg.id && (
-                                        <div className={`absolute -top-10 bg-[#FFFDF9] px-2.5 py-1 rounded-full shadow-lg border border-[#D4AF37]/60 flex items-center gap-1.5 z-40 animate-fade-in ${
-                                            isOwn ? 'right-0' : 'left-0'
-                                        }`}>
-                                            {SACRED_REACTIONS.map(emoji => (
-                                                <button
-                                                    key={emoji}
-                                                    onClick={() => handleToggleReaction(msg.id, emoji)}
-                                                    className="w-7 h-7 flex items-center justify-center hover:scale-130 transition-transform text-sm cursor-pointer"
-                                                >
-                                                    {emoji}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-
-                                {/* Avatar for self */}
-                                {isOwn && (
-                                    <div className={`flex-shrink-0 order-2 ${isGrouped ? 'invisible' : ''}`}>
-                                        <img
-                                            src={currentUser?.avatarUrl || PLACEHOLDER_IMAGE_URL}
-                                            alt={currentUser?.name}
-                                            className="w-8 h-8 rounded-full object-cover border-2 border-[#6B1717]/40 shadow-xs"
-                                        />
-                                    </div>
-                                )}
-                            </div>
-                        </React.Fragment>
-                    );
-                })}
-                <div ref={messagesEndRef} />
-            </div>
-
-            {/* Sacred Input & Chants Footer */}
-            <div className="flex-shrink-0 relative z-20 bg-[#FFFDF9]/95 backdrop-blur-md border-t border-[#E8DFC9] p-3 sm:p-4 shadow-sm">
-                {/* Replying-To Quote Preview Banner */}
-                {replyingTo && (
-                    <div className="mb-2 p-2 px-3 bg-[#FAF5ED] rounded-xl border border-[#D4AF37]/50 flex items-center justify-between text-xs animate-fade-in">
-                        <div className="border-l-4 border-[#6B1717] pl-2 text-left">
-                            <span className="font-serif font-bold text-[#6B1717] block">Replying to {replyingTo.userName}</span>
-                            <span className="text-[#7A5B43] line-clamp-1 italic">{replyingTo.text}</span>
-                        </div>
-                        <button
-                            onClick={() => setReplyingTo(null)}
-                            className="p-1 hover:bg-[#E8DFC9] rounded-full text-[#7A5B43] transition-colors cursor-pointer"
-                            title="Cancel reply"
-                        >
-                            <Icon name="x" className="w-3.5 h-3.5" />
-                        </button>
-                    </div>
-                )}
-
-                {/* Live Typing Indicator */}
-                {typingUsers.length > 0 && (
-                    <div className="mb-2 px-3 py-1 bg-[#FAF5ED] rounded-xl text-xs text-[#6B1717] font-serif flex items-center gap-2 animate-fade-in border border-[#E8DFC9]">
-                        <span className="flex h-2 w-2 relative">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#6B1717] opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#6B1717]"></span>
-                        </span>
-                        <span className="italic">{typingUsers.join(', ')} {typingUsers.length === 1 ? 'is' : 'are'} typing sacred thoughts...</span>
-                    </div>
-                )}
-
-                {/* Vedic Quick Chants Categories & Pills */}
-                <div className="mb-2">
-                    {/* Category Selector Pills */}
-                    <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-1.5 mb-1.5">
-                        {CHANT_CATEGORIES.map(cat => (
-                            <button
-                                key={cat.id}
-                                type="button"
-                                onClick={() => setSelectedChantCat(cat.id)}
-                                className={`text-xs font-serif font-bold whitespace-nowrap px-2.5 py-0.5 rounded-full border transition-all cursor-pointer ${
-                                    selectedChantCat === cat.id
-                                        ? 'bg-[#6B1717] text-white border-[#6B1717]'
-                                        : 'bg-[#FFFDF9] text-[#7A5B43] border-[#E8DFC9] hover:border-[#D4AF37]'
-                                }`}
-                            >
-                                {cat.label}
-                            </button>
-                        ))}
-                    </div>
-
-                    {/* Chants Scroll Row */}
-                    <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-1">
-                        <span className="text-xs uppercase font-serif font-bold tracking-wider text-[#D4AF37] whitespace-nowrap pl-1">
-                            Chant:
-                        </span>
-                        {activeChants.map((chant) => (
-                            <button
-                                key={chant}
-                                type="button"
-                                onClick={() => handleSendMessage(chant)}
-                                className="text-xs font-serif whitespace-nowrap px-3 py-1 rounded-full bg-[#FAF5ED] hover:bg-[#6B1717] text-[#5C3A21] hover:text-white border border-[#E8DFC9] hover:border-[#6B1717] transition-all duration-300 cursor-pointer shadow-2xs"
-                            >
-                                {chant}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-
-                {!currentUser ? (
-                    <div className="text-center py-2.5 bg-gradient-to-r from-[#FAF5ED] via-[#FFFDF9] to-[#FAF5ED] rounded-2xl border border-[#D4AF37]/50 p-3 shadow-2xs">
-                        <p className="text-[#5C3A21] text-xs sm:text-sm font-serif">
-                            <span className="text-[#D4AF37] font-bold mr-1">ॐ</span>
-                            <button onClick={() => openModal('login')} className="text-[#6B1717] font-bold hover:underline cursor-pointer">
-                                Sign in
-                            </button>
-                            {' '}to offer chants, light holy deepam, and converse with fellow devotees in this sacred circle.
-                        </p>
-                    </div>
-                ) : (
-                    <form
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            handleSendMessage();
-                        }}
-                        className="flex items-center gap-2.5"
-                    >
-                        <div className="flex-grow relative">
-                            <label htmlFor="satsang-chat-input" className="sr-only">Message this Sacred Circle</label>
-                            <input
-                                ref={inputRef}
-                                id="satsang-chat-input"
-                                type="text"
-                                value={newMessage}
-                                onChange={(e) => {
-                                    setNewMessage(e.target.value);
-                                    wsClient.sendTyping(true);
-                                    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
-                                    typingTimeoutRef.current = setTimeout(() => {
-                                        wsClient.sendTyping(false);
-                                    }, 2000);
-                                }}
-                                placeholder="Share a sacred mantra, spiritual reflection, or question..."
-                                className="w-full px-4 py-3 bg-[#FAF5ED] border border-[#E8DFC9] rounded-full focus:ring-2 focus:ring-[#6B1717]/20 focus:border-[#6B1717] focus:bg-[#FFFDF9] outline-none transition-all text-[#3B0F0F] placeholder:text-[#8C7A6B] text-sm shadow-inner"
-                                disabled={isSending}
-                            />
-                        </div>
-                        <button
-                            type="submit"
-                            disabled={isSending || !newMessage.trim()}
-                            className="flex-shrink-0 w-11 h-11 bg-[#6B1717] hover:bg-[#8B2500] text-white rounded-full flex items-center justify-center transition-all duration-300 shadow-md hover:-translate-y-0.5 disabled:opacity-30 disabled:hover:shadow-none disabled:hover:translate-y-0 active:scale-95 cursor-pointer"
-                            title="Send Sacred Message"
-                            aria-label="Send message"
-                        >
-                            <Icon name="play" className="w-4 h-4 rotate-90 ml-0.5" />
-                        </button>
-                    </form>
-                )}
-            </div>
+/* ------------------------------------------------------------------ */
+/* Discussion: one post with its replies                               */
+/* ------------------------------------------------------------------ */
+
+const ReplyItem: React.FC<{ reply: SatsangReply; meId?: number; token?: string; onNeedSignIn: () => void }> = ({ reply, meId, token, onNeedSignIn }) => (
+    <li className="flex gap-3 py-3">
+        <Monogram name={reply.author.name} size="sm" />
+        <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-baseline gap-x-2">
+                <span className="text-sm font-semibold text-ds-text">{reply.author.name}</span>
+                <Timestamp iso={reply.createdAt} />
+            </p>
+            <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-ds-text">{reply.text}</p>
+            {reply.author.id !== meId ? (
+                <div className="mt-1"><ReportAction targetType="reply" targetId={reply.id} token={token} onNeedSignIn={onNeedSignIn} /></div>
+            ) : null}
         </div>
+    </li>
+);
+
+const PostItem: React.FC<{
+    post: SatsangPost;
+    meId?: number;
+    token?: string;
+    canTakePart: boolean;
+    onReply: (post: SatsangPost, text: string) => Promise<boolean>;
+    onNeedSignIn: () => void;
+}> = ({ post, meId, token, canTakePart, onReply, onNeedSignIn }) => {
+    const [replying, setReplying] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const headingId = `post-${post.id}-by`;
+    return (
+        <li>
+            <article aria-labelledby={headingId} className={`${CARD} p-5 sm:p-6`}>
+                <header className="flex items-center gap-3">
+                    <Monogram name={post.author.name} />
+                    <div className="min-w-0">
+                        <p id={headingId} className="truncate text-sm font-semibold text-ds-text">{post.author.name}</p>
+                        <Timestamp iso={post.createdAt} />
+                    </div>
+                </header>
+                <p className="mt-3 whitespace-pre-wrap break-words text-base leading-relaxed text-ds-text">{post.text}</p>
+
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-ds-border pt-3">
+                    <span className="text-sm text-ds-text-muted">{plural(post.replies.length, 'reply', 'replies')}</span>
+                    {canTakePart && !replying ? (
+                        <button type="button" className="btn-tertiary btn-sm" onClick={() => setReplying(true)}>Reply</button>
+                    ) : null}
+                    {post.author.id !== meId ? <ReportAction targetType="post" targetId={post.id} token={token} onNeedSignIn={onNeedSignIn} /> : null}
+                </div>
+
+                {post.replies.length > 0 ? (
+                    <ul className="mt-2 divide-y divide-ds-border border-l-2 border-ds-gold/50 pl-4" aria-label={`Replies to ${post.author.name}`}>
+                        {post.replies.map((r) => <ReplyItem key={r.id} reply={r} meId={meId} token={token} onNeedSignIn={onNeedSignIn} />)}
+                    </ul>
+                ) : null}
+
+                {replying ? (
+                    <div className="mt-3 border-l-2 border-ds-gold/50 pl-4">
+                        <Composer
+                            label={`Reply to ${post.author.name}`}
+                            submitLabel="Reply"
+                            rows={2}
+                            autoFocus
+                            busy={busy}
+                            onCancel={() => setReplying(false)}
+                            onSubmit={async (text) => {
+                                setBusy(true);
+                                const ok = await onReply(post, text);
+                                setBusy(false);
+                                if (ok) setReplying(false);
+                                return ok;
+                            }}
+                        />
+                    </div>
+                ) : null}
+            </article>
+        </li>
     );
 };
+
+/* ------------------------------------------------------------------ */
+/* Live chat panel                                                     */
+/* ------------------------------------------------------------------ */
+
+const ChatMessageRow: React.FC<{
+    item: ChatItem;
+    mine: boolean;
+    token?: string;
+    onRetry: (item: ChatItem) => void;
+    onDiscard: (item: ChatItem) => void;
+    onNeedSignIn: () => void;
+}> = ({ item, mine, token, onRetry, onDiscard, onNeedSignIn }) => (
+    <li className={`flex gap-2.5 rounded-xl px-2 py-2 ${mine ? 'bg-ds-ivory' : ''} ${item.status === 'sending' ? 'opacity-70' : ''}`}>
+        <Monogram name={item.author.name} size="sm" />
+        <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-baseline gap-x-2">
+                <span className="text-sm font-semibold text-ds-text">{mine ? 'You' : item.author.name}</span>
+                {item.status === 'sending' ? <span className="text-xs text-ds-text-muted">Sending…</span> : <Timestamp iso={item.createdAt} />}
+            </p>
+            <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed text-ds-text">{item.text}</p>
+            {item.status === 'failed' ? (
+                <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ds-error">
+                    <span>{item.error || 'Not sent.'}</span>
+                    <button type="button" className="font-semibold underline underline-offset-2" onClick={() => onRetry(item)}>Retry</button>
+                    <button type="button" className="font-semibold underline underline-offset-2" onClick={() => onDiscard(item)}>Discard</button>
+                </p>
+            ) : null}
+            {!mine && !item.status ? <ReportAction targetType="message" targetId={item.id} token={token} onNeedSignIn={onNeedSignIn} className="mt-0.5" /> : null}
+        </div>
+    </li>
+);
+
+/* ------------------------------------------------------------------ */
+/* Page                                                                */
+/* ------------------------------------------------------------------ */
+
+export const ChatRoom: React.FC<ChatRoomProps> = ({ roomId }) => {
+    const { currentUser } = useAuth();
+    const { openModal } = useModal();
+    const { addToast } = useToast();
+    const token = currentUser?.token;
+    const meId = currentUser?.id;
+    const tokenRef = useRef(token);
+    tokenRef.current = token;
+
+    const [circle, setCircle] = useState<SatsangCircle | null>(null);
+    const [loadState, setLoadState] = useState<LoadState>('loading');
+    const [loadError, setLoadError] = useState('');
+    const [posts, setPosts] = useState<SatsangPost[]>([]);
+    const [postsCursor, setPostsCursor] = useState<string | null>(null);
+    const [loadingOlderPosts, setLoadingOlderPosts] = useState(false);
+    const [posting, setPosting] = useState(false);
+    const [messages, setMessages] = useState<ChatItem[]>([]);
+    const [messagesCursor, setMessagesCursor] = useState<string | null>(null);
+    const [loadingOlderMessages, setLoadingOlderMessages] = useState(false);
+    const [online, setOnline] = useState<number | null>(null);
+    const [typing, setTyping] = useState<Record<number, { name: string; until: number }>>({});
+    const [connection, setConnection] = useState<SatsangConnectionStatus>('idle');
+    const [membershipBusy, setMembershipBusy] = useState(false);
+    const [copied, setCopied] = useState(false);
+
+    const chatListRef = useRef<HTMLOListElement>(null);
+    const loadSeq = useRef(0);
+    const stickToBottom = useRef(true);
+    const lastTypingSent = useRef(0);
+    const typingStopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const isMember = Boolean(circle?.isMember);
+    const canTakePart = Boolean(token && isMember);
+    const signIn = useCallback(() => openModal('login'), [openModal]);
+
+    /* --- Initial load --- */
+    const load = useCallback(async () => {
+        const seq = ++loadSeq.current;
+        setLoadState('loading');
+        try {
+            const [c, p, m] = await Promise.all([
+                getSatsangCircle(roomId, token),
+                getSatsangPosts(roomId, null, token),
+                getSatsangMessages(roomId, null, token),
+            ]);
+            // Ignore an older load that finishes late (it would overwrite live updates).
+            if (seq !== loadSeq.current) return;
+            setCircle(c);
+            setPosts(p.items);
+            setPostsCursor(p.nextCursor);
+            setMessages(m.items);
+            setMessagesCursor(m.nextCursor);
+            setOnline(c.onlineCount);
+            stickToBottom.current = true;
+            setLoadState('ready');
+        } catch (err) {
+            if (seq !== loadSeq.current) return;
+            if (err instanceof ApiError && err.status === 404) {
+                setLoadState('notfound');
+            } else {
+                setLoadError(errorText(err, 'This circle could not be loaded.'));
+                setLoadState('error');
+            }
+        }
+    }, [roomId, token]);
+
+    useEffect(() => {
+        void load();
+    }, [load]);
+
+    useEffect(() => {
+        if (circle) document.title = `${circle.name} — Satsang | Dharma Setu`;
+    }, [circle]);
+
+    /* --- Live connection (signed-in only) --- */
+    const handleEvent = useCallback((event: SatsangLiveEvent) => {
+        if ('roomId' in event && event.roomId !== roomId) return;
+        switch (event.type) {
+            case 'joined_room':
+            case 'presence':
+                setOnline(event.online);
+                break;
+            case 'new_message':
+                setMessages((list) => mergeMessage(list, event.message));
+                setTyping((t) => {
+                    if (!t[event.message.author.id]) return t;
+                    const next = { ...t };
+                    delete next[event.message.author.id];
+                    return next;
+                });
+                break;
+            case 'new_post':
+                setPosts((list) => (list.some((p) => p.id === event.post.id) ? list : [event.post, ...list]));
+                setCircle((c) => (c ? { ...c, postCount: c.postCount + 1 } : c));
+                break;
+            case 'new_reply':
+                setPosts((list) => list.map((p) => (p.id !== event.postId || p.replies.some((r) => r.id === event.reply.id)
+                    ? p
+                    : { ...p, replies: [...p.replies, event.reply], replyCount: p.replyCount + 1 })));
+                break;
+            case 'circle_update':
+                setCircle((c) => (c ? { ...c, memberCount: event.memberCount } : c));
+                break;
+            case 'typing':
+                if (event.user.id === meId) break;
+                setTyping((t) => {
+                    const next = { ...t };
+                    if (event.isTyping) next[event.user.id] = { name: event.user.name, until: Date.now() + 5000 };
+                    else delete next[event.user.id];
+                    return next;
+                });
+                break;
+            default:
+        }
+    }, [roomId, meId]);
+
+    useEffect(() => {
+        if (!token || loadState !== 'ready') return;
+        satsangSocket.configure(() => tokenRef.current);
+        const offStatus = satsangSocket.onStatus(setConnection);
+        const unsubscribe = satsangSocket.subscribe(roomId, handleEvent);
+        return () => {
+            unsubscribe();
+            offStatus();
+        };
+    }, [token, roomId, loadState, handleEvent]);
+
+    // Expire stale typing indicators.
+    useEffect(() => {
+        if (Object.keys(typing).length === 0) return;
+        const timer = setInterval(() => {
+            const now = Date.now();
+            setTyping((t) => {
+                const live = Object.entries(t).filter(([, v]) => v.until > now);
+                return live.length === Object.keys(t).length ? t : Object.fromEntries(live);
+            });
+        }, 1000);
+        return () => clearInterval(timer);
+    }, [typing]);
+
+    // Keep the chat scrolled to the newest message unless the reader scrolled up.
+    useEffect(() => {
+        const el = chatListRef.current;
+        if (el && stickToBottom.current) el.scrollTop = el.scrollHeight;
+    }, [messages]);
+
+    const typingNames = useMemo(() => Object.values(typing).map((v) => v.name), [typing]);
+
+    /* --- Actions --- */
+    const notifyTyping = useCallback(() => {
+        if (!canTakePart) return;
+        const now = Date.now();
+        if (now - lastTypingSent.current > 3000) {
+            lastTypingSent.current = now;
+            satsangSocket.sendTyping(true);
+        }
+        if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
+        typingStopTimer.current = setTimeout(() => {
+            lastTypingSent.current = 0;
+            satsangSocket.sendTyping(false);
+        }, 4000);
+    }, [canTakePart]);
+
+    const deliver = useCallback(async (item: ChatItem) => {
+        if (!token) return;
+        try {
+            const saved = await sendSatsangMessage(roomId, item.text, item.clientId || item.id, token);
+            setMessages((list) => mergeMessage(list, { ...saved, clientId: saved.clientId || item.clientId }));
+        } catch (err) {
+            setMessages((list) => list.map((m) => (m.clientId === item.clientId && m.status
+                ? { ...m, status: 'failed', error: errorText(err, 'Not sent.') }
+                : m)));
+        }
+    }, [roomId, token]);
+
+    const sendChat = useCallback(async (text: string) => {
+        if (!token || !currentUser) {
+            signIn();
+            return false;
+        }
+        const clientId = newClientId();
+        const pending: ChatItem = {
+            id: clientId,
+            clientId,
+            circleId: roomId,
+            text,
+            createdAt: new Date().toISOString(),
+            author: { id: currentUser.id, name: currentUser.name },
+            status: 'sending',
+        };
+        stickToBottom.current = true;
+        setMessages((list) => [...list, pending]);
+        if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
+        lastTypingSent.current = 0;
+        satsangSocket.sendTyping(false);
+        void deliver(pending);
+        return true;
+    }, [token, currentUser, roomId, deliver, signIn]);
+
+    const retryChat = (item: ChatItem) => {
+        setMessages((list) => list.map((m) => (m.clientId === item.clientId ? { ...m, status: 'sending', error: undefined } : m)));
+        void deliver(item);
+    };
+    const discardChat = (item: ChatItem) => setMessages((list) => list.filter((m) => m.clientId !== item.clientId || !m.status));
+
+    const submitPost = async (text: string) => {
+        if (!token) {
+            signIn();
+            return false;
+        }
+        setPosting(true);
+        try {
+            const post = await createSatsangPost(roomId, text, token);
+            setPosts((list) => (list.some((p) => p.id === post.id) ? list : [post, ...list]));
+            setCircle((c) => (c ? { ...c, postCount: c.postCount + 1 } : c));
+            addToast('Posted', 'success');
+            return true;
+        } catch (err) {
+            addToast(errorText(err, 'Your post was not saved. Try again.'), 'error');
+            return false;
+        } finally {
+            setPosting(false);
+        }
+    };
+
+    const submitReply = async (post: SatsangPost, text: string) => {
+        if (!token) {
+            signIn();
+            return false;
+        }
+        try {
+            const reply = await replyToSatsangPost(roomId, post.id, text, token);
+            setPosts((list) => list.map((p) => (p.id !== post.id || p.replies.some((r) => r.id === reply.id)
+                ? p
+                : { ...p, replies: [...p.replies, reply], replyCount: p.replyCount + 1 })));
+            return true;
+        } catch (err) {
+            addToast(errorText(err, 'Your reply was not saved. Try again.'), 'error');
+            return false;
+        }
+    };
+
+    const loadOlderPosts = async () => {
+        if (!postsCursor) return;
+        setLoadingOlderPosts(true);
+        try {
+            const page = await getSatsangPosts(roomId, postsCursor, token);
+            setPosts((list) => [...list, ...page.items.filter((p) => !list.some((x) => x.id === p.id))]);
+            setPostsCursor(page.nextCursor);
+        } catch (err) {
+            addToast(errorText(err, 'Older discussions could not be loaded.'), 'error');
+        } finally {
+            setLoadingOlderPosts(false);
+        }
+    };
+
+    const loadOlderMessages = async () => {
+        if (!messagesCursor) return;
+        const el = chatListRef.current;
+        const fromBottom = el ? el.scrollHeight - el.scrollTop : 0;
+        setLoadingOlderMessages(true);
+        try {
+            const page = await getSatsangMessages(roomId, messagesCursor, token);
+            stickToBottom.current = false;
+            setMessages((list) => [...page.items.filter((m) => !list.some((x) => x.id === m.id)), ...list]);
+            setMessagesCursor(page.nextCursor);
+            requestAnimationFrame(() => {
+                if (el) el.scrollTop = el.scrollHeight - fromBottom;
+            });
+        } catch (err) {
+            addToast(errorText(err, 'Earlier messages could not be loaded.'), 'error');
+        } finally {
+            setLoadingOlderMessages(false);
+        }
+    };
+
+    const join = async () => {
+        if (!token) return signIn();
+        setMembershipBusy(true);
+        try {
+            const updated = await joinSatsangCircle(roomId, token);
+            setCircle((c) => ({ ...(c as SatsangCircle), ...updated }));
+            satsangSocket.rejoin();
+            addToast('You joined the circle', 'success');
+        } catch (err) {
+            addToast(errorText(err, 'Could not join the circle. Try again.'), 'error');
+        } finally {
+            setMembershipBusy(false);
+        }
+    };
+
+    const leave = async () => {
+        if (!token || !circle) return;
+        setMembershipBusy(true);
+        try {
+            const updated = await leaveSatsangCircle(roomId, token);
+            addToast('You left the circle', 'success');
+            if (circle.visibility === 'private') {
+                navigate('satsang');
+                return;
+            }
+            setCircle((c) => (c ? { ...c, ...updated, isMember: false, role: null } : c));
+        } catch (err) {
+            addToast(errorText(err, 'Could not leave the circle. Try again.'), 'error');
+        } finally {
+            setMembershipBusy(false);
+        }
+    };
+
+    const copyCode = async () => {
+        if (!circle?.inviteCode) return;
+        try {
+            await navigator.clipboard.writeText(circle.inviteCode);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2500);
+        } catch {
+            addToast('Copy did not work. Select the code and copy it.', 'error');
+        }
+    };
+
+    const backLink = (
+        <a
+            href={routeToPath('satsang')}
+            onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.button !== 0) return;
+                e.preventDefault();
+                navigate('satsang');
+            }}
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-ds-maroon no-underline hover:underline"
+        >
+            <span aria-hidden="true">←</span> All circles
+        </a>
+    );
+
+    /* --- Page states --- */
+    const shell = (children: React.ReactNode) => (
+        <div className="min-h-full bg-ds-parchment px-4 pb-32 pt-6 text-ds-text md:px-8 md:pb-12 md:pt-8">
+            <div className="mx-auto max-w-6xl">{children}</div>
+        </div>
+    );
+
+    if (loadState === 'loading') {
+        return shell(
+            <>
+                {backLink}
+                <div className={`${CARD} mt-4`} role="status">
+                    <StateNote title="Opening the circle…" icon="sangha" />
+                </div>
+            </>,
+        );
+    }
+    if (loadState === 'notfound') {
+        return shell(
+            <>
+                {backLink}
+                <div className={`${CARD} mt-4`}>
+                    <StateNote
+                        icon="shanti"
+                        title="This circle is not available"
+                        body="It may be private, or it no longer exists. If someone invited you, use their invite code on the circles page."
+                        action={<button type="button" className="btn-primary" onClick={() => navigate('satsang')}>See all circles</button>}
+                    />
+                </div>
+            </>,
+        );
+    }
+    if (loadState === 'error' || !circle) {
+        return shell(
+            <>
+                {backLink}
+                <div className={`${CARD} mt-4`}>
+                    <StateNote
+                        tone="error"
+                        icon="shanti"
+                        title="This circle could not be loaded"
+                        body={<>{loadError} Check your connection and try again.</>}
+                        action={<button type="button" className="btn-secondary" onClick={() => void load()}>Try again</button>}
+                    />
+                </div>
+            </>,
+        );
+    }
+
+    const participationNote = !token ? (
+        <StateNote
+            compact
+            icon="pranam"
+            title="Sign in to take part"
+            body="You are reading as a guest."
+            action={<button type="button" className="btn-primary btn-sm" onClick={signIn}>Sign in</button>}
+        />
+    ) : !isMember ? (
+        <StateNote
+            compact
+            icon="sangha"
+            title="Join this circle to post and chat"
+            action={<button type="button" className="btn-primary btn-sm" onClick={join} disabled={membershipBusy}>{membershipBusy ? 'Joining…' : 'Join circle'}</button>}
+        />
+    ) : null;
+
+    return shell(
+        <>
+            {backLink}
+
+            {/* Circle header */}
+            <header className="mt-2 grid gap-5 border-b border-ds-border pb-7 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center">
+                <div className="hidden md:block"><AssemblyRing members={circle.memberCount} online={online ?? 0} size={96} /></div>
+                <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <p className={EYEBROW}>{circle.visibility === 'private' ? 'Private circle' : 'Public circle'}</p>
+                        {circle.isMember ? <Badge tone="darkpink">{circle.role === 'owner' ? 'You started this' : 'Member'}</Badge> : null}
+                    </div>
+                    <h1 className="mt-1 break-words [overflow-wrap:anywhere] font-cormorant text-4xl font-semibold leading-[1.08] text-ds-text md:text-5xl">{circle.name}</h1>
+                    <p className="mt-2 max-w-3xl text-base leading-relaxed text-ds-text-muted">{circle.description}</p>
+                    <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ds-text-muted">
+                        <span className="font-semibold text-ds-text">{plural(circle.memberCount, 'member')}</span>
+                        {online !== null && online > 0 ? (
+                            <span className="inline-flex items-center gap-1.5 font-semibold text-ds-gold-ink">
+                                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ds-gold ring-1 ring-ds-gold-ink" />
+                                {online} here now
+                            </span>
+                        ) : null}
+                        {circle.createdBy ? (
+                            <span>Started by {circle.createdBy.name} on <time dateTime={circle.createdAt} title={fullTime(circle.createdAt)}>{new Date(circle.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</time></span>
+                        ) : null}
+                    </p>
+                </div>
+                <div className="flex flex-wrap gap-2 md:flex-col md:items-end">
+                    {!token ? (
+                        <button type="button" className="btn-primary" onClick={signIn}>Sign in to join</button>
+                    ) : !circle.isMember ? (
+                        <button type="button" className="btn-primary" onClick={join} disabled={membershipBusy}>{membershipBusy ? 'Joining…' : 'Join circle'}</button>
+                    ) : circle.role !== 'owner' ? (
+                        <button type="button" className="btn-tertiary" onClick={leave} disabled={membershipBusy}>{membershipBusy ? 'Leaving…' : 'Leave circle'}</button>
+                    ) : null}
+                    <a href="#chat" className="btn-secondary btn-sm lg:hidden">Go to live chat</a>
+                </div>
+            </header>
+
+            {circle.isMember && circle.visibility === 'private' && circle.inviteCode ? (
+                <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-ds-gold/60 bg-ds-ivory p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm text-ds-text-muted">
+                        <span className="font-semibold text-ds-text">Invite code: </span>
+                        <code className="rounded-md bg-white px-2 py-1 font-mono text-base tracking-wider text-ds-maroon">{circle.inviteCode}</code>
+                        <span className="mt-1 block">Share it only with people you want in this circle.</span>
+                    </p>
+                    <button type="button" className="btn-secondary btn-sm self-start sm:self-auto" onClick={copyCode}>{copied ? 'Copied' : 'Copy code'}</button>
+                    <span className="sr-only" aria-live="polite">{copied ? 'Invite code copied' : ''}</span>
+                </div>
+            ) : null}
+
+            <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
+                {/* Discussions */}
+                <section id="discussion" aria-labelledby="discussion-heading" className="scroll-mt-28">
+                    <div className="mb-4 flex items-baseline justify-between gap-3">
+                        <h2 id="discussion-heading" className="font-cormorant text-3xl font-semibold text-ds-text">Discussions</h2>
+                        <span className="text-sm text-ds-text-muted">{plural(circle.postCount, 'discussion')}</span>
+                    </div>
+
+                    <div className={`${CARD} mb-6 p-5 sm:p-6`}>
+                        {canTakePart ? (
+                            <Composer label="Start a discussion" placeholder="Ask a question or share a reflection with the circle" submitLabel="Post" busy={posting} onSubmit={submitPost} />
+                        ) : participationNote}
+                    </div>
+
+                    {posts.length === 0 ? (
+                        <div className={CARD}>
+                            <StateNote
+                                title="No conversations yet — start the first one"
+                                body={canTakePart ? 'Ask a question or share what you are reading. Others can reply below it.' : 'When members post, their discussions appear here.'}
+                            />
+                        </div>
+                    ) : (
+                        <ol className="flex flex-col gap-5" aria-label="Discussions, newest first">
+                            {posts.map((post) => (
+                                <PostItem key={post.id} post={post} meId={meId} token={token} canTakePart={canTakePart} onReply={submitReply} onNeedSignIn={signIn} />
+                            ))}
+                        </ol>
+                    )}
+                    {postsCursor ? (
+                        <div className="mt-5 flex justify-center">
+                            <button type="button" className="btn-secondary" onClick={loadOlderPosts} disabled={loadingOlderPosts}>
+                                {loadingOlderPosts ? 'Loading…' : 'Show older discussions'}
+                            </button>
+                        </div>
+                    ) : null}
+                </section>
+
+                {/* Live chat */}
+                <section id="chat" aria-labelledby="chat-heading" className={`${CARD} flex h-[34rem] scroll-mt-28 flex-col overflow-hidden lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)] lg:max-h-[46rem]`}>
+                    <div className="flex items-center justify-between gap-3 border-b border-ds-border bg-ds-ivory px-4 py-3">
+                        <div>
+                            <h2 id="chat-heading" className="font-cormorant text-2xl font-semibold leading-tight text-ds-text">Live chat</h2>
+                            <p className="text-xs text-ds-text-muted">
+                                {online !== null && online > 0 ? `${online} here now` : 'Messages are kept for the circle'}
+                            </p>
+                        </div>
+                        {token ? (
+                            <div className="flex items-center gap-2 text-xs font-semibold" aria-live="polite">
+                                <span aria-hidden="true" className={`h-2 w-2 rounded-full ${connection === 'live' ? 'bg-ds-gold ring-1 ring-ds-gold-ink' : connection === 'offline' ? 'bg-ds-error' : 'bg-ds-border'}`} />
+                                <span className={connection === 'offline' ? 'text-ds-error' : 'text-ds-text-muted'}>{STATUS_LABEL[connection]}</span>
+                                {connection === 'offline' ? (
+                                    <button type="button" className="underline underline-offset-2 text-ds-maroon" onClick={() => satsangSocket.retry()}>Retry</button>
+                                ) : null}
+                            </div>
+                        ) : null}
+                    </div>
+
+                    <ol
+                        ref={chatListRef}
+                        role="log"
+                        aria-live="polite"
+                        aria-relevant="additions"
+                        aria-label="Chat messages"
+                        tabIndex={0}
+                        onScroll={(e) => {
+                            const el = e.currentTarget;
+                            stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+                        }}
+                        className="flex flex-1 flex-col overflow-y-auto px-2 py-2 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ds-maroon"
+                    >
+                        {/* Pushes a short conversation to the bottom, next to the message box. */}
+                        <li aria-hidden="true" className="mt-auto" />
+                        {messagesCursor ? (
+                            <li className="flex justify-center py-2">
+                                <button type="button" className="btn-tertiary btn-sm" onClick={loadOlderMessages} disabled={loadingOlderMessages}>
+                                    {loadingOlderMessages ? 'Loading…' : 'Show earlier messages'}
+                                </button>
+                            </li>
+                        ) : null}
+                        {messages.length === 0 ? (
+                            <li>
+                                <StateNote compact icon="nada" title="The chat is quiet" body={canTakePart ? 'Say hello to the circle.' : 'Messages from members appear here.'} />
+                            </li>
+                        ) : messages.map((m) => (
+                            <ChatMessageRow
+                                key={m.clientId && m.status ? m.clientId : m.id}
+                                item={m}
+                                mine={m.author.id === meId}
+                                token={token}
+                                onRetry={retryChat}
+                                onDiscard={discardChat}
+                                onNeedSignIn={signIn}
+                            />
+                        ))}
+                    </ol>
+
+                    <p className="min-h-[1.5rem] px-4 text-xs italic text-ds-text-muted">{typingText(typingNames)}</p>
+
+                    <div className="border-t border-ds-border bg-white p-3">
+                        {canTakePart ? (
+                            <ChatComposer onSend={sendChat} onTyping={notifyTyping} />
+                        ) : participationNote}
+                    </div>
+                </section>
+            </div>
+        </>,
+    );
+};
+
+/** Single-line-first chat box: Enter sends, Shift+Enter adds a line. */
+const ChatComposer: React.FC<{ onSend: (text: string) => Promise<boolean>; onTyping: () => void }> = ({ onSend, onTyping }) => {
+    const [text, setText] = useState('');
+    const over = text.length > 2000;
+    const send = async () => {
+        const value = text.trim();
+        if (!value || over) return;
+        if (await onSend(value)) setText('');
+    };
+    return (
+        <form
+            className="flex items-end gap-2"
+            onSubmit={(e) => {
+                e.preventDefault();
+                void send();
+            }}
+        >
+            <label htmlFor="satsang-chat-input" className="sr-only">Message the circle</label>
+            <textarea
+                id="satsang-chat-input"
+                rows={1}
+                value={text}
+                maxLength={2200}
+                placeholder="Message the circle"
+                aria-describedby="satsang-chat-hint"
+                onChange={(e) => {
+                    setText(e.target.value);
+                    onTyping();
+                }}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                        e.preventDefault();
+                        void send();
+                    }
+                }}
+                className="ds-input max-h-32 min-h-[44px] flex-1 resize-none leading-relaxed"
+            />
+            <button type="submit" className="btn-primary shrink-0" disabled={!text.trim() || over}>
+                <SacredIcon name="pushpa" size={18} />
+                <span>Send</span>
+            </button>
+            <span id="satsang-chat-hint" className="sr-only">Enter sends. Shift and Enter adds a new line.{over ? ' The message is over 2,000 characters.' : ''}</span>
+        </form>
+    );
+};
+
+export default ChatRoom;

@@ -1,13 +1,18 @@
 import React, { useEffect } from 'react';
 import { I18nContent, View } from '../types';
-import { navigate, routeToPath } from '../routes';
+import { navigate, routeToPath, SECTION_EVENT } from '../routes';
 import { VEDAS, getVeda, Veda, VedaStructure, VedaSukta } from '../data/vedas';
-import { SectionHeading as KitHeading, IconMedallion, type SacredIconName } from './sacred';
-import { useContentVersion } from '../contexts/ContentVersion';
+import { SectionHeading as KitHeading, IconMedallion } from './sacred';
+import { ScriptureHero } from './KnowledgeView';
+import { VEDAS_SECTIONS } from '../nav/gurukul';
+import { getScriptureTopic } from '../data/scriptures';
+import { ScriptureTopicPage } from './scriptures/ScriptureTopicPage';
+import { ScriptureLibraryHub } from './scriptures/ScriptureLibraryHub';
+import { VEDA_ICON } from './scriptures/shared';
 
 interface VedasViewProps {
   t: I18nContent;
-  /** Route id: 'rigveda' | 'yajurveda' | 'samaveda' | 'atharvaveda'. Absent = index. */
+  /** Route id: a Veda ('rigveda' …) or a library topic slug ('katha-upanishad' …). Absent = index. */
   id?: string | null;
   onNavigate?: (view: View, id?: string | number) => void;
 }
@@ -19,13 +24,15 @@ interface VedasViewProps {
 /** Devanagari runs use the sans stack, which loads Noto Sans Devanagari. */
 const DEVA = 'font-sans';
 
-/** One emblem per Veda: Agni opens the Rigveda, the Yajurveda serves the fire altar,
- *  the Samaveda is sung, and the Atharvaveda holds the healing hymns of herbs. */
-const VEDA_ICON: Record<string, SacredIconName> = {
-  rigveda: 'agni',
-  yajurveda: 'havan',
-  samaveda: 'nada',
-  atharvaveda: 'tulsi',
+/** One emblem per Veda (VEDA_ICON, in ./scriptures/shared): Agni opens the Rigveda, the Yajurveda
+ *  serves the fire altar, the Samaveda is sung by the udgatr, the Atharvaveda holds the hymns of herbs. */
+
+/** Each Veda's Upaveda has its own page in the library. */
+const UPAVEDA_PAGE: Record<string, string> = {
+  rigveda: 'ayurveda',
+  yajurveda: 'dhanurveda',
+  samaveda: 'gandharvaveda',
+  atharvaveda: 'sthapatya-veda',
 };
 
 const REVIEW_NOTE = 'Content is being reviewed by a Vedic scholar before launch.';
@@ -107,28 +114,51 @@ const StatRow = ({ stats, size = 'lg' }: { stats: Veda['headline']; size?: 'lg' 
 /* Index                                                                    */
 /* ------------------------------------------------------------------------ */
 
+const VEDA_INDEX_IDS = new Set(VEDAS_SECTIONS.map((s) => s.id));
+
 const VedaIndex = ({ t, onGo }: { t: I18nContent; onGo: (view: View, id?: string) => void }) => {
-  const { isOld } = useContentVersion();
+  // Header dropdown links such as /vedic-scriptures#samaveda: scroll that card into view.
+  useEffect(() => {
+    const go = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      if (!VEDA_INDEX_IDS.has(id)) return;
+      // Just after App's own anchor scroll, so the card's scroll-margin (room for the sticky header) applies.
+      window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' }), 160);
+    };
+    go();
+    window.addEventListener('hashchange', go);
+    window.addEventListener(SECTION_EVENT, go);
+    return () => {
+      window.removeEventListener('hashchange', go);
+      window.removeEventListener(SECTION_EVENT, go);
+    };
+  }, []);
+
   return (
-  <div className="mx-auto max-w-6xl px-4 pt-8 pb-32 sm:px-8 md:pb-16 animate-fade-in">
-    <header className="mx-auto max-w-3xl text-center">
-      <KitHeading
-        as="h1"
-        eyebrow="Shruti · Sanatana scriptures"
-        title={t.vedasTitle}
-        subtitle="How each Veda is built, which rishis saw its hymns, the gods it praises, and the texts that grew around it."
-      />
-      <p lang="sa" className={`${DEVA} mt-4 text-xl sm:text-2xl font-semibold text-[#6B1717]`}>
-        ऋग्वेद · यजुर्वेद · सामवेद · अथर्ववेद
-      </p>
-      <div className="mt-6 text-left">
-        <ReviewNote />
-      </div>
-    </header>
+  <div className="animate-fade-in">
+    <ScriptureHero
+      patternId="vedas-pothi"
+      eyebrow="Shruti · Sanatana scriptures"
+      title={t.vedasTitle}
+      devanagari="ऋग्वेद · यजुर्वेद · सामवेद · अथर्ववेद"
+      intro="How each Veda is built, which rishis saw its hymns, the gods it praises, and the texts that grew around it."
+      image={{
+        src: '/images/deities/deity_saraswati.png',
+        alt: 'Saraswati, goddess of speech and learning, seated with her veena beside a river at dusk',
+        width: 640,
+        height: 640,
+        position: '40% 35%',
+        mobilePosition: '45% 30%',
+      }}
+    />
+  <div className="mx-auto max-w-6xl px-4 pt-8 pb-32 sm:px-8 md:pb-16">
+    <div className="mx-auto max-w-3xl">
+      <ReviewNote />
+    </div>
 
     <ul className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
       {VEDAS.map((veda) => (
-        <li key={veda.id}>
+        <li key={veda.id} id={veda.id} className="scroll-mt-28">
           <article
             aria-labelledby={`veda-card-${veda.id}`}
             className="group flex h-full flex-col rounded-2xl border border-[#E8DFC9] bg-white p-6 sm:p-8 shadow-[0_8px_30px_rgba(107,23,23,0.05)] transition-colors hover:border-[#E7C056]"
@@ -183,22 +213,16 @@ const VedaIndex = ({ t, onGo }: { t: I18nContent; onGo: (view: View, id?: string
       ))}
     </ul>
 
-    {/* Restored (Old): the general trivia box the redesign replaced */}
-    {isOld && (
-      <aside aria-labelledby="vedas-trivia" className="mx-auto mt-12 flex max-w-2xl flex-col items-center gap-3 rounded-2xl border border-[#E8DFC9] bg-white p-6 text-center">
-        <IconMedallion icon="sparkle" size="sm" />
-        <h2 id="vedas-trivia" className="font-cormorant text-2xl font-bold text-[#3B0F0F]">{t.spiritualTriviaTitle}</h2>
-        <p className="text-sm text-[#5C4A3A] leading-relaxed">{t.spiritualTriviaContent}</p>
-      </aside>
-    )}
-
-    <aside aria-labelledby="vedas-heritage" className={`mx-auto ${isOld ? 'mt-6' : 'mt-12'} flex max-w-2xl flex-col items-center gap-3 rounded-2xl border border-[#E8DFC9] bg-white p-6 text-center`}>
-      <IconMedallion icon="nada" size="sm" />
+    <aside id="oral-tradition" aria-labelledby="vedas-heritage" className="mx-auto mt-12 flex max-w-2xl scroll-mt-28 flex-col items-center gap-3 rounded-2xl border border-[#E8DFC9] bg-white p-6 text-center">
+      <IconMedallion icon="sama-gana" size="sm" />
       <h2 id="vedas-heritage" className="font-cormorant text-2xl font-bold text-[#3B0F0F]">A living oral tradition</h2>
       <p className="text-sm text-[#5C4A3A] leading-relaxed">
         The Vedas have been passed down by recitation for thousands of years, with methods such as pada and ghana patha that guard every syllable. UNESCO inscribed the tradition of Vedic chanting on its list of the Intangible Cultural Heritage of Humanity in 2008.
       </p>
     </aside>
+
+    <ScriptureLibraryHub onGo={onGo} />
+  </div>
   </div>
   );
 };
@@ -482,6 +506,16 @@ const VedaDetail = ({ veda, t, onGo }: { veda: Veda; t: I18nContent; onGo: (view
                 <span lang="sa" className={`${DEVA} text-lg font-semibold text-[#6B1717]`}>{veda.upaveda.devanagari}</span>
               </h3>
               <p className="mt-2 text-sm text-[#5C4A3A] leading-relaxed">{veda.upaveda.note}</p>
+              {UPAVEDA_PAGE[veda.id] && (
+                <RouteLink
+                  view="library"
+                  id={UPAVEDA_PAGE[veda.id]}
+                  onGo={onGo}
+                  className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#6B1717] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B1717]"
+                >
+                  {UPAVEDA_PAGE[veda.id] === 'sthapatya-veda' ? 'Read about Sthapatya Veda and the Upavedas' : `Read about ${veda.upaveda.name}`} <span aria-hidden="true">→</span>
+                </RouteLink>
+              )}
             </div>
             <div className="rounded-2xl border border-[#E8DFC9] bg-white p-6">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A5C17]">Priest (ritvij)</p>
@@ -533,20 +567,29 @@ const VedaDetail = ({ veda, t, onGo }: { veda: Veda; t: I18nContent; onGo: (view
 
 export const VedasView = ({ t, id, onNavigate }: VedasViewProps) => {
   const veda = getVeda(id);
+  const topic = veda ? undefined : getScriptureTopic(id);
 
-  // New Veda or back to the index: start at the top of the page.
+  // New Veda or back to the index: start at the top of the page (unless the address points to a section).
   useEffect(() => {
+    if (window.location.hash) return;
     document.getElementById('main-content')?.scrollTo({ top: 0 });
-  }, [veda?.id]);
+  }, [veda?.id, topic?.slug]);
 
-  const onGo = (view: View, routeId?: string) => {
-    if (onNavigate) onNavigate(view, routeId);
+  const onGo = (view: View, routeId?: string, hash?: string) => {
+    if (hash) navigate(view, routeId, hash);
+    else if (onNavigate) onNavigate(view, routeId);
     else navigate(view, routeId);
   };
 
   return (
     <div className="min-h-full bg-[#FAF5ED]">
-      {veda ? <VedaDetail veda={veda} t={t} onGo={onGo} /> : <VedaIndex t={t} onGo={onGo} />}
+      {veda ? (
+        <VedaDetail veda={veda} t={t} onGo={onGo} />
+      ) : topic ? (
+        <ScriptureTopicPage topic={topic} onGo={onGo} />
+      ) : (
+        <VedaIndex t={t} onGo={onGo} />
+      )}
     </div>
   );
 };

@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { MajorEvent, Pandit, I18nContent } from '../types';
 import { Icon } from './Icon';
-import { useContentVersion } from '../contexts/ContentVersion';
 import { SevaModalFrame, SevaCalendar, SummaryList, formatINR, formatSlot, choiceClass, BACK_LINK_CLASS } from './SevaModalFrame';
 
 type Step = 'date' | 'time' | 'confirm';
@@ -22,7 +21,6 @@ export const PanditBookingModal = ({ event, pandit, t, onClose, onConfirm }: Pan
     const [selectedDate, setSelectedDate] = useState<Date | null>(null);
     const [selectedTime, setSelectedTime] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
-    const { isOld } = useContentVersion();
 
     const isDateAvailable = (date: Date) => {
         if (!pandit.availability) return false;
@@ -63,7 +61,7 @@ export const PanditBookingModal = ({ event, pandit, t, onClose, onConfirm }: Pan
     const stepIndex = STEPS.indexOf(step);
     const back = stepIndex > 0 ? (
         <button type="button" onClick={() => setStep(STEPS[stepIndex - 1])} className={BACK_LINK_CLASS}>
-            <Icon name="chevron-left" className="h-4 w-4" /> {isOld ? (step === 'time' ? 'Back to Calendar' : 'Change Time') : 'Back'}
+            <Icon name="chevron-left" className="h-4 w-4" /> Back
         </button>
     ) : null;
 
@@ -71,14 +69,12 @@ export const PanditBookingModal = ({ event, pandit, t, onClose, onConfirm }: Pan
         <div className="flex items-center justify-between gap-4">
             {back}
             <button type="button" onClick={handleSubmit} disabled={isLoading} className="btn-primary disabled:cursor-not-allowed disabled:opacity-60">
-                {isLoading ? 'Booking…' : isOld ? (t.confirmBooking || 'Confirm booking') : `${t.confirmBooking || 'Confirm booking'} · ${formatINR(pandit.cost)}`}
+                {isLoading ? 'Booking…' : `${t.confirmBooking || 'Confirm booking'} · ${formatINR(pandit.cost)}`}
             </button>
         </div>
     ) : back ? <div className="flex items-center">{back}</div> : (
         <p className="text-xs text-ds-text-muted">
-            {isOld ? (
-                <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-ds-success" /> Green indicates an available day.</span>
-            ) : 'Days on which the pandit is not available cannot be selected.'}
+            Days on which the pandit is not available cannot be selected.
         </p>
     );
 
@@ -87,7 +83,7 @@ export const PanditBookingModal = ({ event, pandit, t, onClose, onConfirm }: Pan
             titleId="pandit-booking-title"
             eyebrow={t.panditBookingTitle || 'Book a pandit'}
             title={pandit.name}
-            subtitle={isOld ? `for ${pandit.name} · ${event.name}` : event.name}
+            subtitle={event.name}
             icon="pandit"
             onClose={onClose}
             steps={STEP_LABELS}
@@ -101,13 +97,13 @@ export const PanditBookingModal = ({ event, pandit, t, onClose, onConfirm }: Pan
                     selected={selectedDate}
                     isDisabled={(d) => !isDateAvailable(d)}
                     onSelect={(d) => { setSelectedDate(d); setStep('time'); }}
-                    renderMarker={isOld ? () => <span aria-hidden="true" className="block h-1 w-1 rounded-full bg-ds-success" /> : undefined}
+                    renderMarker={undefined}
                 />
             )}
             {step === 'time' && (
                 <fieldset>
                     <legend className="mb-3 text-sm text-ds-text-muted">
-                        {isOld ? 'Select Time for ' : 'Time on '}<span className="font-semibold text-ds-text">{selectedDate?.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+                        {'Time on '}<span className="font-semibold text-ds-text">{selectedDate?.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
                     </legend>
                     {timeSlots.length > 0 ? (
                         <div className="grid grid-cols-2 gap-2">
@@ -124,16 +120,16 @@ export const PanditBookingModal = ({ event, pandit, t, onClose, onConfirm }: Pan
             )}
             {step === 'confirm' && (
                 <div className="space-y-4">
-                    {isOld && <h3 className="text-center font-cormorant text-xl font-semibold text-ds-text">Confirm Your Booking</h3>}
+
                     <p className="text-sm text-ds-text-muted">Please check the details before you confirm.</p>
                     <SummaryList
                         rows={[
                             { label: 'Pandit', value: pandit.name },
-                            { label: isOld ? 'Event' : 'Occasion', value: event.name },
+                            { label: 'Occasion', value: event.name },
                             { label: 'Date', value: selectedDate?.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) },
                             { label: 'Time', value: formatSlot(selectedTime) },
                         ]}
-                        total={{ label: isOld ? 'Fee' : 'Dakshina', value: formatINR(pandit.cost) }}
+                        total={{ label: 'Dakshina', value: formatINR(pandit.cost) }}
                     />
                 </div>
             )}

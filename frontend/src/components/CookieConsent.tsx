@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { navigate, routeToPath } from '../routes';
-import { useContentVersion } from '../contexts/ContentVersion';
-import { SacredIcon } from './sacred';
 
 export const COOKIE_CONSENT_KEY = 'dharma-cookie-consent';
 export type CookieChoice = 'accepted' | 'declined';
@@ -28,7 +26,6 @@ export const CookieConsent = ({ hidden = false }: CookieConsentProps) => {
     const [choice, setChoice] = useState<CookieChoice | null>(() => getCookieChoice());
     const [ready, setReady] = useState(false);
     const reduceMotion = useReducedMotion();
-    const { isOld } = useContentVersion();
 
     // Appear a moment after the page settles rather than on top of the first paint.
     useEffect(() => {
@@ -57,14 +54,7 @@ export const CookieConsent = ({ hidden = false }: CookieConsentProps) => {
                 >
                     <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
                         <p className="text-[13px] leading-snug text-ds-parchment/90">
-                            {isOld ? (
-                                <>
-                                    <SacredIcon name="kamal" size={16} className="mr-1.5 inline-block -mt-0.5 text-ds-gold" />
-                                    This sacred platform uses cookies to preserve your spiritual preferences, daily sankalpas, and authentic experience.{' '}
-                                </>
-                            ) : (
-                                <>We use essential cookies to remember your language and preferences. Optional analytics cookies help us improve the site.{' '}</>
-                            )}
+                            We use essential cookies to remember your language and preferences. Optional analytics cookies help us improve the site.{' '}
                             <a
                                 href={routeToPath('privacy')}
                                 className="font-semibold text-ds-gold underline underline-offset-4 hover:text-ds-ivory"
@@ -74,7 +64,7 @@ export const CookieConsent = ({ hidden = false }: CookieConsentProps) => {
                                     navigate('privacy');
                                 }}
                             >
-                                {isOld ? 'Learn More' : 'Privacy policy'}
+                                Privacy policy
                             </a>
                         </p>
                         <div className="flex shrink-0 items-center gap-2">

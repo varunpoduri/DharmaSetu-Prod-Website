@@ -72,7 +72,7 @@ export const Section = ({ title, icon, children, id, onViewAll, viewAllText, eye
   );
 
   return (
-    <section id={id} className={`py-16 md:py-24 relative ${className}`}>
+    <section id={id} className={`scroll-mt-[var(--anchor-offset,5rem)] py-16 md:py-24 relative ${className}`}>
       <div className="container mx-auto px-4">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div

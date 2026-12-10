@@ -3,9 +3,6 @@ import type { Pandit, I18nContent } from '../types';
 import { Icon } from './Icon';
 import { IconMedallion } from './sacred';
 import { formatINR } from './SevaModalFrame';
-import { SacredImage } from './SacredImage';
-import { PLACEHOLDER_IMAGE_URL } from '../constants';
-import { useContentVersion } from '../contexts/ContentVersion';
 
 interface PanditCardProps {
     pandit: Pandit;
@@ -22,7 +19,7 @@ interface PanditCardProps {
  * services and dakshina appear until pandits are onboarded.
  */
 export const PanditCard = React.memo(({ pandit, t, onBook, isAdmin, onEdit, onDelete }: PanditCardProps) => {
-    const { isOld } = useContentVersion();
+
     const services = (pandit.services || []).map(s => (s === 'Online' ? 'Online' : 'In person'));
     return (
         <article className="relative flex h-full flex-col rounded-2xl border border-ds-border bg-white p-6 text-center shadow-[0_1px_2px_rgba(66,43,28,0.04),0_10px_28px_-16px_rgba(66,43,28,0.18)]">
@@ -36,35 +33,9 @@ export const PanditCard = React.memo(({ pandit, t, onBook, isAdmin, onEdit, onDe
                     </button>
                 </div>
             )}
-            {isOld ? (
-                /* Restored (Old version): pandit photo with star rating. */
-                <div className="relative -mx-6 -mt-6 mb-1 h-52 overflow-hidden rounded-t-2xl bg-ds-mocha">
-                    <SacredImage
-                        src={pandit.imageUrl}
-                        fallbackSrc={PLACEHOLDER_IMAGE_URL}
-                        alt={pandit.name}
-                        itemName={pandit.name}
-                        itemType="general"
-                        containerClassName="w-full h-full"
-                    />
-                    {typeof pandit.rating === 'number' && (
-                        <div className="absolute left-3 top-3 flex items-center rounded-full border border-ds-border bg-white/95 px-3 py-1 text-xs font-semibold text-ds-text shadow-sm">
-                            <Icon name="star" className="mr-1 h-3.5 w-3.5 text-ds-gold-ink" />
-                            {pandit.rating.toFixed(1)}
-                        </div>
-                    )}
-                </div>
-            ) : (
-                <IconMedallion icon="pandit" size="lg" className="mx-auto" />
-            )}
+            <IconMedallion icon="pandit" size="lg" className="mx-auto" />
             <h3 className="mt-4 font-cormorant text-2xl font-semibold leading-tight text-ds-text">{pandit.name}</h3>
             {pandit.specialization && <p className="mt-1 text-sm text-ds-text-muted">{pandit.specialization}</p>}
-            {isOld && pandit.experience !== undefined && (
-                <p className="mt-2 flex items-center justify-center gap-1.5 text-xs font-semibold text-ds-gold-ink">
-                    <Icon name="shield-check" className="h-3.5 w-3.5 text-ds-maroon" />
-                    <span>{pandit.experience} years of Vedic experience</span>
-                </p>
-            )}
             <ul className="mb-5 mt-3 space-y-1 text-sm text-ds-text-muted">
                 {pandit.location && (
                     <li className="flex items-center justify-center gap-1.5">

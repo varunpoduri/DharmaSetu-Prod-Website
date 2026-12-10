@@ -3,7 +3,6 @@ import { PRIMARY_NAV, routeToPath, navigate } from '../routes';
 import { useAuth } from '../contexts/AuthContext';
 import { useModal } from '../contexts/ModalContext';
 import { useToast } from '../contexts/ToastContext';
-import { useContentVersion } from '../contexts/ContentVersion';
 import { templeAudio } from '../utils/templeAudio';
 import { DharmaLogo, BrandWordmark, BRAND_TAGLINE } from './DharmaLogo';
 import { SacredIcon } from './sacred';
@@ -22,7 +21,7 @@ export const TempleNavbar: React.FC<TempleNavbarProps> = ({ onNavigate }) => {
     const { currentUser } = useAuth();
     const { openModal } = useModal();
     const { addToast } = useToast();
-    const { isOld } = useContentVersion();
+    const isOld = false; // Old/New comparison retired; component is not rendered anywhere
     const firstName = currentUser?.name?.split(' ')[0];
     const [isMuted, setIsMuted] = useState(false);
 

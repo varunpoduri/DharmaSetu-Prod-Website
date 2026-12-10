@@ -3,7 +3,6 @@ import { DEITY_THEMES, STORAGE_KEY } from '../data/deityData';
 import { DharmaLoader } from './DharmaLoader';
 import { OrnamentDivider } from './sacred';
 import { useFocusTrap } from '../hooks/useFocusTrap';
-import { useContentVersion } from '../contexts/ContentVersion';
 
 export { DEITY_THEMES, DEITY_FACTS, STORAGE_KEY } from '../data/deityData';
 
@@ -12,22 +11,6 @@ export const ISHTA_DISMISSED_KEY = 'dharmasetu_ishta_devata_dismissed';
 
 /** Page-level loading state while a section's code downloads. */
 export const SubscreenLoader: React.FC = () => {
-  const { isOld } = useContentVersion();
-  if (isOld) {
-    // Original copy: "Connecting to the Sacred..." with the visitor's Ishta Devata underneath.
-    // The deity's own background tint is not used (off-palette); parchment instead.
-    let idx = 0;
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved !== null) idx = parseInt(saved, 10);
-    } catch { /* storage unavailable */ }
-    const deity = DEITY_THEMES[idx >= 0 && idx < DEITY_THEMES.length ? idx : 0];
-    return (
-      <div className="flex min-h-[50vh] w-full flex-1 items-center justify-center bg-ds-parchment">
-        <DharmaLoader size="md" text="Connecting to the Sacred..." subtext={`${deity.devanagari} • ${deity.name}`} />
-      </div>
-    );
-  }
   return (
     <div className="flex min-h-[50vh] w-full flex-1 items-center justify-center bg-ds-parchment">
       <DharmaLoader size="md" />
@@ -43,7 +26,6 @@ const PICKER_DEITIES = DEITY_THEMES.slice(0, 9);
 
 export const IshtaDevataModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
-  const { isOld } = useContentVersion();
   useFocusTrap(dialogRef);
 
   const choose = (index: number) => {
@@ -78,9 +60,7 @@ export const IshtaDevataModal: React.FC<{ onClose: () => void }> = ({ onClose })
             <OrnamentDivider width={160} />
           </div>
           <p id="ishta-devata-desc" className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-ds-text-muted">
-            {isOld
-              ? 'We will theme the site and pick daily slokas for your chosen deity. You can change this later.'
-              : 'Select the deity you feel closest to. Your choice is saved on this device, and you can change it later.'}
+            Select the deity you feel closest to. Your choice is saved on this device, and you can change it later.
           </p>
         </div>
 

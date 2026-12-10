@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
 import pg from 'pg';
 import dotenv from 'dotenv';
+import { GEMINI_EMBEDDING_MODEL, GEMINI_EMBEDDING_DIMENSIONS } from '../services/geminiModels.js';
 
 dotenv.config();
 
@@ -39,8 +40,9 @@ function chunkText(text, maxChars = 1000) {
 async function getEmbedding(text) {
   try {
     const response = await ai.models.embedContent({
-      model: 'embedding-001',
+      model: GEMINI_EMBEDDING_MODEL,
       contents: text,
+      config: { outputDimensionality: GEMINI_EMBEDDING_DIMENSIONS },
     });
     return response.embeddings[0].values;
   } catch (error) {

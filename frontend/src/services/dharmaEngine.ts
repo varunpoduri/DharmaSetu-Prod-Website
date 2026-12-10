@@ -18,21 +18,9 @@ import { levenshteinDistance } from '../utils/strings';
 interface KnowledgeTopic {
   keywords: string[];
   responses: string[];
-  /** Pre-redesign wording, shown when the Old / New switch is on Old. */
-  responses_old?: string[];
 }
 
-/** Old / New content switch: 'Old' answers use the restored pre-redesign wording (responses_old) where present. */
-const isOldContent = (): boolean => {
-  try {
-    const v = document.documentElement.dataset.contentVersion;
-    return v ? v === 'old' : localStorage.getItem('dharmasetu_content_version') === 'old';
-  } catch {
-    return false;
-  }
-};
-const topicResponses = (topic: KnowledgeTopic): string[] =>
-  isOldContent() && topic.responses_old?.length ? topic.responses_old : topic.responses;
+const topicResponses = (topic: KnowledgeTopic): string[] => topic.responses;
 
 interface KnowledgeBase {
   greetings: string[];

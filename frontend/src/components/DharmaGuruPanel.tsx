@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Icon } from './Icon';
 import { streamDharmaResponse } from '../services/dharmaEngine';
-import { IconMedallion, SacredIcon, type SacredIconName } from './sacred';
-import { useContentVersion } from '../contexts/ContentVersion';
+import { IconMedallion, type SacredIconName } from './sacred';
+import { FEATURES } from '../features';
 
-const QUICK_CHIPS: { label: string; icon: SacredIconName; q: string; oldQ?: string }[] = [
+const QUICK_CHIPS: { label: string; icon: SacredIconName; q: string }[] = [
   { label: 'Vedas', icon: 'om', q: 'Tell me about the four Vedas' },
   { label: 'Gita', icon: 'book-open-ornate', q: 'What is the Bhagavad Gita about?' },
   { label: 'Karma', icon: 'agni', q: 'Explain the law of Karma' },
@@ -14,7 +14,7 @@ const QUICK_CHIPS: { label: string; icon: SacredIconName; q: string; oldQ?: stri
   { label: 'Festivals', icon: 'diya', q: 'Tell me about Hindu festivals' },
   { label: 'Ayurveda', icon: 'tulsi', q: 'What is Ayurveda?' },
   { label: 'Deities', icon: 'pranam', q: 'Who are the major Hindu deities?' },
-  { label: 'Mantras', icon: 'mala', q: 'What is the purpose of mantra japa?', oldQ: 'Explain the science of Mantras' },
+  { label: 'Mantras', icon: 'mala', q: 'What is the purpose of mantra japa?' },
 ];
 
 const SUGGESTED_QUESTIONS = [
@@ -30,12 +30,6 @@ const SUGGESTED_QUESTIONS = [
     'What is the Panchangam?',
 ];
 
-/** Suggested questions the redesign removed; shown only with the "Old" content version. */
-const OLD_EXTRA_QUESTIONS = [
-  'How does Kundalini Yoga work?',
-  'Explain the caste system vs Varna Dharma',
-];
-
 interface ChatMessage {
   role: 'user' | 'guru';
   text: string;
@@ -43,9 +37,8 @@ interface ChatMessage {
 }
 
 export const DharmaGuruPanel = () => {
-  const { isOld } = useContentVersion();
-  const questions = isOld ? [...SUGGESTED_QUESTIONS, ...OLD_EXTRA_QUESTIONS] : SUGGESTED_QUESTIONS;
-  const chipQ = (chip: (typeof QUICK_CHIPS)[number]) => (isOld && chip.oldQ ? chip.oldQ : chip.q);
+  const questions = SUGGESTED_QUESTIONS;
+  const chipQ = (chip: (typeof QUICK_CHIPS)[number]) => chip.q;
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [query, setQuery] = useState('');
@@ -62,7 +55,7 @@ export const DharmaGuruPanel = () => {
       setSuggestedQ(questions[Math.floor(Math.random() * questions.length)]);
     }, 12000);
     return () => clearInterval(interval);
-  }, [isOld]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Auto-scroll
   useEffect(() => {
@@ -107,13 +100,13 @@ export const DharmaGuruPanel = () => {
         const updated = [...prev];
         const last = updated[updated.length - 1];
         if (last && last.role === 'guru') {
-          updated[updated.length - 1] = { ...last, text: isOld ? 'Apologies, I encountered an issue. Please try asking again.' : 'The answer could not be generated. Please try again.' };
+          updated[updated.length - 1] = { ...last, text: 'The answer could not be generated. Please try again.' };
         }
         return updated;
       });
       setIsStreaming(false);
     }
-  }, [isStreaming, isOld]);
+  }, [isStreaming]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,8 +116,9 @@ export const DharmaGuruPanel = () => {
   const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-maroon';
   const chipClass = `btn-unstyled ignore-theme-hover shrink-0 rounded-full border border-ds-border bg-white px-3 py-1.5 text-xs font-medium text-ds-text transition-colors hover:border-ds-maroon hover:text-ds-maroon disabled:opacity-50 ${focusRing}`;
 
-  // Collapsed floating button
+  // Collapsed floating button (held back with the AI Guru for a later release)
   if (!isOpen) {
+    if (!FEATURES.aiGuru) return null;
     return (
       <button
         type="button"
@@ -146,11 +140,10 @@ export const DharmaGuruPanel = () => {
           <IconMedallion icon="guru" size="sm" />
           <div>
             <h3 className="font-cormorant text-xl font-semibold leading-tight text-ds-text">Dharma Guru</h3>
-            <p className="text-xs text-ds-text-muted">{isOld ? 'Your Sanatana Dharma Guide • 100% Local AI' : 'Answers on Sanatana Dharma'}</p>
+            <p className="text-xs text-ds-text-muted">Answers on Sanatana Dharma</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-        {isOld && <span className="h-2 w-2 rounded-full bg-ds-success motion-safe:animate-pulse" role="img" aria-label="Online" />}
         <button type="button" onClick={() => setIsOpen(false)} aria-label="Close Dharma Guru" className={`btn-unstyled ignore-theme-hover flex h-10 w-10 items-center justify-center rounded-full text-ds-text-muted hover:bg-ds-parchment hover:text-ds-text ${focusRing}`}>
           <Icon name="x" className="h-5 w-5" />
         </button>
@@ -162,9 +155,9 @@ export const DharmaGuruPanel = () => {
         {messages.length === 0 && (
           <div className="space-y-5 py-4 text-center">
             <div>
-              <h4 className="font-cormorant text-2xl font-semibold text-ds-text">{isOld ? 'Pranams!' : 'Namaste'}</h4>
+              <h4 className="font-cormorant text-2xl font-semibold text-ds-text">Namaste</h4>
               <p className="mx-auto mt-1 max-w-xs text-sm leading-relaxed text-ds-text-muted">
-                {isOld ? 'I can answer any question about Sanatana Dharma — scriptures, deities, philosophy, practices, and more.' : 'Ask about the scriptures, deities, philosophy and practices of Sanatana Dharma.'}
+                Ask about the scriptures, deities, philosophy and practices of Sanatana Dharma.
               </p>
             </div>
             <button
@@ -172,13 +165,13 @@ export const DharmaGuruPanel = () => {
               onClick={() => handleSend(suggestedQ)}
               className={`btn-unstyled ignore-theme-hover mx-auto block max-w-[300px] rounded-xl border border-ds-border bg-white px-4 py-3 text-left text-sm text-ds-text transition-colors hover:border-ds-maroon ${focusRing}`}
             >
-              <span className="mb-0.5 block text-[11px] font-semibold uppercase tracking-[0.2em] text-ds-gold-ink">{isOld && <SacredIcon name="sparkle" size={12} className="mr-1 inline-block align-[-1px]" />}{isOld ? 'Try asking:' : 'Try asking'}</span>
+              <span className="mb-0.5 block text-[11px] font-semibold uppercase tracking-[0.2em] text-ds-gold-ink">Try asking</span>
               {suggestedQ}
             </button>
             <div className="flex flex-wrap justify-center gap-2 pt-1">
               {QUICK_CHIPS.slice(0, 6).map(chip => (
                 <button key={chip.label} type="button" onClick={() => handleSend(chipQ(chip))} className={chipClass}>
-                  {isOld && <SacredIcon name={chip.icon} size={14} className="mr-1 inline-block align-[-2px] text-ds-gold-ink" />}{chip.label}
+                  {chip.label}
                 </button>
               ))}
             </div>
@@ -209,7 +202,7 @@ export const DharmaGuruPanel = () => {
         <div className="flex gap-1.5 overflow-x-auto border-t border-ds-border px-3 py-2 [scrollbar-width:none]">
           {QUICK_CHIPS.map(chip => (
             <button key={chip.label} type="button" onClick={() => handleSend(chipQ(chip))} disabled={isStreaming} className={chipClass}>
-              {isOld && <SacredIcon name={chip.icon} size={14} className="mr-1 inline-block align-[-2px] text-ds-gold-ink" />}{chip.label}
+              {chip.label}
             </button>
           ))}
         </div>
@@ -224,7 +217,7 @@ export const DharmaGuruPanel = () => {
             ref={inputRef}
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder={isOld ? 'Ask about Sanatana Dharma...' : 'Ask about Sanatana Dharma'}
+            placeholder="Ask about Sanatana Dharma"
             disabled={isStreaming}
             autoComplete="off"
             className="h-11 flex-1 rounded-full border border-ds-border bg-ds-parchment px-4 text-sm text-ds-text outline-none transition-colors placeholder:text-ds-text-muted/70 focus:border-ds-maroon focus:bg-white disabled:opacity-50"

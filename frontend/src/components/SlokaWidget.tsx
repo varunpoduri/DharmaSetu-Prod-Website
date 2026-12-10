@@ -1,8 +1,7 @@
 // This file is repurposed to house the new "Bhakti Chanting Zone" feature for all ages.
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { I18nContent, Chant, User } from '../types';
 import { CHANTS_DATA, CHANTING_BADGES_DATA } from '../constants';
-import { CHANTS_OLD_COPY } from '../config';
 import { useToast } from '../contexts/ToastContext';
 import { Icon } from './Icon';
 import { useAuth } from '../contexts/AuthContext';
@@ -10,7 +9,9 @@ import * as api from '../services/apiService';
 import { useTTS } from '../hooks/useTTS';
 import { SacredIcon, IconMedallion } from './sacred';
 import { pluralize } from '../utils/pluralize';
-import { useContentVersion } from '../contexts/ContentVersion';
+import { useSectionHash, CHANTING_SECTIONS } from '../nav/practice';
+import { FaqSection } from '../seo/FaqSection';
+import { PAGE_FAQS } from '../seo/faqs';
 
 type ViewMode = 'kids' | 'sadhana';
 type KidsMode = 'chantAlong' | 'repeatLearn' | 'spellingPractice';
@@ -123,25 +124,13 @@ const XPBar = ({ xp, level }: { xp: number; level: number }) => {
     );
 };
 
-// --- Difficulty Badge (restored; shown under "Old" in the content comparison) ---
-const DifficultyBadge = ({ difficulty }: { difficulty?: string }) => {
-    const config = {
-        easy: { label: 'Easy', cls: 'bg-[#EEF3E8] text-[#4F6B3A] border-[#4F6B3A]/30' },
-        medium: { label: 'Medium', cls: 'bg-[#FBF3DC] text-ds-gold-ink border-ds-gold/60' },
-        hard: { label: 'Hard', cls: 'bg-[#F6E4E1] text-[#8B1E1E] border-[#8B1E1E]/30' },
-    };
-    const c = config[(difficulty as keyof typeof config) || 'easy'] || config.easy;
-    return <span className={`inline-block shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full border ${c.cls}`}>{c.label}</span>;
-};
-
 // --- Streak Flame ---
 const StreakFlame = ({ streak }: { streak: number }) => {
-    const { isOld } = useContentVersion();
     if (streak < 2) return null;
     return (
         <div className="flex items-center gap-1.5 bg-[#FBF3DC] px-3 py-1.5 rounded-full border border-ds-gold/60">
             <SacredIcon name="diya" size={16} className="text-ds-gold-ink" />
-            <span className="text-ds-gold-ink font-semibold text-sm">{isOld ? `${streak}-day streak` : `${streak} days in a row`}</span>
+            <span className="text-ds-gold-ink font-semibold text-sm">{`${streak} days in a row`}</span>
         </div>
     );
 };
@@ -149,7 +138,6 @@ const StreakFlame = ({ streak }: { streak: number }) => {
 // --- Spelling Practice Game ---
 const SpellingPractice = ({ chant, onComplete }: { chant: Chant; onComplete: () => void; t: I18nContent }) => {
     const { speak } = useTTS();
-    const { isOld } = useContentVersion();
     const [currentLineIdx, setCurrentLineIdx] = useState(0);
     const [currentWordIdx, setCurrentWordIdx] = useState(0);
     const [userInput, setUserInput] = useState('');
@@ -297,7 +285,7 @@ const SpellingPractice = ({ chant, onComplete }: { chant: Chant; onComplete: () 
                     </div>
 
                     <p role="status" className="min-h-[1.75rem] text-center font-semibold">
-                        {isCorrect === true && <span style={{ color: SUCCESS }}>{isOld ? 'Correct, well done!' : 'Correct, well done.'}</span>}
+                        {isCorrect === true && <span style={{ color: SUCCESS }}>Correct, well done.</span>}
                         {isCorrect === false && <span style={{ color: ERROR }}>Not quite. Try again.</span>}
                     </p>
 
@@ -317,7 +305,7 @@ const SpellingPractice = ({ chant, onComplete }: { chant: Chant; onComplete: () 
             ) : (
                 <div className="text-center space-y-2" role="status">
                     <IconMedallion icon="sparkle" size="sm" className="mx-auto" />
-                    <p className="font-semibold text-xl" style={{ color: SUCCESS }}>{isOld ? 'Line complete!' : 'Line complete'}</p>
+                    <p className="font-semibold text-xl" style={{ color: SUCCESS }}>Line complete</p>
                     <div className="flex justify-center"><StarReward count={stars} /></div>
                 </div>
             )}
@@ -384,7 +372,6 @@ const MalaRing = ({ count, target }: { count: number; target: number }) => {
 
 // --- Japa Mala Component for Sadhana Mode ---
 const JapaMala = ({ chant, onComplete, t }: { chant: Chant; onComplete: () => void; t: I18nContent }) => {
-    const { isOld } = useContentVersion();
     const [japaCount, setJapaCount] = useState(0);
     const [targetCount, setTargetCount] = useState(108);
     const beadRef = useRef<HTMLButtonElement>(null);
@@ -505,10 +492,7 @@ const JapaMala = ({ chant, onComplete, t }: { chant: Chant; onComplete: () => vo
             } catch { /* storage unavailable */ }
             window.dispatchEvent(new Event('punyaUpdated'));
 
-            // Old: the Punya reward toast (1 bead = 1 Punya; the balance is the same stored total)
-            addToast(isOld
-                ? `Japa Mala Completed! Earned +${targetCount} Punya. (Total: ${newTotal})`
-                : `Mala complete: ${targetCount} repetitions.`, 'success');
+            addToast(`Mala complete: ${targetCount} repetitions.`, 'success');
         }
     };
 
@@ -569,7 +553,7 @@ const JapaMala = ({ chant, onComplete, t }: { chant: Chant; onComplete: () => vo
                     <dd className="font-cormorant text-3xl font-bold text-[#3B0F0F] lining-nums tabular-nums">{malasCompleted}</dd>
                 </div>
                 <div className="rounded-2xl bg-[#FAF5ED] border border-[#E8DFC9] px-3 py-2.5">
-                    <dt className="text-xs uppercase tracking-[0.15em] text-[#7A5A1E] font-semibold">{isOld ? 'Punya' : 'Repetitions'}</dt>
+                    <dt className="text-xs uppercase tracking-[0.15em] text-[#7A5A1E] font-semibold">Repetitions</dt>
                     <dd className="font-cormorant text-3xl font-bold text-[#3B0F0F] lining-nums tabular-nums">{totalRepetitions.toLocaleString('en-IN')}</dd>
                 </div>
             </dl>
@@ -586,7 +570,7 @@ const JapaMala = ({ chant, onComplete, t }: { chant: Chant; onComplete: () => vo
                         ? `inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-ds-maroon text-ds-ivory border border-ds-maroon font-serif font-semibold ${FOCUS_RING}`
                         : BTN_SECONDARY}
                 >
-                    <Icon name="microphone" className={`w-4 h-4 ${isOld && isListening ? 'motion-safe:animate-pulse' : ''}`} />
+                    <Icon name="microphone" className="w-4 h-4" />
                     {isListening ? 'Listening — tap to stop' : 'Count by voice'}
                 </button>
             </div>
@@ -596,7 +580,7 @@ const JapaMala = ({ chant, onComplete, t }: { chant: Chant; onComplete: () => vo
                     <Icon name="check-circle" className="w-5 h-5" /> {t.completeMala}
                 </button>
                 <p className="mt-2 text-sm text-[#5C4A3A]">
-                    {isDone ? 'Round complete. Save it to your sadhana.' : (isOld ? `${t.japaMalaProgress}: ${targetCount - japaCount} to go.` : `${targetCount - japaCount} to go.`)}
+                    {isDone ? 'Round complete. Save it to your sadhana.' : `${targetCount - japaCount} to go.`}
                 </p>
             </div>
         </div>
@@ -699,12 +683,8 @@ const playBeadClick = () => {
 };
 
 export const ChantingZone = ({ t }: { t: I18nContent }) => {
-    const { isOld } = useContentVersion();
     const [viewMode, setViewMode] = useState<ViewMode>('sadhana');
-    const [selectedChantBase, setSelectedChant] = useState<Chant>(CHANTS_DATA[0]);
-    // Old / New comparison: Old shows the original title, category, story and difficulty
-    const viewChant = useCallback((c: Chant): Chant => (isOld && CHANTS_OLD_COPY[c.id] ? { ...c, ...CHANTS_OLD_COPY[c.id] } : c), [isOld]);
-    const selectedChant = useMemo(() => viewChant(selectedChantBase), [viewChant, selectedChantBase]);
+    const [selectedChant, setSelectedChant] = useState<Chant>(CHANTS_DATA[0]);
 
     const { currentUser } = useAuth();
     const { addToast } = useToast();
@@ -739,12 +719,10 @@ export const ChantingZone = ({ t }: { t: I18nContent }) => {
     const handleCompleteSadhana = async () => {
         // Progress is kept on this device; signed-in devotees also sync it to their account.
         if (!currentUser) {
-            if (isOld) addToast("Please log in to save your progress.", 'info');
             return;
         }
         try {
             await api.completeSpiritualTask(currentUser.id, 'chant', currentUser.token);
-            if (isOld) addToast(t.malaCompletedMessage, 'success');
         } catch (err) {
             if (err instanceof Error) addToast(`Saved on this device. Could not sync: ${err.message}`, 'info');
         }
@@ -893,7 +871,7 @@ export const ChantingZone = ({ t }: { t: I18nContent }) => {
         setChantCount(prev => prev + 1);
         addXP(25); // More XP for spelling practice
         updateStreak();
-        addToast(isOld ? 'Amazing! You spelled the whole mantra correctly! +25 XP' : 'You spelled the whole mantra correctly.', 'success');
+        addToast('You spelled the whole mantra correctly.', 'success');
     };
 
     // Play/stop the whole chant (text-to-speech)
@@ -908,33 +886,41 @@ export const ChantingZone = ({ t }: { t: I18nContent }) => {
 
     const chantStatusText = () => {
         switch (chantState) {
-            case 'guru': return isOld ? `${selectedChant.deity} is chanting...` : 'Listen carefully…';
+            case 'guru': return 'Listen carefully…';
             case 'user': return t.yourTurn;
             case 'recording': return t.recording;
             case 'playing': return t.greatJob;
-            default: return isOld ? `Chant with ${selectedChant.deity}!` : 'Press play and chant along';
+            default: return 'Press play and chant along';
         }
     };
+
+    // Header dropdown: #japa-counter, #recite and #kids open that practice mode
+    useSectionHash(CHANTING_SECTIONS.map(s => s.id), (id) => {
+        if (id !== 'japa-counter' && id !== 'recite' && id !== 'kids') return;
+        stopAllAudio();
+        setChantState('idle');
+        setViewMode(id === 'kids' ? 'kids' : 'sadhana');
+        if (id !== 'kids') setSadhanaTab(id === 'recite' ? 'recite' : 'mala');
+    });
 
     const activeLine = viewMode === 'kids' && chantState !== 'idle' ? currentLine : reciteActiveLine;
     const isMalaLayout = viewMode === 'sadhana' && sadhanaTab === 'mala';
 
     // --- Chant picker ---
     const chantPicker = (
-        <nav aria-labelledby="chant-picker-heading" className="min-w-0">
+        <nav id="chants" aria-labelledby="chant-picker-heading" className="min-w-0 scroll-mt-28">
             <div className="flex items-baseline justify-between mb-3 px-1">
                 <h2 id="chant-picker-heading" className="font-cormorant text-2xl font-bold text-[#3B0F0F]">Choose a chant</h2>
                 <span className="text-sm text-[#5C4A3A]">{pluralize(CHANTS_DATA.length, 'chant')}</span>
             </div>
             <ul className="flex lg:flex-col gap-2.5 overflow-x-auto lg:overflow-visible snap-x snap-mandatory scroll-px-4 lg:scroll-px-0 -mx-4 px-4 pb-2 lg:mx-0 lg:px-0 lg:pb-0">
-                {CHANTS_DATA.map(base => {
-                    const c = viewChant(base);
+                {CHANTS_DATA.map(c => {
                     const active = selectedChant.id === c.id;
                     return (
                         <li key={c.id} className="snap-start shrink-0 w-[232px] lg:w-auto">
                             <button
                                 type="button"
-                                onClick={() => handleChantSelection(base)}
+                                onClick={() => handleChantSelection(c)}
                                 aria-pressed={active}
                                 className={`w-full h-full text-left flex items-center gap-3 p-3 rounded-2xl border transition-colors ${active ? 'bg-white border-[#6B1717] shadow-[inset_4px_0_0_#6B1717]' : 'bg-[#FFFDF9] border-[#E8DFC9] hover:border-[#C9B68A] hover:bg-white'} ${FOCUS_RING}`}
                             >
@@ -945,16 +931,9 @@ export const ChantingZone = ({ t }: { t: I18nContent }) => {
                                     className={`w-12 h-12 shrink-0 rounded-full object-cover object-top bg-[#F3EAD8] border-2 ${active ? 'border-ds-gold' : 'border-[#E8DFC9]'}`}
                                 />
                                 <span className="min-w-0 flex-1">
-                                    {isOld ? (
-                                        <span className="flex items-center justify-between gap-2">
-                                            <span className="font-serif font-semibold text-[15px] text-[#3B0F0F] truncate">{c.deity}</span>
-                                            {c.difficulty && <DifficultyBadge difficulty={c.difficulty} />}
-                                        </span>
-                                    ) : (
-                                        <span className="block font-serif font-semibold text-[15px] text-[#3B0F0F] truncate">{c.title}</span>
-                                    )}
+                                    <span className="block font-serif font-semibold text-[15px] text-[#3B0F0F] truncate">{c.title}</span>
                                     <span lang={scriptLang(c)} style={DEVANAGARI} className="block text-base font-semibold text-[#6B1717] truncate">{firstLine(c.sanskrit)}</span>
-                                    <span className="block text-[13px] text-[#5C4A3A] truncate">{isOld ? c.mantra[0] : <>{c.deity} <span aria-hidden="true">·</span> {c.category}</>}</span>
+                                    <span className="block text-[13px] text-[#5C4A3A] truncate">{c.deity} <span aria-hidden="true">·</span> {c.category}</span>
                                 </span>
                             </button>
                         </li>
@@ -966,10 +945,9 @@ export const ChantingZone = ({ t }: { t: I18nContent }) => {
 
     // --- Current chant panel ---
     const chantPanel = (
-        <article aria-labelledby="current-chant-title" className={`${CARD} p-5 sm:p-7`}>
+        <article id="meaning" aria-labelledby="current-chant-title" className={`${CARD} scroll-mt-28 p-5 sm:p-7`}>
             <div className="flex flex-wrap items-center gap-2 mb-3">
                 <p className={EYEBROW}>{selectedChant.deity} <span aria-hidden="true">·</span> {selectedChant.category}</p>
-                {isOld && selectedChant.difficulty && <DifficultyBadge difficulty={selectedChant.difficulty} />}
             </div>
             <h2 id="current-chant-title" className="font-cormorant text-3xl sm:text-4xl font-bold text-[#3B0F0F]">{selectedChant.title}</h2>
             <p lang={scriptLang(selectedChant)} style={DEVANAGARI} className={`mt-3 whitespace-pre-line font-semibold text-[#6B1717] leading-normal ${selectedChant.mantra.length > 1 ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'}`}>{selectedChant.sanskrit}</p>
@@ -1009,7 +987,7 @@ export const ChantingZone = ({ t }: { t: I18nContent }) => {
             </ol>
 
             <div className="mt-5 rounded-2xl bg-[#FAF5ED] border border-[#E8DFC9] p-4">
-                <h3 className={`${EYEBROW} mb-1.5`}>{isOld ? 'About this chant' : 'Source and meaning'}</h3>
+                <h3 className={`${EYEBROW} mb-1.5`}>Source and meaning</h3>
                 <p className="text-[#5C4A3A] leading-relaxed">{selectedChant.story}</p>
             </div>
 
@@ -1028,7 +1006,7 @@ export const ChantingZone = ({ t }: { t: I18nContent }) => {
 
     // --- Kids practice panel ---
     const kidsPanel = (
-        <section aria-label={t.chantingZoneKidsMode} className={`${CARD} p-5 sm:p-7 relative overflow-hidden`}>
+        <section id="kids" aria-label={t.chantingZoneKidsMode} className={`${CARD} scroll-mt-28 p-5 sm:p-7 relative overflow-hidden`}>
             {/* Stats */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
                 <XPBar xp={kidsXP} level={kidsLevel} />
@@ -1044,23 +1022,8 @@ export const ChantingZone = ({ t }: { t: I18nContent }) => {
 
             {/* Encouragement */}
             <div className="mb-6 rounded-2xl p-4 border border-ds-gold/60 bg-[#FBF3DC] flex items-center gap-4">
-                <IconMedallion icon={isOld ? (kidsStreak >= 7 ? 'mukuta' : kidsStreak >= 3 ? 'sparkle' : 'diya') : (kidsStreak >= 3 ? 'mukuta' : 'diya')} size="sm" />
+                <IconMedallion icon={kidsStreak >= 3 ? 'mukuta' : 'diya'} size="sm" />
                 <div className="flex-1 min-w-0">
-                    {isOld ? (<>
-                    <p className="text-[#3B0F0F] font-semibold text-sm">
-                        {kidsStreak === 0 ? 'Awaken Your Inner Voice — Begin Your Japa Today!' :
-                            kidsStreak >= 7 ? `${kidsStreak}-Day Master Streak!` :
-                                kidsStreak >= 3 ? `${kidsStreak}-Day Streak — Keep Going!` :
-                                    `Day ${kidsStreak} — You're Doing Great!`}
-                    </p>
-                    <p className="text-[#5C4A3A] text-sm mt-0.5">
-                        {chantCount === 0 ? 'Chant any sacred mantra to unlock divine blessings and earn your first Punya.' :
-                            chantCount < 5 ? 'Complete 5 chants to earn your first badge!' :
-                                chantCount < 25 ? `${25 - chantCount} more to unlock the Devotee badge!` :
-                                    chantCount < 50 ? `${50 - chantCount} more to unlock the Scholar badge!` :
-                                        `Level ${kidsLevel} — ${(kidsLevel * 100) - kidsXP} XP to next level!`}
-                    </p>
-                    </>) : (<>
                     <p className="text-[#3B0F0F] font-semibold text-sm">
                         {kidsStreak === 0 ? 'Begin with one chant today' :
                             kidsStreak === 1 ? 'You chanted today. Come back tomorrow.' :
@@ -1074,14 +1037,7 @@ export const ChantingZone = ({ t }: { t: I18nContent }) => {
                             return `${pluralize(remaining, 'more chant')} to earn the ${String(t[next.nameKey as keyof I18nContent])} badge.`;
                         })()}
                     </p>
-                    </>)}
                 </div>
-                {isOld && (
-                    <div className="shrink-0 bg-[#FFFDF9] rounded-xl px-3 py-2 border border-[#E8DFC9] text-center">
-                        <p className="text-[#3B0F0F] font-bold text-lg leading-none">{Math.min(chantCount, 3)}/3</p>
-                        <p className="text-[#5C4A3A] text-xs uppercase tracking-wider mt-1">Today</p>
-                    </div>
-                )}
             </div>
 
             <Segmented
@@ -1092,7 +1048,7 @@ export const ChantingZone = ({ t }: { t: I18nContent }) => {
                 options={[
                     { value: 'chantAlong', label: <span className="inline-flex items-center gap-1.5"><SacredIcon name="nada" size={16} />{t.chantAlongMode}</span> },
                     { value: 'repeatLearn', label: <span className="inline-flex items-center gap-1.5"><SacredIcon name="mala" size={16} />{t.repeatLearnMode}</span> },
-                    { value: 'spellingPractice', label: <span className="inline-flex items-center gap-1.5"><SacredIcon name="scroll" size={16} />{isOld ? 'Spelling Practice' : 'Spelling'}</span> },
+                    { value: 'spellingPractice', label: <span className="inline-flex items-center gap-1.5"><SacredIcon name="scroll" size={16} />Spelling</span> },
                 ]}
             />
 
@@ -1100,7 +1056,7 @@ export const ChantingZone = ({ t }: { t: I18nContent }) => {
                 <div>
                     <div className="text-center mb-5">
                         <h3 className="font-cormorant text-2xl font-bold text-[#3B0F0F]">{selectedChant.title}</h3>
-                        <p className="text-[#5C4A3A] text-sm">{isOld ? 'Practice spelling each word of the mantra. +25 XP per completed mantra.' : 'Type each word of the mantra in order.'}</p>
+                        <p className="text-[#5C4A3A] text-sm">Type each word of the mantra in order.</p>
                     </div>
                     <SpellingPractice chant={selectedChant} onComplete={handleSpellingComplete} t={t} />
                 </div>
@@ -1161,7 +1117,7 @@ export const ChantingZone = ({ t }: { t: I18nContent }) => {
 
     // --- Sadhana practice panel ---
     const sadhanaPanel = (
-        <section aria-label={t.sadhanaModeTitle} className={`${CARD} p-5 sm:p-7`}>
+        <section id={sadhanaTab === 'mala' ? 'japa-counter' : 'recite'} aria-label={t.sadhanaModeTitle} className={`${CARD} scroll-mt-28 p-5 sm:p-7`}>
             <div className="text-center mb-5">
                 <h2 className="font-cormorant text-2xl sm:text-3xl font-bold text-[#3B0F0F]">{t.sadhanaModeTitle}</h2>
                 <p className="text-[#5C4A3A] text-sm mt-1">{t.sadhanaModeSubtitle}</p>
@@ -1284,7 +1240,7 @@ export const ChantingZone = ({ t }: { t: I18nContent }) => {
                                 {reciteSpelling[idx] !== undefined && (
                                     <p className="text-sm flex items-center gap-1.5" style={{ color: reciteSpelling[idx] ? SUCCESS : ERROR }}>
                                         <Icon name={reciteSpelling[idx] ? 'check-circle' : 'alert-circle'} className="w-4 h-4 shrink-0" />
-                                        {reciteSpelling[idx] ? (isOld ? 'Correct!' : 'Correct') : `Expected: "${line}"`}
+                                        {reciteSpelling[idx] ? 'Correct' : `Expected: "${line}"`}
                                     </p>
                                 )}
                             </div>
@@ -1293,8 +1249,7 @@ export const ChantingZone = ({ t }: { t: I18nContent }) => {
                         {Object.keys(reciteSpelling).length === selectedChant.mantra.length && Object.values(reciteSpelling).every(Boolean) && (
                             <div role="status" className="bg-[#EEF3E8] border border-[#4F6B3A]/25 rounded-xl p-4 text-center space-y-1">
                                 <Icon name="check-circle" className="w-6 h-6 mx-auto text-[#4F6B3A]" />
-                                <p className="text-[#4F6B3A] font-semibold">{isOld ? 'Perfect! All lines spelled correctly.' : 'All lines spelled correctly.'}</p>
-                                {isOld && <p className="text-[#5C4A3A] text-sm">Your knowledge of this sloka's spelling is verified.</p>}
+                                <p className="text-[#4F6B3A] font-semibold">All lines spelled correctly.</p>
                             </div>
                         )}
                     </div>
@@ -1310,14 +1265,8 @@ export const ChantingZone = ({ t }: { t: I18nContent }) => {
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#3B0F0F]/40 backdrop-blur-sm p-4" onClick={() => setShowLevelUp(false)}>
                     <div role="status" className={`${CARD} text-center space-y-2 px-10 py-8`}>
                         <IconMedallion icon="mukuta" size="lg" className="mx-auto" />
-                        {isOld ? (<>
-                            <p className="font-cormorant text-4xl font-bold text-[#6B1717]">Level up!</p>
-                            <p className="text-xl text-[#3B0F0F]">You reached level {kidsLevel}</p>
-                            <p className="text-[#5C4A3A]">Keep chanting for more rewards.</p>
-                        </>) : (<>
-                            <p className="font-cormorant text-4xl font-bold text-[#6B1717]">Level {kidsLevel}</p>
-                            <p className="text-[#5C4A3A]">Well done. Keep practising every day.</p>
-                        </>)}
+                        <p className="font-cormorant text-4xl font-bold text-[#6B1717]">Level {kidsLevel}</p>
+                        <p className="text-[#5C4A3A]">Well done. Keep practising every day.</p>
                     </div>
                 </div>
             )}
@@ -1353,6 +1302,9 @@ export const ChantingZone = ({ t }: { t: I18nContent }) => {
                         {viewMode === 'kids' ? kidsPanel : sadhanaPanel}
                     </div>
                 </div>
+
+                {/* Questions (same Q&As as the FAQPage structured data) */}
+                <FaqSection faqs={PAGE_FAQS.chantingZone} className="mt-16" subtitle="The mala, the japa counter and the practice modes." />
             </div>
         </div>
     );

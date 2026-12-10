@@ -6,6 +6,8 @@ import { useToast } from '../contexts/ToastContext';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { DharmaLogo, BrandWordmark, BRAND_TAGLINE } from './DharmaLogo';
 import { SacredIcon, IconMedallion, Badge, type SacredIconName } from './sacred';
+import { FEATURES } from '../features';
+import { MegaMenu } from './MegaMenu';
 
 export type TimeOfDay = 'morning' | 'afternoon' | 'sunset' | 'night';
 
@@ -146,13 +148,6 @@ export const TempleHero: React.FC<TempleHeroProps> = ({
         setTimeout(() => setShowBlessingBurst(false), 2000);
     };
 
-    const scrollToSection = (id: string) => {
-        const el = document.getElementById(id);
-        if (el) {
-            el.scrollIntoView({ behavior: 'smooth' });
-        }
-    };
-
     const currentVista = TIME_VISTAS[timeOfDay];
 
     return (
@@ -214,43 +209,9 @@ export const TempleHero: React.FC<TempleHeroProps> = ({
                     </div>
                 </div>
 
-                {/* Center Navigation Links Matching Image */}
-                <nav className="hidden lg:flex items-center gap-8">
-                    <button
-                        onClick={() => {
-                            // The page scrolls inside <main>, not the window.
-                            document.getElementById('main-content')?.scrollTo({ top: 0, behavior: 'smooth' });
-                            onNavigate('/');
-                        }}
-                        className="font-serif text-sm font-semibold text-[#3B0F0F] hover:text-[#781D1D] transition-colors border-b-2 border-[#781D1D] pb-0.5 cursor-pointer"
-                    >
-                        Home
-                    </button>
-                    <button
-                        onClick={() => scrollToSection('what-we-offer')}
-                        className="font-serif text-sm font-normal text-[#5D4037] hover:text-[#781D1D] transition-colors pb-0.5 cursor-pointer"
-                    >
-                        About
-                    </button>
-                    <button
-                        onClick={() => scrollToSection('three-pillars')}
-                        className="font-serif text-sm font-normal text-[#5D4037] hover:text-[#781D1D] transition-colors pb-0.5 cursor-pointer"
-                    >
-                        Features
-                    </button>
-                    <button
-                        onClick={() => onNavigate('/knowledge')}
-                        className="font-serif text-sm font-normal text-[#5D4037] hover:text-[#781D1D] transition-colors pb-0.5 cursor-pointer"
-                    >
-                        Blog
-                    </button>
-                    <button
-                        onClick={() => scrollToSection('contact')}
-                        className="font-serif text-sm font-normal text-[#5D4037] hover:text-[#781D1D] transition-colors pb-0.5 cursor-pointer"
-                    >
-                        Contact
-                    </button>
-                </nav>
+                {/* Center navigation: the same site-wide mega menu as the global header (pages + their sections).
+                    The old Home / About / Features / Blog / Contact links were replaced by it. */}
+                <MegaMenu t={t} className="hidden lg:block" />
 
                 {/* Right Action: Language Switcher + Get Started Maroon Pill Button */}
                 <div className="flex items-center gap-3">
@@ -492,6 +453,8 @@ export const TempleHero: React.FC<TempleHeroProps> = ({
                         <span className="text-amber-300 group-hover:translate-x-1.5 transition-transform duration-300">&rarr;</span>
                     </button>
 
+                    {/* Ask AI Guru: held back for a later release (FEATURES.aiGuru). */}
+                    {FEATURES.aiGuru && (
                     <button
                         onClick={() => openModal('aiGuruChat')}
                         className="w-full sm:w-auto bg-white/85 hover:bg-white text-[#4A1515] border border-[#B8860B]/40 px-6 py-3 sm:py-3.5 rounded-full text-sm font-serif font-semibold shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
@@ -499,6 +462,7 @@ export const TempleHero: React.FC<TempleHeroProps> = ({
                         <span>Ask AI Guru</span>
                         <SacredIcon name="om" size={16} className="text-ds-gold-ink" />
                     </button>
+                    )}
                 </motion.div>
             </div>
 

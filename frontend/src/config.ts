@@ -27,25 +27,6 @@ export const CHANTS_DATA: Chant[] = [
     { id: 11, title: 'Murugan Mantra', deity: 'Murugan', category: 'Nama mantra', mantra: ['Om Saravanabhavaya Namah', 'Om Shanmukhaya Namah'], phonetic: [['Om', 'Sa-ra-va-na-bha-vaa-ya', 'Na-mah'], ['Om', 'Shan-mu-khaa-ya', 'Na-mah']], story: 'Two names of Murugan (Skanda, Kartikeya), son of Shiva and Parvati: Saravanabhava, "born in the Saravana reed pond", and Shanmukha, "the six-faced one". He carries the vel, the spear of wisdom.', deityImage: '/images/deities/deity_murugan.png', sanskrit: 'ॐ शरवणभवाय नमः\nॐ षण्मुखाय नमः', difficulty: 'medium' },
 ];
 
-/**
- * Original chant copy (titles, categories, stories, difficulty) from before the redesign,
- * shown only under "Old" in the Old / New content comparison. Keyed by chant id.
- * The script, transliteration and phonetic corrections in CHANTS_DATA apply to both versions.
- */
-export const CHANTS_OLD_COPY: Record<number, Pick<Chant, 'title' | 'category' | 'story' | 'difficulty'>> = {
-    1: { title: 'Krishna Mantra', category: 'Krishna', difficulty: 'easy', story: 'The Maha Mantra — a universal prayer to Radha and Krishna. Chanting it purifies the heart and brings one into divine consciousness.' },
-    2: { title: 'Shiva Mantra', category: 'Shiva', difficulty: 'easy', story: 'The Panchakshara — five sacred syllables representing the five elements. Om Namah Shivaya means "I bow to Shiva, the supreme consciousness."' },
-    3: { title: 'Ganesha Mantra', category: 'Ganesha', difficulty: 'medium', story: 'An invocation to Lord Ganesha, the remover of obstacles and bestower of wisdom. Chanted at the start of any new venture for blessings.' },
-    4: { title: 'Gayatri Mantra', category: 'Universal', difficulty: 'hard', story: 'The most sacred Vedic mantra — a prayer to the Sun as the divine light of wisdom. Chanted at dawn and dusk for enlightenment.' },
-    5: { title: 'Durga Mantra', category: 'Devi', difficulty: 'hard', story: 'A prayer to Maa Durga — the warrior goddess who destroys evil and protects devotees with fierce compassion. She is the mother of the universe.' },
-    6: { title: 'Rama Mantra', category: 'Vishnu', difficulty: 'easy', story: 'Lord Rama — the ideal king, ideal husband, and ideal son. His name is said to be equivalent to reciting 1000 names of Vishnu.' },
-    7: { title: 'Hanuman Mantra', category: 'Hanuman', difficulty: 'medium', story: 'Lord Hanuman — the supreme devotee of Rama. A symbol of courage, strength, and selfless service. His name removes fear and grants protection.' },
-    8: { title: 'Saraswati Mantra', category: 'Devi', difficulty: 'medium', story: 'Goddess Saraswati — the divine personification of knowledge, arts, music, and wisdom. Worshipped by students and all seekers of truth.' },
-    9: { title: 'Lakshmi Mantra', category: 'Devi', difficulty: 'medium', story: 'Goddess Lakshmi — the bestower of wealth, grace, and prosperity in all its forms: material, spiritual, and relational.' },
-    10: { title: 'Vishnu Mantra', category: 'Vishnu', difficulty: 'medium', story: 'The 12-syllable Dvadasakshara Mantra of the preserver of the universe. It represents complete surrender to the all-pervading Lord.' },
-    11: { title: 'Murugan Mantra', category: 'Murugan', difficulty: 'hard', story: 'Lord Murugan — the warrior god of wisdom and war, son of Shiva. He carries the Vel to destroy ignorance and grant divine knowledge.' },
-};
-
 export const CHANTING_BADGES_DATA: Badge[] = [
     { id: 'bhakti_beginner', nameKey: 'badge_bhakti_beginner_name', descriptionKey: 'badge_bhakti_beginner_desc', icon: 'diya', chantCount: 11 },
     { id: 'chant_champion', nameKey: 'badge_chant_champion_name', descriptionKey: 'badge_chant_champion_desc', icon: 'bell', chantCount: 51 },

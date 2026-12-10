@@ -27,7 +27,9 @@ const canonicalise = () => {
     const path = routeToPath(route.view, route.id);
     const hasLegacyHash = hashToRoute(window.location.hash) !== null;
     if (hasLegacyHash || path !== window.location.pathname) {
-        window.history.replaceState(window.history.state, '', path + window.location.search);
+        // Keep a plain in-page anchor (`#how-it-works`) so App can scroll to that section.
+        const anchor = hasLegacyHash ? '' : window.location.hash;
+        window.history.replaceState(window.history.state, '', path + window.location.search + anchor);
     }
 };
 

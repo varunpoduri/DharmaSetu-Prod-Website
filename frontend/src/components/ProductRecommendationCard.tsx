@@ -1,12 +1,34 @@
-import React from 'react';
-import { ShoppingRecommendation, Pooja, I18nContent } from '../types';
+import React, { useEffect, useState } from 'react';
+import { ShoppingRecommendation, Pooja, I18nContent, Product, Language } from '../types';
 import { PLACEHOLDER_IMAGE_URL } from '../constants';
 import { Icon } from './Icon';
 import { useModal } from '../contexts/ModalContext';
 import { useAuth } from '../contexts/AuthContext';
 import { SacredImage } from './SacredImage';
 import { navigate } from '../routes';
-import { useContentVersion } from '../contexts/ContentVersion';
+import * as api from '../services/apiService';
+import { productHref, productSlug, slugify } from './martCatalog';
+import { openProductPage } from './MartParts';
+
+/** The Dharma Mart product a recommendation names, if the catalogue has it. */
+const useMartProductFor = (itemName: string): Product | null => {
+    const [match, setMatch] = useState<Product | null>(null);
+    useEffect(() => {
+        let cancelled = false;
+        const wanted = slugify(itemName || '');
+        if (!wanted) return;
+        api.getProducts(Language.EN)
+            .then((products) => {
+                if (cancelled) return;
+                const found = products.find((p) => productSlug(p) === wanted)
+                    ?? products.find((p) => slugify(p.name.replace(/\(.*?\)/g, '')) === wanted);
+                setMatch(found ?? null);
+            })
+            .catch(() => { /* no link without the catalogue */ });
+        return () => { cancelled = true; };
+    }, [itemName]);
+    return match;
+};
 
 interface ProductRecommendationCardProps {
     recommendation: ShoppingRecommendation;
@@ -20,7 +42,8 @@ interface ProductRecommendationCardProps {
 export const ProductRecommendationCard = ({ recommendation, allPoojas, t, onBookPooja, onViewImage, onBuyItem }: ProductRecommendationCardProps) => {
     const { openModal } = useModal();
     const { currentUser } = useAuth();
-    const { isOld } = useContentVersion();
+    // When the item is sold in Dharma Mart, the whole card links to its product page.
+    const martProduct = useMartProductFor(recommendation.itemName);
 
     const handleBookClick = () => {
         if (!currentUser) {
@@ -53,10 +76,9 @@ export const ProductRecommendationCard = ({ recommendation, allPoojas, t, onBook
         if (recommendation.internalPoojaId) {
             return (
                 <button
-                    onClick={handleBookClick}
-                    className={`btn-primary px-4 py-2 text-sm ${isOld ? 'inline-flex items-center gap-2' : ''}`}
+                    onClick={(e) => { e.stopPropagation(); handleBookClick(); }}
+                    className="btn-primary relative z-10 px-4 py-2 text-sm"
                 >
-                    {isOld && <Icon name="bell" className="h-4 w-4" />}
                     {t.bookPooja}
                 </button>
             );
@@ -67,27 +89,38 @@ export const ProductRecommendationCard = ({ recommendation, allPoojas, t, onBook
                     href={recommendation.purchaseUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`btn-secondary px-4 py-2 text-sm ${isOld ? 'inline-flex items-center gap-2' : ''}`}
+                    onClick={(e) => e.stopPropagation()}
+                    className="btn-secondary relative z-10 px-4 py-2 text-sm"
                 >
-                    {isOld && <Icon name="shopping-bag" className="h-4 w-4" />}
-                    {isOld ? 'Buy Now' : 'Buy now'}
+                    Buy now
+                </a>
+            );
+        }
+        if (martProduct) {
+            return (
+                <a
+                    href={productHref(martProduct)}
+                    onClick={(e) => { e.stopPropagation(); openProductPage(e, martProduct); }}
+                    aria-label={`View ${martProduct.name} in Dharma Mart`}
+                    className="btn-secondary relative z-10 px-4 py-2 text-sm"
+                >
+                    View product
                 </a>
             );
         }
         return (
             <button
                 onClick={handleBuyClick}
-                className={`btn-secondary px-4 py-2 text-sm ${isOld ? 'inline-flex items-center gap-2' : ''}`}
+                className="btn-secondary px-4 py-2 text-sm"
             >
-                {isOld && <Icon name="shopping-bag" className="h-4 w-4" />}
-                {isOld ? 'Buy Now' : 'View in Mart'}
+                View in Mart
             </button>
         );
     };
 
     return (
-        <div className="group flex w-64 flex-shrink-0 flex-col overflow-hidden rounded-2xl border border-ds-border bg-white">
-            <div className="relative h-40 overflow-hidden border-b border-ds-border">
+        <div className="group relative flex w-64 flex-shrink-0 flex-col overflow-hidden rounded-2xl border border-ds-border bg-white has-[a[data-card-link]:focus-visible]:outline-2 has-[a[data-card-link]:focus-visible]:outline-offset-2 has-[a[data-card-link]:focus-visible]:outline-ds-maroon">
+            <div className="relative z-10 h-40 overflow-hidden border-b border-ds-border">
                 <SacredImage
                     src={recommendation.imageUrl}
                     fallbackSrc={PLACEHOLDER_IMAGE_URL}
@@ -107,7 +140,18 @@ export const ProductRecommendationCard = ({ recommendation, allPoojas, t, onBook
                 </SacredImage>
             </div>
             <div className="p-4 flex flex-col flex-grow">
-                <h3 className="font-cormorant text-xl font-semibold leading-snug text-ds-text">{recommendation.itemName}</h3>
+                <h3 className="font-cormorant text-xl font-semibold leading-snug text-ds-text">
+                    {martProduct ? (
+                        <a
+                            href={productHref(martProduct)}
+                            onClick={(e) => openProductPage(e, martProduct)}
+                            data-card-link
+                            className="btn-unstyled ignore-theme-hover text-inherit no-underline decoration-ds-gold underline-offset-4 outline-none after:absolute after:inset-0 after:content-[''] hover:underline"
+                        >
+                            {recommendation.itemName}
+                        </a>
+                    ) : recommendation.itemName}
+                </h3>
                 <p className="mt-1 flex-grow line-clamp-3 text-sm leading-relaxed text-ds-text-muted">{recommendation.description}</p>
                 <div className="mt-4 flex items-center justify-between gap-2">
                     <p className="text-sm font-semibold text-ds-text">{recommendation.estimatedPrice}</p>

@@ -3,6 +3,8 @@ import { calculateDayDetails, type DaySignificance, type MoonPhase } from '../ut
 import { calculatePanchangExtras, panchangSummary, tithiLabel, type TimeWindow } from '../utils/panchangExtras';
 import { navigate, parseDateKey, toDateKey, todayKeyIST, formatLongDate, panchangTitle } from '../routes';
 import { SacredIcon, IconMedallion, SectionHeading, OrnamentDivider, Badge, type SacredIconName } from './sacred';
+import { FaqSection } from '../seo/FaqSection';
+import { PAGE_FAQS } from '../seo/faqs';
 
 /**
  * One day's panchang at its own address: /panchang (today in India) and
@@ -234,7 +236,7 @@ const PanchangDay = ({ date, todayKey, onTodayRoute }: { date: Date; todayKey: s
     return (
         <div className="min-h-full bg-ds-parchment pb-32 text-ds-text lining-nums md:pb-16">
             {/* Hero: the date, its month and paksha, and the Moon at sunrise */}
-            <section aria-labelledby="panchang-day-title" className="bg-ds-darkpink text-ds-ivory">
+            <section id="today" aria-labelledby="panchang-day-title" className="scroll-mt-6 bg-ds-darkpink text-ds-ivory">
                 <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 pb-8 pt-10 sm:px-6 md:grid-cols-[1fr_auto] md:gap-12 md:px-8 md:pb-10 md:pt-14">
                     <div className="min-w-0">
                         <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-ds-gold sm:text-xs">
@@ -311,7 +313,7 @@ const PanchangDay = ({ date, todayKey, onTodayRoute }: { date: Date; todayKey: s
 
             <div className="mx-auto max-w-6xl space-y-14 px-4 pt-8 sm:px-6 md:px-8 md:pt-10">
                 {/* This week */}
-                <nav aria-label="This week">
+                <nav id="week" aria-label="This week" className="scroll-mt-6">
                     <ul className="grid grid-cols-7 gap-1.5 sm:gap-3">
                         {week.map(w => {
                             const active = w.key === key;
@@ -344,7 +346,7 @@ const PanchangDay = ({ date, todayKey, onTodayRoute }: { date: Date; todayKey: s
                 </nav>
 
                 {/* The five limbs */}
-                <section aria-labelledby="pancha-anga">
+                <section id="five-limbs" aria-labelledby="pancha-anga" className="scroll-mt-6">
                     <SectionHeading
                         id="pancha-anga"
                         eyebrow="Pancha anga"
@@ -370,7 +372,7 @@ const PanchangDay = ({ date, todayKey, onTodayRoute }: { date: Date; todayKey: s
                 </section>
 
                 {/* Sun and muhurtas */}
-                <section aria-labelledby="panchang-muhurta" className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
+                <section id="muhurtas" aria-labelledby="panchang-muhurta" className="scroll-mt-6 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
                     <div>
                         <SectionHeading id="panchang-muhurta" eyebrow="Surya" title="Sun and muhurtas" align="left" />
                         <dl className="mt-8 grid grid-cols-3 gap-3">
@@ -421,7 +423,7 @@ const PanchangDay = ({ date, todayKey, onTodayRoute }: { date: Date; todayKey: s
                 </section>
 
                 {/* Observances and the day's deity */}
-                <section aria-labelledby="panchang-observance" className="rounded-2xl border border-ds-border bg-white p-6 shadow-ds-1 sm:p-8">
+                <section id="observance" aria-labelledby="panchang-observance" className="scroll-mt-6 rounded-2xl border border-ds-border bg-white p-6 shadow-ds-1 sm:p-8">
                     <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
                         <IconMedallion icon={day.sacredIcon} size="md" />
                         <div className="min-w-0">
@@ -459,6 +461,9 @@ const PanchangDay = ({ date, todayKey, onTodayRoute }: { date: Date; todayKey: s
                         </div>
                     </div>
                 </section>
+
+                {/* Questions (same Q&As as the FAQPage structured data on /panchang) */}
+                <FaqSection faqs={PAGE_FAQS.panchang} subtitle="The five limbs of the Panchang, and how these values are calculated." />
 
                 {/* Method note and sharing */}
                 <footer className="flex flex-col gap-4 border-t border-ds-border pt-6 sm:flex-row sm:items-start sm:justify-between">

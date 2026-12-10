@@ -88,6 +88,8 @@ export const SACRED_ICON_PATHS = {
   "hourglass-muhurat": "<path d=\"M5.6 2.8h12.8M5.6 21.2h12.8\"/><path d=\"M7.4 2.8c0 4 4.6 5.6 4.6 9.2s-4.6 5.2-4.6 9.2M16.6 2.8c0 4-4.6 5.6-4.6 9.2s4.6 5.2 4.6 9.2\"/><path d=\"M8.6 20.2c.7-1.8 1.9-2.7 3.4-2.7s2.7.9 3.4 2.7z\" fill=\"currentColor\" stroke=\"none\" fill-opacity=\".35\"/><path d=\"M9.8 6.8h4.4\"/><path d=\"M12 13.4v2.2\"/>",
   sparkle: "<path d=\"M12 2.6c.8 4.6 2.2 6 6.6 6.8-4.4.8-5.8 2.2-6.6 6.8-.8-4.6-2.2-6-6.6-6.8 4.4-.8 5.8-2.2 6.6-6.8z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M18.4 15.4c.3 1.6.8 2.1 2.4 2.4-1.6.3-2.1.8-2.4 2.4-.3-1.6-.8-2.1-2.4-2.4 1.6-.3 2.1-.8 2.4-2.4z\"/><circle cx=\"5.4\" cy=\"18.4\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/>",
   nada: "<circle cx=\"7\" cy=\"12\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M10.4 8.4a5 5 0 0 1 0 7.2M13.4 5.6a9 9 0 0 1 0 12.8M16.6 3a12.6 12.6 0 0 1 0 18\"/>",
+  // Samaveda: a seated udgatr marking svaras with the raised hand, the chant rising and falling over three notes.
+  "sama-gana": "<circle cx=\"7.6\" cy=\"7\" r=\"2\"/><path d=\"M5.4 16.6v-5.2c0-1.1 1-1.9 2.2-1.9s2.2.8 2.2 1.9v5.2\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M5.6 10.9l-2.8 4.4\"/><circle cx=\"2.6\" cy=\"15.9\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M9.6 11.2l3.4 2.6\"/><rect x=\"13.2\" y=\"9.6\" width=\"2\" height=\"3.8\" rx=\"1\"/><path d=\"M2.6 18.8C6 16.6 10.8 16.6 14.2 18.8C10.8 21 6 21 2.6 18.8Z\"/><path d=\"M10.6 6C11.53 5.13 11.27 2.93 13.4 3.4C15.53 3.87 14.57 7.2 17 7.4C19.43 7.6 19.47 5.13 20.7 4\"/><circle cx=\"13.4\" cy=\"3.4\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"17\" cy=\"7.4\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"20.7\" cy=\"4\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"/>",
   vajra: "<circle cx=\"12\" cy=\"12\" r=\"1.8\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M9.8 9.4h4.4M9.8 14.6h4.4\"/><path d=\"M12 9.4V2.6M12 14.6v6.8\"/><path d=\"M12 2.6C8.9 3.9 7.8 6.3 8.6 8.6c.2.4.5.7.9.8M12 2.6c3.1 1.3 4.2 3.7 3.4 6-.2.4-.5.7-.9.8M12 21.4c-3.1-1.3-4.2-3.7-3.4-6 .2-.4.5-.7.9-.8M12 21.4c3.1-1.3 4.2-3.7 3.4-6-.2-.4-.5-.7-.9-.8\"/>",
   kharal: "<path d=\"M3.8 11.6h16.4c0 4.2-3.7 7.4-8.2 7.4s-8.2-3.2-8.2-7.4z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M8.2 18.2l-.8 2.8h9.2l-.8-2.8\"/><path d=\"M13.2 11.2l5-6.8\"/><circle cx=\"18.9\" cy=\"3.6\" r=\"1.2\"/>",
   tula: "<path d=\"M12 3.6v17\"/><circle cx=\"12\" cy=\"3\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M4.4 6.6c2.4.8 5 1.2 7.6 1.2s5.2-.4 7.6-1.2\"/><path d=\"M4.4 6.6L2 12.6M4.4 6.6l2.4 6M19.6 6.6l-2.4 6M19.6 6.6l2.4 6\"/><path d=\"M2 12.6h4.8c0 1.4-1.1 2.4-2.4 2.4S2 14 2 12.6zM17.2 12.6H22c0 1.4-1.1 2.4-2.4 2.4s-2.4-1-2.4-2.4z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M8.4 20.6h7.2\"/>",
@@ -163,7 +165,8 @@ export const SACRED_ICON_GROUPS: Record<string, SacredIconName[]> = {
     "palm-leaf-manuscript",
     "scroll",
     "book-open-ornate",
-    "tula"
+    "tula",
+    "sama-gana"
   ],
   "Cosmos & time": [
     "sun",

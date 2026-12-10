@@ -16,14 +16,17 @@ export interface Product {
     featured?: boolean;
     detailedDesc?: string;
     image?: string;
-    /* Pre-redesign values, shown with the "Old" content switch. */
-    name_old?: string;
-    desc_old?: string;
-    type_old?: string;
-    detailedDesc_old?: string;
-    tag_old?: string | null;
-    imageUrl_old?: string;
-    image_old?: string;
+    /** Stable URL slug for the product page (`/dharma-mart/<slug>`); same in every language. */
+    slug?: string;
+    /** Extra photographs for the product page gallery. */
+    images?: string[];
+    /** Optional product-page details; shown only when the data provides them. */
+    ingredients?: string[];
+    materials?: string;
+    usage?: string;
+    care?: string;
+    /** How the item is used in pooja. */
+    pujaUse?: string;
 }
 
 export type Role = 'devotee' | 'admin';
@@ -91,14 +94,28 @@ export interface UserPreferences {
     };
 }
 
+/** The traditional legend of a temple's sacred place, told as tradition (not as historical fact). */
+export interface SthalaPuranam {
+    /** One or two sentences stating the core legend. */
+    summary: string;
+    /** Body paragraphs are separated by a blank line ("\n\n"). */
+    sections: { title: string; body: string }[];
+    keyMoments?: string[];
+    faqs?: { q: string; a: string }[];
+    /** Texts or traditions the account follows, e.g. "Shiva Purana (Kotirudra Samhita)". */
+    sources?: string[];
+}
+
 export interface Temple {
     id: number;
     name: string;
     location: string;
     history: string;
-    /** Pre-redesign text, shown when the Old content version is selected. */
-    history_old?: string;
+    /** Short legend text (older field; kept where present). */
     sthalaPurana?: string;
+    /** Structured sthala puranam for the temple page. */
+    sthalaPuranam?: SthalaPuranam;
+    sthalaPuranamReviewStatus?: 'pending-scholar-review' | 'scholar-reviewed';
     historicalAttacks?: string[];
     imageUrl: string;
     lat: number;
@@ -161,9 +178,6 @@ export interface Pooja {
     samagri?: string;
     procedure?: string;
     isOnline?: boolean;
-    /** Pre-redesign text, shown when the Old content version is selected. */
-    description_old?: string;
-    benefits_old?: string;
 }
 
 export interface YatraTier {
@@ -402,12 +416,6 @@ export interface RemoteSeva {
     imageUrl: string;
     videoUrl?: string;
     liveFeedUrl?: string;
-    /** Pre-redesign values, shown when the Old content version is selected. */
-    name_old?: string;
-    description_old?: string;
-    isRuralTemple_old?: boolean;
-    deliverables_old?: string[];
-    imageUrl_old?: string;
 }
 
 export interface Sankalpa {

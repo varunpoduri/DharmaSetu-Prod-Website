@@ -624,18 +624,8 @@
 
 /* ── Accessibility: respect reduced-motion preferences ── */
 
-/* ═══ Restored for the "Old" content version (removed in the redesign) ═══
-   Re-toned to the brand: gold instead of orange/neon glows. */
-
-/* Chakra themes: Settings > Appearance picker. Brand is the default; a chakra theme
-   only changes the accent (maroon) colour and is applied only under "Old". */
-.theme-muladhara    { --color-primary: #9B1C1C; --color-secondary: #7F1717; --color-ds-maroon: #9B1C1C; --color-ds-maroon-hover: #7F1717; --ds-maroon: #9B1C1C; --ds-maroon-hover: #7F1717; --chakra-glow-color: rgba(155, 28, 28, 0.25); }
-.theme-swadhisthana { --color-primary: #9A3412; --color-secondary: #7C2D12; --color-ds-maroon: #9A3412; --color-ds-maroon-hover: #7C2D12; --ds-maroon: #9A3412; --ds-maroon-hover: #7C2D12; --chakra-glow-color: rgba(154, 52, 18, 0.25); }
-.theme-manipura     { --color-primary: #854D0E; --color-secondary: #713F12; --color-ds-maroon: #854D0E; --color-ds-maroon-hover: #713F12; --ds-maroon: #854D0E; --ds-maroon-hover: #713F12; --chakra-glow-color: rgba(133, 77, 14, 0.25); }
-.theme-anahata      { --color-primary: #166534; --color-secondary: #14532D; --color-ds-maroon: #166534; --color-ds-maroon-hover: #14532D; --ds-maroon: #166534; --ds-maroon-hover: #14532D; --chakra-glow-color: rgba(22, 101, 52, 0.25); }
-.theme-vishuddha    { --color-primary: #1E40AF; --color-secondary: #1E3A8A; --color-ds-maroon: #1E40AF; --color-ds-maroon-hover: #1E3A8A; --ds-maroon: #1E40AF; --ds-maroon-hover: #1E3A8A; --chakra-glow-color: rgba(30, 64, 175, 0.25); }
-.theme-ajna         { --color-primary: #3730A3; --color-secondary: #312E81; --color-ds-maroon: #3730A3; --color-ds-maroon-hover: #312E81; --ds-maroon: #3730A3; --ds-maroon-hover: #312E81; --chakra-glow-color: rgba(55, 48, 163, 0.25); }
-.theme-sahasrara    { --color-primary: #6B21A8; --color-secondary: #581C87; --color-ds-maroon: #6B21A8; --color-ds-maroon-hover: #581C87; --ds-maroon: #6B21A8; --ds-maroon-hover: #581C87; --chakra-glow-color: rgba(107, 33, 168, 0.25); }
+/* ═══ Bell, diya and mandala motion (hero, satsang, event pages) ═══
+   Toned to the brand: gold instead of orange/neon glows. */
 
 /* Temple bell and diya (header, hero, satsang) */
 @keyframes temple-bell-chime-swing {
@@ -735,19 +725,13 @@
   animation: sacred-aura-pulse 3s infinite ease-in-out;
 }
 
-/* Rising gold particles */
-@keyframes float-up {
-  0% { transform: translateY(100vh) scale(0); opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 0.6; }
-  100% { transform: translateY(-20px) scale(1); opacity: 0; }
+/* Header mega-menu panels: a short settle-in, none under reduced motion. */
+@keyframes ds-mega-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-.particle {
-  position: absolute;
-  background: radial-gradient(circle, rgba(231, 192, 86, 0.7) 0%, rgba(231, 192, 86, 0) 100%);
-  border-radius: 50%;
-  animation: float-up linear infinite;
-  pointer-events: none;
+.ds-mega-panel {
+  animation: ds-mega-in 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

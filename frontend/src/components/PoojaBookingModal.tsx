@@ -6,7 +6,6 @@ import * as api from '../services/apiService';
 import { IconMedallion } from './sacred';
 import { SevaModalFrame, SevaCalendar, SummaryList, formatINR, formatSlot, formatDuration, choiceClass, FIELD_CLASS, LABEL_CLASS, HINT_CLASS, BACK_LINK_CLASS } from './SevaModalFrame';
 import { useToast } from '../contexts/ToastContext';
-import { useContentVersion } from '../contexts/ContentVersion';
 import { useAuth } from '../contexts/AuthContext';
 import { isPanditAvailable, parseDurationToMinutes, AvailabilityStatus } from '../utils/bookingUtils';
 
@@ -64,7 +63,6 @@ export const PoojaBookingModal = ({ pooja, temple, onClose, onConfirm, t }: Pooj
     const [availableSpecialties, setAvailableSpecialties] = useState<string[]>([]);
 
     const { addToast } = useToast();
-    const { isOld } = useContentVersion();
 
     useEffect(() => {
         api.getPandits(Language.EN).then(setAllPandits);
@@ -222,11 +220,11 @@ export const PoojaBookingModal = ({ pooja, temple, onClose, onConfirm, t }: Pooj
         switch (step) {
             case 'serviceType': return (
                 <fieldset className="space-y-3">
-                    <legend className="mb-3 text-sm text-ds-text-muted">{isOld ? "Choose how you'd like to perform this Pooja" : 'How should this pooja be performed?'}</legend>
+                    <legend className="mb-3 text-sm text-ds-text-muted">How should this pooja be performed?</legend>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {([
-                            { type: 'Offline' as const, icon: 'pandit' as const, title: temple ? `At ${temple.name}` : (isOld ? 'At My Location' : 'In person'), note: temple ? 'Performed at the temple' : 'A pandit comes to your home' },
-                            { type: 'Online' as const, icon: 'sankalpa' as const, title: isOld ? 'Online (Video Call)' : 'Online', note: 'Join the pandit on a video call' },
+                            { type: 'Offline' as const, icon: 'pandit' as const, title: temple ? `At ${temple.name}` : 'In person', note: temple ? 'Performed at the temple' : 'A pandit comes to your home' },
+                            { type: 'Online' as const, icon: 'sankalpa' as const, title: 'Online', note: 'Join the pandit on a video call' },
                         ]).map(opt => (
                             <button
                                 key={opt.type}
@@ -247,10 +245,10 @@ export const PoojaBookingModal = ({ pooja, temple, onClose, onConfirm, t }: Pooj
             );
             case 'location': return (
                 <form id="pooja-location-form" onSubmit={handleLocationSubmit} className="space-y-2">
-                    {isOld && <p className="pb-1 text-center text-sm text-ds-text-muted">Where will the Pooja be performed?</p>}
+
                     <label htmlFor="city-input" className={LABEL_CLASS}>Your city</label>
                     <input id="city-input" type="text" value={city} onChange={e => setCity(e.target.value)}
-                        placeholder={isOld ? 'Enter your City (e.g. Bengaluru)' : 'For example, Bengaluru'} autoComplete="address-level2"
+                        placeholder="For example, Bengaluru" autoComplete="address-level2"
                         className={FIELD_CLASS} required />
                     <p className={HINT_CLASS}>We show pandits who serve your city.</p>
                 </form>
@@ -290,7 +288,7 @@ export const PoojaBookingModal = ({ pooja, temple, onClose, onConfirm, t }: Pooj
                         </div>
                     )}
                     {isPanditLoading ? (
-                        <p className="py-10 text-center text-sm text-ds-text-muted" role="status">{isOld ? 'Finding Pandits…' : 'Checking which pandits are free…'}</p>
+                        <p className="py-10 text-center text-sm text-ds-text-muted" role="status">Checking which pandits are free…</p>
                     ) : filteredPandits.length > 0 ? (
                         <ul className="max-h-72 space-y-2 overflow-y-auto pr-1">
                             {filteredPandits.map(({ pandit, status }) => (
@@ -305,7 +303,7 @@ export const PoojaBookingModal = ({ pooja, temple, onClose, onConfirm, t }: Pooj
                                                     <span className="mt-1 block text-xs font-semibold text-[#8B1E1E]">
                                                         {status.reason === 'BOOKING_CONFLICT' && 'Already booked at this time'}
                                                         {status.reason === 'OUTSIDE_HOURS' && 'Outside working hours'}
-                                                        {status.reason === 'OFF_DAY' && (isOld ? 'Not working today' : 'Not available on this day')}
+                                                        {status.reason === 'OFF_DAY' && 'Not available on this day'}
                                                     </span>
                                                 )}
                                             </span>
@@ -318,43 +316,34 @@ export const PoojaBookingModal = ({ pooja, temple, onClose, onConfirm, t }: Pooj
                     ) : (
                         <div className="flex flex-col items-center gap-3 rounded-xl border border-ds-border bg-ds-parchment px-4 py-8 text-center">
                             <IconMedallion icon="pandit" size="md" />
-                            <p className="text-sm text-ds-text-muted">{isOld ? <>No pandits found for this slot.<br />Try a different time or specialty.</> : 'No pandit is free for this slot. Try another time or date.'}</p>
+                            <p className="text-sm text-ds-text-muted">No pandit is free for this slot. Try another time or date.</p>
                         </div>
                     )}
                 </div>
             );
             case 'address': return (
                 <form id="pooja-address-form" onSubmit={handleAddressSubmit} className="space-y-2">
-                    {isOld && <p className="pb-1 text-center text-sm text-ds-text-muted">Your selected pandit will come to this address with all required Samagri.</p>}
+
                     <label htmlFor="address-input" className={LABEL_CLASS}>Address for the pooja</label>
                     <textarea id="address-input" value={address} onChange={e => setAddress(e.target.value)}
-                        placeholder={isOld ? 'Full Address, Landmark, Pincode' : 'House, street, landmark, city and PIN code'} autoComplete="street-address"
+                        placeholder="House, street, landmark, city and PIN code" autoComplete="street-address"
                         rows={4} className={`${FIELD_CLASS} resize-none`} required />
                     <p className={HINT_CLASS}>The pandit will come to this address. Ask the pandit which samagri to keep ready.</p>
                 </form>
             );
             case 'confirm': return (
                 <div className="space-y-4">
-                    {isOld && (
-                        <div className="text-center">
-                            <span className="inline-flex items-center gap-2 rounded-full border border-ds-border bg-ds-parchment px-4 py-1.5">
-                                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ds-success" />
-                                <span className="text-xs font-bold uppercase tracking-widest text-ds-gold-ink">Shubh Muhurat Selected</span>
-                            </span>
-                        </div>
-                    )}
-                    {isOld
-                        ? <p className="text-xs font-bold uppercase tracking-widest text-ds-maroon">Booking Summary</p>
-                        : <p className="text-sm text-ds-text-muted">Please check the details before you confirm.</p>}
+
+                    <p className="text-sm text-ds-text-muted">Please check the details before you confirm.</p>
                     <SummaryList
                         rows={[
                             { label: 'Pooja', value: pooja.name },
-                            { label: isOld ? 'Location' : 'Where', value: serviceType === 'Online' ? (isOld ? 'Online (Video Call)' : 'Online video call') : temple?.name || address },
+                            { label: 'Where', value: serviceType === 'Online' ? 'Online video call' : temple?.name || address },
                             { label: 'Pandit', value: selectedPandit?.name || '' },
                             { label: 'Date', value: longDate(selectedDate) },
                             { label: 'Time', value: formatSlot(selectedTime) },
                         ]}
-                        total={{ label: isOld ? 'Total Amount' : 'Total', value: formatINR(totalCost) }}
+                        total={{ label: 'Total', value: formatINR(totalCost) }}
                     />
                     {selectedPandit && selectedPandit.cost > 0 && (
                         <p className="text-xs text-ds-text-muted">Includes the pooja ({formatINR(pooja.cost)}) and the pandit’s dakshina ({formatINR(selectedPandit.cost)}).</p>
@@ -376,8 +365,8 @@ export const PoojaBookingModal = ({ pooja, temple, onClose, onConfirm, t }: Pooj
                     {back}
                     <button type="button" onClick={handleSubmit} disabled={isLoading} className="btn-primary disabled:cursor-not-allowed disabled:opacity-60">
                         {isLoading
-                            ? (isOld ? 'Consulting the Stars…' : 'Confirming…')
-                            : isOld ? `${t.confirmBooking || 'Confirm booking'} (${formatINR(totalCost)})` : `${t.confirmBooking || 'Confirm booking'} · ${formatINR(totalCost)}`}
+                            ? 'Confirming…'
+                            : `${t.confirmBooking || 'Confirm booking'} · ${formatINR(totalCost)}`}
                     </button>
                 </div>
             );
@@ -386,7 +375,7 @@ export const PoojaBookingModal = ({ pooja, temple, onClose, onConfirm, t }: Pooj
             return (
                 <div className="flex items-center justify-between gap-4">
                     {back}
-                    <button type="submit" form={step === 'location' ? 'pooja-location-form' : 'pooja-address-form'} className="btn-primary">{isOld ? (step === 'location' ? 'Continue →' : 'Confirm Address →') : 'Continue'}</button>
+                    <button type="submit" form={step === 'location' ? 'pooja-location-form' : 'pooja-address-form'} className="btn-primary">Continue</button>
                 </div>
             );
         }
@@ -396,7 +385,7 @@ export const PoojaBookingModal = ({ pooja, temple, onClose, onConfirm, t }: Pooj
     return (
         <SevaModalFrame
             titleId="pooja-booking-title"
-            eyebrow={isOld ? (t.poojaBookingTitle || 'Book a pooja') : 'Book a pooja'}
+            eyebrow="Book a pooja"
             title={pooja.name}
             subtitle={[temple?.name, formatDuration(pooja.duration)].filter(Boolean).join(' · ')}
             icon="kalash"

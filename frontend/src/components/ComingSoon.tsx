@@ -3,7 +3,6 @@ import { Icon } from './Icon';
 import { MODULE_NAMES, PRIMARY_NAV, routeToPath } from '../routes';
 import type { View } from '../types';
 import { IconMedallion, OrnamentDivider, SacredIcon, type SacredIconName } from './sacred';
-import { useContentVersion } from '../contexts/ContentVersion';
 
 interface ComingSoonProps {
   view: string;
@@ -44,7 +43,6 @@ const LIVE_ICON: Record<string, SacredIconName> = {
 export const ComingSoon = ({ view, id, onNavigate }: ComingSoonProps) => {
   const name = (id && MODULE_NAMES[`${view}/${id}`]) || MODULE_NAMES[view] || 'This section';
   const liveModules = PRIMARY_NAV.filter(item => item.route !== 'home');
-  const { isOld } = useContentVersion();
 
   return (
     <section aria-labelledby="coming-soon-title" className="flex min-h-[70vh] items-center justify-center bg-ds-parchment px-4 py-16">
@@ -59,7 +57,7 @@ export const ComingSoon = ({ view, id, onNavigate }: ComingSoonProps) => {
         </div>
         <p className="mx-auto mt-5 max-w-md leading-relaxed text-ds-text-muted">
           We are onboarding temples and partners for {name}. It will open here once they are ready.
-          {isOld ? ' Meanwhile, these sections are live:' : ' These sections are open now:'}
+          {' These sections are open now:'}
         </p>
 
         <ul className="mt-8 grid grid-cols-1 gap-3 text-left sm:grid-cols-2">
@@ -91,7 +89,7 @@ export const ComingSoon = ({ view, id, onNavigate }: ComingSoonProps) => {
           }}
           className="btn-tertiary mt-6"
         >
-          {isOld ? 'Back to Home' : 'Back to home'}
+          Back to home
         </a>
       </div>
     </section>

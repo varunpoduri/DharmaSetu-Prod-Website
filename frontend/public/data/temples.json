@@ -3,6 +3,48 @@
     "name": "Shri Somnath Jyotirlinga Temple",
     "location": "Prabhas Patan, Veraval, Gujarat",
     "history": "Somnath is honoured as the first of the twelve Jyotirlingas of Lord Shiva.",
+    "sthalaPuranam": {
+      "summary": "The Shiva Purana relates that Chandra, the Moon, was cursed by Daksha to waste away for favouring Rohini among his wives. He worshipped Shiva at Prabhasa, was restored to wax and wane, and Shiva remained there as Somanatha, Lord of Soma.",
+      "sections": [
+        {
+          "title": "Daksha's curse on Chandra",
+          "body": "According to the Shiva Purana, Daksha Prajapati gave twenty-seven of his daughters in marriage to Chandra, the Moon. Chandra lavished his affection on Rohini alone, and her sisters, grieved by this neglect, complained to their father.\n\nDaksha counselled his son-in-law to treat all his wives equally. When Chandra did not change, Daksha cursed him to waste away, and the Moon began to lose his radiance, to the distress of gods and beings alike."
+        },
+        {
+          "title": "Worship at Prabhasa",
+          "body": "On the advice of Brahma, Chandra went to the sacred shore of Prabhasa and worshipped Shiva with steadfast devotion. Pleased, Shiva appeared before him and softened the curse, since Daksha's word could not be wholly undone.\n\nTradition holds that Shiva ordained that the Moon would wane during one fortnight and wax during the other. In this way the Puranas explain the phases of the Moon, and devotees regard Prabhasa as the place where Chandra regained his lustre."
+        },
+        {
+          "title": "Somanatha, Lord of Soma",
+          "body": "At the request of Chandra and the gods, Shiva agreed to dwell at Prabhasa as a Jyotirlinga. Because he was worshipped here by Soma, the Moon, and restored him, he came to be known as Somanatha or Someshwara.\n\nTradition counts Somnath as the first of the twelve Jyotirlingas. The shrine's long history of destruction and rebuilding is often seen by devotees as an echo of the waning and waxing at the heart of its legend."
+        }
+      ],
+      "keyMoments": [
+        "Chandra favours Rohini over his other wives, the daughters of Daksha.",
+        "Daksha curses Chandra to waste away.",
+        "Chandra worships Shiva at Prabhasa and is granted the waxing and waning of the Moon.",
+        "Shiva remains at Prabhasa as the Jyotirlinga Somanatha."
+      ],
+      "faqs": [
+        {
+          "q": "Why is Somnath called Somnath?",
+          "a": "Soma is a name of the Moon. Tradition holds that Shiva was worshipped here by Chandra and freed him from Daksha's curse, so the Jyotirlinga is called Somanatha, the Lord of Soma."
+        },
+        {
+          "q": "What is the legend of Somnath Jyotirlinga?",
+          "a": "The Shiva Purana relates that Daksha cursed Chandra to waste away for favouring Rohini. Chandra worshipped Shiva at Prabhasa, was granted the waxing and waning of the Moon, and Shiva remained there as a Jyotirlinga."
+        },
+        {
+          "q": "Which is the first Jyotirlinga?",
+          "a": "By tradition Somnath at Prabhas Patan in Gujarat is counted as the first of the twelve Jyotirlingas of Shiva."
+        }
+      ],
+      "sources": [
+        "Shiva Purana (Kotirudra Samhita)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__somnath-temple__4x3.webp",
     "lat": 20.888,
     "lng": 70.4013,
@@ -47,7 +89,44 @@
     "name": "Kedarnath Temple",
     "location": "Kedarnath, Uttarakhand",
     "history": "Kedarnath, in the Garhwal Himalayas, is one of the twelve Jyotirlingas and one of the four shrines of the Chota Char Dham Yatra. Tradition holds that the Pandavas first built the temple and that Adi Shankaracharya later revived it. The temple is open for about six months each year; snow closes the route in winter.",
-    "history_old": "Nestled in the Garhwal Himalayas, Kedarnath is one of the most revered Jyotirlingas and a part of the Chota Char Dham Yatra. The temple is believed to have been built by the Pandavas and revived by Adi Shankaracharya. It is accessible only for six months a year due to extreme weather conditions.",
+    "sthalaPuranam": {
+      "summary": "The Shiva Purana relates that Shiva manifested at Kedara in the Himalaya in answer to the penance of the sages Nara and Narayana. Regional tradition adds that the Pandavas sought Shiva here and found him in the form of a bull.",
+      "sections": [
+        {
+          "title": "The penance of Nara and Narayana",
+          "body": "According to the Shiva Purana, the sages Nara and Narayana, regarded as forms of Vishnu, performed long penance in the Himalaya near Badarikashrama, worshipping Shiva in an earthen linga.\n\nPleased with their devotion, Shiva appeared and offered them a boon. For the welfare of the world they asked him to remain there in his own form. Shiva agreed and dwelt at Kedara as a Jyotirlinga. Tradition counts Kedarnath among the twelve Jyotirlingas and as one of the four shrines of the Chota Char Dham."
+        },
+        {
+          "title": "The Pandavas and the bull",
+          "body": "Regional tradition relates that after the Kurukshetra war the Pandavas sought Shiva's blessing to be freed from the sin of slaying their kin. Shiva, unwilling to meet them, took the form of a bull and hid among the herds in the mountains.\n\nBhima recognised the bull, and as it began to sink into the earth he caught hold of it. The hump remained at Kedarnath, which is why the linga here is honoured in that form."
+        },
+        {
+          "title": "The Panch Kedar",
+          "body": "Tradition holds that other parts of the divine bull appeared at four further places in the Garhwal Himalaya: Tungnath, Rudranath, Madhyamaheshwar and Kalpeshwar. Together with Kedarnath they form the Panch Kedar, the five Kedars.\n\nThe accounts of which part appeared at each shrine vary slightly, and some tellings link the head with Pashupatinath in Nepal. Pilgrims regard Kedarnath as the chief of the five."
+        }
+      ],
+      "keyMoments": [
+        "Nara and Narayana perform penance in the Himalaya.",
+        "Shiva grants their prayer and dwells at Kedara as a Jyotirlinga.",
+        "The Pandavas seek Shiva, who hides as a bull; Bhima recognises him.",
+        "Parts of the bull appear at the five shrines of the Panch Kedar."
+      ],
+      "faqs": [
+        {
+          "q": "What is the legend of Kedarnath Jyotirlinga?",
+          "a": "The Shiva Purana relates that Shiva manifested at Kedara in response to the penance of the sages Nara and Narayana. Regional tradition also tells that Shiva took the form of a bull to avoid the Pandavas, and its hump remained at Kedarnath."
+        },
+        {
+          "q": "What are the Panch Kedar?",
+          "a": "Tradition holds that parts of Shiva's bull form appeared at five places in Garhwal: Kedarnath, Tungnath, Rudranath, Madhyamaheshwar and Kalpeshwar. Together they are called the Panch Kedar."
+        }
+      ],
+      "sources": [
+        "Shiva Purana (Kotirudra Samhita)",
+        "Regional tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__kedarnath-temple__16x9.webp",
     "lat": 30.7352,
     "lng": 79.0669,
@@ -74,6 +153,48 @@
     "name": "Meenakshi Amman Temple",
     "location": "Madurai, Tamil Nadu",
     "history": "An historic Hindu temple located on the southern bank of the Vaigai River in Madurai. It is dedicated to Parvati, known as Meenakshi, and her consort, Shiva, here named Sundareswarar. The temple is famed for its 14 gopurams (gateway towers), painted with bright colors and intricate carvings.",
+    "sthalaPuranam": {
+      "summary": "The Tiruvilaiyadal Puranam relates that Parvati was born as Tadatagai from the sacrificial fire of the Pandya king Malayadhwaja, ruled Madurai as a warrior queen, and married Shiva as Sundareswarar, with Vishnu giving the bride away.",
+      "sections": [
+        {
+          "title": "The child of the sacrificial fire",
+          "body": "According to the Tiruvilaiyadal Puranam, the Pandya king Malayadhwaja and his queen Kanchanamalai performed a yagna praying for a child. From the fire emerged a young girl with three breasts.\n\nA divine voice reassured the troubled parents that the third breast would vanish when she met the one destined to be her husband. The girl, named Tadatagai, is revered as an incarnation of Parvati, and is worshipped as Meenakshi, the goddess with fish-shaped eyes."
+        },
+        {
+          "title": "The queen's conquest",
+          "body": "Raised as heir to the throne, Tadatagai was trained in the arts of war and governance and crowned ruler of Madurai. Tradition holds that she set out to conquer the directions and defeated every opponent, until her campaign brought her to Kailasa.\n\nThere, facing Shiva on the field, her third breast vanished, and she recognised him as her lord. Shiva promised to come to Madurai to marry her. The warrior queen returned to her city to prepare for the wedding, and devotees honour her as both sovereign and divine mother."
+        },
+        {
+          "title": "The divine marriage",
+          "body": "Shiva came to Madurai as Sundareswarar, the beautiful lord, and the wedding was celebrated before the gods and sages. The sthala purana relates that Vishnu, honoured as Meenakshi's brother, gave the bride away.\n\nThe couple are said to have ruled Madurai together. The marriage is celebrated each year in the Chithirai festival, the temple's principal festival."
+        }
+      ],
+      "keyMoments": [
+        "King Malayadhwaja's yagna brings forth a girl with three breasts.",
+        "Tadatagai rules Madurai and conquers the directions.",
+        "At Kailasa her third breast vanishes as she meets Shiva.",
+        "Vishnu gives Meenakshi in marriage to Sundareswarar."
+      ],
+      "faqs": [
+        {
+          "q": "What is the story of Meenakshi Amman?",
+          "a": "According to the Tiruvilaiyadal Puranam, Parvati was born as Tadatagai from the yagna fire of the Pandya king Malayadhwaja, ruled Madurai, and married Shiva, who came to the city as Sundareswarar."
+        },
+        {
+          "q": "Why did Meenakshi have three breasts?",
+          "a": "Tradition holds that she was born with a third breast and a divine voice foretold it would vanish when she met her destined husband, which happened when she encountered Shiva at Kailasa."
+        },
+        {
+          "q": "Who gave Meenakshi away in marriage?",
+          "a": "The sthala purana relates that Vishnu, regarded as Meenakshi's brother, gave her in marriage to Sundareswarar."
+        }
+      ],
+      "sources": [
+        "Tiruvilaiyadal Puranam",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__meenakshi-amman-temple__16x9.webp",
     "lat": 9.919,
     "lng": 78.119,
@@ -94,6 +215,48 @@
     "name": "Jagannath Temple, Puri",
     "location": "Puri, Odisha",
     "history": "A monumental temple in Puri, dedicated to Lord Jagannath (a form of Vishnu), along with his siblings Balabhadra and Subhadra. It is one of the Char Dham pilgrimage sites. The temple is famous for its annual Ratha Yatra, or chariot festival. The main idols are uniquely carved from neem wood and are ceremoniously replaced every twelve or nineteen years.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that King Indradyumna sought the hidden deity Nila Madhava, worshipped by the Sabara chief Vishvavasu, and was guided to a sacred log of wood from which a mysterious carpenter carved the forms of Jagannath, Balabhadra and Subhadra, left unfinished when the doors were opened early.",
+      "sections": [
+        {
+          "title": "Nila Madhava in the forest",
+          "body": "According to the Purushottama Kshetra Mahatmya of the Skanda Purana and Odia tradition, King Indradyumna longed to see Vishnu in the form of Nila Madhava. He sent the brahmin Vidyapati in search, and Vidyapati came to the home of the Sabara chief Vishvavasu, who worshipped the deity in secret in the forest.\n\nIn the popular telling, Vidyapati married Vishvavasu's daughter Lalita and persuaded the chief to lead him, blindfolded, to the shrine, scattering mustard seeds along the path to mark the way. When the king arrived, however, Nila Madhava had vanished."
+        },
+        {
+          "title": "The daru-brahma",
+          "body": "Tradition holds that a divine voice told the grieving king that the Lord would come to him in the form of daru, sacred wood. A great log bearing divine marks was then found floating at the shore of Puri.\n\nDevotees revere this wood as daru-brahma, the Supreme in the form of timber, and this belief continues in the renewal ceremony of Nabakalebara, when new images are carved from sacred neem trees."
+        },
+        {
+          "title": "The carpenter and the closed doors",
+          "body": "No craftsman could work the log until an aged carpenter, identified in tradition with Vishvakarma or with the Lord himself, offered to carve the images on condition that the doors stay closed until he finished. When the sounds of work ceased, Queen Gundicha grew anxious and the doors were opened early.\n\nThe carpenter had vanished, leaving the forms of Jagannath, Balabhadra and Subhadra without completed hands and feet. Accepting this as divine will, the king enshrined them as they were. Versions of the story differ in names and details across the Puranic and Odia tellings."
+        }
+      ],
+      "keyMoments": [
+        "Vidyapati finds Nila Madhava worshipped in secret by the Sabara chief Vishvavasu.",
+        "A divine voice promises the Lord will come as sacred wood, and the log arrives at the shore.",
+        "A mysterious carpenter carves the images behind closed doors.",
+        "The doors are opened early, and the images remain in their unfinished form."
+      ],
+      "faqs": [
+        {
+          "q": "Why are the Jagannath idols unfinished?",
+          "a": "Tradition holds that the divine carpenter asked that the doors stay closed until he finished, but they were opened early and he vanished, leaving the images without completed hands and feet. The king accepted this as the Lord's will."
+        },
+        {
+          "q": "Who was Nila Madhava?",
+          "a": "Nila Madhava is the form of Vishnu that, according to tradition, the Sabara chief Vishvavasu worshipped in secret in the forest before the Lord appeared to King Indradyumna as sacred wood."
+        },
+        {
+          "q": "What is daru-brahma?",
+          "a": "Daru-brahma means the Supreme in the form of wood. Devotees believe Jagannath manifested through a sacred log, which is why the images are carved from wood and periodically renewed."
+        }
+      ],
+      "sources": [
+        "Skanda Purana (Purushottama Kshetra Mahatmya)",
+        "Regional tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__jagannath-temple-puri__1x1.webp",
     "lat": 19.8048,
     "lng": 85.8182,
@@ -143,6 +306,49 @@
     "name": "Badrinath Temple",
     "location": "Badrinath, Uttarakhand",
     "history": "Located on the banks of the Alaknanda River in Uttarakhand, Badrinath Temple is a sacred abode of Lord Vishnu. It is a key site in both the Char Dham and Chota Char Dham pilgrimages. The temple is dedicated to Vishnu's dual form of Badrinarayan, and the main idol is a black Saligram stone believed to be self-manifested.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that Badrinath is Badarikashrama, where Vishnu as the sages Nara and Narayana performed long penance for the welfare of the world, and where Lakshmi took the form of a badri (jujube) tree to shelter him.",
+      "sections": [
+        {
+          "title": "The penance of Nara and Narayana",
+          "body": "The Mahabharata and the Bhagavata Purana speak of Badarikashrama in the Himalaya as the hermitage of the twin sages Nara and Narayana, regarded as a dual incarnation of Vishnu. Here, on the banks of the Alaknanda, they are said to have undertaken austerities for the good of all beings.\n\nDevotees believe the Lord continues this penance at Badrinath, which is why the presiding image is seated in meditation rather than standing or reclining. Nara and Narayana are also remembered in the two mountains that rise on either side of the shrine, named after the sages."
+        },
+        {
+          "title": "Lakshmi as the badri tree",
+          "body": "A popular temple tradition relates that as Narayana sat absorbed in meditation, exposed to snow and harsh weather, Lakshmi became a badri tree and spread over him for shelter. Pleased by her devotion, the Lord named the place after her, and he came to be known as Badri Narayana, the lord of the badri grove.\n\nThe names Badarikashrama and Badrinath both recall the badri tree of this legend."
+        },
+        {
+          "title": "The image from Narada Kunda",
+          "body": "Tradition holds that the self-manifested black shaligram image was once hidden in the Narada Kunda, a pool in the Alaknanda near the temple, during a time of disturbance. Adi Shankaracharya is said to have recovered the image from the waters and reinstated it for worship.\n\nThe hot spring of Tapt Kund beside the temple, where pilgrims bathe before darshan, is honoured as a sacred tirtha in local tradition."
+        }
+      ],
+      "keyMoments": [
+        "Nara and Narayana undertake penance at Badarikashrama for the welfare of the world.",
+        "Lakshmi becomes a badri tree to shelter Narayana from the snow.",
+        "The Lord takes the name Badri Narayana in honour of her devotion.",
+        "Adi Shankaracharya recovers the image from Narada Kunda, as tradition holds."
+      ],
+      "faqs": [
+        {
+          "q": "Why is Badrinath called Badrinath?",
+          "a": "Tradition holds that Lakshmi took the form of a badri (jujube) tree to shelter Vishnu during his penance here, and the Lord came to be called Badri Narayana, the lord of the badri grove."
+        },
+        {
+          "q": "What is the legend of Badrinath Temple?",
+          "a": "The Mahabharata and Bhagavata Purana describe Badarikashrama as the hermitage where Vishnu, as the sages Nara and Narayana, performed penance for the world's welfare. Devotees believe the seated image reflects this ongoing meditation."
+        },
+        {
+          "q": "Who found the Badrinath idol in Narada Kunda?",
+          "a": "According to temple tradition, Adi Shankaracharya recovered the shaligram image from the Narada Kunda in the Alaknanda and reinstated it in the shrine."
+        }
+      ],
+      "sources": [
+        "Mahabharata",
+        "Bhagavata Purana",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__badrinath-temple__1x1.webp",
     "lat": 30.7433,
     "lng": 79.4938,
@@ -170,6 +376,44 @@
     "name": "Bhimashankar Temple",
     "location": "Bhimashankar, Maharashtra",
     "history": "Located in the Sahyadri hills, this Jyotirlinga shrine is the source of the river Bhima. The temple is built in the Nagara style of architecture and is surrounded by a rich wildlife sanctuary. The legend associated with this temple is of Shiva slaying the demon Tripurasura.",
+    "sthalaPuranam": {
+      "summary": "The Shiva Purana relates that Shiva destroyed the demon Bhima, son of Kumbhakarna, who sought to strike a linga worshipped by an imprisoned devotee king. At the gods' request Shiva remained in the Sahyadri as the Jyotirlinga Bhimashankar.",
+      "sections": [
+        {
+          "title": "Bhima, son of Kumbhakarna",
+          "body": "According to the Shiva Purana, Bhima was the son of Kumbhakarna and was raised by his mother in the Sahya mountains. Learning that his father had been slain by Rama, he resolved to take revenge on Vishnu and the gods.\n\nThrough severe penance he won great strength as a boon from Brahma. He then overpowered the gods and set about stopping the worship of the righteous. Tradition describes how the righteous suffered under his rule, unable to perform their rites."
+        },
+        {
+          "title": "The devotee king and the linga",
+          "body": "Bhima defeated a pious king of Kamarupa and held him captive. In prison the king continued to worship Shiva with an earthen linga, undisturbed by his suffering.\n\nWhen the demon learned of this, he raised his sword to strike the linga. At that moment Shiva appeared from it and destroyed Bhima. The gods and sages then prayed that Shiva remain there, and he dwelt at the place as Bhimashankar. The story is cherished as an example of devotion that does not waver even in captivity."
+        },
+        {
+          "title": "Traditions of the place",
+          "body": "Regional tradition also connects Bhimashankar with Shiva's victory over Tripurasura, holding that Shiva rested on these hills afterwards and that the river Bhima arose here.\n\nBecause the devotee king in the Purana ruled Kamarupa, some traditions place this Jyotirlinga in Assam; the Sahyadri shrine in Maharashtra is the one most widely venerated as Bhimashankar. Devotees honour both accounts as expressions of Shiva protecting dharma in these forested hills."
+        }
+      ],
+      "keyMoments": [
+        "Bhima, son of Kumbhakarna, gains strength from Brahma and oppresses the righteous.",
+        "An imprisoned king continues to worship Shiva in an earthen linga.",
+        "Shiva emerges from the linga and destroys Bhima.",
+        "Shiva remains in the Sahyadri as Bhimashankar."
+      ],
+      "faqs": [
+        {
+          "q": "What is the legend of Bhimashankar Jyotirlinga?",
+          "a": "The Shiva Purana relates that the demon Bhima, son of Kumbhakarna, tried to strike a linga worshipped by a captive devotee king. Shiva appeared, destroyed the demon, and remained there as Bhimashankar."
+        },
+        {
+          "q": "Where is Bhimashankar Jyotirlinga?",
+          "a": "The Bhimashankar Jyotirlinga most widely venerated is in the Sahyadri hills of Maharashtra, at the source of the river Bhima. A site in Assam is also claimed by some traditions."
+        }
+      ],
+      "sources": [
+        "Shiva Purana (Kotirudra Samhita)",
+        "Regional tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__bhimashankar-temple__1x1.webp",
     "lat": 19.071,
     "lng": 73.5358,
@@ -193,6 +437,48 @@
     "name": "Somnath Temple",
     "location": "Veraval, Gujarat",
     "history": "The Somnath Temple, located on the western coast of Gujarat, is traditionally considered the first of the twelve Jyotirlinga shrines of Lord Shiva. It has been destroyed and rebuilt numerous times throughout history, standing today as a symbol of eternal faith and resilience. Its seaside location adds to its profound spiritual ambiance.",
+    "sthalaPuranam": {
+      "summary": "The Shiva Purana relates that Chandra, the Moon, was cursed by Daksha to waste away for favouring Rohini among his wives. He worshipped Shiva at Prabhasa, was restored to wax and wane, and Shiva remained there as Somanatha, Lord of Soma.",
+      "sections": [
+        {
+          "title": "Daksha's curse on Chandra",
+          "body": "According to the Shiva Purana, Daksha Prajapati gave twenty-seven of his daughters in marriage to Chandra, the Moon. Chandra lavished his affection on Rohini alone, and her sisters, grieved by this neglect, complained to their father.\n\nDaksha counselled his son-in-law to treat all his wives equally. When Chandra did not change, Daksha cursed him to waste away, and the Moon began to lose his radiance, to the distress of gods and beings alike."
+        },
+        {
+          "title": "Worship at Prabhasa",
+          "body": "On the advice of Brahma, Chandra went to the sacred shore of Prabhasa and worshipped Shiva with steadfast devotion. Pleased, Shiva appeared before him and softened the curse, since Daksha's word could not be wholly undone.\n\nTradition holds that Shiva ordained that the Moon would wane during one fortnight and wax during the other. In this way the Puranas explain the phases of the Moon, and devotees regard Prabhasa as the place where Chandra regained his lustre."
+        },
+        {
+          "title": "Somanatha, Lord of Soma",
+          "body": "At the request of Chandra and the gods, Shiva agreed to dwell at Prabhasa as a Jyotirlinga. Because he was worshipped here by Soma, the Moon, and restored him, he came to be known as Somanatha or Someshwara.\n\nTradition counts Somnath as the first of the twelve Jyotirlingas. The shrine's long history of destruction and rebuilding is often seen by devotees as an echo of the waning and waxing at the heart of its legend."
+        }
+      ],
+      "keyMoments": [
+        "Chandra favours Rohini over his other wives, the daughters of Daksha.",
+        "Daksha curses Chandra to waste away.",
+        "Chandra worships Shiva at Prabhasa and is granted the waxing and waning of the Moon.",
+        "Shiva remains at Prabhasa as the Jyotirlinga Somanatha."
+      ],
+      "faqs": [
+        {
+          "q": "Why is Somnath called Somnath?",
+          "a": "Soma is a name of the Moon. Tradition holds that Shiva was worshipped here by Chandra and freed him from Daksha's curse, so the Jyotirlinga is called Somanatha, the Lord of Soma."
+        },
+        {
+          "q": "What is the legend of Somnath Jyotirlinga?",
+          "a": "The Shiva Purana relates that Daksha cursed Chandra to waste away for favouring Rohini. Chandra worshipped Shiva at Prabhasa, was granted the waxing and waning of the Moon, and Shiva remained there as a Jyotirlinga."
+        },
+        {
+          "q": "Which is the first Jyotirlinga?",
+          "a": "By tradition Somnath at Prabhas Patan in Gujarat is counted as the first of the twelve Jyotirlingas of Shiva."
+        }
+      ],
+      "sources": [
+        "Shiva Purana (Kotirudra Samhita)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__somnath-temple__4x3.webp",
     "lat": 20.888,
     "lng": 70.4013,
@@ -217,7 +503,44 @@
     "name": "Mahakaleshwar Temple",
     "location": "Ujjain, Madhya Pradesh",
     "history": "Mahakaleshwar Temple in Ujjain, Madhya Pradesh, is one of the twelve Jyotirlingas of Lord Shiva. It is the only south-facing (Dakshinamukhi) Jyotirlinga. The temple is known for its Bhasma Aarti, a pre-dawn ritual in which the deity is anointed with sacred ash, a reminder of the cycle of life and death.",
-    "history_old": "Mahakaleshwar Temple in Ujjain, Madhya Pradesh, stands as one of Hinduism's most sacred shrines, revered as one of the twelve Jyotirlingas of Lord Shiva. It is the only 'dakshinamurti' (south-facing) idol, a unique feature believed to enhance its spiritual potency. The temple is renowned for its Bhasma Aarti, a pre-dawn ritual where the deity is anointed with sacred ash, symbolizing life and death's eternal cycle.",
+    "sthalaPuranam": {
+      "summary": "The Shiva Purana relates that when the demon Dushana tormented the devout Brahmins of Avanti, Shiva burst forth from the earth as Mahakala, destroyed the demon, and at the devotees' request remained in Ujjain as a Jyotirlinga.",
+      "sections": [
+        {
+          "title": "The devotees of Avanti",
+          "body": "According to the Shiva Purana, the city of Avanti, the present Ujjain, was home to a learned Brahmin named Vedapriya and his sons, who were devoted to the worship of Shiva through earthen lingas.\n\nAt that time the demon Dushana, strengthened by a boon from Brahma, set out to disrupt Vedic rites everywhere. He came to Avanti and threatened the Brahmins, but they continued their worship without fear."
+        },
+        {
+          "title": "Shiva emerges as Mahakala",
+          "body": "As the demon advanced, the earth near the place of worship split open and Shiva appeared in the fearsome form of Mahakala. With a single roar he reduced Dushana to ashes and scattered his forces.\n\nThe devotees then prayed that Shiva remain among them to protect the city. Shiva consented and dwelt there as the Jyotirlinga Mahakaleshwar, the Lord who is beyond time. Mahakaleshwar is the only Jyotirlinga said to face south, a feature devotees link with Shiva as the master of time and death."
+        },
+        {
+          "title": "King Chandrasena and the boy Shrikar",
+          "body": "The Purana also tells of King Chandrasena of Ujjain, a devotee of Shiva. A cowherd boy named Shrikar watched the king's worship and, filled with longing, began to worship a simple stone as Shiva with complete sincerity.\n\nTradition holds that Shiva was so moved by the child's devotion that a shrine manifested where the boy prayed. The story is cherished as a teaching that pure devotion matters more than wealth or ritual learning."
+        }
+      ],
+      "keyMoments": [
+        "The demon Dushana threatens the Shiva devotees of Avanti.",
+        "Shiva emerges from the earth as Mahakala and destroys the demon.",
+        "At the devotees' request Shiva remains in Ujjain as a Jyotirlinga.",
+        "The cowherd boy Shrikar's simple devotion is rewarded by Shiva."
+      ],
+      "faqs": [
+        {
+          "q": "What is the legend of Mahakaleshwar Jyotirlinga?",
+          "a": "The Shiva Purana relates that Shiva rose from the earth as Mahakala to destroy the demon Dushana, who was harassing the Brahmin devotees of Avanti. At their request Shiva remained in Ujjain as a Jyotirlinga."
+        },
+        {
+          "q": "Why is Shiva called Mahakala in Ujjain?",
+          "a": "Mahakala means the great Lord of time, who stands beyond death and time. Tradition holds that Shiva appeared in this fearsome form in Ujjain to protect his devotees."
+        }
+      ],
+      "sources": [
+        "Shiva Purana (Kotirudra Samhita)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__mahakaleshwar-temple__4x3.webp",
     "lat": 23.1813,
     "lng": 75.7663,
@@ -244,6 +567,48 @@
     "name": "Kashi Vishwanath Temple",
     "location": "Varanasi, Uttar Pradesh",
     "history": "The Kashi Vishwanath Temple, located on the western bank of the holy Ganga in Varanasi, is a cornerstone of Hindu spirituality. As one of the twelve Jyotirlingas, it is an exceptionally powerful site dedicated to Lord Shiva, known here as Vishvanatha, the 'Ruler of the Universe'. The temple complex has been rebuilt multiple times through history, with the current structure dating back to the 18th century, featuring its famous gold-plated spires.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that Kashi is Avimukta, the place never forsaken by Shiva, who dwells here as Vishwanatha, Lord of the universe. Devotees believe that those who die in Kashi receive liberation through Shiva's grace.",
+      "sections": [
+        {
+          "title": "Avimukta, the city never forsaken",
+          "body": "According to the Puranas, Kashi is the abode Shiva never leaves, and so it is called Avimukta. The Shiva Purana relates that Shiva holds Kashi upon his trident, so that it is preserved even when the worlds are dissolved.\n\nThe name Kashi is understood as the city of light, where the radiance of Shiva shines forth. Here Shiva is worshipped as Vishwanatha or Vishweshwara, the Lord of all. Pilgrims traditionally regard a visit to Vishwanatha as the heart of any journey to Kashi."
+        },
+        {
+          "title": "The Jyotirlinga of Vishwanatha",
+          "body": "Tradition counts Vishwanatha among the twelve Jyotirlingas, the self-manifest forms of Shiva as a pillar of light. The Shiva Purana describes Kashi as dear to Shiva and Parvati, who dwell here together.\n\nDevotees believe that worship of Vishwanatha and a dip in the Ganga at Kashi purify the mind and bring the seeker closer to liberation. The Skanda Purana devotes its Kashi Khanda to the glory of the city, describing its many tirthas and shrines."
+        },
+        {
+          "title": "Liberation in Kashi and Manikarnika",
+          "body": "A widely held tradition teaches that Shiva himself grants liberation to those who die in Kashi, whispering the saving mantra, the taraka mantra, into their ear. For this reason many have sought to spend their last days in the sacred city.\n\nThe Manikarnika ghat is honoured as one of the holiest places in Kashi. Tradition explains its name through a jewelled earring that fell there, though the details of whose ornament it was vary between tellings."
+        }
+      ],
+      "keyMoments": [
+        "Shiva never leaves Kashi, which is therefore called Avimukta.",
+        "Shiva dwells in Kashi as Vishwanatha, one of the twelve Jyotirlingas.",
+        "Tradition holds that Shiva grants liberation to those who die in Kashi."
+      ],
+      "faqs": [
+        {
+          "q": "Why is Kashi called Avimukta?",
+          "a": "Avimukta means never forsaken. Tradition holds that Shiva never leaves Kashi, and the Puranas describe it as his eternal abode."
+        },
+        {
+          "q": "Why do Hindus believe dying in Kashi gives moksha?",
+          "a": "Tradition holds that Shiva himself whispers the taraka mantra into the ear of those who die in Kashi, granting them liberation from the cycle of birth and death."
+        },
+        {
+          "q": "What does Vishwanath mean?",
+          "a": "Vishwanath means Lord of the universe. It is the name under which Shiva is worshipped as the Jyotirlinga of Kashi."
+        }
+      ],
+      "sources": [
+        "Shiva Purana (Kotirudra Samhita)",
+        "Skanda Purana (Kashi Khanda)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__kashi-vishwanath-temple__4x3.webp",
     "lat": 25.3109,
     "lng": 83.0104,
@@ -270,6 +635,48 @@
     "name": "Vaidyanath Temple",
     "location": "Deoghar, Jharkhand",
     "history": "Vaidyanath Jyotirlinga temple, also known as Baba Baidyanath Dham, is one of the twelve Jyotirlingas. It is also a Shakti Peeth, where the heart of Sati fell, making it a place of dual reverence. Devotees carry water from the Ganges to offer to the lingam, a pilgrimage known as the Kanwar Yatra.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that Ravana, carrying a linga from Shiva to Lanka, was made to set it down at this place, where it remained fixed. Shiva, who healed Ravana, is worshipped here as Vaidyanath, the Lord of physicians.",
+      "sections": [
+        {
+          "title": "Ravana's penance",
+          "body": "According to the Shiva Purana, Ravana performed severe penance to win Shiva's presence in Lanka, offering his heads one by one in devotion. Shiva appeared, restored him, and granted his wish.\n\nShiva gave Ravana a linga to carry to Lanka, with the condition that it must not be set down on the way. If it touched the ground, it would remain there."
+        },
+        {
+          "title": "The linga is set down",
+          "body": "Tradition relates that on the journey Ravana was overcome by a natural need and handed the linga to a passing cowherd, asking him to hold it. The burden grew too heavy for the cowherd, and he placed it on the ground.\n\nWhen Ravana returned, he could not move the linga. It remained at this place, and the gods came to worship Shiva here. Regional tellings differ on the identity of the cowherd, and some identify him with Vishnu in disguise."
+        },
+        {
+          "title": "Vaidyanath and the Shakti Peetha",
+          "body": "Shiva is called Vaidyanath, the Lord of physicians, because tradition holds that he healed Ravana here. Devotees approach the shrine for healing of body and mind.\n\nTradition also honours Deoghar as a Shakti Peetha where the heart of Sati fell, though Peetha lists vary. Parli Vaijnath in Maharashtra also claims to be the Vaidyanath Jyotirlinga, and both are revered by pilgrims. Many pilgrims carry Ganga water from afar to offer here, honouring the linga that the gods themselves came to worship."
+        }
+      ],
+      "keyMoments": [
+        "Ravana worships Shiva with intense penance.",
+        "Shiva gives him a linga that must not touch the ground.",
+        "The linga is set down on the way to Lanka and remains fixed.",
+        "Shiva is worshipped here as Vaidyanath, the divine healer."
+      ],
+      "faqs": [
+        {
+          "q": "What is the legend of Vaidyanath Jyotirlinga?",
+          "a": "Tradition holds that Ravana was carrying a linga given by Shiva to Lanka, with the condition that it must not be set down. On the way it was placed on the ground at Deoghar and could not be moved again."
+        },
+        {
+          "q": "Why is Shiva called Vaidyanath at Deoghar?",
+          "a": "Vaidyanath means Lord of physicians. Tradition holds that Shiva healed Ravana here, and devotees pray to him for healing."
+        },
+        {
+          "q": "Is Baidyanath Dham a Shakti Peetha?",
+          "a": "Yes. Tradition holds that the heart of Sati fell at Deoghar, so it is honoured as both a Jyotirlinga and a Shakti Peetha, though Peetha lists vary."
+        }
+      ],
+      "sources": [
+        "Shiva Purana (Kotirudra Samhita)",
+        "Regional tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temple-placeholder.webp",
     "lat": 24.4925,
     "lng": 86.6967,
@@ -295,6 +702,47 @@
     "name": "Omkareshwar Temple",
     "location": "Khandwa, Madhya Pradesh",
     "history": "Located on an island called Mandhata in the Narmada river, the shape of the island is said to be like the Hindu 'ॐ' symbol. This Jyotirlinga shrine is split, with Omkareshwar on one side of the island and Mamleshwar on the other bank of the Narmada.",
+    "sthalaPuranam": {
+      "summary": "The Shiva Purana relates that the Vindhya mountain worshipped Shiva here in the form of Omkara. Pleased, Shiva manifested as a Jyotirlinga that came to be honoured in two forms, Omkareshwar and Mamaleshwar, beside the Narmada on the island of Mandhata.",
+      "sections": [
+        {
+          "title": "The penance of Vindhya",
+          "body": "According to the Shiva Purana, the sage Narada once visited the Vindhya mountain, which spoke proudly of its own greatness. Narada remarked that Mount Meru stood higher and was honoured by the gods.\n\nHumbled and seeking Shiva's grace, Vindhya fashioned a linga and worshipped Shiva in the form of Omkara with intense devotion. Shiva appeared and granted the mountain's wish. Tradition presents the story as a lesson that pride gives way before devotion."
+        },
+        {
+          "title": "One light in two shrines",
+          "body": "At the request of the gods and sages who had gathered, Shiva agreed to remain at this place. The Purana relates that the one Jyotirlinga came to be worshipped in two forms, as Omkareshwar and as Amaleshwar, also called Mamaleshwar.\n\nFor this reason pilgrims traditionally visit both shrines, on the island and on the southern bank of the Narmada, regarding them together as a single Jyotirlinga. Devotees see in this a reminder that the one Lord may be worshipped in many forms."
+        },
+        {
+          "title": "The island of Om",
+          "body": "Devotees see the shape of the island in the Narmada as resembling the sacred syllable Om, and the name Omkareshwar honours Shiva as the Lord of Omkara.\n\nRegional tradition holds that the island is called Mandhata after the righteous king Mandhata of the solar dynasty, who is said to have worshipped Shiva here. The sacred Narmada, flowing around the island, adds to the sanctity of the tirtha."
+        }
+      ],
+      "keyMoments": [
+        "Narada humbles the pride of the Vindhya mountain.",
+        "Vindhya worships Shiva in the form of Omkara.",
+        "Shiva manifests as a Jyotirlinga worshipped as Omkareshwar and Mamaleshwar."
+      ],
+      "faqs": [
+        {
+          "q": "What is the legend of Omkareshwar Jyotirlinga?",
+          "a": "The Shiva Purana relates that the Vindhya mountain worshipped Shiva as Omkara. Shiva appeared, granted its wish, and remained here as a Jyotirlinga at the request of the gods and sages."
+        },
+        {
+          "q": "Why are there two Jyotirlinga shrines at Omkareshwar?",
+          "a": "Tradition holds that the single Jyotirlinga is worshipped in two forms, Omkareshwar on Mandhata island and Mamaleshwar, also called Amaleshwar, on the bank of the Narmada. Pilgrims usually visit both."
+        },
+        {
+          "q": "Why is Omkareshwar island called Mandhata?",
+          "a": "Regional tradition links the name to King Mandhata of the solar dynasty, who is said to have worshipped Shiva on the island."
+        }
+      ],
+      "sources": [
+        "Shiva Purana (Kotirudra Samhita)",
+        "Regional tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temple-placeholder.webp",
     "lat": 22.2476,
     "lng": 76.148,
@@ -319,6 +767,43 @@
     "name": "Mallikarjuna Temple",
     "location": "Srisailam, Andhra Pradesh",
     "history": "Situated on the banks of the Krishna River, Mallikarjuna is unique as it is both a Jyotirlinga and a Shakti Peeth. Lord Shiva is worshipped as Mallikarjuna, and his consort Goddess Parvati is revered as Brahmaramba. The temple is located on a hill in the dense Nallamala Forest.",
+    "sthalaPuranam": {
+      "summary": "The Shiva Purana relates that when Kartikeya withdrew to the Krauncha mountain after the contest with Ganesha, Shiva and Parvati followed him out of love and remained on Srisailam as the Jyotirlinga Mallikarjuna, with the Goddess revered here as Bhramaramba.",
+      "sections": [
+        {
+          "title": "The contest of the two sons",
+          "body": "According to the Shiva Purana, Shiva and Parvati proposed that whichever of their sons first went around the earth would be married first. Kartikeya set out at once on his peacock.\n\nGanesha instead walked around his parents with reverence, declaring that they were the whole world to him. Pleased by his wisdom, they arranged his marriage. When Kartikeya returned and learned what had happened, he felt slighted and departed for the Krauncha mountain in the south."
+        },
+        {
+          "title": "Parents who follow their son",
+          "body": "Grieved by their son's departure, Shiva and Parvati came to the mountain to be near him. The Purana relates that Kartikeya moved further away, but the divine couple remained on the mountain, and Shiva manifested there as a Jyotirlinga.\n\nTradition holds that Shiva and Parvati continue to visit their son, which devotees take as a sign of parental love. The name Mallikarjuna is traditionally explained as joining Mallika, a name of Parvati, with Arjuna, a name of Shiva."
+        },
+        {
+          "title": "Bhramaramba and the Shakti Peetha",
+          "body": "Parvati is worshipped at Srisailam as Bhramaramba, the Mother of the bees. Temple tradition connects this name with the Goddess taking the form of a swarm of bees to destroy the demon Arunasura.\n\nSrisailam is also honoured as a Shakti Peetha, where a part of Sati's body is said to have fallen; the lists and the body part named vary between traditions. For this reason the shrine is revered as a meeting of Jyotirlinga and Shakti Peetha."
+        }
+      ],
+      "keyMoments": [
+        "Ganesha circles his parents and wins the contest.",
+        "Kartikeya departs for the Krauncha mountain.",
+        "Shiva and Parvati follow him and dwell on Srisailam as Mallikarjuna and Bhramaramba."
+      ],
+      "faqs": [
+        {
+          "q": "What is the legend of Mallikarjuna Jyotirlinga?",
+          "a": "The Shiva Purana relates that Kartikeya went to the Krauncha mountain after Ganesha won the contest of circling the world. Shiva and Parvati followed him and remained at Srisailam, where Shiva is worshipped as Mallikarjuna."
+        },
+        {
+          "q": "Is Srisailam both a Jyotirlinga and a Shakti Peetha?",
+          "a": "Yes. Tradition honours Mallikarjuna as one of the twelve Jyotirlingas, and the shrine of Goddess Bhramaramba as a Shakti Peetha, though Peetha lists vary."
+        }
+      ],
+      "sources": [
+        "Shiva Purana (Kotirudra Samhita)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__mallikarjuna-temple__3x2.webp",
     "lat": 16.074,
     "lng": 78.868,
@@ -345,6 +830,48 @@
     "name": "Trimbakeshwar Temple",
     "location": "Trimbak, Maharashtra",
     "history": "Located at the source of the Godavari river, Trimbakeshwar is unique because its Jyotirlinga has three faces embodying Lord Brahma, Lord Vishnu, and Lord Shiva. The linga is in a depression on the floor of the sanctum and is constantly bathed by water flowing from the Godavari.",
+    "sthalaPuranam": {
+      "summary": "The Shiva Purana relates that the sage Gautama, falsely made to bear the sin of killing a cow, worshipped Shiva on Brahmagiri and was granted the descent of the Ganga as the Godavari. Shiva remained here as Tryambakeshwar.",
+      "sections": [
+        {
+          "title": "Gautama on Brahmagiri",
+          "body": "According to the Shiva Purana, the sage Gautama lived with his wife Ahalya on the Brahmagiri hill. During a long drought, his penance won from Varuna a source of unfailing water, and he shared it generously with the sages of the region.\n\nIn time some of the other sages and their wives grew envious of Gautama. They sought a way to drive him from the hermitage. Tradition remembers Gautama as a sage of great compassion and austerity."
+        },
+        {
+          "title": "The cow and the false charge",
+          "body": "The Purana relates that through their propitiation a feeble cow appeared in Gautama's field. When the sage gently drove it away with a blade of grass, the cow fell and died.\n\nThe sages accused Gautama of killing a cow and declared that he could be purified only by bringing the Ganga to the place. Gautama undertook intense worship of Shiva to atone. Though innocent, he accepted the penance with humility."
+        },
+        {
+          "title": "Ganga as Gautami and the three-faced linga",
+          "body": "Pleased with his devotion, Shiva appeared and released the Ganga on Brahmagiri. She flowed from here as the Godavari, also called Gautami after the sage.\n\nAt the prayer of Gautama and the gods, Shiva remained here as the Jyotirlinga Tryambakeshwar, the three-eyed Lord. Tradition holds that the linga bears three small forms representing Brahma, Vishnu and Shiva, and devotees honour the shrine for this reason. Pilgrims bathe in the Kushavarta tank at Trimbak, which tradition associates with the sacred source of the Godavari."
+        }
+      ],
+      "keyMoments": [
+        "Gautama's penance on Brahmagiri brings water in a time of drought.",
+        "Envious sages cause a cow to die at Gautama's touch and accuse him.",
+        "Shiva brings the Ganga to Brahmagiri as the Godavari.",
+        "Shiva remains as the Jyotirlinga Tryambakeshwar."
+      ],
+      "faqs": [
+        {
+          "q": "What is the legend of Trimbakeshwar Jyotirlinga?",
+          "a": "The Shiva Purana relates that the sage Gautama, falsely accused of killing a cow, worshipped Shiva on Brahmagiri. Shiva released the Ganga there as the Godavari and remained as the Jyotirlinga Tryambakeshwar."
+        },
+        {
+          "q": "Why is the Godavari called Gautami?",
+          "a": "Tradition holds that the Ganga came down on Brahmagiri in answer to the prayers of the sage Gautama, so the river is also called Gautami."
+        },
+        {
+          "q": "Why does the Trimbakeshwar linga have three faces?",
+          "a": "Tradition holds that the linga embodies Brahma, Vishnu and Shiva together, shown as three small forms within the hollow of the sanctum."
+        }
+      ],
+      "sources": [
+        "Shiva Purana (Kotirudra Samhita)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__somnath-temple__4x3.webp",
     "lat": 19.9348,
     "lng": 73.5325,
@@ -369,6 +896,44 @@
     "name": "Nageshwar Temple",
     "location": "Dwarka, Gujarat",
     "history": "Nageshwar Temple is one of the 12 Jyotirlinga shrines mentioned in the Shiva Purana. The temple houses the Nageshwar Jyotirlinga, which is believed to protect devotees from all types of poisons. A large 25-meter tall statue of a seated Lord Shiva is a major attraction of the temple complex.",
+    "sthalaPuranam": {
+      "summary": "The Shiva Purana relates that Shiva appeared in Darukavana to protect his devotee Supriya, held captive by the demons Daruka and Daruki, and remained there as the Jyotirlinga Nageshwar, the Lord of serpents.",
+      "sections": [
+        {
+          "title": "The demons of Darukavana",
+          "body": "According to the Shiva Purana, the demoness Daruki and her husband Daruka lived in the forest of Darukavana near the western sea. Daruki had received a boon from Parvati, and with its strength the demons troubled the righteous.\n\nThey seized travellers and held them captive in their city. Among those taken was a merchant named Supriya, a steadfast devotee of Shiva. Their cruelty spread fear among the people who lived along the coast."
+        },
+        {
+          "title": "The devotion of Supriya",
+          "body": "Even in captivity, Supriya continued to worship Shiva and taught his fellow prisoners to chant Shiva's name. When the demons learned of this, they threatened to kill him.\n\nSupriya prayed to Shiva for protection. The Purana relates that Shiva appeared at once, destroyed the demons who attacked, and freed his devotees. Because of Parvati's boon, the line of Daruki was allowed to continue. The story is remembered as a lesson in courage, since Supriya kept faith when every hope seemed lost."
+        },
+        {
+          "title": "Nageshwar and other claims",
+          "body": "At the prayer of his devotees, Shiva remained in Darukavana as the Jyotirlinga Nageshwar, with Parvati as Nageshwari. Devotees believe worship here gives protection from poison and fear.\n\nThe identification of Darukavana differs between traditions. Besides the shrine near Dwarka, Aundha Nagnath in Maharashtra and Jageshwar in Uttarakhand are also honoured by some as the Nageshwar Jyotirlinga. The name Nageshwar honours Shiva as the Lord of the nagas, the serpents he wears as ornaments."
+        }
+      ],
+      "keyMoments": [
+        "The demons Daruka and Daruki oppress the righteous in Darukavana.",
+        "The merchant Supriya keeps worshipping Shiva in captivity.",
+        "Shiva appears, destroys the demons, and frees his devotees.",
+        "Shiva remains as the Jyotirlinga Nageshwar."
+      ],
+      "faqs": [
+        {
+          "q": "What is the legend of Nageshwar Jyotirlinga?",
+          "a": "The Shiva Purana relates that Shiva appeared in Darukavana to rescue his devotee Supriya from the demons Daruka and Daruki. At his devotees' request he remained there as the Jyotirlinga Nageshwar."
+        },
+        {
+          "q": "Which temple is the real Nageshwar Jyotirlinga?",
+          "a": "Traditions differ. The shrine near Dwarka in Gujarat is widely visited as Nageshwar, while Aundha Nagnath in Maharashtra and Jageshwar in Uttarakhand are also honoured as the Jyotirlinga by some."
+        }
+      ],
+      "sources": [
+        "Shiva Purana (Kotirudra Samhita)",
+        "Regional tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__mallikarjuna-temple__3x2.webp",
     "lat": 22.3358,
     "lng": 69.085,
@@ -393,6 +958,49 @@
     "name": "Rameswaram Temple",
     "location": "Rameswaram, Tamil Nadu",
     "history": "Located on Rameswaram island, this Jyotirlinga is closely associated with the Ramayana. It is believed that Lord Rama worshipped Shiva here to atone for the sin of killing Ravana, a Brahmin. The temple is renowned for its magnificent corridors and 22 holy water tanks (tirthas).",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that Rama, with Sita, worshipped Shiva at Rameswaram in a linga of sand, while a second linga brought by Hanuman from Kailasa was installed beside it as the Vishwalingam, to be worshipped first.",
+      "sections": [
+        {
+          "title": "Rama's worship of Shiva",
+          "body": "According to the sthala purana, after returning victorious from Lanka, Rama wished to worship Shiva at this shore to be cleansed of the sin of slaying Ravana, who was of Brahmin descent. He sent Hanuman to Kailasa to bring a linga for the worship.\n\nThe Shiva Purana gives a different setting, telling that Rama worshipped Shiva here before crossing to Lanka and sought his blessing for victory. In both tellings Shiva is honoured as Rameshwara, the Lord worshipped by Rama."
+        },
+        {
+          "title": "The linga of sand",
+          "body": "Tradition relates that as the auspicious time drew near and Hanuman had not returned, Sita fashioned a linga from sand on the shore. Rama worshipped Shiva in this linga, and it is venerated in the sanctum as Ramanathaswamy.\n\nWhen Hanuman arrived with the linga from Kailasa, he was saddened that the worship had already taken place. Popular tellings add that he tried to move the sand linga and could not. Devotees regard the sand linga as a sign that sincere devotion is never refused."
+        },
+        {
+          "title": "The Vishwalingam worshipped first",
+          "body": "To honour Hanuman's devotion, Rama installed the linga from Kailasa beside the first and named it Vishwalingam. He decreed that it should receive worship before Ramanathaswamy.\n\nTemple tradition continues this custom, and worship is offered to the Vishwalingam first. Rameswaram is honoured both as one of the twelve Jyotirlingas and as one of the four Char Dham. Pilgrims traditionally bathe in the temple's sacred tirthas before entering the sanctum."
+        }
+      ],
+      "keyMoments": [
+        "Rama seeks to worship Shiva at the shore and sends Hanuman to Kailasa.",
+        "Sita fashions a linga of sand, which Rama worships.",
+        "Hanuman returns with the Vishwalingam, which Rama installs beside the first.",
+        "Rama decrees that the Vishwalingam be worshipped first."
+      ],
+      "faqs": [
+        {
+          "q": "What is the legend of Rameswaram Jyotirlinga?",
+          "a": "Tradition holds that Rama, with Sita, worshipped Shiva here in a linga of sand when Hanuman's journey to Kailasa was delayed. That linga is worshipped as Ramanathaswamy, and the linga Hanuman brought is the Vishwalingam."
+        },
+        {
+          "q": "Why is the Vishwalingam worshipped first at Rameswaram?",
+          "a": "Tradition holds that Rama decreed it to honour Hanuman, who brought this linga from Kailasa. The temple continues to offer worship to the Vishwalingam before Ramanathaswamy."
+        },
+        {
+          "q": "Did Rama worship Shiva at Rameswaram before or after the war?",
+          "a": "Tellings differ. The sthala purana places the worship after the return from Lanka, while the Shiva Purana places it before the crossing to Lanka."
+        }
+      ],
+      "sources": [
+        "Shiva Purana (Kotirudra Samhita)",
+        "Skanda Purana (Setu Mahatmya)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temple-placeholder.webp",
     "lat": 9.2881,
     "lng": 79.3174,
@@ -418,6 +1026,44 @@
     "name": "Grishneshwar Temple",
     "location": "Aurangabad, Maharashtra",
     "history": "The Grishneshwar temple is the last of the twelve Jyotirlingas. It is located near the UNESCO World Heritage site of Ellora Caves. The temple was destroyed and rebuilt several times, with the current structure being restored in the 18th century by Ahilyabai Holkar.",
+    "sthalaPuranam": {
+      "summary": "The Shiva Purana relates that Shiva restored to life the son of his devotee Ghushma, who had been killed by her jealous sister Sudeha. At Ghushma's prayer Shiva forgave Sudeha and remained here as Ghushmeshwara.",
+      "sections": [
+        {
+          "title": "Sudeha and Ghushma",
+          "body": "According to the Shiva Purana, a Brahmin named Sudharma and his wife Sudeha lived near the Devagiri hills and had no children. Sudeha persuaded her husband to marry her younger sister Ghushma, also called Kusuma in some tellings.\n\nGhushma was a devoted worshipper of Shiva. Each day she fashioned earthen lingas, worshipped them and immersed them in a nearby lake. In time she gave birth to a son, who grew up and was married. Sudeha at first welcomed the marriage and promised to treat her sister with affection."
+        },
+        {
+          "title": "Jealousy and devotion",
+          "body": "As Ghushma and her son were honoured, Sudeha grew jealous. One night she killed the young man and threw his body into the lake.\n\nWhen the household discovered the loss, Ghushma did not abandon her worship. She completed her daily rites with a steady mind, trusting in Shiva. Tradition presents her calm faith as the heart of the legend."
+        },
+        {
+          "title": "The son restored and Ghushmeshwara",
+          "body": "As Ghushma went to the lake to immerse the lingas, her son came out of the water alive. Shiva appeared and was ready to punish Sudeha, but Ghushma begged him to forgive her sister.\n\nMoved by her compassion, Shiva granted her prayer and agreed to remain at that place. He came to be worshipped as Ghushmeshwara, also called Grishneshwar, the Lord of Ghushma, and tradition counts this shrine as the last of the twelve Jyotirlingas."
+        }
+      ],
+      "keyMoments": [
+        "Sudeha has her sister Ghushma marry her husband Sudharma.",
+        "Ghushma's son is killed by the jealous Sudeha.",
+        "Ghushma continues her worship, and Shiva restores her son to life.",
+        "At Ghushma's plea Shiva forgives Sudeha and remains as Ghushmeshwara."
+      ],
+      "faqs": [
+        {
+          "q": "What is the legend of Grishneshwar Jyotirlinga?",
+          "a": "The Shiva Purana relates that Shiva restored the son of his devotee Ghushma after her jealous sister Sudeha killed him. At Ghushma's request Shiva forgave Sudeha and remained there as a Jyotirlinga."
+        },
+        {
+          "q": "Why is it called Grishneshwar?",
+          "a": "Grishneshwar, or Ghushmeshwara, means the Lord of Ghushma. Tradition holds that Shiva took this name in honour of his devotee Ghushma."
+        }
+      ],
+      "sources": [
+        "Shiva Purana (Kotirudra Samhita)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__somnath-temple__4x3.webp",
     "lat": 20.0381,
     "lng": 75.1669,
@@ -441,6 +1087,49 @@
     "name": "Dwarkadhish Temple",
     "location": "Dwarka, Gujarat",
     "history": "The Dwarkadhish temple, also known as the Jagat Mandir, is dedicated to Lord Krishna. It is one of the four main pilgrimage sites of the Char Dham. The temple's main shrine is a five-storied structure supported by 72 pillars, believed to be over 2,200 years old. It is situated at the confluence of the Gomti river and the Arabian Sea.",
+    "sthalaPuranam": {
+      "summary": "The Bhagavata Purana and Harivamsa relate that Krishna founded Dwaraka by the western sea after leaving Mathura, and the Mahabharata tells that the sea reclaimed the city after his departure. Tradition holds that his great-grandson Vajranabha built the first shrine here.",
+      "sections": [
+        {
+          "title": "The founding of Dwaraka",
+          "body": "The Bhagavata Purana relates that Mathura suffered repeated attacks from Jarasandha, king of Magadha. To protect the Yadavas, Krishna resolved to build a fortified city in the sea, and the divine architect Vishvakarma raised Dwaraka on land granted by the ocean.\n\nThe Harivamsa and the Puranas describe Dwaraka as a city of many gates, from which Krishna ruled as Dwarakadhish, the lord of Dwaraka. Here he lived with his queens and family, and from here he set out for the events of the Mahabharata. Devotees remember Dwaraka as the city where the Lord lived as a householder and king, receiving devotees such as his childhood friend Sudama."
+        },
+        {
+          "title": "The city returns to the sea",
+          "body": "The Mausala Parva of the Mahabharata tells that after the Yadava clan perished and Krishna departed from the world, Arjuna came to Dwaraka to escort the surviving women and children to safety. As they left, the sea rose and swallowed the city.\n\nThe Bhagavata Purana likewise relates that the ocean submerged Dwaraka, sparing only the Lord's own palace, which devotees believe remains a place of his presence."
+        },
+        {
+          "title": "Vajranabha and the first shrine",
+          "body": "Temple tradition holds that Vajranabha, Krishna's great-grandson, built the first shrine at this spot over the Lord's residence. The temple is also known as Jagat Mandir.\n\nPilgrims bathe at the meeting of the Gomti and the sea before darshan, and visit Bet Dwarka, which tradition links to Krishna's household."
+        }
+      ],
+      "keyMoments": [
+        "Krishna leaves Mathura to protect the Yadavas from Jarasandha's attacks.",
+        "Vishvakarma builds Dwaraka on land granted by the sea.",
+        "After Krishna's departure the sea submerges the city.",
+        "Vajranabha builds the first shrine over the Lord's residence, as tradition holds."
+      ],
+      "faqs": [
+        {
+          "q": "Why did Krishna build Dwarka?",
+          "a": "According to the Bhagavata Purana, Krishna built Dwaraka in the sea to protect the Yadavas from Jarasandha's repeated attacks on Mathura."
+        },
+        {
+          "q": "What happened to Krishna's Dwarka?",
+          "a": "The Mahabharata (Mausala Parva) and Bhagavata Purana relate that the sea submerged Dwaraka after Krishna departed from the world."
+        },
+        {
+          "q": "Who built the first Dwarkadhish Temple?",
+          "a": "Temple tradition holds that Vajranabha, the great-grandson of Krishna, built the first shrine over the site of Krishna's residence."
+        }
+      ],
+      "sources": [
+        "Bhagavata Purana",
+        "Mahabharata (Mausala Parva)",
+        "Harivamsa"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__dwarkadhish-temple__4x3.webp",
     "lat": 22.2375,
     "lng": 68.9675,
@@ -466,6 +1155,45 @@
     "name": "Harsiddhi Mata Temple",
     "location": "Ujjain, Madhya Pradesh",
     "history": "One of the 18 Maha Shakti Peeths, Harsiddhi Temple is where the elbow of Goddess Sati is said to have fallen. The temple is famous for its two towering deep-stambhas (lamp pillars) that are lit with hundreds of lamps during Navaratri, creating a spectacular sight.",
+    "sthalaPuranam": {
+      "summary": "Harsiddhi Mata in Ujjain is honoured as a Shakti Peetha where tradition holds that Sati's elbow fell. The Goddess is closely associated with King Vikramaditya, whom tradition remembers as her devoted worshipper.",
+      "sections": [
+        {
+          "title": "The elbow of Sati",
+          "body": "Tradition relates that Sati, daughter of Daksha and consort of Shiva, gave up her body at Daksha's yajna after her father insulted Shiva. Shiva wandered in grief carrying her body, and Vishnu divided it with his Sudarshana chakra; the places where its parts fell became the Shakti Peethas.\n\nMany lists name Ujjayini as the place where Sati's elbow fell; however, some identify this Peetha with Ujani in Bengal, and lists in texts such as the Peetha Nirnaya (Tantra Chudamani), the Devi Bhagavata Purana and the Kalika Purana vary. The hymn of eighteen Maha Shakti Peethas attributed to Adi Shankaracharya names the Goddess of Ujjayini as Mahakali."
+        },
+        {
+          "title": "The Goddess of Vikramaditya",
+          "body": "Tradition holds that King Vikramaditya of Ujjain was a devotee of Harsiddhi and sought her grace for strength and wisdom in his rule. Popular legend tells that he offered his own head to the Goddess in devotion and that she restored him, a story through which devotees remember her as the protector of the city and its king.\n\nThe temple stands near the Mahakaleshwar Jyotirlinga, and pilgrims to Ujjain commonly worship at both."
+        },
+        {
+          "title": "The lamp pillars",
+          "body": "Before the temple stand two tall deepa stambhas, lamp pillars set with many lamp holders. They are lit as an offering of light to the Goddess, above all during Navaratri, when the glowing pillars draw devotees from across the region."
+        }
+      ],
+      "keyMoments": [
+        "Sati gives up her body at Daksha's yajna, and Shiva carries her in grief.",
+        "Vishnu's Sudarshana divides the body, and Sati's elbow falls at Ujjayini.",
+        "King Vikramaditya worships Harsiddhi with complete devotion.",
+        "The lamp pillars are lit in her honour during Navaratri."
+      ],
+      "faqs": [
+        {
+          "q": "Which part of Sati fell at Harsiddhi temple, Ujjain?",
+          "a": "Tradition holds that Sati's elbow fell at Ujjain, where she is worshipped as Harsiddhi. Some lists place this Peetha at Ujani in Bengal instead."
+        },
+        {
+          "q": "What is the connection between Vikramaditya and Harsiddhi Mata?",
+          "a": "Tradition remembers King Vikramaditya of Ujjain as a devoted worshipper of Harsiddhi, and popular legend says he offered his head to her and was restored by the Goddess."
+        }
+      ],
+      "sources": [
+        "Peetha Nirnaya (Tantra Chudamani)",
+        "Ashtadasha Shakti Peetha Stotram (attributed to Adi Shankaracharya)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__kamakhya-temple__4x3.webp",
     "lat": 23.18,
     "lng": 75.765,
@@ -487,6 +1215,45 @@
     "name": "Hinglaj Mata Temple",
     "location": "Balochistan, Pakistan",
     "history": "One of the most significant Shakti Peeths, located in a mountain cave on the banks of the Hingol River. It is where Sati's head (Brahmarandhra) is believed to have fallen. It is a revered pilgrimage site for Hindus in Pakistan and beyond.",
+    "sthalaPuranam": {
+      "summary": "Hinglaj Mata, in a cave by the Hingol river in Balochistan, is revered as the Shakti Peetha where tradition holds that the brahmarandhra, the crown of Sati's head, fell. The Goddess is worshipped there as Kottari, with Bhimalochana as her Bhairava.",
+      "sections": [
+        {
+          "title": "The fall of Sati's head",
+          "body": "Tradition relates that Sati, daughter of Daksha and consort of Shiva, gave up her body at Daksha's yajna after her father insulted Shiva. Shiva wandered in grief carrying her body, and Vishnu divided it with his Sudarshana chakra; the places where its parts fell became the Shakti Peethas, each with the Goddess and a Bhairava form of Shiva.\n\nThe Peetha Nirnaya names Hingula as the place where Sati's brahmarandhra fell, the Goddess being Kottari and the Bhairava Bhimalochana. Lists of the Peethas, and the part of the body linked with each, vary between texts such as the Peetha Nirnaya (Tantra Chudamani), the Devi Bhagavata Purana and the Kalika Purana."
+        },
+        {
+          "title": "The cave shrine",
+          "body": "The Goddess is worshipped not as a carved image but as a natural stone form in a mountain cave, anointed with vermilion; the name Hinglaj is commonly linked with hingula, vermilion. On the way, pilgrims traditionally visit the mud volcanoes known as Chandrakup, where they make offerings and acknowledge their faults before approaching the Goddess.\n\nLocal Muslim communities also revere the shrine, calling it Nani Mandir, and the pilgrimage is sometimes spoken of as the Nani ki Haj."
+        },
+        {
+          "title": "Kuladevi of many communities",
+          "body": "Several communities of western India, among them the Brahmakshatriyas and the Charans, worship Hinglaj Mata as their kuladevi. A tradition preserved among some of these communities holds that when Parashurama was destroying the Kshatriyas, a group of them took refuge with Hinglaj Mata, who sheltered and protected them."
+        }
+      ],
+      "keyMoments": [
+        "Sati gives up her body at Daksha's yajna, and Shiva carries her in grief.",
+        "Vishnu's Sudarshana divides the body, and the crown of Sati's head falls at Hinglaj.",
+        "The Goddess abides as Kottari in a cave beside the Hingol river.",
+        "Tradition tells of Kshatriyas fleeing Parashurama who found refuge with her."
+      ],
+      "faqs": [
+        {
+          "q": "Which part of Sati fell at Hinglaj?",
+          "a": "According to the Peetha Nirnaya tradition, the brahmarandhra, the crown of Sati's head, fell at Hinglaj. Peetha lists vary between texts."
+        },
+        {
+          "q": "Why is Hinglaj Mata called Nani Mandir?",
+          "a": "Local Muslim communities, who also revere the shrine, call it Nani Mandir, and the pilgrimage is sometimes called the Nani ki Haj."
+        }
+      ],
+      "sources": [
+        "Peetha Nirnaya (Tantra Chudamani)",
+        "Temple tradition",
+        "Regional tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__kamakhya-temple__4x3.webp",
     "lat": 25.5147,
     "lng": 65.5161,
@@ -507,6 +1274,48 @@
     "name": "Kamakhya Temple",
     "location": "Guwahati, Assam",
     "history": "A major Shakti Peeth, this temple is dedicated to the Goddess Kamakhya. It is one of the oldest of the 51 Shakti Peeths. The temple is unique as it worships the yoni (vulva) of the Goddess, symbolized by a rock with a natural spring flowing over it.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that the yoni of Sati fell on Nilachala hill near Guwahati, where the Goddess Kamakhya is worshipped as a natural cleft stone kept moist by a spring. The Kalika Purana is the principal text for the legends of the shrine.",
+      "sections": [
+        {
+          "title": "Sati and the Peetha on Nilachala",
+          "body": "Tradition relates that Sati, daughter of Daksha and consort of Shiva, gave up her body at Daksha's yajna after her father insulted Shiva. Shiva wandered in grief carrying her body, and Vishnu divided it with his Sudarshana chakra; the places where its parts fell became the Shakti Peethas. Lists of the Peethas, and the part of the body linked with each, vary between texts such as the Peetha Nirnaya (Tantra Chudamani), the Devi Bhagavata Purana and the Kalika Purana.\n\nThe Kalika Purana places the fall of Sati's yoni on Nilachala, also called Kamagiri, and Shakta tradition reveres Kamakhya as a seat of the creative power of the Goddess. There is no image in the sanctum; a cleft stone in an underground chamber, watered by a natural spring, is worshipped as the Devi."
+        },
+        {
+          "title": "Kamadeva and the land of Kamarupa",
+          "body": "Tradition relates that Kamadeva, the god of love, was burnt to ashes by the fire of Shiva's third eye when he disturbed Shiva's meditation. According to the Kalika Purana, Kama regained his form (rupa) in this land, which therefore came to be called Kamarupa. The name of the Goddess is likewise linked with kama, desire, and devotees invoke her as the one who fulfils their wishes.\n\nThe Kalika Purana also tells of Naraka, king of Pragjyotisha, the ancient name of this region, who was established there by Vishnu and was a worshipper of Kamakhya before he turned away from dharma."
+        },
+        {
+          "title": "Ambubachi",
+          "body": "Each year in the monsoon month of Ashadha the temple closes for the days of Ambubachi, when tradition holds that the Goddess passes through her annual menstrual course, an expression of the fertility of the earth. When the doors reopen, pilgrims, sadhus and Shakta practitioners gather in great numbers, and devotees receive pieces of red cloth as prasad."
+        }
+      ],
+      "keyMoments": [
+        "Sati gives up her body at Daksha's yajna, and Shiva wanders in grief carrying her.",
+        "Vishnu's Sudarshana divides the body, and Sati's yoni falls on Nilachala hill.",
+        "Kamadeva, burnt by Shiva's third eye, regains his form here, giving Kamarupa its name.",
+        "The Goddess's annual rest is honoured each year at Ambubachi."
+      ],
+      "faqs": [
+        {
+          "q": "Why is Kamakhya temple a Shakti Peetha?",
+          "a": "According to the Kalika Purana, the yoni of Sati fell on Nilachala hill when Vishnu's Sudarshana chakra divided her body. The Goddess is worshipped there as a cleft stone kept moist by a natural spring."
+        },
+        {
+          "q": "What is the Ambubachi Mela at Kamakhya?",
+          "a": "Ambubachi is the annual observance in the month of Ashadha when tradition holds that the Goddess undergoes her menstrual course. The temple stays closed for those days and reopens to a large gathering of pilgrims."
+        },
+        {
+          "q": "Why is the region called Kamarupa?",
+          "a": "The Kalika Purana relates that Kamadeva, burnt to ashes by Shiva's third eye, regained his form (rupa) in this land, which was therefore called Kamarupa."
+        }
+      ],
+      "sources": [
+        "Kalika Purana",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__kamakhya-temple__4x3.webp",
     "lat": 26.1661,
     "lng": 91.7055,
@@ -528,6 +1337,48 @@
     "name": "Jwala Ji Temple",
     "location": "Kangra, Himachal Pradesh",
     "history": "A powerful Maha Shakti Peeth where Sati's tongue is said to have fallen. The temple is unique as it does not house an idol, but instead, eternal flames that burn from fissures in the rock, representing the Goddess's fiery form.",
+    "sthalaPuranam": {
+      "summary": "Jwala Ji in Kangra is revered as the Shakti Peetha where tradition holds that Sati's tongue fell. The Goddess, Jwalamukhi, is worshipped not as an image but as flames that issue from the rock and burn without any fuel being offered.",
+      "sections": [
+        {
+          "title": "The tongue of Sati",
+          "body": "Tradition relates that Sati, daughter of Daksha and consort of Shiva, gave up her body at Daksha's yajna after her father insulted Shiva. Shiva wandered in grief carrying her body, and Vishnu divided it with his Sudarshana chakra; the places where its parts fell became the Shakti Peethas.\n\nThe Peetha Nirnaya associates Jwalamukhi with Sati's tongue, and the Goddess here is named Jwalamukhi, she of the flaming mouth. As with all Peethas, lists and the part of the body linked with each site vary between texts such as the Peetha Nirnaya (Tantra Chudamani), the Devi Bhagavata Purana and the Kalika Purana."
+        },
+        {
+          "title": "The eternal flames",
+          "body": "There is no idol in the sanctum. Flames that rise from fissures in the rock are worshipped as the Goddess herself, and devotees identify them with different forms of the Devi, among them Mahakali and Annapurna. Offerings and arati are made directly to the flames.\n\nNearby is the Gorakh Dibbi, a small pool whose water appears to boil yet is cool to the touch. Tradition links it with the yogi Gorakhnath, who is said to have asked the Goddess to heat water while he went to gather alms and never returned, so that the water still awaits him."
+        },
+        {
+          "title": "A popular tradition",
+          "body": "A popular tradition, told together with the story of the devotee Dhyanu Bhagat, relates that the Mughal emperor Akbar tried to put out the flames and, failing, offered a golden canopy (chhatra) that is said to have turned into an unknown metal. Devotees tell it as a legend of the Goddess's living presence rather than as history."
+        }
+      ],
+      "keyMoments": [
+        "Sati gives up her body at Daksha's yajna, and Shiva wanders in grief.",
+        "Vishnu's Sudarshana divides the body, and Sati's tongue falls at Jwalamukhi.",
+        "The Goddess abides as flames issuing from the rock.",
+        "Gorakhnath leaves water warming at Gorakh Dibbi and never returns."
+      ],
+      "faqs": [
+        {
+          "q": "Why is there no idol at Jwala Ji temple?",
+          "a": "Tradition holds that the Goddess is present as the flames that issue from fissures in the rock, so the flames themselves are worshipped instead of an image."
+        },
+        {
+          "q": "Which part of Sati fell at Jwala Ji?",
+          "a": "According to tradition and the Peetha Nirnaya, Sati's tongue fell here, which is why the Goddess is called Jwalamukhi, she of the flaming mouth. Peetha lists vary between texts."
+        },
+        {
+          "q": "What is Gorakh Dibbi at Jwalamukhi?",
+          "a": "Gorakh Dibbi is a small pool near the temple whose water seems to boil but is cool. Tradition holds that Gorakhnath left it warming and never came back for it."
+        }
+      ],
+      "sources": [
+        "Peetha Nirnaya (Tantra Chudamani)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__kamakhya-temple__4x3.webp",
     "lat": 31.8741,
     "lng": 76.3243,
@@ -549,6 +1400,48 @@
     "name": "Kalighat Kali Temple",
     "location": "Kolkata, West Bengal",
     "history": "One of the 18 Maha Shakti Peeths in India, where the toes of Sati's right foot are said to have fallen. The temple is a major pilgrimage site for devotees of Goddess Kali, the fierce form of Shakti.",
+    "sthalaPuranam": {
+      "summary": "Kalighat is revered as the Shakti Peetha where, according to tradition, the toes of Sati's right foot fell. The Goddess is worshipped as Kali beside the Adi Ganga, the old course of the Ganga, with Nakuleshwar as her Bhairava.",
+      "sections": [
+        {
+          "title": "The Peetha of Kali",
+          "body": "Tradition relates that Sati, daughter of Daksha and consort of Shiva, gave up her body at Daksha's yajna after her father insulted Shiva. Shiva wandered in grief carrying her body, and Vishnu divided it with his Sudarshana chakra; the places where its parts fell became the Shakti Peethas, each guarded by a Bhairava form of Shiva.\n\nMost lists associate Kalighat with the toes of Sati's right foot, though accounts differ on the number of toes, and Peetha lists in texts such as the Peetha Nirnaya (Tantra Chudamani), the Devi Bhagavata Purana and the Kalika Purana vary."
+        },
+        {
+          "title": "The Mother at Kalighat",
+          "body": "The Goddess is worshipped as Kali, the fierce yet compassionate Mother who destroys ignorance and shelters her devotees. Local tradition holds that a stone in the form of a toe was found in the waters of the Adi Ganga by a devotee, and that worship of the Goddess began at this spot. Her Bhairava, Nakuleshwar, has his own shrine close to the temple.\n\nThe distinctive image of Kali here, with large eyes and a long golden tongue, is the focus of daily worship and of great gatherings on Kali Puja and other festivals."
+        },
+        {
+          "title": "The name Kalighat",
+          "body": "Kalighat means the ghat, or bathing steps, of Kali, recalling the time when pilgrims reached the shrine from the river. Popular belief connects the name of the city, Kalikata or Calcutta, with this shrine, though historians have proposed other derivations."
+        }
+      ],
+      "keyMoments": [
+        "Sati gives up her body at Daksha's yajna, and Shiva carries her in grief.",
+        "Vishnu's Sudarshana divides the body, and the toes of the right foot fall at Kalighat.",
+        "A toe-shaped stone is found in the Adi Ganga, and worship of Kali begins.",
+        "Nakuleshwar Bhairava guards the Peetha."
+      ],
+      "faqs": [
+        {
+          "q": "Which part of Sati fell at Kalighat?",
+          "a": "Tradition holds that the toes of Sati's right foot fell at Kalighat. Peetha lists vary between texts on details such as the number of toes."
+        },
+        {
+          "q": "Is Calcutta named after Kalighat?",
+          "a": "Popular belief connects the name Kalikata or Calcutta with the Kalighat shrine, but historians have also proposed other origins for the name."
+        },
+        {
+          "q": "Who is the Bhairava of Kalighat?",
+          "a": "The Bhairava, or guardian form of Shiva, at Kalighat is Nakuleshwar, who has a shrine near the temple."
+        }
+      ],
+      "sources": [
+        "Peetha Nirnaya (Tantra Chudamani)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temple-placeholder.webp",
     "lat": 22.5204,
     "lng": 88.3414,
@@ -652,6 +1545,47 @@
     "name": "Guruvayur Temple",
     "location": "Guruvayur, Kerala",
     "history": "A famous Krishna temple, often referred to as 'Bhuloka Vaikunta' (the holy abode of Vishnu on Earth). The central icon is a four-armed standing Krishna carrying the Panchajanya (conch), the Sudarshana Chakra (discus), the Kaumodaki (mace) and a lotus.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that the Guruvayur image is the very form of Vishnu that Krishna worshipped in Dwaraka, carried to Kerala by Guru Brihaspati and Vayu after Dwaraka sank, and installed at a site shown to them by Shiva.",
+      "sections": [
+        {
+          "title": "An image worshipped in Dwaraka",
+          "body": "According to temple tradition, the four-armed image of Guruvayurappan was worshipped through the ages, and in Dwaraka Krishna himself honoured it. Before departing from the world, Krishna is said to have told his devotee Uddhava that the image would be rescued when Dwaraka was swallowed by the sea.\n\nHe entrusted this task to Brihaspati, the guru of the gods, and Vayu, the god of wind. Devotees therefore regard the image not as a later creation but as a sacred form carried forward from Krishna's own worship."
+        },
+        {
+          "title": "Guru and Vayu seek a home",
+          "body": "Tradition holds that when the sea submerged Dwaraka, Brihaspati and Vayu recovered the image from the waters and set out to find a fitting place for it. Reaching the south, they came to the lotus lake of Rudratirtha, where Shiva and Parvati awaited them.\n\nShiva directed them to install the image at that spot, and he himself moved across the lake to Mammiyur, where he is worshipped nearby. Devotees traditionally include the Mammiyur shrine in their Guruvayur pilgrimage."
+        },
+        {
+          "title": "The meaning of the name",
+          "body": "Because Guru and Vayu installed the deity, the place came to be called Guruvayur, from Guru, Vayu and ur, a place. The Lord is known as Guruvayurappan, the lord of Guruvayur.\n\nThe shrine is honoured as Bhuloka Vaikuntha, Vishnu's abode on earth, and devotees approach the Lord here especially for healing and protection."
+        }
+      ],
+      "keyMoments": [
+        "Krishna worships the image in Dwaraka and foretells its rescue.",
+        "Guru Brihaspati and Vayu recover the image from the submerged city.",
+        "Shiva shows them the site beside the Rudratirtha lake.",
+        "The place is named Guruvayur after Guru and Vayu."
+      ],
+      "faqs": [
+        {
+          "q": "Why is it called Guruvayur?",
+          "a": "Tradition holds that Brihaspati, the guru of the gods, and Vayu, the wind god, installed the deity here, so the place was named Guruvayur from Guru, Vayu and ur, meaning place."
+        },
+        {
+          "q": "Where did the Guruvayur idol come from?",
+          "a": "According to temple tradition, it is the image worshipped by Krishna in Dwaraka, recovered by Guru and Vayu after the city was submerged by the sea."
+        },
+        {
+          "q": "What is the connection between Guruvayur and Mammiyur?",
+          "a": "Tradition holds that Shiva, who showed Guru and Vayu the site for the temple, moved across the lake to Mammiyur, where he is worshipped as part of the Guruvayur pilgrimage."
+        }
+      ],
+      "sources": [
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temple-placeholder.webp",
     "lat": 10.5946,
     "lng": 76.0396,
@@ -694,6 +1628,47 @@
     "name": "Krishna Janmabhoomi",
     "location": "Mathura, Uttar Pradesh",
     "history": "The site is believed to be the birthplace of Lord Krishna. The temple complex includes the Keshavdeva temple, the Garbha Griha shrine and the Bhagavata Bhavan. It's a highly revered pilgrimage site for Vaishnavas.",
+    "sthalaPuranam": {
+      "summary": "The Bhagavata Purana relates that Krishna was born at Mathura in the prison of the tyrant Kamsa to Devaki and Vasudeva, who carried the newborn across the Yamuna to safety in Gokula. Devotees honour this site as the place of his birth.",
+      "sections": [
+        {
+          "title": "The prophecy and the prison",
+          "body": "The Bhagavata Purana tells that when Kamsa, ruler of Mathura, was driving the chariot of his sister Devaki after her wedding to Vasudeva, a voice from the sky declared that her eighth child would bring about his end. Kamsa imprisoned the couple and killed their children one by one as they were born.\n\nThe seventh child was transferred by divine power to the womb of Rohini, and was born as Balarama. Devaki and Vasudeva remained in chains, praying for deliverance as the time of the eighth birth drew near."
+        },
+        {
+          "title": "The birth of Krishna",
+          "body": "At midnight on the eighth day of the dark fortnight, Vishnu appeared in the prison before Devaki and Vasudeva in his four-armed form, then became an infant. This birth is celebrated each year as Janmashtami.\n\nBy the Lord's will, the guards fell into deep sleep, the chains loosened and the prison doors opened."
+        },
+        {
+          "title": "Across the Yamuna to Gokula",
+          "body": "Vasudeva carried the child through a stormy night across the Yamuna, which made way for him, while the serpent Shesha sheltered the infant from the rain. In Gokula he placed Krishna beside Yashoda and returned with her newborn daughter.\n\nWhen Kamsa tried to kill the girl, she rose into the sky as the goddess Yogamaya and told him that his destined slayer was already born elsewhere. Devotees regard the prison site at Mathura as the sacred place of Krishna's appearance in the world."
+        }
+      ],
+      "keyMoments": [
+        "A voice from the sky warns Kamsa that Devaki's eighth child will end his life.",
+        "Krishna is born at midnight in Kamsa's prison.",
+        "Vasudeva carries the infant across the Yamuna to Gokula.",
+        "Yogamaya escapes Kamsa and warns him that his slayer lives."
+      ],
+      "faqs": [
+        {
+          "q": "Where was Lord Krishna born?",
+          "a": "According to the Bhagavata Purana, Krishna was born in Kamsa's prison at Mathura, and devotees revere the Krishna Janmabhoomi as that sacred place."
+        },
+        {
+          "q": "Who were Krishna's parents?",
+          "a": "Krishna was born to Devaki and Vasudeva and raised in Gokula by his foster parents Yashoda and Nanda."
+        },
+        {
+          "q": "How did Vasudeva save baby Krishna?",
+          "a": "The Bhagavata Purana relates that the guards fell asleep and the doors opened, and Vasudeva carried the child across the Yamuna to Gokula, exchanging him with Yashoda's newborn daughter."
+        }
+      ],
+      "sources": [
+        "Bhagavata Purana"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temple-placeholder.webp",
     "lat": 27.483,
     "lng": 77.683,
@@ -715,6 +1690,47 @@
     "name": "Padmanabhaswamy Temple",
     "location": "Thiruvananthapuram, Kerala",
     "history": "A magnificent temple with a blend of Chera and Dravidian styles of architecture. It is dedicated to Lord Vishnu, who is enshrined in the 'Anantha Shayanam' posture, the eternal yogic sleep on the serpent Adisheshan. The temple is famous for the vast treasures discovered in its subterranean vaults.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that Vishnu revealed himself here to a devoted sage as Padmanabha, reclining on the serpent Ananta in a form so vast that it is seen through three doors. The city takes its name from Ananta.",
+      "sections": [
+        {
+          "title": "Vishnu on Ananta",
+          "body": "In this shrine Vishnu is worshipped as Padmanabha, the Lord from whose navel rises the lotus bearing Brahma. He reclines in yogic sleep on Ananta, the serpent of endless coils, also called Adishesha.\n\nThe city's name, Thiruvananthapuram, is understood as the sacred city of Ananta, reflecting the Lord's form here as Ananta Shayana."
+        },
+        {
+          "title": "The vision in the forest",
+          "body": "According to temple tradition, a devoted sage, named in different versions as Divakara Muni or Vilvamangalam Swamiyar, prayed for a vision of Vishnu. The Lord came to him as a playful child who, after being rebuked for his mischief, ran into a forest and disappeared into an iluppa tree.\n\nThe tree fell, and the sage beheld Vishnu reclining in an immense form stretching far across the land. Unable to take in the whole vision, he prayed that the Lord assume a size that could be seen and worshipped, and the Lord graciously did so."
+        },
+        {
+          "title": "The three-door darshan",
+          "body": "Tradition explains the unique darshan of the temple through this legend. The reclining Lord is viewed through three doors: the face and the Shiva linga near the hand through the first, the lotus of the navel with Brahma through the second, and the holy feet through the third.\n\nDevotees understand this as a reminder that the Lord cannot be grasped in a single glance, and that worship moves from head to feet in humility. The shrine is one of the 108 Divya Desams honoured by the Alvars."
+        }
+      ],
+      "keyMoments": [
+        "A devoted sage prays for a vision of Vishnu.",
+        "The Lord appears as a child and vanishes into an iluppa tree.",
+        "The tree falls and Vishnu is revealed reclining on Ananta.",
+        "The Lord assumes a form that can be worshipped, seen through three doors."
+      ],
+      "faqs": [
+        {
+          "q": "Why is Padmanabhaswamy seen through three doors?",
+          "a": "The reclining image is so large that it is viewed in three parts through three doors: the face, the navel with the lotus and Brahma, and the feet. Tradition links this to the Lord's vast form revealed to the sage."
+        },
+        {
+          "q": "What does Thiruvananthapuram mean?",
+          "a": "The name is understood as the sacred city of Ananta, the serpent on which Vishnu reclines in the temple."
+        },
+        {
+          "q": "What is the legend of Padmanabhaswamy Temple?",
+          "a": "Temple tradition holds that Vishnu appeared to a sage, named as Divakara Muni or Vilvamangalam Swamiyar in different versions, vanished into an iluppa tree, and was revealed reclining on Ananta when the tree fell."
+        }
+      ],
+      "sources": [
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temple-placeholder.webp",
     "lat": 8.483,
     "lng": 76.943,
@@ -758,6 +1774,45 @@
     "name": "Shankari Devi Temple",
     "location": "Trincomalee, Sri Lanka",
     "history": "One of the 18 Maha Shakti Peeths, located in the port city of Trincomalee. The original temple was destroyed by the Portuguese in the 17th century, but it has since been restored. It is where the groin of Sati is believed to have fallen.",
+    "sthalaPuranam": {
+      "summary": "Shankari Devi at Trincomalee is honoured as a Shakti Peetha and is named first in the hymn of eighteen Maha Shakti Peethas traditionally attributed to Adi Shankaracharya. Popular tradition associates the site with the groin of Sati, though sources differ.",
+      "sections": [
+        {
+          "title": "Sati and the Peetha in Lanka",
+          "body": "Tradition relates that Sati, daughter of Daksha and consort of Shiva, gave up her body at Daksha's yajna after her father insulted Shiva. Shiva wandered in grief carrying her body, and Vishnu divided it with his Sudarshana chakra; the places where its parts fell became the Shakti Peethas.\n\nPopular tradition associates Trincomalee with the groin of Sati. The site does not appear in every list, however, and texts such as the Peetha Nirnaya (Tantra Chudamani), the Devi Bhagavata Purana and the Kalika Purana differ on the Peethas and the parts linked with them."
+        },
+        {
+          "title": "First among the eighteen",
+          "body": "The short hymn of the eighteen Maha Shakti Peethas, traditionally attributed to Adi Shankaracharya, begins with Shankari Devi in Lanka. For this reason devotees often begin their remembrance or pilgrimage of the eighteen Peethas with Shankari, and the Goddess here is honoured as the consort of Shiva in his form as Lord of the sacred hill."
+        },
+        {
+          "title": "The sacred hill of Koneswaram",
+          "body": "The shrine of Shankari Devi stands with the Koneswaram (Thirukoneswaram) temple of Shiva on the rocky promontory above the sea, a place praised in the Tevaram hymns of the Shaiva saints. Regional tradition holds that Ravana, a great devotee of Shiva, worshipped on this hill, and a deep cleft in the rock is pointed out as Ravana's cleft.\n\nThe present shrine of the Goddess was raised in modern times after the earlier temple was destroyed, and devotees regard it as continuing the ancient Peetha."
+        }
+      ],
+      "keyMoments": [
+        "Sati gives up her body at Daksha's yajna, and Shiva carries her in grief.",
+        "Vishnu's Sudarshana divides the body, and tradition places one of its parts at Trincomalee.",
+        "The hymn of eighteen Peethas opens with Shankari Devi of Lanka.",
+        "Regional tradition recalls Ravana's worship of Shiva on the sacred hill."
+      ],
+      "faqs": [
+        {
+          "q": "Why is Shankari Devi the first Shakti Peetha?",
+          "a": "In the hymn of eighteen Maha Shakti Peethas traditionally attributed to Adi Shankaracharya, Shankari Devi of Lanka is named first. Other Peetha lists follow different orders."
+        },
+        {
+          "q": "Which part of Sati fell at Trincomalee?",
+          "a": "Popular tradition associates Shankari Devi with the groin of Sati, but texts differ, and the site does not appear in every Peetha list."
+        }
+      ],
+      "sources": [
+        "Ashtadasha Shakti Peetha Stotram (attributed to Adi Shankaracharya)",
+        "Regional tradition",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__kamakhya-temple__4x3.webp",
     "lat": 8.5833,
     "lng": 81.2333,
@@ -779,6 +1834,49 @@
     "name": "Ramanathaswamy Temple",
     "location": "Rameswaram, Tamil Nadu",
     "history": "This temple is significant as Lord Rama is believed to have prayed to Lord Shiva here to absolve any sins he might have committed during his war against the demon-king Ravana in Sri Lanka. It is a key site in the Char Dham pilgrimage. The temple is famous for its magnificent corridors, which are the longest among all Hindu temples in India.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that Rama, with Sita, worshipped Shiva at Rameswaram in a linga of sand, while a second linga brought by Hanuman from Kailasa was installed beside it as the Vishwalingam, to be worshipped first.",
+      "sections": [
+        {
+          "title": "Rama's worship of Shiva",
+          "body": "According to the sthala purana, after returning victorious from Lanka, Rama wished to worship Shiva at this shore to be cleansed of the sin of slaying Ravana, who was of Brahmin descent. He sent Hanuman to Kailasa to bring a linga for the worship.\n\nThe Shiva Purana gives a different setting, telling that Rama worshipped Shiva here before crossing to Lanka and sought his blessing for victory. In both tellings Shiva is honoured as Rameshwara, the Lord worshipped by Rama."
+        },
+        {
+          "title": "The linga of sand",
+          "body": "Tradition relates that as the auspicious time drew near and Hanuman had not returned, Sita fashioned a linga from sand on the shore. Rama worshipped Shiva in this linga, and it is venerated in the sanctum as Ramanathaswamy.\n\nWhen Hanuman arrived with the linga from Kailasa, he was saddened that the worship had already taken place. Popular tellings add that he tried to move the sand linga and could not. Devotees regard the sand linga as a sign that sincere devotion is never refused."
+        },
+        {
+          "title": "The Vishwalingam worshipped first",
+          "body": "To honour Hanuman's devotion, Rama installed the linga from Kailasa beside the first and named it Vishwalingam. He decreed that it should receive worship before Ramanathaswamy.\n\nTemple tradition continues this custom, and worship is offered to the Vishwalingam first. Rameswaram is honoured both as one of the twelve Jyotirlingas and as one of the four Char Dham. Pilgrims traditionally bathe in the temple's sacred tirthas before entering the sanctum."
+        }
+      ],
+      "keyMoments": [
+        "Rama seeks to worship Shiva at the shore and sends Hanuman to Kailasa.",
+        "Sita fashions a linga of sand, which Rama worships.",
+        "Hanuman returns with the Vishwalingam, which Rama installs beside the first.",
+        "Rama decrees that the Vishwalingam be worshipped first."
+      ],
+      "faqs": [
+        {
+          "q": "What is the legend of Rameswaram Jyotirlinga?",
+          "a": "Tradition holds that Rama, with Sita, worshipped Shiva here in a linga of sand when Hanuman's journey to Kailasa was delayed. That linga is worshipped as Ramanathaswamy, and the linga Hanuman brought is the Vishwalingam."
+        },
+        {
+          "q": "Why is the Vishwalingam worshipped first at Rameswaram?",
+          "a": "Tradition holds that Rama decreed it to honour Hanuman, who brought this linga from Kailasa. The temple continues to offer worship to the Vishwalingam before Ramanathaswamy."
+        },
+        {
+          "q": "Did Rama worship Shiva at Rameswaram before or after the war?",
+          "a": "Tellings differ. The sthala purana places the worship after the return from Lanka, while the Shiva Purana places it before the crossing to Lanka."
+        }
+      ],
+      "sources": [
+        "Shiva Purana (Kotirudra Samhita)",
+        "Skanda Purana (Setu Mahatmya)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temple-placeholder.webp",
     "lat": 9.2881,
     "lng": 79.3174,
@@ -804,6 +1902,49 @@
     "name": "Kamakshi Amman Temple",
     "location": "Kanchipuram, Tamil Nadu",
     "history": "A famous Hindu temple dedicated to Kamakshi, one of the forms of the goddess Parvati. The Temple is believed to be one of the three most sacred places of Shakti worship in India.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that Parvati, as Kamakshi, performed penance at Kanchipuram to be united with Shiva, and that she is present here as Lalita Tripurasundari. She is worshipped seated in meditation at the sanctum known as the Kamakoti Peetha.",
+      "sections": [
+        {
+          "title": "The penance of Kamakshi",
+          "body": "The sthala tradition of Kanchi relates that Parvati playfully covered Shiva's eyes, plunging the worlds into darkness, and came to earth to atone. On the banks of the Kampa river she worshipped a linga of sand beneath a mango tree. When Shiva tested her devotion by sending a flood, she embraced the linga to protect it, and Shiva, pleased, appeared and accepted her. This linga is worshipped at the nearby Ekambareswarar temple.\n\nHer name is traditionally explained as she whose eyes (akshi) are Saraswati (Ka) and Lakshmi (Ma)."
+        },
+        {
+          "title": "Lalita and the Bilakasha",
+          "body": "Kanchi tradition identifies Kamakshi with Lalita Tripurasundari, the Goddess who, in the Lalitopakhyana of the Brahmanda Purana, destroyed the demon Bhandasura. Temple tradition holds that the Goddess manifested from the Bilakasha, a subterranean opening in the sanctum regarded as the subtle seat of her presence. The sanctum, the Gayatri Mandapa, is revered as the Kamakoti Peetha, and tradition holds that the power of the Goddess in Kanchi is gathered here.\n\nThe hymn of eighteen Maha Shakti Peethas attributed to Adi Shankaracharya names Kamakshi of Kanchi among them. Some traditions link the site with the navel of Sati, whose body Vishnu divided with his Sudarshana chakra after her self-immolation at Daksha's yajna, though Peetha lists in texts such as the Peetha Nirnaya and Devi Bhagavata Purana vary."
+        },
+        {
+          "title": "Adi Shankara and the Sri Chakra",
+          "body": "Tradition holds that Adi Shankaracharya installed a Sri Chakra before the Goddess, and her worship remains closely tied to the Sri Vidya tradition. Kanchi itself is counted among the seven sacred cities that grant liberation."
+        }
+      ],
+      "keyMoments": [
+        "Parvati covers Shiva's eyes and comes to Kanchi to atone.",
+        "She worships a sand linga under a mango tree and shields it from the flood.",
+        "As Lalita, she manifests from the Bilakasha, having destroyed Bhandasura.",
+        "Adi Shankaracharya installs the Sri Chakra before her."
+      ],
+      "faqs": [
+        {
+          "q": "What does the name Kamakshi mean?",
+          "a": "Tradition explains Kamakshi as the Goddess whose eyes (akshi) are Saraswati (Ka) and Lakshmi (Ma). The name is also understood as she whose eyes grant the wishes of devotees."
+        },
+        {
+          "q": "What is the legend of Kamakshi Amman temple?",
+          "a": "Tradition holds that Parvati came to Kanchi to atone for covering Shiva's eyes, worshipped a sand linga under a mango tree, and protected it from a flood, after which Shiva accepted her. She is worshipped here as Lalita Tripurasundari."
+        },
+        {
+          "q": "Is Kamakshi Amman temple a Shakti Peetha?",
+          "a": "Kamakshi of Kanchi is named in the hymn of eighteen Maha Shakti Peethas traditionally attributed to Adi Shankaracharya. Some traditions link the site with Sati's navel, though Peetha lists vary."
+        }
+      ],
+      "sources": [
+        "Brahmanda Purana (Lalitopakhyana)",
+        "Ashtadasha Shakti Peetha Stotram (attributed to Adi Shankaracharya)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__meenakshi-amman-temple__16x9.webp",
     "lat": 12.8407,
     "lng": 79.7032,
@@ -825,6 +1966,44 @@
     "location": "Alampur, Telangana",
     "region": "Telangana",
     "history": "One of the 18 Maha Shakti Peeths, this is the sacred site where the upper teeth of Goddess Sati are believed to have fallen. The Goddess Jogulamba is a fierce form of Shakti and is depicted seated on a corpse. The temple is part of the Navabrahma temples complex.",
+    "sthalaPuranam": {
+      "summary": "Jogulamba of Alampur is honoured among the eighteen Maha Shakti Peethas as the place where tradition holds that the upper teeth of Sati fell. The Goddess is worshipped in a fierce form near the Bala Brahmeswara temple, close to where the Tungabhadra meets the Krishna.",
+      "sections": [
+        {
+          "title": "Sati and the Peetha at Alampur",
+          "body": "Tradition relates that Sati, daughter of Daksha and consort of Shiva, gave up her body at Daksha's yajna after her father insulted Shiva. Shiva wandered in grief carrying her body, and Vishnu divided it with his Sudarshana chakra; the places where its parts fell became the Shakti Peethas.\n\nTradition associates Alampur with Sati's upper teeth, and the hymn of eighteen Maha Shakti Peethas attributed to Adi Shankaracharya names Jogulamba of Alampur among them. Peetha lists, and the part of the body linked with each site, vary between texts such as the Peetha Nirnaya (Tantra Chudamani), the Devi Bhagavata Purana and the Kalika Purana."
+        },
+        {
+          "title": "The fierce Mother",
+          "body": "Jogulamba, a name associated with Yogamba, the Mother of yoga, is depicted in a fierce form seated upon a corpse, bearing emblems of the cremation ground. Devotees approach her as a protecting Mother who removes fear and affliction, and Shiva is worshipped beside her as Bala Brahmeswara."
+        },
+        {
+          "title": "Dakshina Kashi",
+          "body": "Alampur, on the Tungabhadra near its meeting with the Krishna, is revered as Dakshina Kashi, the Kashi of the south, and as the western gateway to Srisailam. Temple tradition holds that Brahma performed penance here to Shiva, and the group of Navabrahma temples, Shiva shrines bearing names linked with Brahma, is associated with this tradition, Bala Brahmeswara being the principal among them."
+        }
+      ],
+      "keyMoments": [
+        "Sati gives up her body at Daksha's yajna, and Shiva carries her in grief.",
+        "Vishnu's Sudarshana divides the body, and Sati's upper teeth fall at Alampur.",
+        "Brahma performs penance to Shiva at Alampur, recalled in the Navabrahma temples.",
+        "Jogulamba abides as the fierce protecting Mother beside Bala Brahmeswara."
+      ],
+      "faqs": [
+        {
+          "q": "Which part of Sati fell at Alampur?",
+          "a": "Tradition holds that the upper teeth of Sati fell at Alampur, where she is worshipped as Jogulamba. Peetha lists vary between texts."
+        },
+        {
+          "q": "Why is Alampur called Dakshina Kashi?",
+          "a": "Alampur, on the sacred Tungabhadra near its confluence with the Krishna and home to many ancient Shiva shrines, is revered as the Kashi of the south. It is also regarded as the western gateway to Srisailam."
+        }
+      ],
+      "sources": [
+        "Ashtadasha Shakti Peetha Stotram (attributed to Adi Shankaracharya)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__kamakhya-temple__4x3.webp",
     "lat": 15.869,
     "lng": 78.136,
@@ -846,6 +2025,48 @@
     "name": "Pashupatinath Temple",
     "location": "Kathmandu, Nepal",
     "history": "One of the 18 Maha Shakti Peeths, where the knees of Goddess Sati fell. It's a sprawling complex of temples, ashrams, images and inscriptions raised over the centuries along the banks of the sacred Bagmati river. A UNESCO World Heritage Site.",
+    "sthalaPuranam": {
+      "summary": "Regional tradition relates that Shiva roamed as a deer in the Mrigasthali forest by the Bagmati, that the gods seized him by the horn, and that the horn was later worshipped as the linga of Pashupati, the lord of all beings.",
+      "sections": [
+        {
+          "title": "Shiva as a deer",
+          "body": "According to regional tradition, Shiva once left Kailasa and came to the forested land beside the Bagmati, where he delighted in the beauty of the place. Taking the form of a deer, he roamed the forest, which is still called Mrigasthali, the place of the deer.\n\nThe gods, troubled by his absence, searched for him and at last found him among the animals of the forest, though he did not wish to return."
+        },
+        {
+          "title": "The horn becomes the linga",
+          "body": "Tradition holds that when the gods tried to bring him back, they seized the deer by its horn, which broke. Shiva departed, declaring that he would remain present here as Pashupati, the lord of all beings, and the broken horn was worshipped as his linga.\n\nTellings differ in which gods took part and in how the horn was divided, but all link the sacred linga to Shiva's form as a deer."
+        },
+        {
+          "title": "The rediscovered linga",
+          "body": "Over time, the tradition continues, the linga was buried and lost. Later a cow was seen pouring her milk on one spot by the river, and when the ground was dug the linga was found beneath it, and worship began anew.\n\nNearby stands the shrine of Guhyeshwari, honoured as a Shakti Peetha, though accounts differ on which part of Sati fell there. Pilgrims revere both as one sacred complex along the Bagmati."
+        }
+      ],
+      "keyMoments": [
+        "Shiva roams the Mrigasthali forest by the Bagmati in the form of a deer.",
+        "The gods seize the deer by its horn, which breaks.",
+        "The horn is worshipped as the linga of Pashupati.",
+        "A cow pouring milk leads to the rediscovery of the buried linga."
+      ],
+      "faqs": [
+        {
+          "q": "What does Pashupatinath mean?",
+          "a": "Pashupatinath means lord of all beings (pashu), a name of Shiva as protector of all creatures."
+        },
+        {
+          "q": "What is the legend of Pashupatinath Temple?",
+          "a": "Tradition relates that Shiva lived as a deer in the Mrigasthali forest, and when the gods seized his horn it broke and was worshipped as the linga of Pashupati. Versions differ in their details."
+        },
+        {
+          "q": "How was the Pashupatinath linga found?",
+          "a": "According to tradition, the linga lay buried until a cow was seen pouring her milk on the spot, and digging there revealed it."
+        }
+      ],
+      "sources": [
+        "Nepal Mahatmya (regional tradition)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temple-placeholder.webp",
     "lat": 27.71,
     "lng": 85.348,
@@ -889,6 +2110,48 @@
     "name": "Ambaji Temple",
     "location": "Ambaji, Gujarat",
     "history": "One of the 18 Maha Shakti Peeths, this sacred temple is where the heart of Goddess Sati is believed to have fallen. The temple is unique as there is no idol; the main object of worship is the sacred Shree Visa Yantra. It's a major pilgrimage center in Gujarat.",
+    "sthalaPuranam": {
+      "summary": "Ambaji, in the Arasur hills of north Gujarat, is revered as the Shakti Peetha where tradition holds that Sati's heart fell. No image is worshipped; the Goddess Amba is present in the sacred Visa Yantra, and nearby Gabbar hill is regarded as her original seat.",
+      "sections": [
+        {
+          "title": "The heart of Sati",
+          "body": "Tradition relates that Sati, daughter of Daksha and consort of Shiva, gave up her body at Daksha's yajna after her father insulted Shiva. Shiva wandered in grief carrying her body, and Vishnu divided it with his Sudarshana chakra; the places where its parts fell became the Shakti Peethas.\n\nTradition associates Ambaji with the heart of Sati. As with other Peethas, the site and the part linked with it vary between texts such as the Peetha Nirnaya (Tantra Chudamani), the Devi Bhagavata Purana and the Kalika Purana."
+        },
+        {
+          "title": "The Visa Yantra",
+          "body": "There is no idol in the sanctum. The Goddess is worshipped through the Shri Visa Yantra, a sacred geometric form of the Devi, which is adorned so that it appears to devotees as the Mother herself. Tradition holds that the yantra is not to be looked upon directly or photographed, and devotees offer their worship to its adorned form."
+        },
+        {
+          "title": "Gabbar hill and Krishna's tonsure",
+          "body": "Gabbar hill, near the town, is regarded as the original seat of the Goddess, and a lamp is kept burning on its summit. Tradition holds that the mundan, the first tonsure ceremony, of the child Krishna was performed at Gabbar in devotion to Amba.\n\nPilgrims often climb Gabbar as part of their visit, and the full moon of Bhadrapada draws large numbers of devotees who walk to Ambaji to honour the Mother."
+        }
+      ],
+      "keyMoments": [
+        "Sati gives up her body at Daksha's yajna, and Shiva carries her in grief.",
+        "Vishnu's Sudarshana divides the body, and Sati's heart falls at Ambaji.",
+        "The Goddess is worshipped through the Visa Yantra rather than an image.",
+        "Krishna's tonsure ceremony is performed at Gabbar hill."
+      ],
+      "faqs": [
+        {
+          "q": "Why is there no idol at Ambaji temple?",
+          "a": "At Ambaji the Goddess is worshipped through the Shri Visa Yantra, a sacred geometric form, which is adorned to appear as the Mother. Tradition holds that the yantra itself should not be looked upon directly."
+        },
+        {
+          "q": "Which part of Sati fell at Ambaji?",
+          "a": "Tradition holds that the heart of Sati fell at Ambaji. Peetha lists vary between texts."
+        },
+        {
+          "q": "What is the significance of Gabbar hill?",
+          "a": "Gabbar hill is regarded as the original seat of Amba, and tradition holds that the tonsure ceremony of the child Krishna was performed there."
+        }
+      ],
+      "sources": [
+        "Temple tradition",
+        "Regional tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__ambaji-temple__1x1.webp",
     "lat": 24.331,
     "lng": 72.853,
@@ -910,6 +2173,48 @@
     "name": "Konark Sun Temple",
     "location": "Konark, Odisha",
     "history": "A 13th-century CE sun temple, attributed to king Narasimhadeva I. It is a monumental representation of the sun god Surya's chariot; its 24 wheels are decorated with symbolic designs and it is led by a team of six horses. A UNESCO World Heritage site.",
+    "sthalaPuranam": {
+      "summary": "The Samba Purana and Bhavishya Purana tell of Samba, son of Krishna, who was cursed with leprosy and cured by worshipping Surya. Odia tradition places this at Konark, by the Chandrabhaga, though the legend is also associated with Multan.",
+      "sections": [
+        {
+          "title": "Samba's curse",
+          "body": "According to the Samba Purana and the Bhavishya Purana, Samba, the son of Krishna and Jambavati, was renowned for his beauty. Through a chain of events set in motion by the sage Narada, Samba incurred Krishna's displeasure and was cursed to suffer from leprosy.\n\nSeeking a cure, Samba was advised to worship Surya, the Sun, who is revered as the healer of diseases and the visible form of the divine."
+        },
+        {
+          "title": "Worship at Mitravana",
+          "body": "Tradition holds that Samba went to Mitravana, a grove sacred to the Sun, near the place where the Chandrabhaga river met the sea, and performed long penance to Surya. Pleased, the Sun god cured him of his affliction.\n\nIn gratitude Samba is said to have established worship of Surya there, and Odia tradition relates that he found an image of the Sun in the waters of the Chandrabhaga."
+        },
+        {
+          "title": "Arka Kshetra",
+          "body": "Konark is honoured as Arka Kshetra, the sacred field of Arka, the Sun, and its name is understood as Kona and Arka, the Sun of the corner. Each year on Magha Shukla Saptami, pilgrims gather at the Chandrabhaga to bathe and greet the rising Sun.\n\nThe Puranic accounts also link Samba's Sun worship to Mulasthana, identified with Multan, so the legend is honoured in more than one place. The later stone temple at Konark carries this devotion to Surya forward."
+        }
+      ],
+      "keyMoments": [
+        "Samba, son of Krishna, is cursed with leprosy.",
+        "He worships Surya at Mitravana by the Chandrabhaga.",
+        "The Sun god cures him, and Samba establishes Surya worship."
+      ],
+      "faqs": [
+        {
+          "q": "What is the legend of Konark Sun Temple?",
+          "a": "Tradition holds that Samba, son of Krishna, was cured of leprosy by worshipping Surya at Mitravana near the Chandrabhaga, and established Sun worship at the site."
+        },
+        {
+          "q": "Why is it called Konark?",
+          "a": "The name is understood as Kona (corner) and Arka (the Sun), and the place is honoured as Arka Kshetra, the sacred field of the Sun."
+        },
+        {
+          "q": "Is the Samba legend only linked to Konark?",
+          "a": "No. The Puranic tradition of Samba's Sun worship is also associated with Mulasthana, identified with Multan, and Odia tradition places it at Konark."
+        }
+      ],
+      "sources": [
+        "Samba Purana",
+        "Bhavishya Purana",
+        "Regional tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__jagannath-temple-puri__1x1.webp",
     "lat": 19.8876,
     "lng": 86.0945,
@@ -950,6 +2255,48 @@
     "name": "Vaishno Devi Temple",
     "location": "Katra, Jammu and Kashmir",
     "history": "A temple dedicated to the Hindu Goddess, located in the Trikuta Mountains. The shrine is located in a cave and the Goddess is symbolized in the form of three natural rock formations, the Pindies. It is one of the most visited pilgrimage sites in India.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that the maiden Vaishnavi did penance in the Trikuta hills and, pursued by Bhairon Nath, took refuge in a cave, where she assumed the form of three pindis worshipped as Mahakali, Mahalakshmi and Mahasaraswati.",
+      "sections": [
+        {
+          "title": "The maiden Vaishnavi",
+          "body": "According to the shrine's tradition, the Goddess took birth as a maiden named Vaishnavi, embodying the united powers of Mahakali, Mahalakshmi and Mahasaraswati. Devoted to dharma and austerity, she resolved to remain a maiden and came to the Trikuta hills to continue her penance."
+        },
+        {
+          "title": "Shridhar's bhandara and Bhairon Nath",
+          "body": "Tradition relates that Pandit Shridhar, a poor but devout Brahmin of the village of Hansali near Katra, was asked by a divine girl to hold a bhandara, a community feast. To the wonder of all, the girl herself served the whole gathering. Among the guests was Bhairon Nath, a tantric ascetic, who demanded meat and wine; when she refused, he tried to seize her, and she vanished into the hills.\n\nBhairon followed her up the mountain, and places along today's path recall her flight: Banganga, where she is said to have brought forth water with an arrow; Charan Paduka, marked by her footprints; and Ardhkuwari, the cave where she is believed to have meditated before going on."
+        },
+        {
+          "title": "The Holy Cave and the Bhairon temple",
+          "body": "At the mouth of the Holy Cave, tradition holds, the Goddess took the form of Mahakali and beheaded Bhairon, whose head fell on a higher ridge where the Bhairon temple now stands. Repenting at the moment of death, he begged forgiveness, and she granted that a pilgrim's yatra would be complete only after a visit to his shrine.\n\nThe Goddess then assumed the form of a rock with three heads, the three pindis worshipped in the cave. Tradition adds that Shridhar, guided by a dream, found the cave and began her worship there."
+        }
+      ],
+      "keyMoments": [
+        "Vaishnavi undertakes penance in the Trikuta hills.",
+        "At Pandit Shridhar's bhandara, Bhairon Nath tries to seize her and she flees into the mountains.",
+        "At the Holy Cave she slays Bhairon, then forgives him and blesses his shrine.",
+        "She abides in the cave as three pindis: Mahakali, Mahalakshmi and Mahasaraswati."
+      ],
+      "faqs": [
+        {
+          "q": "What are the three pindis in the Vaishno Devi cave?",
+          "a": "The three natural rock forms, called pindis, are worshipped as Mahakali, Mahalakshmi and Mahasaraswati. Tradition holds that the Goddess Vaishnavi assumed this form in the cave."
+        },
+        {
+          "q": "Why do pilgrims visit the Bhairon temple after Vaishno Devi?",
+          "a": "Tradition holds that Bhairon Nath, slain by the Goddess at the cave, repented, and she granted that a pilgrimage would be complete only after visiting his shrine. His temple stands on the ridge where his head is said to have fallen."
+        },
+        {
+          "q": "Who was Pandit Shridhar?",
+          "a": "In the shrine's tradition, Shridhar was a devout Brahmin of Hansali village near Katra who held the bhandara at the Goddess's request. He is believed to have later discovered the Holy Cave through a dream."
+        }
+      ],
+      "sources": [
+        "Temple tradition",
+        "Regional tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/vaishno_devi.webp",
     "lat": 33.029,
     "lng": 74.948,
@@ -971,6 +2318,49 @@
     "name": "Vindhyachal Temple",
     "location": "Mirzapur, Uttar Pradesh",
     "history": "Vindhyavasini Devi Temple is a major Hindu pilgrimage site, considered a Shakti Peeth. The goddess is worshipped in the form of Vindhyavasini, who is believed to be the instant bestower of benediction.",
+    "sthalaPuranam": {
+      "summary": "Tradition identifies Vindhyavasini with Yogamaya, the divine daughter born to Yashoda who slipped from Kamsa's grasp and declared that his destroyer was already born. She is believed to have made the Vindhya hills beside the Ganga her abode.",
+      "sections": [
+        {
+          "title": "Yogamaya and Kamsa",
+          "body": "The Bhagavata Purana relates that, at Vishnu's command, Yogamaya was born to Yashoda in Gokula on the night Krishna was born to Devaki in Mathura. Vasudeva exchanged the infants, and when Kamsa seized the girl to dash her against a stone, she slipped from his hands and rose into the sky as the eight-armed Goddess, warning him that the one who would slay him was born elsewhere. The Bhagavata adds that she would be worshipped on earth in many places and by many names."
+        },
+        {
+          "title": "She who dwells in the Vindhyas",
+          "body": "In the Devi Mahatmya of the Markandeya Purana, the Goddess foretells that she will be born of Yashoda in the house of Nanda and, dwelling in the Vindhya mountains, will destroy the asuras Shumbha and Nishumbha. Tradition therefore honours her here as Vindhyavasini, she who dwells in the Vindhyas.\n\nVindhyachal is widely revered as a Shakti Peetha, though Peetha lists vary between texts; devotees often describe it as a place where the Goddess abides in her complete form rather than one linked with a part of Sati's body."
+        },
+        {
+          "title": "The Trikona yatra",
+          "body": "Pilgrims traditionally perform the Trikona, or triangle, parikrama of three shrines: Vindhyavasini, revered as Mahalakshmi; Ashtabhuja Devi on a nearby hill, revered as Mahasaraswati; and Kali Khoh, the cave shrine of Mahakali. Completing all three is regarded as worship of the Goddess in her threefold form."
+        }
+      ],
+      "keyMoments": [
+        "Yogamaya is born to Yashoda as Krishna is born to Devaki.",
+        "Kamsa tries to kill the child, but she rises into the sky as the Goddess and warns him.",
+        "The Goddess foretells that she will dwell in the Vindhyas and slay Shumbha and Nishumbha.",
+        "Pilgrims honour her threefold form on the Trikona yatra."
+      ],
+      "faqs": [
+        {
+          "q": "Who is Vindhyavasini Devi?",
+          "a": "Tradition identifies Vindhyavasini with Yogamaya, the daughter of Yashoda who escaped Kamsa's hands. The Devi Mahatmya says she would dwell in the Vindhya mountains, hence her name."
+        },
+        {
+          "q": "What is the Trikona yatra at Vindhyachal?",
+          "a": "It is the traditional circuit of three shrines: Vindhyavasini (Mahalakshmi), Ashtabhuja Devi (Mahasaraswati) and Kali Khoh (Mahakali), honouring the Goddess in her threefold form."
+        },
+        {
+          "q": "Is Vindhyachal a Shakti Peetha?",
+          "a": "Vindhyachal is widely revered as a Shakti Peetha, though lists vary; devotees hold that the Goddess dwells here in her complete form rather than as a part of Sati's body."
+        }
+      ],
+      "sources": [
+        "Bhagavata Purana (Tenth Skandha)",
+        "Devi Mahatmya (Markandeya Purana)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__kamakhya-temple__4x3.webp",
     "lat": 25.166,
     "lng": 82.502,
@@ -991,6 +2381,44 @@
     "name": "Chandranath Temple",
     "location": "Sitakunda, Bangladesh",
     "history": "One of the 18 Maha Shakti Peeths, located on top of the Chandranath hill. This is the sacred site where the right arm of Goddess Sati is believed to have fallen. It is a prominent pilgrimage site in Bangladesh.",
+    "sthalaPuranam": {
+      "summary": "Chandranath hill above Sitakunda is crowned by a temple of Shiva as Chandranath and is revered as a Shakti Peetha where, according to some lists, Sati's right arm fell. The Goddess is worshipped there as Bhavani.",
+      "sections": [
+        {
+          "title": "Sati and the Peetha at Chattala",
+          "body": "Tradition relates that Sati, daughter of Daksha and consort of Shiva, gave up her body at Daksha's yajna after her father insulted Shiva. Shiva wandered in grief carrying her body, and Vishnu divided it with his Sudarshana chakra; the places where its parts fell became the Shakti Peethas, each with the Goddess and a Bhairava form of Shiva.\n\nThe Peetha Nirnaya names Chattala, the Chittagong region, as the place where Sati's right arm fell, the Goddess being Bhavani and the Bhairava Chandrashekhara. Lists of the Peethas, and the part of the body linked with each, vary between texts such as the Peetha Nirnaya (Tantra Chudamani), the Devi Bhagavata Purana and the Kalika Purana."
+        },
+        {
+          "title": "Shiva on the hilltop",
+          "body": "Tradition holds that Shiva abides on the summit as Chandranath, the Lord who bears the moon, guarding the Peetha of the Goddess. Pilgrims climb the forested hill, worshipping at shrines along the way, and many regard the climb itself as a form of devotion offered to Shiva and to the Goddess whose Peetha he protects. Each year the great gathering at Shivaratri draws devotees to Sitakunda from Bangladesh and beyond."
+        },
+        {
+          "title": "The name Sitakunda",
+          "body": "Popular tradition connects the name Sitakunda, Sita's pool, with Sita, who is believed to have bathed in a sacred pool here during the exile of Rama. Devotees regard the whole area as a tirtha sanctified by both the Goddess and the memory of the Ramayana."
+        }
+      ],
+      "keyMoments": [
+        "Sati gives up her body at Daksha's yajna, and Shiva carries her in grief.",
+        "Vishnu's Sudarshana divides the body, and Sati's right arm falls at Chattala.",
+        "Shiva abides on the hilltop as Chandranath, guardian of the Peetha.",
+        "Popular tradition links Sitakunda with Sita's bath during Rama's exile."
+      ],
+      "faqs": [
+        {
+          "q": "Which part of Sati fell at Chandranath?",
+          "a": "According to the Peetha Nirnaya, Sati's right arm fell at Chattala (Chittagong), where the Goddess is Bhavani and the Bhairava is Chandrashekhara. Peetha lists vary between texts."
+        },
+        {
+          "q": "Why is the place called Sitakunda?",
+          "a": "Popular tradition holds that Sita bathed in a sacred pool here during Rama's exile, giving the place its name, Sita's pool."
+        }
+      ],
+      "sources": [
+        "Peetha Nirnaya (Tantra Chudamani)",
+        "Regional tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__kamakhya-temple__4x3.webp",
     "lat": 22.653,
     "lng": 91.688,
@@ -1012,6 +2440,49 @@
     "name": "Arunachaleswarar Temple",
     "location": "Tiruvannamalai, Tamil Nadu",
     "history": "Representing the element of Fire (Agni Lingam), this grand temple is at the base of the Arunachala hill, considered a manifestation of Shiva. It is a major center for the Shaiva sect and is famous for its massive gopurams and the Karthigai Deepam festival.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that Shiva appeared at Tiruvannamalai as an endless column of fire to end a dispute between Brahma and Vishnu, and then, at their prayer, took the cooler form of the hill Arunachala, worshipped here as the Agni Lingam.",
+      "sections": [
+        {
+          "title": "The column of fire",
+          "body": "The Puranas relate that Brahma and Vishnu once argued over which of them was greater. Shiva appeared between them as a pillar of fire without beginning or end, and the two agreed that whoever found its limit would be acknowledged.\n\nVishnu took the form of a boar and dug down towards its base, while Brahma took the form of a swan and flew upwards. Neither found an end. Vishnu returned and admitted this humbly. Tradition holds that Brahma falsely claimed to have seen the top, citing the ketaki (thazhampoo) flower as witness, and for this the flower is not offered in Shiva worship."
+        },
+        {
+          "title": "Shiva becomes the hill",
+          "body": "The sthala purana relates that the fire was too intense for the worlds to bear, so Brahma and Vishnu prayed for it to be withdrawn. Shiva then took the form of the hill Arunachala, the red mountain, and devotees regard the hill itself as Shiva.\n\nFor this reason pilgrims walk barefoot around the hill in the practice called girivalam. Tiruvannamalai is counted among the Pancha Bhoota Sthalams as the shrine of the fire element."
+        },
+        {
+          "title": "Karthigai Deepam and Ardhanarishvara",
+          "body": "Each year in the Tamil month of Karthigai, a great lamp is lit on the summit of the hill, recalling Shiva's appearance as light. Devotees take its sight as a vision of Shiva himself.\n\nTemple tradition also relates that Parvati performed penance here, after which Shiva received her into the left half of his body as Ardhanarishvara. On the Deepam day the Ardhanarishvara festival image is brought out briefly for darshan."
+        }
+      ],
+      "keyMoments": [
+        "Brahma and Vishnu dispute which of them is greater.",
+        "Shiva appears as an endless column of fire, and neither god finds its limit.",
+        "At their prayer, Shiva takes the form of the hill Arunachala.",
+        "The Karthigai Deepam lit on the summit recalls the column of light."
+      ],
+      "faqs": [
+        {
+          "q": "Why is Arunachaleswarar called the Agni Lingam?",
+          "a": "Tradition holds that Shiva appeared here as an endless column of fire before Brahma and Vishnu, so Tiruvannamalai is revered as the Pancha Bhoota Sthalam of the fire element."
+        },
+        {
+          "q": "Why is the Karthigai Deepam lit on Arunachala hill?",
+          "a": "The lamp lit on the summit in the month of Karthigai commemorates Shiva's appearance as a column of light. Devotees regard its sight as a vision of Shiva."
+        },
+        {
+          "q": "Why do devotees walk around Arunachala hill?",
+          "a": "According to the sthala purana, the hill is Shiva himself in the form he took after the column of fire, so circling it on foot (girivalam) is a form of worship."
+        }
+      ],
+      "sources": [
+        "Shiva Purana (Vidyeshvara Samhita)",
+        "Skanda Purana (Arunachala Mahatmyam)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__arunachaleswarar-temple__1x1.webp",
     "lat": 12.2319,
     "lng": 79.0677,
@@ -1035,6 +2506,48 @@
     "name": "Jambukeshwarar Temple",
     "location": "Thiruvanaikaval, Tamil Nadu",
     "history": "This temple represents the element of Water (Appu Lingam). The sanctum sanctorum has an underground water stream that perpetually surrounds the Lingam. It is one of the 275 Paadal Petra Sthalams, where the Nayanars have sung praises of the Lord.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that Parvati, as Akhilandeswari, worshipped Shiva here in a linga she shaped from water under a jambu tree, and that an elephant and a spider later worshipped the same linga, giving Thiruvanaikaval its name.",
+      "sections": [
+        {
+          "title": "The linga of water",
+          "body": "According to the sthala purana, Parvati came to earth to perform penance and, as Akhilandeswari, shaped a linga from the waters of the Kaveri beneath a jambu (naval) tree. Shiva appeared to her here and imparted spiritual instruction, so the Goddess is regarded as a disciple and Shiva as her teacher.\n\nTradition connects this with the noon worship, when the priest dresses as the Goddess to offer worship to Jambukeshwarar. The linga is worshipped as the Appu Lingam, and water is said to rise around it in the sanctum."
+        },
+        {
+          "title": "The elephant and the spider",
+          "body": "Temple tradition relates that two attendants of Shiva, cursed after a quarrel, were born here as an elephant and a spider. The elephant bathed the linga daily with river water and offered flowers. The spider wove a web over the linga to shield it from falling leaves and the sun.\n\nThe elephant, thinking the web impure, tore it away each day, and the spider rebuilt it. At last the spider entered the elephant's trunk and bit it, and both died. Shiva granted them his grace. The name Thiruvanaikaval, the sacred grove of the elephant, recalls this worship."
+        },
+        {
+          "title": "Kochengat Chola",
+          "body": "The spider, tradition holds, was reborn as the Chola king Kochengan, revered as one of the sixty-three Nayanars. Remembering his former life, he built Shiva shrines raised on high platforms that an elephant could not climb."
+        }
+      ],
+      "keyMoments": [
+        "Parvati, as Akhilandeswari, shapes a linga of water under the jambu tree.",
+        "An elephant bathes the linga while a spider shields it with its web.",
+        "The two clash and die, and Shiva grants them his grace.",
+        "The spider is reborn as Kochengat Chola, a Shaiva saint and temple builder."
+      ],
+      "faqs": [
+        {
+          "q": "Why is Jambukeshwarar called the Appu Lingam?",
+          "a": "Tradition holds that Parvati shaped the linga from water, and water is said to rise around it in the sanctum, so it represents the water element among the Pancha Bhoota Sthalams."
+        },
+        {
+          "q": "What does the name Thiruvanaikaval mean?",
+          "a": "It refers to the sacred grove where, according to the sthala purana, an elephant worshipped the linga daily."
+        },
+        {
+          "q": "Who was Kochengat Chola?",
+          "a": "He was a Chola king counted among the sixty-three Nayanars. Tradition holds he was the spider of the Thiruvanaikaval legend, reborn as a king."
+        }
+      ],
+      "sources": [
+        "Periya Puranam (life of Kochengat Chola Nayanar)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__arunachaleswarar-temple__1x1.webp",
     "lat": 10.8534,
     "lng": 78.7054,
@@ -1058,6 +2571,48 @@
     "name": "Ekambareswarar Temple",
     "location": "Kanchipuram, Tamil Nadu",
     "history": "Representing the element of Earth (Prithvi Lingam), this ancient temple is one of Kanchipuram's most famous landmarks. The Lingam here is believed to be self-manifested (Swayambhu) and is made of sand. The temple has a mango tree said to be 3,500 years old.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that Parvati performed penance at Kanchipuram under a mango tree, worshipping a linga she shaped from sand, and embraced it to protect it from the flooding Kampa river, whereupon Shiva appeared before her.",
+      "sections": [
+        {
+          "title": "Penance under the mango tree",
+          "body": "According to the sthala purana, Parvati once playfully covered Shiva's eyes on Kailasa, and the worlds fell into darkness. To atone, she came to earth and performed penance at Kanchi beneath a single mango tree.\n\nThere she shaped a linga from sand and worshipped it daily. The name Ekambareswarar is understood as the Lord of the single mango tree (eka amra). Temple tradition holds that the four branches of the sacred mango tree represent the four Vedas."
+        },
+        {
+          "title": "The flood of the Kampa",
+          "body": "To test her devotion, Shiva caused the Kampa river to rise in flood towards the place of her worship. Fearing the sand linga would be washed away, Parvati embraced it and held it close.\n\nMoved by her devotion, Shiva appeared before her, and tradition holds that he accepted her in marriage here. Devotees believe marks of her embrace can be seen on the linga, and Shiva is also known in Tamil as the Lord who melted in her embrace (Thazhuva Kuzhainthar)."
+        },
+        {
+          "title": "The earth element",
+          "body": "Because the linga is of sand, Ekambareswarar is worshipped as the Prithvi Lingam, the shrine of the earth element among the Pancha Bhoota Sthalams. For this reason, tradition holds, ablution is not poured directly over the main linga. The Goddess Kamakshi of Kanchi is closely identified with the Parvati of this legend, and the shrine is among the Paadal Petra Sthalams praised in the Tevaram hymns of the Nayanars."
+        }
+      ],
+      "keyMoments": [
+        "Parvati closes Shiva's eyes and comes to Kanchi to atone.",
+        "She worships a linga of sand beneath a single mango tree.",
+        "Shiva tests her with the flood of the Kampa, and she embraces the linga.",
+        "Shiva appears and accepts her, and the linga bears the marks of her embrace."
+      ],
+      "faqs": [
+        {
+          "q": "Why is the Kanchipuram Shiva called Ekambareswarar?",
+          "a": "The name is understood as the Lord of the single mango tree, recalling Parvati's penance beneath a mango tree at Kanchi."
+        },
+        {
+          "q": "Why is Ekambareswarar called the Prithvi Lingam?",
+          "a": "Tradition holds that the linga was shaped from sand by Parvati, so it represents the earth element among the Pancha Bhoota Sthalams."
+        },
+        {
+          "q": "What happened during the Kampa river flood?",
+          "a": "According to the sthala purana, Shiva sent the flood to test Parvati, and she embraced the sand linga to protect it, after which Shiva appeared before her."
+        }
+      ],
+      "sources": [
+        "Kanchi Puranam",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__arunachaleswarar-temple__1x1.webp",
     "lat": 12.8476,
     "lng": 79.7027,
@@ -1081,6 +2636,48 @@
     "name": "Srikalahasti Temple",
     "location": "Srikalahasti, Andhra Pradesh",
     "history": "Representing the element of Air (Vayu Lingam), this temple is famous for its Vayu linga, which is one of the Panchabhoota Sthalams. An interesting feature is a lamp inside the inner sanctum that constantly flickers despite the lack of air movement.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that a spider (Sri), a serpent (Kala) and an elephant (Hasti) each worshipped the Vayu Lingam here and attained liberation, giving Srikalahasti its name, and that the hunter Kannappa offered his own eyes to Shiva here.",
+      "sections": [
+        {
+          "title": "Sri, Kala and Hasti",
+          "body": "According to the sthala purana, three creatures worshipped the linga in their own ways. The spider wove webs over it as a canopy, the serpent placed gems upon it, and the elephant bathed it with river water and offered leaves.\n\nEach, unaware of the others, found the offerings of the rest disturbed and took them as defilement. The serpent at last entered the elephant's trunk, and in the struggle that followed all three died. Shiva granted them liberation, and the place took its name from all three. Tellings differ in the details of the conflict."
+        },
+        {
+          "title": "Kannappa's offering",
+          "body": "The Periya Puranam relates the story of Thinnan, a hunter who worshipped the linga on the hill with simple devotion. He bathed it with water carried in his mouth, decorated it with flowers from his hair, and offered meat from his hunt.\n\nTo reveal his devotion, Shiva caused blood to flow from one eye of the linga. Thinnan plucked out his own eye and placed it there. When the other eye began to bleed, he set his foot on the linga to mark the spot and began to remove his second eye, but Shiva stopped him and restored his sight. He is remembered as Kannappa Nayanar, one of the sixty-three Nayanars."
+        },
+        {
+          "title": "The Vayu Lingam",
+          "body": "Srikalahasti is revered as the shrine of the wind element among the Pancha Bhoota Sthalams, and is also known as Dakshina Kailasa, the Kailasa of the south. Devotees point to the lamp in the sanctum, whose flame moves as if stirred by breath."
+        }
+      ],
+      "keyMoments": [
+        "A spider, a serpent and an elephant each worship the linga in their own way.",
+        "The three clash and die, and Shiva grants them liberation.",
+        "The hunter Thinnan offers his own eye to the bleeding linga.",
+        "Shiva stops him from giving his second eye, and he becomes Kannappa Nayanar."
+      ],
+      "faqs": [
+        {
+          "q": "Why is the temple called Srikalahasti?",
+          "a": "Tradition holds that a spider (Sri), a serpent (Kala) and an elephant (Hasti) worshipped the linga here and attained liberation, and the place is named after all three."
+        },
+        {
+          "q": "Who was Kannappa?",
+          "a": "Kannappa was a hunter named Thinnan who, according to the Periya Puranam, offered his own eye to Shiva at Srikalahasti. He is revered as one of the sixty-three Nayanars."
+        },
+        {
+          "q": "Which element does Srikalahasti represent?",
+          "a": "Srikalahasti is the Vayu Lingam, the shrine of the wind element among the five Pancha Bhoota Sthalams."
+        }
+      ],
+      "sources": [
+        "Periya Puranam (life of Kannappa Nayanar)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temple-placeholder.webp",
     "lat": 13.759,
     "lng": 79.697,
@@ -1104,6 +2701,48 @@
     "name": "Thillai Nataraja Temple, Chidambaram",
     "location": "Chidambaram, Tamil Nadu",
     "history": "Representing the element of Ether/Sky (Akasha Lingam), this temple is dedicated to Shiva as the cosmic dancer, Nataraja. The sanctum is unique, representing the 'Chidambara Rahasyam' (Secret of Chidambaram), which signifies formless worship.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that Shiva performed the ananda tandava, the dance of bliss, at Thillai for the sages Patanjali and Vyaghrapada, and abides at Chidambaram as Nataraja and as formless space, the Akasha Lingam.",
+      "sections": [
+        {
+          "title": "Patanjali and Vyaghrapada",
+          "body": "According to the sthala purana, Adishesha, the serpent on whom Vishnu rests, longed to see Shiva's cosmic dance and was born on earth as the sage Patanjali. At Thillai, a forest of mangrove trees, he joined the sage Vyaghrapada in penance.\n\nVyaghrapada, whose name means tiger-footed, is said to have received the feet of a tiger so he could climb trees and gather flowers for worship before bees reached them. The two sages worshipped Shiva together at Thillai, praying to behold his dance with their own eyes."
+        },
+        {
+          "title": "The dance of bliss",
+          "body": "Pleased with their devotion, Shiva appeared in the golden hall and performed the ananda tandava for the two sages, and in the tradition he remains there as Nataraja. Devotees understand the dance as the rhythm of creation, preservation, dissolution, concealment and grace.\n\nTemple tradition also relates that Kali, guardian of Thillai, contested Shiva in dance. When Shiva raised his leg high in the urdhva tandava, Kali yielded and took her place at the edge of the town, where the Thillai Kali shrine stands."
+        },
+        {
+          "title": "The secret of Chidambaram",
+          "body": "Beside the image of Nataraja is a space behind a curtain, hung with garlands of golden bilva leaves, and worshipped as Shiva in formless space. This is the Chidambara rahasyam, the secret of Chidambaram.\n\nThe name Chidambaram is understood as the sky of consciousness, and the shrine is revered as the Akasha Lingam among the Pancha Bhoota Sthalams."
+        }
+      ],
+      "keyMoments": [
+        "Adishesha is born as Patanjali to witness Shiva's dance.",
+        "Patanjali and Vyaghrapada perform penance in the Thillai forest.",
+        "Shiva performs the ananda tandava for them and abides as Nataraja.",
+        "Shiva is also worshipped as formless space, the Chidambara rahasyam."
+      ],
+      "faqs": [
+        {
+          "q": "What is the Chidambara rahasyam?",
+          "a": "It is a space beside the Nataraja image, behind a curtain and hung with golden bilva leaves, worshipped as Shiva in formless space. Tradition calls it the secret of Chidambaram."
+        },
+        {
+          "q": "Why did Shiva dance at Chidambaram?",
+          "a": "According to the sthala purana, Shiva performed the ananda tandava at Thillai in answer to the penance of the sages Patanjali and Vyaghrapada."
+        },
+        {
+          "q": "Which element does Chidambaram represent?",
+          "a": "Chidambaram represents akasha, the element of space or ether, among the Pancha Bhoota Sthalams."
+        }
+      ],
+      "sources": [
+        "Koyil Puranam",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__arunachaleswarar-temple__1x1.webp",
     "lat": 11.399,
     "lng": 79.695,
@@ -1127,6 +2766,49 @@
     "name": "Gangotri Temple",
     "location": "Uttarkashi, Uttarakhand",
     "history": "The sacred origin of the River Ganges, this temple is dedicated to Goddess Ganga. It is the second pilgrimage site in the Himalayan Char Dham Yatra. The original temple was built by the Gorkha general Amar Singh Thapa in the early 18th century.",
+    "sthalaPuranam": {
+      "summary": "The Valmiki Ramayana and Bhagavata Purana relate that King Bhagiratha's penance brought the heavenly Ganga down to earth, and that Shiva received her in his matted locks. Tradition holds that Gangotri is where she first touched the earth.",
+      "sections": [
+        {
+          "title": "Bhagiratha's penance",
+          "body": "The Valmiki Ramayana tells that the sixty thousand sons of King Sagara were burnt to ashes by the sage Kapila. Their souls could be freed only if the heavenly river Ganga flowed over their remains.\n\nGenerations of their descendants sought this, and at last King Bhagiratha undertook severe austerities. Pleased, Brahma granted that Ganga would descend, but warned that the earth could not bear the force of her fall."
+        },
+        {
+          "title": "Shiva receives the river",
+          "body": "Bhagiratha then prayed to Shiva, who agreed to receive Ganga. As she descended in full force, Shiva caught her in his matted locks and held her there, releasing her gently as streams onto the earth.\n\nGanga followed Bhagiratha's chariot across the land to the ashes of Sagara's sons and freed them. Because she came through his effort, the river here is known as the Bhagirathi. The phrase Bhagiratha prayatna, the effort of Bhagiratha, is still used for any great and persevering endeavour."
+        },
+        {
+          "title": "The Bhagiratha shila",
+          "body": "Tradition holds that Gangotri is where Ganga first descended to earth, and the Goddess is worshipped here in her temple on the bank of the Bhagirathi. Near the temple is a stone revered as the Bhagiratha shila, on which the king is said to have sat in meditation.\n\nThe river emerges from the glacier at Gaumukh, upstream of the temple, and pilgrims honour Gangotri as the place where the Goddess is worshipped near her source."
+        }
+      ],
+      "keyMoments": [
+        "Sagara's sons are reduced to ashes by the sage Kapila.",
+        "Bhagiratha performs penance to bring Ganga to earth.",
+        "Shiva catches the descending Ganga in his matted locks.",
+        "Ganga follows Bhagiratha and frees his ancestors."
+      ],
+      "faqs": [
+        {
+          "q": "Why is the Ganga called Bhagirathi at Gangotri?",
+          "a": "The river is named after King Bhagiratha, whose penance, according to the Ramayana and Puranas, brought Ganga down from heaven to earth."
+        },
+        {
+          "q": "Why did Shiva hold Ganga in his hair?",
+          "a": "Tradition relates that the earth could not withstand the force of Ganga's descent, so Shiva received her in his matted locks and released her gently."
+        },
+        {
+          "q": "What is the Bhagiratha shila?",
+          "a": "It is a stone near the Gangotri temple on which, according to tradition, King Bhagiratha sat in meditation to bring Ganga to earth."
+        }
+      ],
+      "sources": [
+        "Valmiki Ramayana (Bala Kanda)",
+        "Bhagavata Purana",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/gangotri_yamunotri.jpg",
     "lat": 30.9946,
     "lng": 78.9405,
@@ -1150,6 +2832,47 @@
     "name": "Yamunotri Temple",
     "location": "Uttarkashi, Uttarakhand",
     "history": "Situated in the western region of Garhwal Himalayas, this temple is dedicated to the Goddess Yamuna and marks the source of the Yamuna River. It is the first pilgrimage stop in the Himalayan Char Dham circuit.",
+    "sthalaPuranam": {
+      "summary": "Tradition honours Yamunotri as the source of the Yamuna, revered as a goddess, daughter of Surya and sister of Yama. Devotees believe her waters protect from untimely death, a belief linked to the festival of Yama Dwitiya.",
+      "sections": [
+        {
+          "title": "Daughter of the Sun",
+          "body": "In the Puranas, Yamuna is the daughter of Surya, the Sun, and his wife Sanjna, and the sister of Yama, the lord of death. She is also called Kalindi, after the Kalinda mountain from which she is said to flow.\n\nThe Goddess is worshipped at Yamunotri near the source of the river, and pilgrims begin the Himalayan Char Dham journey here. Devotees honour Yamuna as a compassionate mother who softens the fear of death, a quality linked to her bond with her brother Yama."
+        },
+        {
+          "title": "Yama and his sister",
+          "body": "A widely told tradition relates that Yama, long parted from his sister, visited Yamuna on the second day of the bright fortnight of Kartika. She welcomed him with great affection, and he granted her a boon.\n\nDevotees believe that those who honour this bond of brother and sister, and bathe in the Yamuna, are freed from the fear of untimely death. The day is celebrated as Yama Dwitiya, known widely as Bhai Dooj."
+        },
+        {
+          "title": "The warm springs",
+          "body": "Hot springs rise beside the temple, and pilgrims bathe in them and cook rice in the Surya Kund as an offering, an act devotees connect with Surya, the Goddess's father.\n\nLocal tradition also associates the place with the sage Asita, who is said to have lived here in devotion. A stone pillar near the springs, the Divya Shila, is worshipped before entering the shrine."
+        }
+      ],
+      "keyMoments": [
+        "Yamuna is born as the daughter of Surya and sister of Yama.",
+        "Yama visits his sister on Kartika Shukla Dwitiya and grants her a boon.",
+        "Bathing in the Yamuna is held to free devotees from the fear of untimely death."
+      ],
+      "faqs": [
+        {
+          "q": "Who is Goddess Yamuna?",
+          "a": "In Hindu tradition, Yamuna is the daughter of Surya, the Sun god, and the sister of Yama, the lord of death. She is worshipped at Yamunotri near the river's source."
+        },
+        {
+          "q": "What is the connection between Yamuna and Bhai Dooj?",
+          "a": "Tradition relates that Yama visited his sister Yamuna on Kartika Shukla Dwitiya and granted a boon, and this day is celebrated as Yama Dwitiya or Bhai Dooj."
+        },
+        {
+          "q": "Why is Yamuna also called Kalindi?",
+          "a": "She is called Kalindi because she is said to flow from the Kalinda mountain."
+        }
+      ],
+      "sources": [
+        "Regional tradition",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/gangotri_yamunotri.jpg",
     "lat": 31.013,
     "lng": 78.459,
@@ -1173,6 +2896,47 @@
     "name": "Amarnath Cave Temple",
     "location": "Anantnag, Jammu and Kashmir",
     "history": "One of the most revered Hindu shrines, the Amarnath Cave is dedicated to Lord Shiva. The cave, situated at an altitude of 3,888m, houses an ice stalagmite that waxes and wanes with the moon's phases, and is considered a 'swayambhu' lingam of Shiva.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that in the Amarnath cave Shiva narrated the secret of immortality, the Amar Katha, to Parvati, leaving behind all companions on the way. A pair of doves overheard the story and are believed to live there still.",
+      "sections": [
+        {
+          "title": "Parvati's question",
+          "body": "According to tradition, Parvati asked Shiva to reveal why he was eternal while she passed through birth after birth. Shiva agreed to tell her the secret of immortality, the Amar Katha, but resolved that no other living being should hear it.\n\nHe chose a remote cave high in the Himalaya for the telling. The journey he took there is retraced each year by pilgrims on the Amarnath Yatra, which culminates around Shravana Purnima."
+        },
+        {
+          "title": "Leaving all behind",
+          "body": "On the way to the cave, Shiva is said to have left behind each of his companions. He left Nandi at Pahalgam, the moon from his locks at Chandanwari, his serpents at the Sheshnag lake, and Ganesha at Mahagunas.\n\nAt Panchtarni he is said to have set aside the five elements. Pilgrims on the yatra still pass these places, remembering each stage of the Lord's journey."
+        },
+        {
+          "title": "The doves and the ice linga",
+          "body": "Inside the cave, Shiva ensured no living creature remained and began the narration. Yet a pair of dove eggs lay unnoticed beneath his seat. The doves that hatched heard the secret and, devotees believe, became immortal. Pilgrims regard a pair of doves seen at the cave as a blessed sign.\n\nThe ice linga that forms in the cave is worshipped as a self-manifested form of Shiva, and devotees believe it waxes and wanes with the moon."
+        }
+      ],
+      "keyMoments": [
+        "Parvati asks Shiva to reveal the secret of immortality.",
+        "Shiva leaves Nandi, the moon, his serpents and Ganesha along the way.",
+        "In the cave he narrates the Amar Katha to Parvati.",
+        "A pair of doves overhears the story and is believed to become immortal."
+      ],
+      "faqs": [
+        {
+          "q": "What is the Amar Katha?",
+          "a": "The Amar Katha is the story of immortality that, according to tradition, Shiva narrated to Parvati in the Amarnath cave."
+        },
+        {
+          "q": "What is the story of the Amarnath doves?",
+          "a": "Tradition holds that a pair of doves hatched in the cave and overheard Shiva's narration of the Amar Katha, becoming immortal. Pilgrims regard seeing doves at the cave as auspicious."
+        },
+        {
+          "q": "Why did Shiva leave Nandi at Pahalgam?",
+          "a": "Tradition relates that Shiva left his companions, including Nandi at Pahalgam, so that no living being would hear the secret of immortality."
+        }
+      ],
+      "sources": [
+        "Regional tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temples/temples__temple-card__amarnath-cave-temple__1x1.webp",
     "lat": 34.2155,
     "lng": 75.5037,
@@ -1194,6 +2958,48 @@
     "name": "Srikalahasti Temple",
     "location": "Srikalahasti, Andhra Pradesh",
     "history": "Known as the Kailash of the South, Srikalahasti Temple is one of the most famous Shiva temples in South India. It is specifically renowned for the Vayu Lingam (representing wind). It offers a powerful alternative for those visiting Tirupati but seeking a calmer, immensely deep spiritual experience.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that a spider (Sri), a serpent (Kala) and an elephant (Hasti) each worshipped the Vayu Lingam here and attained liberation, giving Srikalahasti its name, and that the hunter Kannappa offered his own eyes to Shiva here.",
+      "sections": [
+        {
+          "title": "Sri, Kala and Hasti",
+          "body": "According to the sthala purana, three creatures worshipped the linga in their own ways. The spider wove webs over it as a canopy, the serpent placed gems upon it, and the elephant bathed it with river water and offered leaves.\n\nEach, unaware of the others, found the offerings of the rest disturbed and took them as defilement. The serpent at last entered the elephant's trunk, and in the struggle that followed all three died. Shiva granted them liberation, and the place took its name from all three. Tellings differ in the details of the conflict."
+        },
+        {
+          "title": "Kannappa's offering",
+          "body": "The Periya Puranam relates the story of Thinnan, a hunter who worshipped the linga on the hill with simple devotion. He bathed it with water carried in his mouth, decorated it with flowers from his hair, and offered meat from his hunt.\n\nTo reveal his devotion, Shiva caused blood to flow from one eye of the linga. Thinnan plucked out his own eye and placed it there. When the other eye began to bleed, he set his foot on the linga to mark the spot and began to remove his second eye, but Shiva stopped him and restored his sight. He is remembered as Kannappa Nayanar, one of the sixty-three Nayanars."
+        },
+        {
+          "title": "The Vayu Lingam",
+          "body": "Srikalahasti is revered as the shrine of the wind element among the Pancha Bhoota Sthalams, and is also known as Dakshina Kailasa, the Kailasa of the south. Devotees point to the lamp in the sanctum, whose flame moves as if stirred by breath."
+        }
+      ],
+      "keyMoments": [
+        "A spider, a serpent and an elephant each worship the linga in their own way.",
+        "The three clash and die, and Shiva grants them liberation.",
+        "The hunter Thinnan offers his own eye to the bleeding linga.",
+        "Shiva stops him from giving his second eye, and he becomes Kannappa Nayanar."
+      ],
+      "faqs": [
+        {
+          "q": "Why is the temple called Srikalahasti?",
+          "a": "Tradition holds that a spider (Sri), a serpent (Kala) and an elephant (Hasti) worshipped the linga here and attained liberation, and the place is named after all three."
+        },
+        {
+          "q": "Who was Kannappa?",
+          "a": "Kannappa was a hunter named Thinnan who, according to the Periya Puranam, offered his own eye to Shiva at Srikalahasti. He is revered as one of the sixty-three Nayanars."
+        },
+        {
+          "q": "Which element does Srikalahasti represent?",
+          "a": "Srikalahasti is the Vayu Lingam, the shrine of the wind element among the five Pancha Bhoota Sthalams."
+        }
+      ],
+      "sources": [
+        "Periya Puranam (life of Kannappa Nayanar)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/temple-placeholder.webp",
     "lat": 13.7505,
     "lng": 79.697,
@@ -1214,6 +3020,47 @@
     "name": "Yadagirigutta Temple",
     "location": "Yadadri Bhuvanagiri, Telangana",
     "history": "Sri Lakshmi Narasimha Swamy Temple, known as Yadadri, is a highly revered cave temple dedicated to Lord Narasimha. Recently renovated into a spectacular stone masterpiece, it serves as a stunning, accessible alternative to Tirumala for devotees in the Deccan plateau.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that the sage Yadarishi, son of Rishyasringa, performed penance on this hill with the guidance of Hanuman, and that Narasimha appeared to him in several forms and chose to remain here, giving the hill the name Yadagiri.",
+      "sections": [
+        {
+          "title": "The penance of Yadarishi",
+          "body": "According to temple tradition, the sage Yadarishi, son of the sage Rishyasringa, wished to see Vishnu as Narasimha. Guided by Hanuman to this hill, he performed long and intense penance in a cave.\n\nPleased with his devotion, Narasimha appeared before him. The hill came to be known as Yadagiri, the hill of Yada, and the shrine as Yadagirigutta or Yadadri."
+        },
+        {
+          "title": "Narasimha in many forms",
+          "body": "Tradition holds that the Lord revealed himself to the sage in more than one form, and the shrine is revered as a Pancha Narasimha kshetra. The forms named are Jwala Narasimha, the fiery form; Yogananda Narasimha, seated in meditation; Gandabherunda Narasimha; Ugra Narasimha; and Lakshmi Narasimha, the gentle form with the Goddess.\n\nThe sage prayed that the Lord remain on the hill in a form that devotees could approach, and Lakshmi Narasimha is worshipped as the presiding form in the cave sanctum. Tellings differ on the order in which the forms appeared and on how each is present on the hill."
+        },
+        {
+          "title": "The hill as refuge",
+          "body": "Devotees believe that the Lord who answered Yadarishi continues to protect those who come to the hill. The cave sanctum within the rock of the hill remains the heart of worship. Pilgrims climb the hill to stand where, by tradition, the sage first received his vision, and offer prayers for protection and relief from suffering."
+        }
+      ],
+      "keyMoments": [
+        "Yadarishi, son of Rishyasringa, seeks a vision of Narasimha.",
+        "Guided by Hanuman, he performs penance in a cave on the hill.",
+        "Narasimha appears to him in several forms.",
+        "The Lord remains on the hill as Lakshmi Narasimha."
+      ],
+      "faqs": [
+        {
+          "q": "Why is the temple called Yadagirigutta?",
+          "a": "Tradition holds that the sage Yadarishi performed penance on this hill and received the vision of Narasimha, so it became known as Yadagiri, the hill of Yada."
+        },
+        {
+          "q": "Who was Yadarishi?",
+          "a": "According to temple tradition, Yadarishi was a son of the sage Rishyasringa who performed penance here with the guidance of Hanuman."
+        },
+        {
+          "q": "What are the five forms of Narasimha at Yadadri?",
+          "a": "Tradition names Jwala, Yogananda, Gandabherunda, Ugra and Lakshmi Narasimha, which is why the shrine is called a Pancha Narasimha kshetra."
+        }
+      ],
+      "sources": [
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/deities/deity_narsimha.png",
     "lat": 17.5873,
     "lng": 78.9379,
@@ -1234,6 +3081,48 @@
     "name": "Bhadrachalam Temple",
     "location": "Bhadrachalam, Telangana",
     "history": "Located on the banks of the Godavari River, the Sri Sita Ramachandraswamy temple is one of the most significant Rama temples in India. Built in the 17th century by Kancharla Gopanna (Bhakta Ramadasu), the temple's peaceful riverside atmosphere provides a divine, uncrowded spiritual retreat.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that Bhadra, son of Meru, performed penance until Rama promised to rest upon him, and that Bhadra became the hill Bhadrachalam on which Rama, Sita and Lakshmana are worshipped beside the Godavari.",
+      "sections": [
+        {
+          "title": "Bhadra's penance",
+          "body": "According to the sthala purana, Bhadra, a son of Meru, performed penance on the banks of the Godavari, longing for Rama to be present with him. Pleased with his devotion, the Lord granted that he would reside upon Bhadra, who took the form of a hill.\n\nThe place came to be called Bhadrachalam, the hill of Bhadra. Tradition holds that the Lord appeared in a four-armed form, holding conch and discus along with bow and arrow, with Sita seated on his lap and Lakshmana beside him."
+        },
+        {
+          "title": "Pokala Dammakka",
+          "body": "Temple tradition relates that in later times the sacred images lay hidden on the hill. A devoted woman of the area, Pokala Dammakka, learned of them in a dream and found them in an anthill.\n\nShe cleansed the images with Godavari water, built a simple shelter over them, and worshipped them daily. Her devotion is remembered as the first step in the shrine's renewal."
+        },
+        {
+          "title": "Bhakta Ramadasu",
+          "body": "Tradition holds that Kancharla Gopanna, a revenue official in the region, used public funds to build the temple out of devotion to Rama and was imprisoned for it. He sang his sorrow and faith in songs to Rama, and these keertanas remain beloved.\n\nAccording to the popular account, Rama and Lakshmana appeared before the ruler as young men and repaid the money, and Gopanna was released. He is remembered as Bhakta Ramadasu, the servant of Rama."
+        }
+      ],
+      "keyMoments": [
+        "Bhadra, son of Meru, performs penance and becomes the hill Bhadrachalam.",
+        "Rama, with Sita and Lakshmana, comes to reside on the hill.",
+        "Pokala Dammakka finds the hidden images in an anthill after a dream.",
+        "Kancharla Gopanna builds the temple and is remembered as Bhakta Ramadasu."
+      ],
+      "faqs": [
+        {
+          "q": "Why is the town called Bhadrachalam?",
+          "a": "Tradition holds that Bhadra, a son of Meru, performed penance and became the hill on which Rama resides, so the place is called the hill of Bhadra."
+        },
+        {
+          "q": "Who found the images at Bhadrachalam?",
+          "a": "According to temple tradition, a devotee named Pokala Dammakka found the images in an anthill on the hill after a dream and began worshipping them."
+        },
+        {
+          "q": "Who was Bhakta Ramadasu?",
+          "a": "Bhakta Ramadasu was Kancharla Gopanna, who built the Bhadrachalam temple and composed devotional songs to Rama. Popular tradition holds that Rama and Lakshmana repaid the funds he used and secured his release."
+        }
+      ],
+      "sources": [
+        "Temple tradition",
+        "Keertanas of Bhakta Ramadasu"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/deities/deity_ram.png",
     "lat": 17.6689,
     "lng": 80.8936,
@@ -1255,6 +3144,47 @@
     "location": "Basar, Telangana",
     "region": "Telangana",
     "history": "One of the very few temples dedicated to Goddess Saraswati, the Hindu goddess of knowledge, music, arts, and wisdom. This serene temple on the banks of the Godavari is the perfect alternative destination for students and seekers of wisdom looking to perform Aksharabhyasam.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that the sage Vyasa came to the banks of the Godavari at Basar after the Kurukshetra war to meditate, and shaped images of Saraswati, Lakshmi and Kali from handfuls of sand, which are worshipped in the temple today.",
+      "sections": [
+        {
+          "title": "Vyasa seeks peace",
+          "body": "According to temple tradition, after the Kurukshetra war the sage Vyasa, troubled by its devastation, set out with his disciples in search of a quiet place for meditation. He came to the banks of the Godavari at this spot and found it suited to his penance. The quiet of the river bank, tradition says, gave him the peace he sought.\n\nThe place is said to take its name from his stay, known first as Vyasara and later as Basara or Basar."
+        },
+        {
+          "title": "The images of sand",
+          "body": "Tradition holds that each day, after bathing in the Godavari, Vyasa brought three handfuls of sand and shaped them into images. Through his devotion these became the forms of Saraswati, Lakshmi and Kali, the three Goddesses of knowledge, prosperity and power.\n\nThe Goddess Saraswati is believed to have appeared before the sage and blessed him. Saraswati is worshipped as the presiding deity of the temple, Gnana Saraswati, with Lakshmi beside her. Devotees regard the shrine as a place where the three Goddesses are present together."
+        },
+        {
+          "title": "Aksharabhyasam",
+          "body": "Because the Goddess here is revered as the giver of knowledge, families bring young children to Basar for Aksharabhyasam, the ceremony in which a child writes the first letters. Devotees believe that beginning learning in her presence brings clarity of mind and success in study. Students also come to seek her blessing before examinations and new courses of learning."
+        }
+      ],
+      "keyMoments": [
+        "After the Kurukshetra war, Vyasa seeks a quiet place on the Godavari.",
+        "Each day he shapes three handfuls of sand into sacred images.",
+        "The images become Saraswati, Lakshmi and Kali.",
+        "The place, named after Vyasa, becomes a centre for beginning a child's learning."
+      ],
+      "faqs": [
+        {
+          "q": "Who installed the Saraswati image at Basar?",
+          "a": "Tradition holds that the sage Vyasa shaped the images of Saraswati, Lakshmi and Kali from sand while meditating on the banks of the Godavari after the Kurukshetra war."
+        },
+        {
+          "q": "Why is Basar famous for Aksharabhyasam?",
+          "a": "Because Saraswati is worshipped here as the Goddess of knowledge, families bring children to Basar to write their first letters in her presence."
+        },
+        {
+          "q": "How did Basar get its name?",
+          "a": "According to temple tradition, the name comes from the sage Vyasa's stay here, the place being known as Vyasara and later Basara."
+        }
+      ],
+      "sources": [
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/deities/deity_saraswati.png",
     "lat": 18.8833,
     "lng": 77.95,
@@ -1296,6 +3226,48 @@
     "name": "Annavaram Satyanarayana Swamy Temple",
     "location": "Annavaram, Andhra Pradesh",
     "history": "Situated on the Ratnagiri hill, this temple is devoted to Lord Sri Veera Venkata Satyanarayana Swamy. It is arguably the second most vital temple in Andhra Pradesh after Tirupati, known for fulfilling devotees' vows and providing a beautiful, well-managed alternative Darshan experience.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that Ratnakara, son of Meru, performed penance until Vishnu agreed to reside on him, and that he became the hill Ratnagiri at Annavaram, where the Lord is worshipped as Veera Venkata Satyanarayana Swamy.",
+      "sections": [
+        {
+          "title": "The penance of Ratnakara",
+          "body": "According to the sthala purana, Ratnakara, a son of Meru, performed penance seeking the presence of Vishnu. Pleased with him, the Lord granted that he would reside upon Ratnakara, who took the form of the hill Ratnagiri.\n\nTradition links Ratnakara with Bhadra, another son of Meru, who became the hill at Bhadrachalam. The Lord on Ratnagiri is worshipped as Veera Venkata Satyanarayana Swamy, with the Goddess Anantalakshmi."
+        },
+        {
+          "title": "The image revealed",
+          "body": "Temple tradition relates that the image of the Lord lay unknown on the hill until the Lord appeared in a dream to the local ruler of the area and revealed where it could be found.\n\nThe ruler searched the hill, found the image as the dream had shown, and established worship there. From this beginning the shrine on Ratnagiri grew into a great centre of pilgrimage."
+        },
+        {
+          "title": "The Satyanarayana Vratam",
+          "body": "The temple is closely associated with the Satyanarayana Vratam, a vow of worship of the Lord as the embodiment of truth. Its narrative is traditionally ascribed to the Reva Khanda of the Skanda Purana, though it is not found in every edition of that text.\n\nIn the vrata katha, the sage Narada asks Vishnu how people might be relieved of suffering, and Vishnu teaches this worship. The katha tells of devotees, among them a poor brahmin and a merchant, whose fortunes turned with keeping or neglecting the vow. Devotees perform the vratam at Annavaram, especially newly married couples."
+        }
+      ],
+      "keyMoments": [
+        "Ratnakara, son of Meru, performs penance and becomes the hill Ratnagiri.",
+        "Vishnu agrees to reside on the hill as Satyanarayana Swamy.",
+        "The Lord reveals his hidden image to the local ruler in a dream.",
+        "The Satyanarayana Vratam becomes the centre of worship at Annavaram."
+      ],
+      "faqs": [
+        {
+          "q": "What is the legend of Annavaram?",
+          "a": "Tradition holds that Ratnakara, a son of Meru, performed penance until Vishnu agreed to reside on him, and he became the hill Ratnagiri where Satyanarayana Swamy is worshipped."
+        },
+        {
+          "q": "Where does the Satyanarayana Vratam come from?",
+          "a": "The vrata katha is traditionally ascribed to the Reva Khanda of the Skanda Purana, though it does not appear in every edition. In it, Vishnu teaches the vow to the sage Narada."
+        },
+        {
+          "q": "Why do newly married couples visit Annavaram?",
+          "a": "Couples traditionally perform the Satyanarayana Vratam at Annavaram, seeking the Lord's blessing for their new household."
+        }
+      ],
+      "sources": [
+        "Skanda Purana (Reva Khanda, traditionally ascribed)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/products/dharma-mart__product-card__satyanarayana-vratham-kit__1x1.webp",
     "lat": 17.2833,
     "lng": 82.3833,
@@ -1316,6 +3288,48 @@
     "name": "Simhachalam Temple",
     "location": "Visakhapatnam, Andhra Pradesh",
     "history": "The Varaha Lakshmi Narasimha temple is an exquisite 11th-century shrine situated on the Simhachalam Hill. The deity is covered with sandalwood paste throughout the year and only shown in His true form during the Chandanotsavam festival. It offers immense tranquility away from the city bustles.",
+    "sthalaPuranam": {
+      "summary": "Tradition holds that Vishnu appeared at Simhachalam as Varaha Lakshmi Narasimha at the prayer of Prahlada, and that king Pururavas later found the image in an anthill and covered it in sandal paste, revealed only on Akshaya Tritiya.",
+      "sections": [
+        {
+          "title": "Prahlada and the Lord",
+          "body": "The Bhagavata Purana tells how the child Prahlada remained devoted to Vishnu despite the persecution of his father, Hiranyakashipu. The Simhachalam sthala purana adds that the demon had Prahlada thrown into the sea with a hill placed upon him, and that Vishnu rescued him here.\n\nAccording to the sthala purana, Prahlada prayed to see the Lord in a form uniting Varaha, who slew Hiranyaksha, and Narasimha, who would slay Hiranyakashipu. The Lord appeared as Varaha Narasimha, and tradition holds that Prahlada established the first shrine on the hill."
+        },
+        {
+          "title": "Pururavas and the anthill",
+          "body": "In time the shrine was forgotten and the image was covered by an anthill. Tradition relates that king Pururavas of the lunar dynasty was drawn to the hill and, guided by a divine voice, uncovered the image.\n\nHe was instructed to cover it with sandal paste and to keep it so covered throughout the year, revealing the true form only once a year. He rebuilt the temple and established worship."
+        },
+        {
+          "title": "Chandanotsavam",
+          "body": "In keeping with this instruction, the deity remains covered in sandal paste and appears like a linga for most of the year. On Akshaya Tritiya the paste is removed during the Chandanotsavam, and devotees receive darshan of the nija rupa, the true form. Fresh sandal paste is then applied again. Devotees believe the cooling paste soothes the fierce energy of Narasimha, so that the Lord remains gentle towards those who come to him."
+        }
+      ],
+      "keyMoments": [
+        "Vishnu rescues Prahlada at the hill of Simhachalam.",
+        "At Prahlada's prayer, the Lord appears as Varaha Narasimha.",
+        "King Pururavas finds the forgotten image in an anthill and covers it in sandal paste.",
+        "The true form is revealed each year on Akshaya Tritiya during Chandanotsavam."
+      ],
+      "faqs": [
+        {
+          "q": "Why is the Simhachalam deity covered in sandal paste?",
+          "a": "Tradition holds that king Pururavas, on finding the image in an anthill, was instructed by a divine voice to keep it covered in sandal paste and reveal it only once a year."
+        },
+        {
+          "q": "When is the nija rupa darshan at Simhachalam?",
+          "a": "The true form of the deity is revealed on Akshaya Tritiya during the Chandanotsavam, when the sandal paste is removed."
+        },
+        {
+          "q": "Why does the Simhachalam deity combine Varaha and Narasimha?",
+          "a": "According to the sthala purana, Prahlada prayed to see the Lord in a form uniting Varaha and Narasimha, the two avatars who overcame Hiranyaksha and Hiranyakashipu."
+        }
+      ],
+      "sources": [
+        "Bhagavata Purana (Prahlada narrative)",
+        "Temple tradition"
+      ]
+    },
+    "sthalaPuranamReviewStatus": "pending-scholar-review",
     "imageUrl": "/images/deities/deity_narsimha.png",
     "lat": 17.7665,
     "lng": 83.2505,

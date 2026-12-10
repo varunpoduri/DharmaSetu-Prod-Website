@@ -77,20 +77,29 @@ export const iconForProduct = (p: Product): SacredIconName => {
 export const formatINR = (n: number) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
 /* ------------------------------------------------------------------------ */
-/* Old / New content switch                                                  */
+/* Product pages (/dharma-mart/<slug>)                                       */
 /* ------------------------------------------------------------------------ */
 
-/** A product with its pre-redesign values (the `_old` fields in products.json) applied. */
-export const withOldContent = (p: Product): Product => ({
-    ...p,
-    name: p.name_old ?? p.name,
-    desc: p.desc_old ?? p.desc,
-    type: p.type_old ?? p.type,
-    detailedDesc: p.detailedDesc_old ?? p.detailedDesc,
-    tag: p.tag_old !== undefined ? p.tag_old : p.tag,
-    imageUrl: p.imageUrl_old ?? p.imageUrl,
-    image: p.image_old ?? p.image,
-});
+/** "Pure A2 Ghee (1L)" -> "pure-a2-ghee-1l". Same rule used to write `slug` into products.json. */
+export const slugify = (s: string) =>
+    s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
+        .replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-/** Display label for a raw product `type` (the old filters used the raw values). */
-export const rawTypeLabel = (type: string) => (type ? toTitleCase(type.trim()) : 'Other');
+/** URL slug of a product: the stored `slug`, else one derived from its name, else its id. */
+export const productSlug = (p: Pick<Product, 'id' | 'name' | 'slug'>) =>
+    p.slug || slugify(p.name) || String(p.id);
+
+/** Public address of a product page. */
+export const productHref = (p: Pick<Product, 'id' | 'name' | 'slug'>) => `/dharma-mart/${productSlug(p)}`;
+
+/** Find a product by its page slug (also accepts a bare numeric id from older links). */
+export const findProductBySlug = (products: Product[], slug: string) => {
+    const s = slug.trim().toLowerCase();
+    return products.find((p) => productSlug(p) === s)
+        ?? products.find((p) => slugify(p.name) === s)
+        ?? (/^\d+$/.test(s) ? products.find((p) => String(p.id) === s) : undefined);
+};
+
+/** Distinct photographs for a product, main image first. */
+export const productImages = (p: Product): string[] =>
+    Array.from(new Set([p.imageUrl, p.image, ...(p.images ?? [])].map((u) => (u || '').trim()).filter(Boolean)));

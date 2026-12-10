@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNotifications } from '../contexts/NotificationContext';
 import { AppNotification } from '../types';
 import { SacredIcon, type SacredIconName } from './sacred';
-import { useContentVersion } from '../contexts/ContentVersion';
 
 /** One line-art icon per notification type, all in gold ink. */
 const ICON_MAP: Record<AppNotification['type'], SacredIconName> = {
@@ -13,22 +12,19 @@ const ICON_MAP: Record<AppNotification['type'], SacredIconName> = {
     system: 'om',
 };
 
-/** `old` restores the pre-redesign short format (5m ago, 3h ago, 2d ago). */
-function timeAgo(ts: string, old = false): string {
+function timeAgo(ts: string): string {
     const diff = Date.now() - new Date(ts).getTime();
     const mins = Math.floor(diff / 60000);
     if (mins < 1) return 'Just now';
-    if (mins < 60) return old ? `${mins}m ago` : `${mins} min ago`;
+    if (mins < 60) return `${mins} min ago`;
     const hrs = Math.floor(mins / 60);
-    if (hrs < 24) return old ? `${hrs}h ago` : `${hrs} h ago`;
+    if (hrs < 24) return `${hrs} h ago`;
     const days = Math.floor(hrs / 24);
-    if (old) return `${days}d ago`;
     return days === 1 ? 'Yesterday' : `${days} days ago`;
 }
 
 export const NotificationBell: React.FC<{ className?: string }> = ({ className = '' }) => {
     const { notifications, unreadCount, markAsRead, markAllAsRead, clearAll } = useNotifications();
-    const { isOld } = useContentVersion();
     const [isOpen, setIsOpen] = useState(false);
     const panelRef = useRef<HTMLDivElement>(null);
 
@@ -97,7 +93,7 @@ export const NotificationBell: React.FC<{ className?: string }> = ({ className =
                                 <SacredIcon name="bell" size={32} className="mb-3 text-ds-gold-ink/60" />
                                 <p className="text-sm font-medium text-ds-text">No notifications yet</p>
                                 <p className="mt-1 text-xs text-ds-text-muted">
-                                    {isOld ? "We'll notify you about bookings & updates" : 'Booking updates and reminders will appear here.'}
+                                    Booking updates and reminders will appear here.
                                 </p>
                             </div>
                         ) : (
@@ -112,7 +108,7 @@ export const NotificationBell: React.FC<{ className?: string }> = ({ className =
                                     <div className="min-w-0 flex-1">
                                         <p className={`text-sm leading-tight ${!notif.read ? 'font-semibold text-ds-text' : 'text-ds-text'}`}>{notif.title}</p>
                                         <p className="mt-0.5 line-clamp-2 text-xs text-ds-text-muted">{notif.message}</p>
-                                        <p className="mt-1 text-xs text-ds-text-muted">{timeAgo(notif.timestamp, isOld)}</p>
+                                        <p className="mt-1 text-xs text-ds-text-muted">{timeAgo(notif.timestamp)}</p>
                                     </div>
                                     {!notif.read && <span aria-label="Unread" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-ds-maroon" />}
                                 </button>

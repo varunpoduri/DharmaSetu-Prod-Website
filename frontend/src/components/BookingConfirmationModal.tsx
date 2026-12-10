@@ -6,7 +6,6 @@ import { SLOKA_DATA } from '../constants';
 import { useTTS } from '../hooks/useTTS';
 import { SevaModalFrame, SummaryList, formatSlot } from './SevaModalFrame';
 import { pluralize } from '../utils/pluralize';
-import { useContentVersion } from '../contexts/ContentVersion';
 
 type BookingDetails = DarshanBookingDetails | PoojaBookingDetails | YatraBookingDetails | CustomYatraBookingDetails;
 
@@ -19,16 +18,12 @@ interface BookingConfirmationModalProps {
     onClose: () => void;
 }
 
-/** Pre-redesign QR (Old content only). It encodes a fixed text, not this booking. */
-const QR_CODE_URL = 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&color=6B1717&bgcolor=FFFDF9&data=DivyaDarshanBookingConfirmed';
-
 const longDate = (d: Date | string | undefined) =>
     d ? new Date(d).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
 
 export const BookingConfirmationModal = ({ type, itemName, details, temple, onClose }: BookingConfirmationModalProps) => {
     const { addToast } = useToast();
     const { speak } = useTTS();
-    const { isOld } = useContentVersion();
 
     const deityChant = useMemo<Sloka | null>(() => {
         const deityName = temple?.deity?.toLowerCase();
@@ -57,22 +52,16 @@ export const BookingConfirmationModal = ({ type, itemName, details, temple, onCl
         }
         const d = details as any;
         return [
-            { label: isOld ? 'Type' : 'Booking', value: isOld ? `${type} Booking` : `${type}` },
+            { label: 'Booking', value: `${type}` },
             { label: 'For', value: itemName },
             { label: 'Pooja', value: d.pooja?.name },
-            { label: isOld ? 'Tier' : 'Darshan', value: d.tier?.name },
+            { label: 'Darshan', value: d.tier?.name },
             { label: 'Pandit', value: d.pandit?.name },
             { label: 'Date', value: longDate(d.date) },
-            { label: isOld ? 'Time slot' : 'Time', value: formatSlot(d.timeSlot) },
-            { label: isOld ? 'Group size' : 'Group', value: d.numberOfPersons ? pluralize(d.numberOfPersons, 'person', 'people') : undefined },
+            { label: 'Time', value: formatSlot(d.timeSlot) },
+            { label: 'Group', value: d.numberOfPersons ? pluralize(d.numberOfPersons, 'person', 'people') : undefined },
         ];
-    }, [type, details, itemName, isOld]);
-
-    const handleShare = () => {
-        navigator.clipboard.writeText(`My divine journey for ${itemName} is booked via Dharma Setu! Plan your own spiritual adventure. #DharmaSetu`)
-            .then(() => addToast('Itinerary link copied to clipboard!', 'success'))
-            .catch(() => addToast('Copy did not work in this browser.', 'error'));
-    };
+    }, [type, details, itemName]);
 
     const handleCopy = () => {
         const summary = rows.filter(r => r.value).map(r => `${r.label}: ${r.value}`).join('\n');
@@ -83,11 +72,7 @@ export const BookingConfirmationModal = ({ type, itemName, details, temple, onCl
 
     const footer = (
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
-            {isOld && (
-                <button type="button" onClick={handleShare} className="btn-secondary">
-                    <Icon name="clipboard-list" className="h-4 w-4" /> Share Itinerary
-                </button>
-            )}
+
             <button type="button" onClick={handleCopy} className="btn-secondary">
                 <Icon name="copy" className="h-4 w-4" /> Copy details
             </button>
@@ -98,7 +83,7 @@ export const BookingConfirmationModal = ({ type, itemName, details, temple, onCl
     return (
         <SevaModalFrame
             titleId="confirm-modal-title"
-            eyebrow={isOld ? 'Booking Confirmed!' : 'Booking received'}
+            eyebrow="Booking received"
             title={itemName}
             subtitle={temple && temple.name !== itemName ? temple.name : undefined}
             icon="bell"
@@ -107,21 +92,14 @@ export const BookingConfirmationModal = ({ type, itemName, details, temple, onCl
         >
             <div className="space-y-5">
                 <p className="text-sm text-ds-text-muted">
-                    {isOld ? 'Your spiritual journey awaits. Here are your details.' : 'Your booking has been saved. Please keep these details for the day.'}
+                    Your booking has been saved. Please keep these details for the day.
                 </p>
-                {isOld ? (
-                    <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-                        <img src={QR_CODE_URL} alt="Booking QR Code" className="h-28 w-28 shrink-0 rounded-md border-4 border-white shadow-sm ring-1 ring-ds-border" />
-                        <div className="w-full min-w-0 flex-1"><SummaryList rows={rows} /></div>
-                    </div>
-                ) : (
-                    <SummaryList rows={rows} />
-                )}
+                <SummaryList rows={rows} />
                 {deityChant && (
                     <div className="flex items-center justify-between gap-4 rounded-xl border border-ds-border bg-ds-parchment px-4 py-3">
-                        <p className="text-sm text-ds-text">{isOld ? 'A prayer for your journey:' : `A prayer before your ${type === 'Darshan' ? 'darshan' : type === 'Pooja' ? 'pooja' : 'journey'}`}</p>
+                        <p className="text-sm text-ds-text">{`A prayer before your ${type === 'Darshan' ? 'darshan' : type === 'Pooja' ? 'pooja' : 'journey'}`}</p>
                         <button type="button" onClick={playChant} className="btn-tertiary inline-flex items-center gap-1.5 text-sm font-semibold text-ds-maroon hover:underline">
-                            <Icon name="speaker" className="h-4 w-4" /> {isOld ? 'Play Deity Chant' : 'Listen'}
+                            <Icon name="speaker" className="h-4 w-4" /> Listen
                         </button>
                     </div>
                 )}

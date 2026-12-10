@@ -48,7 +48,7 @@ const STEPS: StepItem[] = [
 
 export const HowItWorks: React.FC<HowItWorksProps> = ({ onNavigate, onOpenAuth }) => {
     return (
-        <section id="how-it-works" className="py-24 sm:py-32 bg-temple-maroon text-[#FFF8E7] relative overflow-hidden">
+        <section id="how-it-works" className="scroll-mt-[var(--anchor-offset,5rem)] py-24 sm:py-32 bg-temple-maroon text-[#FFF8E7] relative overflow-hidden">
             {/* Sacred Kolam / Mandala Watermarks in Background */}
             <div className="absolute top-0 left-0 w-96 h-96 opacity-10 pointer-events-none -translate-x-1/3 -translate-y-1/3">
                 <svg viewBox="0 0 200 200" className="w-full h-full text-amber-300 animate-sacred-mandala">

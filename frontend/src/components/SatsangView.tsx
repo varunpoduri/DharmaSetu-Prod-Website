@@ -1,831 +1,395 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { I18nContent, ChatRoom as ChatRoomType, Post, User } from '../types';
-import * as api from '../services/apiService';
-import { useToast } from '../contexts/ToastContext';
+/**
+ * Satsang Community — circle list (R8).
+ * Real circles only: names, member counts and "here now" counts come from the server.
+ * Logged-out visitors can browse public circles; starting or joining needs an account.
+ */
+import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import type { I18nContent } from '../types';
+import {
+    getSatsangCircles,
+    createSatsangCircle,
+    joinSatsangCircleWithCode,
+    type SatsangCircle,
+} from '../services/apiService';
 import { useAuth } from '../contexts/AuthContext';
 import { useModal } from '../contexts/ModalContext';
-import { Icon } from './Icon';
-import { SacredIcon } from './sacred';
-import { CardAnimator } from './CardAnimator';
-import { PostCard } from './PostCard';
-import { templeAudio } from '../utils/templeAudio';
+import { useToast } from '../contexts/ToastContext';
+import { navigate, routeToPath } from '../routes';
+import { SacredIcon, Badge } from './sacred';
+import { AssemblyRing, CARD, EYEBROW, StateNote, plural, timeAgo } from './satsang/SatsangParts';
 
-const SANSKRIT_CATEGORY_NAMES: Record<string, string> = {
-    General: '॥ धर्म सभा ॥',
-    Practice: '॥ साधना पीठ ॥',
-    Devotion: '॥ भक्ति संगम ॥',
-    Knowledge: '॥ ज्ञान मण्डल ॥',
-    Seva: '॥ गो सेवा & परोपकार ॥',
-    Action: '॥ मन्दिर रक्षण ॥',
-    Local: '॥ क्षेत्रीय मन्दिर ॥',
-    Youth: '॥ युवा धर्म ॥',
-    Family: '॥ गृहस्थ धर्म ॥',
-};
-
-const CATEGORY_ICONS: Record<string, string> = {
-    All: 'om',
-    General: 'users-group',
-    Practice: 'meditate',
-    Devotion: 'speaker',
-    Knowledge: 'book-open',
-    Seva: 'heart-hand',
-    Action: 'temple',
-    Local: 'map-pin',
-    Youth: 'users',
-    Family: 'heart',
-};
-
-const TYPE_COLORS: Record<string, { bg: string; text: string; border: string; glow: string }> = {
-    public: { bg: 'bg-ds-parchment text-ds-text-muted', text: 'text-ds-text-muted', border: 'border-ds-border', glow: 'shadow-xs' },
-    academic: { bg: 'bg-[#FBF3DC] text-ds-gold-ink', text: 'text-ds-gold-ink', border: 'border-[#E7C056]/60', glow: 'shadow-xs' },
-    restricted: { bg: 'bg-[#FBF3DC] text-ds-gold-ink', text: 'text-ds-gold-ink', border: 'border-[#E7C056]/60', glow: 'shadow-xs' },
-    local: { bg: 'bg-ds-parchment text-ds-text-muted', text: 'text-ds-text-muted', border: 'border-ds-border', glow: 'shadow-xs' },
-    volunteer: { bg: 'bg-[#F7ECEF] text-ds-darkpink', text: 'text-ds-darkpink', border: 'border-[#440523]/15', glow: 'shadow-xs' },
-    action: { bg: 'bg-[#F7ECEF] text-ds-darkpink', text: 'text-ds-darkpink', border: 'border-[#440523]/15', glow: 'shadow-xs' },
-};
-
-/* Individual Room Card */
-const SatsangCard = ({ room, t, index }: { room: ChatRoomType; t: I18nContent; index: number }) => {
-    const navigateTo = (path: string) => { window.location.hash = path; };
-    const roomName = t[room.name as keyof I18nContent] || room.name;
-    const roomDesc = t[room.description as keyof I18nContent] || room.description;
-    const typeStyle = (room.type && TYPE_COLORS[room.type]) || TYPE_COLORS.public;
-
-    return (
-        <CardAnimator>
-            <div
-                className="group relative bg-[#FFFDF9] rounded-2xl border border-[#E8DFC9] hover:border-[#D4AF37]/60 transition-all duration-500 flex flex-col h-full overflow-hidden hover:-translate-y-1 shadow-sm hover:shadow-md"
-                style={{ animationDelay: `${index * 60}ms` }}
-            >
-                <div className="absolute top-0 left-4 right-4 h-[2px] bg-gradient-to-r from-transparent via-[#D4AF37]/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
-                <div className="relative z-10 p-6 flex flex-col h-full">
-                    {/* Header: Icon + Type Badge */}
-                    <div className="flex items-start justify-between mb-4">
-                        <div className="relative">
-                            <div className="relative w-12 h-12 bg-[#FAF5ED] rounded-xl border border-[#E8DFC9] group-hover:border-[#D4AF37] flex items-center justify-center transition-all duration-300">
-                                <Icon name={room.icon} className="w-6 h-6 text-[#6B1717] transition-colors duration-300" />
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            {room.isLocal && (
-                                <span className={`${typeStyle.bg} text-xs font-bold px-2.5 py-1 rounded-full border ${typeStyle.border} flex items-center gap-1`}>
-                                    <Icon name="map-pin" className="w-2.5 h-2.5" /> Local
-                                </span>
-                            )}
-                            <span className={`${typeStyle.bg} text-xs font-bold px-2.5 py-1 rounded-full border ${typeStyle.border} capitalize`}>
-                                {room.type}
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* Room Title */}
-                    <h3 className="text-lg font-serif font-bold text-[#3B0F0F] group-hover:text-[#6B1717] transition-colors duration-300 mb-1.5 leading-tight">
-                        {roomName}
-                    </h3>
-
-                    {/* Description */}
-                    <p className="text-[#5C3A21] flex-grow mb-4 text-sm leading-relaxed line-clamp-2">
-                        {roomDesc}
-                    </p>
-
-                    {/* Tags */}
-                    {room.tags && (
-                        <div className="flex flex-wrap gap-1.5 mb-5">
-                            {room.tags.map(tag => (
-                                <span
-                                    key={tag}
-                                    className="text-xs uppercase tracking-wider font-semibold bg-[#FAF5ED] text-[#7A5B43] px-2 py-0.5 rounded-md border border-[#E8DFC9] group-hover:border-[#D4AF37]/40 transition-colors duration-300"
-                                >
-                                    #{tag}
-                                </span>
-                            ))}
-                        </div>
-                    )}
-
-                    {/* Join Button */}
-                    <button
-                        onClick={() => {
-                            templeAudio.playTempleBell();
-                            navigateTo(`/satsang/${room.id}`);
-                        }}
-                        className="mt-auto w-full py-2.5 rounded-full font-serif font-semibold tracking-wide text-xs bg-[#6B1717] hover:bg-[#851D1D] text-white shadow-xs hover:shadow transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                        <span className="text-amber-300 font-bold">ॐ</span>
-                        <span>प्रवेशम् कुरु (Enter Sanctum)</span>
-                    </button>
-                </div>
-            </div>
-        </CardAnimator>
-    );
-};
-
-/* Modal: Create Sacred Circle */
-interface CreateCircleModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    onCreated: (newRoom: ChatRoomType) => void;
+interface SatsangViewProps {
+    t: I18nContent;
 }
 
-const CreateCircleModal = ({ isOpen, onClose, onCreated }: CreateCircleModalProps) => {
+type Filter = 'all' | 'mine';
+
+const errorText = (err: unknown, fallback: string) => (err instanceof Error && err.message ? err.message : fallback);
+
+const CircleCard: React.FC<{ circle: SatsangCircle }> = ({ circle }) => {
+    const href = routeToPath('satsang', circle.id);
+    return (
+        <li>
+            <a
+                href={href}
+                onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                    e.preventDefault();
+                    navigate('satsang', circle.id);
+                }}
+                className={`${CARD} group flex h-full flex-col gap-4 p-5 no-underline transition-[border-color,box-shadow] duration-300 hover:border-[#D9C48E] hover:shadow-[0_2px_4px_rgba(66,43,28,0.05),0_18px_36px_-18px_rgba(66,43,28,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-maroon sm:p-6`}
+            >
+                <div className="flex items-start gap-4">
+                    <AssemblyRing members={circle.memberCount} online={circle.onlineCount} size={68} />
+                    <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                            {circle.visibility === 'private' ? <Badge tone="gold">Private</Badge> : null}
+                            {circle.isMember ? <Badge tone="darkpink">{circle.role === 'owner' ? 'You started this' : 'Member'}</Badge> : null}
+                        </div>
+                        <h3 className="mt-1.5 break-words font-cormorant text-2xl font-semibold leading-tight text-ds-text [overflow-wrap:anywhere] group-hover:text-ds-maroon">{circle.name}</h3>
+                    </div>
+                </div>
+                <p className="line-clamp-3 text-[15px] leading-relaxed text-ds-text-muted">{circle.description}</p>
+                <dl className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-ds-border pt-3 text-sm text-ds-text-muted">
+                    <div className="flex items-center gap-1">
+                        <dt className="sr-only">Members</dt>
+                        <dd className="font-semibold text-ds-text">{plural(circle.memberCount, 'member')}</dd>
+                    </div>
+                    <div className="flex items-center gap-1">
+                        <dt className="sr-only">Discussions</dt>
+                        <dd>{plural(circle.postCount, 'discussion')}</dd>
+                    </div>
+                    {circle.onlineCount > 0 ? (
+                        <div className="flex items-center gap-1.5 text-ds-gold-ink">
+                            <dt className="sr-only">Here now</dt>
+                            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ds-gold ring-1 ring-ds-gold-ink" />
+                            <dd className="font-semibold">{circle.onlineCount} here now</dd>
+                        </div>
+                    ) : null}
+                    <div className="ml-auto">
+                        <dt className="sr-only">Last activity</dt>
+                        <dd className="text-xs">Active {timeAgo(circle.lastActivityAt)}</dd>
+                    </div>
+                </dl>
+            </a>
+        </li>
+    );
+};
+
+const CardSkeleton = () => (
+    <li className={`${CARD} flex h-56 flex-col gap-4 p-6`} aria-hidden="true">
+        <div className="flex items-center gap-4">
+            <span className="h-[68px] w-[68px] rounded-full bg-ds-parchment" />
+            <span className="h-6 w-2/3 rounded bg-ds-parchment" />
+        </div>
+        <span className="h-4 w-full rounded bg-ds-parchment" />
+        <span className="h-4 w-4/5 rounded bg-ds-parchment" />
+    </li>
+);
+
+const StartCircleForm: React.FC<{ token: string; onCreated: (c: SatsangCircle) => void }> = ({ token, onCreated }) => {
+    const base = useId();
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
-    const [category, setCategory] = useState('Devotion');
-    const [icon, setIcon] = useState('users-group');
-    const [tagsInput, setTagsInput] = useState('');
-    const [type, setType] = useState<'public' | 'private'>('public');
-    const [isLoading, setIsLoading] = useState(false);
+    const [visibility, setVisibility] = useState<'public' | 'private'>('public');
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const nameOk = name.trim().length >= 3 && name.trim().length <= 60;
+    const descOk = description.trim().length >= 10 && description.trim().length <= 280;
 
-    const { currentUser } = useAuth();
-    const { addToast } = useToast();
-
-    if (!isOpen) return null;
-
-    const handleSubmit = async (e: React.FormEvent) => {
+    const submit = async (e: React.FormEvent) => {
         e.preventDefault();
-
-        if (name.trim().length < 3) {
-            addToast('Circle name must be at least 3 characters.', 'error');
+        if (!nameOk || !descOk) {
+            setError('Give the circle a name (3–60 characters) and a short description (10–280 characters).');
             return;
         }
-
-        if (description.trim().length < 10) {
-            addToast('Please describe the spiritual purpose of this circle (min 10 characters).', 'error');
-            return;
-        }
-
-        if (!currentUser?.token) {
-            addToast('Please sign in to create a sacred circle.', 'error');
-            return;
-        }
-
-        const tags = tagsInput
-            .split(/[,#\s]+/)
-            .map(t => t.trim().replace(/^#/, ''))
-            .filter(t => t.length > 0);
-
-        setIsLoading(true);
+        setBusy(true);
+        setError(null);
         try {
-            const created = await api.createChatRoom({
-                name: name.trim(),
-                description: description.trim(),
-                category,
-                icon,
-                tags: tags.length > 0 ? tags : [category],
-                type
-            }, currentUser.token);
-
-            addToast('Sacred circle created successfully! Devotees may now join.', 'success');
-            onCreated(created);
-            onClose();
-        } catch (error) {
-            addToast(error instanceof Error ? error.message : 'Failed to create circle. Ensure name and purpose maintain dharmic etiquette.', 'error');
+            onCreated(await createSatsangCircle({ name: name.trim(), description: description.trim(), visibility }, token));
+        } catch (err) {
+            setError(errorText(err, 'The circle could not be started. Try again.'));
         } finally {
-            setIsLoading(false);
+            setBusy(false);
         }
     };
 
     return (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-2xs z-50 flex items-center justify-center p-4 animate-fade-in" onClick={onClose}>
-            <div
-                role="dialog"
-                aria-modal="true"
-                className="bg-[#FFFDF9] rounded-3xl border border-[#E8DFC9] shadow-2xl w-full max-w-lg p-6 sm:p-7 relative max-h-[90vh] overflow-y-auto text-[#3B0F0F]"
-                onClick={(e) => e.stopPropagation()}
-            >
-                <header className="flex items-center justify-between pb-4 border-b border-[#E8DFC9] mb-5">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-2xl bg-[#6B1717]/10 flex items-center justify-center border border-[#6B1717]/20">
-                            <Icon name="users-group" className="w-5 h-5 text-[#6B1717]" />
-                        </div>
-                        <div>
-                            <h2 className="text-xl font-serif font-bold text-[#3B0F0F] leading-tight">Start Sacred Circle</h2>
-                            <p className="text-xs text-[#7A5B43]">Gather devotees around shared worship, study, or seva</p>
-                        </div>
+        <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+            <div className="flex flex-col gap-1">
+                <label htmlFor={`${base}-name`} className="text-sm font-semibold text-ds-text">Circle name</label>
+                <input
+                    id={`${base}-name`}
+                    className="ds-input w-full"
+                    value={name}
+                    maxLength={60}
+                    required
+                    aria-describedby={`${base}-name-hint`}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="For example: Bhagavad Gita weekly reading"
+                />
+                <p id={`${base}-name-hint`} className="text-xs text-ds-text-muted">3 to 60 characters. Names must be unique.</p>
+            </div>
+            <div className="flex flex-col gap-1">
+                <label htmlFor={`${base}-desc`} className="text-sm font-semibold text-ds-text">What is this circle for?</label>
+                <textarea
+                    id={`${base}-desc`}
+                    className="ds-input w-full min-h-[96px] resize-y"
+                    value={description}
+                    maxLength={280}
+                    required
+                    aria-describedby={`${base}-desc-hint`}
+                    onChange={(e) => setDescription(e.target.value)}
+                />
+                <p id={`${base}-desc-hint`} className="text-xs text-ds-text-muted tabular-nums">{280 - description.length} characters left (at least 10)</p>
+            </div>
+            <fieldset className="flex flex-col gap-2">
+                <legend className="mb-1 text-sm font-semibold text-ds-text">Who can see it?</legend>
+                {([
+                    ['public', 'Public', 'Anyone can read it. Members post and chat.'],
+                    ['private', 'Private', 'Hidden. People join with an invite code you share.'],
+                ] as const).map(([value, label, hint]) => (
+                    <label key={value} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors ${visibility === value ? 'border-ds-maroon bg-ds-ivory' : 'border-ds-border bg-white hover:bg-ds-parchment'}`}>
+                        <input
+                            type="radio"
+                            name={`${base}-visibility`}
+                            value={value}
+                            checked={visibility === value}
+                            onChange={() => setVisibility(value)}
+                            className="mt-1 accent-[#6B1717]"
+                        />
+                        <span>
+                            <span className="block text-sm font-semibold text-ds-text">{label}</span>
+                            <span className="block text-sm text-ds-text-muted">{hint}</span>
+                        </span>
+                    </label>
+                ))}
+            </fieldset>
+            {error ? <p role="alert" className="rounded-xl bg-ds-error-bg px-3 py-2 text-sm text-ds-error">{error}</p> : null}
+            <button type="submit" className="btn-primary self-start" disabled={busy}>{busy ? 'Starting…' : 'Start circle'}</button>
+        </form>
+    );
+};
+
+const JoinWithCodeForm: React.FC<{ token: string; onJoined: (c: SatsangCircle) => void }> = ({ token, onJoined }) => {
+    const id = useId();
+    const [code, setCode] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const submit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (code.trim().length < 4) {
+            setError('Enter the invite code you were given.');
+            return;
+        }
+        setBusy(true);
+        setError(null);
+        try {
+            onJoined(await joinSatsangCircleWithCode(code.trim(), token));
+        } catch (err) {
+            setError(errorText(err, 'That code did not work. Check it and try again.'));
+        } finally {
+            setBusy(false);
+        }
+    };
+    return (
+        <form onSubmit={submit} className="flex flex-col gap-2" noValidate>
+            <label htmlFor={id} className="text-sm font-semibold text-ds-text">Invite code</label>
+            <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                    id={id}
+                    className="ds-input w-full font-mono tracking-wider"
+                    value={code}
+                    maxLength={64}
+                    autoComplete="off"
+                    spellCheck={false}
+                    onChange={(e) => setCode(e.target.value)}
+                />
+                <button type="submit" className="btn-secondary shrink-0" disabled={busy}>{busy ? 'Joining…' : 'Join circle'}</button>
+            </div>
+            {error ? <p role="alert" className="text-sm text-ds-error">{error}</p> : null}
+        </form>
+    );
+};
+
+const GUIDELINES: { icon: React.ComponentProps<typeof SacredIcon>['name']; title: string; text: string }[] = [
+    { icon: 'pranam', title: 'Speak with respect', text: 'Disagree with ideas, never with people. No insults, mockery or hate.' },
+    { icon: 'book-open-ornate', title: 'Stay on the circle’s topic', text: 'Each circle has a purpose. Start a new circle for a new subject.' },
+    { icon: 'shanti', title: 'No selling or spam', text: 'Do not promote products, services or donations, and do not repeat messages.' },
+    { icon: 'tilak', title: 'Report what is harmful', text: 'Use Report on any post, reply or message. The Dharma Setu team reviews every report.' },
+];
+
+export const SatsangView: React.FC<SatsangViewProps> = () => {
+    const { currentUser } = useAuth();
+    const { openModal } = useModal();
+    const { addToast } = useToast();
+    const token = currentUser?.token;
+    const [circles, setCircles] = useState<SatsangCircle[] | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const [filter, setFilter] = useState<Filter>('all');
+
+    const load = useCallback(async () => {
+        setError(null);
+        try {
+            setCircles(await getSatsangCircles(token));
+        } catch (err) {
+            setError(errorText(err, 'Circles could not be loaded.'));
+        }
+    }, [token]);
+
+    useEffect(() => {
+        setCircles(null);
+        void load();
+    }, [load]);
+
+    const shown = useMemo(() => {
+        if (!circles) return [];
+        return filter === 'mine' ? circles.filter((c) => c.isMember) : circles;
+    }, [circles, filter]);
+    const mineCount = circles?.filter((c) => c.isMember).length ?? 0;
+
+    const openCircle = (circle: SatsangCircle, message: string) => {
+        addToast(message, 'success');
+        navigate('satsang', circle.id);
+    };
+    const signIn = () => openModal('login');
+    const goToStart = () => {
+        document.getElementById('start-a-circle')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    return (
+        <div className="min-h-full bg-ds-parchment px-4 pb-32 pt-8 text-ds-text md:px-8 md:py-12">
+            <div className="mx-auto max-w-6xl">
+                <header className="mb-10 grid gap-6 border-b border-ds-border pb-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+                    <div>
+                        <p className={EYEBROW}>Satsang Community</p>
+                        <h1 className="mt-1 font-cormorant text-4xl font-semibold leading-[1.05] text-ds-text md:text-[3.25rem]">
+                            Sit in a circle. Talk with each other.
+                        </h1>
+                        <p className="mt-3 max-w-2xl text-base leading-relaxed text-ds-text-muted md:text-lg">
+                            Circles are small groups of devotees. Each has discussions that stay, replies to them, and a live chat for whoever is here now.
+                        </p>
                     </div>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        aria-label="Close"
-                        className="w-8 h-8 rounded-full bg-[#FAF5ED] hover:bg-[#F0E6D2] border border-[#E8DFC9] flex items-center justify-center text-[#7A5B43] transition-colors cursor-pointer"
-                    >
-                        <Icon name="x" className="w-4 h-4" />
-                    </button>
+                    <div className="flex flex-wrap gap-2 md:justify-end">
+                        {token ? (
+                            <button type="button" className="btn-primary" onClick={goToStart}>Start a circle</button>
+                        ) : (
+                            <button type="button" className="btn-primary" onClick={signIn}>Sign in to take part</button>
+                        )}
+                    </div>
                 </header>
 
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <div>
-                        <label htmlFor="circle-name" className="block text-xs font-serif font-semibold text-[#7A5B43] mb-1.5 uppercase tracking-wider">
-                            Circle Name
-                        </label>
-                        <input
-                            id="circle-name"
-                            type="text"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            placeholder="e.g. Kashi Vishwanath Bhakti Mandal"
-                            className="w-full px-4 py-2.5 bg-white border border-[#E8DFC9] rounded-xl text-sm text-[#3B0F0F] focus:ring-2 focus:ring-[#D4AF37]/30 focus:border-[#D4AF37] outline-none"
-                            required
-                        />
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <section id="circles" aria-labelledby="circles-heading" className="scroll-mt-6" aria-busy={circles === null && !error}>
+                    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                         <div>
-                            <label htmlFor="circle-category" className="block text-xs font-serif font-semibold text-[#7A5B43] mb-1.5 uppercase tracking-wider">
-                                Category
-                            </label>
-                            <select
-                                id="circle-category"
-                                value={category}
-                                onChange={(e) => setCategory(e.target.value)}
-                                className="w-full px-3 py-2 bg-white border border-[#E8DFC9] rounded-xl text-xs text-[#3B0F0F] focus:ring-2 focus:ring-[#D4AF37]/30 focus:border-[#D4AF37] outline-none cursor-pointer"
-                            >
-                                <option value="General">General Dharma</option>
-                                <option value="Devotion">Devotion & Bhakti</option>
-                                <option value="Practice">Sadhana & Meditation</option>
-                                <option value="Knowledge">Scriptures & Vedanta</option>
-                                <option value="Seva">Gau Seva & Charity</option>
-                                <option value="Youth">Youth Dharma</option>
-                                <option value="Local">Local Mandir Community</option>
-                            </select>
+                            <h2 id="circles-heading" className="font-cormorant text-3xl font-semibold text-ds-text">Circles</h2>
+                            {circles && circles.length > 0 ? (
+                                <p className="text-sm text-ds-text-muted">{plural(circles.length, 'circle')} open to you</p>
+                            ) : null}
                         </div>
+                        {token && circles && circles.length > 0 ? (
+                            <div role="group" aria-label="Show circles" className="inline-flex rounded-full border border-ds-border bg-white p-1">
+                                {([['all', 'All circles'], ['mine', `Yours (${mineCount})`]] as const).map(([value, label]) => (
+                                    <button
+                                        key={value}
+                                        type="button"
+                                        aria-pressed={filter === value}
+                                        onClick={() => setFilter(value)}
+                                        className={`min-h-[36px] rounded-full px-4 text-sm font-semibold transition-colors ${filter === value ? 'bg-ds-maroon text-ds-ivory' : 'text-ds-text-muted hover:text-ds-maroon'}`}
+                                    >
+                                        {label}
+                                    </button>
+                                ))}
+                            </div>
+                        ) : null}
+                    </div>
 
-                        <div>
-                            <label htmlFor="circle-icon" className="block text-xs font-serif font-semibold text-[#7A5B43] mb-1.5 uppercase tracking-wider">
-                                Emblem Icon
-                            </label>
-                            <select
-                                id="circle-icon"
-                                value={icon}
-                                onChange={(e) => setIcon(e.target.value)}
-                                className="w-full px-3 py-2 bg-white border border-[#E8DFC9] rounded-xl text-xs text-[#3B0F0F] focus:ring-2 focus:ring-[#D4AF37]/30 focus:border-[#D4AF37] outline-none cursor-pointer"
-                            >
-                                <option value="om">Om</option>
-                                <option value="users-group">Devotee group</option>
-                                <option value="meditate">Meditation and yoga</option>
-                                <option value="temple">Mandir</option>
-                                <option value="book-open">Scripture</option>
-                                <option value="heart-hand">Seva</option>
-                                <option value="flame">Aarti and yagna</option>
-                                <option value="flower">Lotus</option>
-                            </select>
+                    {error ? (
+                        <div className={CARD}>
+                            <StateNote
+                                tone="error"
+                                icon="shanti"
+                                title="Circles could not be loaded"
+                                body={<>{error} Check your connection and try again.</>}
+                                action={<button type="button" className="btn-secondary" onClick={() => { setCircles(null); void load(); }}>Try again</button>}
+                            />
                         </div>
-                    </div>
+                    ) : circles === null ? (
+                        <>
+                            <p className="sr-only" role="status">Loading circles</p>
+                            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                                <CardSkeleton /><CardSkeleton /><CardSkeleton />
+                            </ul>
+                        </>
+                    ) : shown.length === 0 ? (
+                        <div className={CARD}>
+                            {filter === 'mine' ? (
+                                <StateNote
+                                    title="You have not joined a circle yet"
+                                    body="Open any circle and choose Join circle, or start your own."
+                                    action={<button type="button" className="btn-secondary" onClick={() => setFilter('all')}>See all circles</button>}
+                                />
+                            ) : (
+                                <StateNote
+                                    title="No conversations yet — start the first one"
+                                    body="Start a circle around a text, a practice or a place, and invite others to talk."
+                                    action={token
+                                        ? <button type="button" className="btn-primary" onClick={goToStart}>Start a circle</button>
+                                        : <button type="button" className="btn-primary" onClick={signIn}>Sign in to start a circle</button>}
+                                />
+                            )}
+                        </div>
+                    ) : (
+                        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                            {shown.map((circle) => <CircleCard key={circle.id} circle={circle} />)}
+                        </ul>
+                    )}
+                </section>
 
-                    <div>
-                        <label htmlFor="circle-description" className="block text-xs font-serif font-semibold text-[#7A5B43] mb-1.5 uppercase tracking-wider">
-                            Spiritual Purpose & Description
-                        </label>
-                        <textarea
-                            id="circle-description"
-                            value={description}
-                            onChange={(e) => setDescription(e.target.value)}
-                            placeholder="Describe the topics discussed, daily chants, or activities of this sacred circle..."
-                            rows={3}
-                            className="w-full p-3 bg-white border border-[#E8DFC9] rounded-xl text-xs text-[#3B0F0F] focus:ring-2 focus:ring-[#D4AF37]/30 focus:border-[#D4AF37] outline-none leading-relaxed"
-                            required
-                        />
-                    </div>
+                <section id="start-a-circle" aria-labelledby="start-heading" className="mt-14 scroll-mt-6">
+                    <h2 id="start-heading" className="font-cormorant text-3xl font-semibold text-ds-text">Start or join a circle</h2>
+                    {token ? (
+                        <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+                            <div className={`${CARD} p-5 sm:p-7`}>
+                                <p className={EYEBROW}>New circle</p>
+                                <p className="mb-5 mt-1 text-sm text-ds-text-muted">You will be its first member and can invite others.</p>
+                                <StartCircleForm token={token} onCreated={(c) => openCircle(c, 'Circle started')} />
+                            </div>
+                            <div className={`${CARD} self-start p-5 sm:p-7`}>
+                                <p className={EYEBROW}>Private circle</p>
+                                <p className="mb-4 mt-1 text-sm text-ds-text-muted">Private circles are not listed. If someone gave you an invite code, enter it here.</p>
+                                <JoinWithCodeForm token={token} onJoined={(c) => openCircle(c, 'You joined the circle')} />
+                            </div>
+                        </div>
+                    ) : (
+                        <div className={`${CARD} mt-5`}>
+                            <StateNote
+                                icon="pranam"
+                                title="Sign in to start or join a circle"
+                                body="You can read public circles without an account. To post, reply or chat, sign in."
+                                action={<button type="button" className="btn-primary" onClick={signIn}>Sign in</button>}
+                            />
+                        </div>
+                    )}
+                </section>
 
-                    <div>
-                        <label htmlFor="circle-tags" className="block text-xs font-serif font-semibold text-[#7A5B43] mb-1.5 uppercase tracking-wider">
-                            Tags (comma separated)
-                        </label>
-                        <input
-                            id="circle-tags"
-                            type="text"
-                            value={tagsInput}
-                            onChange={(e) => setTagsInput(e.target.value)}
-                            placeholder="Kashi, Shiva, Stotra, DailyChant"
-                            className="w-full px-3.5 py-2 bg-white border border-[#E8DFC9] rounded-xl text-xs text-[#3B0F0F] focus:ring-2 focus:ring-[#D4AF37]/30 focus:border-[#D4AF37] outline-none"
-                        />
-                    </div>
-
-                    <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E8DFC9]">
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="px-5 py-2.5 rounded-full text-xs font-serif font-semibold text-[#7A5B43] hover:bg-[#FAF5ED] border border-[#E8DFC9] transition-all cursor-pointer"
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            type="submit"
-                            disabled={isLoading}
-                            className="px-6 py-2.5 rounded-full text-xs font-serif font-bold text-white bg-[#6B1717] hover:bg-[#851D1D] shadow-md hover:shadow-lg disabled:opacity-40 transition-all cursor-pointer"
-                        >
-                            {isLoading ? 'Creating Circle...' : 'Create Sacred Circle'}
-                        </button>
-                    </div>
-                </form>
+                <section id="guidelines" aria-labelledby="guidelines-heading" className="mt-14 scroll-mt-6">
+                    <h2 id="guidelines-heading" className="font-cormorant text-3xl font-semibold text-ds-text">How we talk here</h2>
+                    <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+                        {GUIDELINES.map((g) => (
+                            <li key={g.title} className="flex items-start gap-4 rounded-2xl border border-ds-border bg-ds-ivory p-5">
+                                <SacredIcon name={g.icon} size={26} className="mt-0.5 shrink-0 text-ds-gold-ink" />
+                                <div>
+                                    <h3 className="font-cormorant text-xl font-semibold text-ds-text">{g.title}</h3>
+                                    <p className="mt-0.5 text-sm leading-relaxed text-ds-text-muted">{g.text}</p>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
             </div>
         </div>
     );
 };
 
-export const SatsangView = ({ t }: { t: I18nContent }) => {
-    const [activeTab, setActiveTab] = useState<'circles' | 'feed' | 'charcha'>('circles');
-    const [rooms, setRooms] = useState<ChatRoomType[]>([]);
-    const [posts, setPosts] = useState<Post[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [isPostsLoading, setIsPostsLoading] = useState(false);
-    const [searchQuery, setSearchQuery] = useState('');
-    const [activeCategory, setActiveCategory] = useState('All');
-    const [feedCategory, setFeedCategory] = useState<'all' | 'darshan' | 'reels' | 'question' | 'bhakti'>('all');
-    const [isCreateCircleOpen, setIsCreateCircleOpen] = useState(false);
-    const [isBellRinging, setIsBellRinging] = useState(false);
-    const [isDiyaLit, setIsDiyaLit] = useState(false);
-
-    const { currentUser } = useAuth();
-    const { addToast } = useToast();
-    const { openModal } = useModal();
-
-    const fetchRooms = useCallback(async () => {
-        setIsLoading(true);
-        try {
-            const data = await api.getChatRooms();
-            setRooms(data);
-        } catch {
-            addToast("Failed to load satsang circles.", 'error');
-        } finally {
-            setIsLoading(false);
-        }
-    }, [addToast]);
-
-    const fetchPosts = useCallback(async () => {
-        setIsPostsLoading(true);
-        try {
-            const data = await api.getPosts();
-            setPosts(data);
-        } catch {
-            addToast("Could not load community feed.", 'error');
-        } finally {
-            setIsPostsLoading(false);
-        }
-    }, [addToast]);
-
-    useEffect(() => {
-        fetchRooms();
-        fetchPosts();
-    }, [fetchRooms, fetchPosts]);
-
-    const categories = useMemo(() => {
-        const cats = new Set<string>();
-        cats.add('All');
-        rooms.forEach(r => { if (r.category) cats.add(r.category); });
-        return Array.from(cats);
-    }, [rooms]);
-
-    const filteredRooms = useMemo(() => {
-        return rooms.filter(room => {
-            const matchesCat = activeCategory === 'All' || room.category === activeCategory;
-            const matchesSearch = !searchQuery ||
-                room.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                room.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                (room.tags && room.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase())));
-            return matchesCat && matchesSearch;
-        });
-    }, [rooms, activeCategory, searchQuery]);
-
-    const filteredPosts = useMemo(() => {
-        let list = posts;
-        if (activeTab === 'charcha') {
-            list = list.filter(p => p.category === 'question' || p.category === 'discussion');
-        } else if (feedCategory !== 'all') {
-            list = list.filter(p => p.category === feedCategory);
-        }
-        return list;
-    }, [posts, activeTab, feedCategory]);
-
-    const handleToggleLike = async (postId: number) => {
-        if (!currentUser) {
-            openModal('login');
-            addToast('Please sign in to like this post.', 'info');
-            return;
-        }
-
-        // Optimistic UI toggle
-        setPosts(prev => prev.map(p => {
-            if (p.id !== postId) return p;
-            const likes = new Set(p.likes || []);
-            if (likes.has(currentUser.id)) likes.delete(currentUser.id);
-            else likes.add(currentUser.id);
-            return { ...p, likes: [...likes] };
-        }));
-
-        try {
-            await api.toggleLikePost(postId, currentUser.id, currentUser.token);
-        } catch {
-            // Silently revert if error
-            fetchPosts();
-        }
-    };
-
-    const handleDeletePost = async (postId: number) => {
-        if (!currentUser?.token) return;
-        try {
-            await api.deletePost(postId, currentUser.token);
-            setPosts(prev => prev.filter(p => p.id !== postId));
-            addToast('Post removed successfully.', 'success');
-        } catch (err) {
-            addToast(err instanceof Error ? err.message : 'Failed to delete post.', 'error');
-        }
-    };
-
-    const handlePostUpdated = (updatedPost: Post) => {
-        setPosts(prev => prev.map(p => p.id === updatedPost.id ? updatedPost : p));
-    };
-
-    const handleCreateCircleClick = () => {
-        if (!currentUser) {
-            openModal('login');
-            addToast('Please sign in to start a sacred circle.', 'info');
-            return;
-        }
-        setIsCreateCircleOpen(true);
-    };
-
-    const handleSharePostClick = (targetCategory: 'darshan' | 'reels' | 'question' = 'darshan') => {
-        if (!currentUser) {
-            openModal('login');
-            addToast('Please sign in to share sacred posts or questions.', 'info');
-            return;
-        }
-        openModal('postCreation', { initialCategory: targetCategory, onSuccess: fetchPosts });
-    };
-
-    return (
-        <div className="min-h-screen bg-[#FAF5ED] relative overflow-hidden pb-24 select-text">
-            {/* Header Banner */}
-            <header className="relative pt-12 pb-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center z-10">
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFFDF9] border border-[#E8DFC9] mb-4 shadow-2xs">
-                    <span className="w-2 h-2 rounded-full bg-[#D4AF37]" aria-hidden="true" />
-                    <span className="text-xs font-serif tracking-widest text-[#7A5B43] uppercase font-bold">
-                        Dharma Setu Satsang Sangam
-                    </span>
-                </div>
-
-                <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif font-bold text-[#3B0F0F] tracking-tight mb-3">
-                    <span className="block">{t.satsangTitle}</span>
-                    <span className="block text-xl sm:text-2xl mt-2 text-[#6B1717] font-serif font-normal">
-                        Where Devotees Unite & Divine Darshan Flows
-                    </span>
-                </h1>
-
-                <p className="text-sm sm:text-base max-w-2xl mx-auto text-[#5C3A21] font-serif leading-relaxed mb-4">
-                    {t.satsangDesc}
-                </p>
-
-                {/* Sacred Vedic Shloka Plaque */}
-                <div className="relative max-w-2xl mx-auto mb-6 p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-[#FFFDF9] via-[#FAF5ED] to-[#FFFDF9] border-2 border-[#D4AF37]/50 shadow-md">
-                    <div className="flex items-center justify-between gap-4">
-                        <button
-                            onClick={() => {
-                                setIsBellRinging(true);
-                                templeAudio.playTempleBell();
-                                addToast('The temple bell was rung.', 'info');
-                                setTimeout(() => setIsBellRinging(false), 1350);
-                            }}
-                            className="relative p-3 rounded-full bg-ds-ivory hover:bg-ds-parchment border border-ds-border text-ds-maroon shadow-xs transition-colors cursor-pointer flex items-center justify-center"
-                            title="Ring Sacred Temple Bell (घण्टानाद)"
-                        >
-                            {isBellRinging && (
-                                <span className="absolute -inset-1.5 rounded-full border border-amber-400 animate-bell-resonance pointer-events-none" />
-                            )}
-                            <span className={`inline-flex ${isBellRinging ? 'animate-bell-ring' : ''}`}><SacredIcon name="bell" size={22} /></span>
-                        </button>
-                        <div className="text-center flex-1">
-                            <span className="text-xs uppercase font-serif tracking-widest text-[#8C6D53] font-bold block mb-1">
-                                ॥ श्रीमद् आदि शंकराचार्य — भज गोविन्दम् ॥
-                            </span>
-                            <p className="font-serif font-bold text-sm sm:text-base text-[#3B0F0F] leading-snug">
-                                सत्संगत्वे निःसङ्गत्वं निःसङ्गत्वे निर्मोहत्वम् ।<br />
-                                निर्मोहत्वे निश्चलतत्त्वं निश्चलतत्त्वे जीवन्मुक्तिः ॥
-                            </p>
-                            <p className="text-xs text-[#7A5B43] font-serif italic mt-1">
-                                "Through holy Satsang, detachment blossoms; through detachment, illusion dissolves, leading directly to Liberation."
-                            </p>
-                        </div>
-                        <button
-                            onClick={() => {
-                                setIsDiyaLit(true);
-                                templeAudio.playDiyaLight();
-                                addToast('A diya was offered.', 'success');
-                                setTimeout(() => setIsDiyaLit(false), 1400);
-                            }}
-                            className="relative p-3 rounded-full bg-ds-ivory hover:bg-ds-parchment border border-ds-border text-ds-maroon shadow-xs transition-colors cursor-pointer flex items-center justify-center"
-                            title="Light Sacred Aarti Diya (दीपदान)"
-                        >
-                            {isDiyaLit && (
-                                <span className="absolute -inset-2 rounded-full animate-aarti-aura pointer-events-none" />
-                            )}
-                            <span className={`inline-flex ${isDiyaLit ? 'animate-diya-bloom' : ''}`}><SacredIcon name="diya" size={22} /></span>
-                        </button>
-                    </div>
-                </div>
-
-                {/* Primary Mode Switcher Tabs */}
-                <div className="flex items-center justify-center gap-2 max-w-md mx-auto p-1.5 bg-[#FFFDF9] rounded-full border border-[#E8DFC9] shadow-sm mb-6">
-                    <button
-                        onClick={() => setActiveTab('circles')}
-                        className={`flex-1 py-2.5 px-3 rounded-full text-xs font-serif font-bold transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer ${
-                            activeTab === 'circles'
-                                ? 'bg-[#6B1717] text-white shadow-sm'
-                                : 'text-[#7A5B43] hover:text-[#3B0F0F]'
-                        }`}
-                    >
-                        <Icon name="chat" className="w-4 h-4" />
-                        <span>Sacred Circles</span>
-                    </button>
-
-                    <button
-                        onClick={() => setActiveTab('feed')}
-                        className={`flex-1 py-2.5 px-3 rounded-full text-xs font-serif font-bold transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer ${
-                            activeTab === 'feed'
-                                ? 'bg-[#6B1717] text-white shadow-sm'
-                                : 'text-[#7A5B43] hover:text-[#3B0F0F]'
-                        }`}
-                    >
-                        <Icon name="video" className="w-4 h-4" />
-                        <span>Darshan & Reels</span>
-                    </button>
-
-                    <button
-                        onClick={() => setActiveTab('charcha')}
-                        className={`flex-1 py-2.5 px-3 rounded-full text-xs font-serif font-bold transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer ${
-                            activeTab === 'charcha'
-                                ? 'bg-[#6B1717] text-white shadow-sm'
-                                : 'text-[#7A5B43] hover:text-[#3B0F0F]'
-                        }`}
-                    >
-                        <Icon name="book-open" className="w-4 h-4" />
-                        <span>Q&A Charcha</span>
-                    </button>
-                </div>
-            </header>
-
-            {/* TAB 1: SACRED CIRCLES (CHATS) */}
-            {activeTab === 'circles' && (
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in">
-                    {/* Filter Bar & Search */}
-                    <div className="flex flex-col lg:flex-row gap-4 justify-between items-center mb-8">
-                        {/* Category Pills */}
-                        <div className="flex overflow-x-auto hide-scrollbar gap-2 w-full lg:w-auto pb-2">
-                            {categories.map(cat => {
-                                const iconName = CATEGORY_ICONS[cat || 'All'] || 'om';
-                                const isActive = activeCategory === cat;
-                                return (
-                                    <button
-                                        key={cat}
-                                        onClick={() => setActiveCategory(cat || 'All')}
-                                        className={`px-4 py-2 rounded-full text-xs font-serif font-semibold whitespace-nowrap transition-all duration-300 flex items-center gap-2 border cursor-pointer ${
-                                            isActive
-                                                ? 'bg-[#6B1717] text-white border-[#6B1717] shadow-xs'
-                                                : 'bg-[#FFFDF9] text-[#5C3A21] border-[#E8DFC9] hover:border-[#D4AF37]/60'
-                                        }`}
-                                    >
-                                        <Icon name={iconName as any} className="w-3.5 h-3.5" />
-                                        {cat}
-                                    </button>
-                                );
-                            })}
-                        </div>
-
-                        <div className="flex items-center gap-3 w-full lg:w-auto">
-                            {/* Search */}
-                            <div className="relative flex-grow lg:w-72">
-                                <Icon name="search" className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C6D53]" />
-                                <input
-                                    type="search"
-                                    aria-label="Search circles and tags"
-                                    placeholder="Search circles, tags..."
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="w-full pl-10 pr-4 py-2.5 bg-[#FFFDF9] border border-[#E8DFC9] rounded-full focus:ring-2 focus:ring-[#D4AF37]/30 focus:border-[#D4AF37] outline-none text-[#3B0F0F] placeholder:text-[#9E8E7A] text-xs shadow-2xs"
-                                />
-                            </div>
-
-                            {/* Create Circle Button */}
-                            <button
-                                onClick={handleCreateCircleClick}
-                                className="px-5 py-2.5 bg-[#6B1717] hover:bg-[#851D1D] text-white rounded-full font-serif font-bold text-xs tracking-wider shadow-sm hover:shadow transition-all duration-300 flex items-center gap-2 cursor-pointer whitespace-nowrap"
-                            >
-                                <Icon name="plus" className="w-3.5 h-3.5" />
-                                <span>Create Circle</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Circles Grid */}
-                    {isLoading ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                            {[...Array(6)].map((_, i) => (
-                                <div key={i} className="bg-[#FFFDF9] rounded-2xl border border-[#E8DFC9] animate-pulse h-72" />
-                            ))}
-                        </div>
-                    ) : filteredRooms.length === 0 ? (
-                        <div className="text-center py-20 bg-[#FFFDF9] rounded-3xl border border-[#E8DFC9] p-8 max-w-md mx-auto">
-                            <div className="w-16 h-16 bg-[#FAF5ED] rounded-full flex items-center justify-center mx-auto mb-4 border border-[#E8DFC9]">
-                                <Icon name="search" className="w-8 h-8 text-[#8C6D53]" />
-                            </div>
-                            <h3 className="text-lg font-serif font-bold text-[#3B0F0F] mb-1">
-                                {rooms.length === 0 ? 'No conversations yet' : 'No circles found'}
-                            </h3>
-                            <p className="text-[#5C3A21] text-xs mb-5">
-                                {rooms.length === 0
-                                    ? 'Be the first to start a Satsang circle.'
-                                    : 'Start your own circle or try another search filter.'}
-                            </p>
-                            <button
-                                onClick={handleCreateCircleClick}
-                                className="px-6 py-2 bg-[#6B1717] text-white rounded-full text-xs font-serif font-bold cursor-pointer"
-                            >
-                                Start New Circle
-                            </button>
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                            {filteredRooms.map((room, i) => (
-                                <div key={room.id} className="animate-stagger-in" style={{ animationDelay: `${i * 60}ms` }}>
-                                    <SatsangCard room={room} t={t} index={i} />
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </div>
-            )}
-
-            {/* TAB 2: DARSHAN & REELS FEED (INSTAGRAM STYLE) */}
-            {activeTab === 'feed' && (
-                <div className="max-w-3xl mx-auto px-4 sm:px-6 animate-fade-in space-y-6">
-                    {/* Top Darshan Stories / Highlights Row */}
-                    <div className="bg-[#FFFDF9] p-4 rounded-3xl border border-[#E8DFC9] shadow-sm">
-                        <div className="flex items-center gap-4 overflow-x-auto hide-scrollbar pb-1">
-                            {/* Share button in story bar */}
-                            <button
-                                onClick={() => handleSharePostClick('darshan')}
-                                className="flex flex-col items-center flex-shrink-0 group cursor-pointer"
-                            >
-                                <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-[#D4AF37] to-[#6B1717] p-0.5 shadow-xs group-hover:scale-105 transition-transform">
-                                    <div className="w-full h-full rounded-full bg-[#FFFDF9] flex items-center justify-center text-[#6B1717]">
-                                        <Icon name="plus" className="w-6 h-6" />
-                                    </div>
-                                </div>
-                                <span className="text-xs font-serif font-bold text-[#3B0F0F] mt-1.5">Share Post</span>
-                            </button>
-
-                        </div>
-                    </div>
-
-                    {/* Feed Category Pills & Action */}
-                    <div className="flex items-center justify-between gap-3">
-                        <div className="flex overflow-x-auto hide-scrollbar gap-1.5">
-                            {[
-                                { id: 'all', label: 'All Posts' },
-                                { id: 'darshan', label: 'Darshan' },
-                                { id: 'reels', label: 'Reels and videos' },
-                                { id: 'bhakti', label: 'Bhakti' },
-                            ].map(cat => (
-                                <button
-                                    key={cat.id}
-                                    onClick={() => setFeedCategory(cat.id as any)}
-                                    className={`px-3.5 py-1.5 rounded-full text-xs font-serif font-semibold transition-all cursor-pointer ${
-                                        feedCategory === cat.id
-                                            ? 'bg-[#6B1717] text-white shadow-xs'
-                                            : 'bg-[#FFFDF9] text-[#7A5B43] border border-[#E8DFC9] hover:border-[#D4AF37]'
-                                    }`}
-                                >
-                                    {cat.label}
-                                </button>
-                            ))}
-                        </div>
-
-                        <button
-                            onClick={() => handleSharePostClick('reels')}
-                            className="px-4 py-2 rounded-full bg-[#6B1717] hover:bg-[#851D1D] text-white text-xs font-serif font-bold flex items-center gap-1.5 shadow-sm hover:shadow transition-all cursor-pointer whitespace-nowrap"
-                        >
-                            <Icon name="video" className="w-3.5 h-3.5" />
-                            <span>+ Reel</span>
-                        </button>
-                    </div>
-
-                    {/* Posts Cards Stream */}
-                    {isPostsLoading ? (
-                        <div className="space-y-6">
-                            {[...Array(3)].map((_, i) => (
-                                <div key={i} className="bg-[#FFFDF9] rounded-3xl border border-[#E8DFC9] animate-pulse h-96" />
-                            ))}
-                        </div>
-                    ) : filteredPosts.length === 0 ? (
-                        <div className="text-center py-16 bg-[#FFFDF9] rounded-3xl border border-[#E8DFC9] p-6">
-                            <Icon name="flower" className="w-12 h-12 text-[#D4AF37] mx-auto mb-3" />
-                            <h3 className="font-serif font-bold text-lg text-[#3B0F0F] mb-1">No sacred posts yet</h3>
-                            <p className="text-xs text-[#7A5B43] mb-4">Be the first to share an inspiring Darshan image or temple Reel.</p>
-                            <button
-                                onClick={() => handleSharePostClick('darshan')}
-                                className="px-6 py-2 bg-[#6B1717] text-white text-xs font-serif font-bold rounded-full cursor-pointer"
-                            >
-                                Share First Post
-                            </button>
-                        </div>
-                    ) : (
-                        <div className="space-y-6">
-                            {filteredPosts.map(post => (
-                                <PostCard
-                                    key={post.id}
-                                    post={post}
-                                    currentUser={currentUser}
-                                    onToggleLike={handleToggleLike}
-                                    onPostUpdated={handlePostUpdated}
-                                    onDeletePost={handleDeletePost}
-                                    onOpenLoginModal={() => openModal('login')}
-                                />
-                            ))}
-                        </div>
-                    )}
-                </div>
-            )}
-
-            {/* TAB 3: DHARMA CHARCHA (SPIRITUAL Q&A) */}
-            {activeTab === 'charcha' && (
-                <div className="max-w-3xl mx-auto px-4 sm:px-6 animate-fade-in space-y-6">
-                    {/* Ask Question Banner */}
-                    <div className="bg-gradient-to-r from-[#FFFDF9] via-[#FAF5ED] to-[#FFFDF9] p-6 rounded-3xl border border-[#E8DFC9] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div className="text-center sm:text-left">
-                            <span className="text-xs uppercase tracking-widest font-serif font-bold text-[#6B1717] bg-[#6B1717]/10 px-2.5 py-0.5 rounded-full inline-block mb-2">
-                                Vichara & Samvad
-                            </span>
-                            <h3 className="text-xl font-serif font-bold text-[#3B0F0F] mb-1">Have a Spiritual Question?</h3>
-                            <p className="text-xs text-[#5C3A21] max-w-md font-serif leading-relaxed">
-                                Seekers and scholars across India gather here to illuminate scriptures, rituals, and philosophical doubts with reverence.
-                            </p>
-                        </div>
-                        <button
-                            onClick={() => handleSharePostClick('question')}
-                            className="px-6 py-3 bg-[#6B1717] hover:bg-[#851D1D] text-white rounded-full font-serif font-bold text-xs tracking-wider shadow-md hover:shadow-lg transition-all duration-300 flex items-center gap-2 cursor-pointer flex-shrink-0"
-                        >
-                            <Icon name="book-open" className="w-4 h-4" />
-                            <span>Ask a Question</span>
-                        </button>
-                    </div>
-
-                    {/* Q&A Cards List */}
-                    {filteredPosts.length === 0 ? (
-                        <div className="text-center py-16 bg-[#FFFDF9] rounded-3xl border border-[#E8DFC9] p-6">
-                            <Icon name="om" className="w-12 h-12 text-[#D4AF37] mx-auto mb-3" />
-                            <h3 className="font-serif font-bold text-lg text-[#3B0F0F] mb-1">No spiritual inquiries posted yet</h3>
-                            <p className="text-xs text-[#7A5B43] mb-4">Pose your first scriptural or sadhana question to the community.</p>
-                            <button
-                                onClick={() => handleSharePostClick('question')}
-                                className="px-6 py-2 bg-[#6B1717] text-white text-xs font-serif font-bold rounded-full cursor-pointer"
-                            >
-                                Ask Question
-                            </button>
-                        </div>
-                    ) : (
-                        <div className="space-y-6">
-                            {filteredPosts.map(post => (
-                                <PostCard
-                                    key={post.id}
-                                    post={post}
-                                    currentUser={currentUser}
-                                    onToggleLike={handleToggleLike}
-                                    onPostUpdated={handlePostUpdated}
-                                    onDeletePost={handleDeletePost}
-                                    onOpenLoginModal={() => openModal('login')}
-                                />
-                            ))}
-                        </div>
-                    )}
-                </div>
-            )}
-
-            {/* Community Guidelines Banner */}
-            <aside className="mt-14 max-w-3xl mx-auto px-4 relative z-10">
-                <div className="bg-[#FFFDF9] p-6 rounded-3xl border border-[#E8DFC9] shadow-xs flex items-start gap-4">
-                    <div className="flex-shrink-0 w-11 h-11 bg-[#FAF5ED] rounded-2xl flex items-center justify-center border border-[#E8DFC9]">
-                        <Icon name="shield-check" className="w-6 h-6 text-[#6B1717]" />
-                    </div>
-                    <div>
-                        <h3 className="font-serif text-base font-bold text-[#3B0F0F] mb-1">
-                            {t.satsangCommunityGuidelines || 'Sacred Satsang Etiquette & Guardrails'}
-                        </h3>
-                        <p className="text-xs text-[#5C3A21] leading-relaxed font-serif">
-                            {t.satsangGuidelinesContent ||
-                                'Dharma Setu is a sanctuary for spiritual growth, authentic darshan, and respectful inquiry. Hate speech, abusive language, slurs, and commercial spam are automatically moderated to maintain the sanctity of this space. Let all communication reflect Satya (Truth) and Ahimsa (Reverence).'}
-                        </p>
-                    </div>
-                </div>
-            </aside>
-
-            {/* Create Circle Modal */}
-            <CreateCircleModal
-                isOpen={isCreateCircleOpen}
-                onClose={() => setIsCreateCircleOpen(false)}
-                onCreated={(newRoom) => {
-                    setRooms(prev => [newRoom, ...prev]);
-                }}
-            />
-        </div>
-    );
-};
+export default SatsangView;

@@ -114,7 +114,7 @@ export const TriPillarShowcase = ({ onNavigate }: TriPillarShowcaseProps) => {
     const [hoveredPillar, setHoveredPillar] = useState<string | null>(null);
 
     return (
-        <section id="three-pillars" className="relative py-24 md:py-32 overflow-hidden bg-[#FAF5ED] border-b border-[#E8DFC9]">
+        <section id="three-pillars" className="scroll-mt-[var(--anchor-offset,5rem)] relative py-24 md:py-32 overflow-hidden bg-[#FAF5ED] border-b border-[#E8DFC9]">
             {/* Soft Ambient Temple Glows */}
             <div className="absolute inset-0 pointer-events-none">
                 <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-[#6B1717]/5 rounded-full blur-[150px]" />

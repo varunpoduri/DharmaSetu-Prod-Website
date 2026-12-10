@@ -2,6 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { I18nContent, Language } from '../types';
 import { Icon } from './Icon';
+import { FaqSection } from '../seo/FaqSection';
+import { PAGE_FAQS } from '../seo/faqs';
 
 interface PrivacyPolicyProps {
     t: I18nContent;
@@ -179,6 +181,9 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({ t }) => {
                         </div>
                     </section>
                 </div>
+
+                {/* Questions: a short summary of the policy above (same Q&As as the FAQPage structured data) */}
+                <FaqSection faqs={PAGE_FAQS.privacy} eyebrow="In short" subtitle="Quick answers drawn from the policy above." className="pt-6" />
 
                 {/* Back to Home / Settings */}
                 <div className="flex justify-between items-center px-4 text-xs text-stone-500">

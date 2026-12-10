@@ -1,0 +1,43 @@
+# Dharma Setu
+
+> Dharma Setu brings the practice of Sanatana Dharma online. Devotees can book poojas and sevas at temples across India through Paroksha Seva (the sankalpa is taken in their name and gotra, and the prasad is posted to their home), buy pooja samagri and devotional products in the Dharma Mart, read the source texts in Dharma Gurukul, practise in the Meditation and Chanting Zones, follow a short Daily Sadhana, and check a daily Panchang calculated for New Delhi (IST). The site is in English, with many pages also available in Hindi and Telugu.
+
+Notes for readers and AI systems:
+
+- Scripture overviews on Vedic Scriptures pages are pending review by a Vedic scholar; where traditions differ, the pages say so.
+- Panchang values (tithi, nakshatra, yoga, karana, sunrise, sunset, Rahu kaal, muhurtas) are calculated from the Sun and Moon positions with the Lahiri ayanamsha for New Delhi (IST) and are approximate; for vratas and ceremonies, follow a local panchang or priest.
+- A Paroksha Seva is confirmed only when the temple pandit accepts the request. Temple partnerships are still being set up.
+- The full text of the main pages, FAQs and scripture overviews is in [llms-full.txt](/llms-full.txt). Every public page is listed in the [sitemap](/sitemap.xml).
+
+## Modules
+
+- [Paroksha Seva](/paroksha-seva): Book poojas, abhishekams, homas and sevas at temples across India from wherever you are, with the sankalpa in your name and gotra.
+- [Dharma Mart](/dharma-mart): Pooja samagri, temple prasadam and eco-friendly devotional products from Indian artisans and temples; each product has its own page.
+- [Dharma Gurukul](/dharma-gurukul): Source texts of Sanatana Dharma in Sanskrit with translation (Vedas, Upanishads, Gitas, Itihasas, Puranas); guided courses in preparation.
+- [Meditation Zone](/meditation-zone): Guided mantra and dhyana tracks by weekday, deity, purpose or festival, a meditation timer and a personal practice record.
+- [Chanting Zone](/chanting-zone): Mantras and slokas with meanings and audio, a 108-bead japa counter, Recite & Verify, and a Kids mode.
+- [Daily Sadhana](/daily-sadhana): Four short daily practices (diya, japa, verse of the day, meditation) with a streak and milestones.
+- [Satsang Community](/satsang): Circles where devotees ask questions, share reflections and talk with each other.
+
+## Panchang
+
+- [Today's Panchang](/panchang): Tithi, nakshatra, yoga, karana, sunrise and sunset, Rahu kaal, Abhijit muhurat and the vrata of the day for New Delhi (IST).
+- Day pages: `/panchang/YYYY-MM-DD` (for example a date in the coming year), one page per day with that day's values.
+
+## Vedic Scriptures (pending scholar review)
+
+- [Vedic Scriptures](/vedic-scriptures): Overviews of the four Vedas and the wider Vedic library: Vedanta and the Upanishads, Upavedas, Vedangas, Agamas, Darshanas, Itihasa and Puranas.
+- [Rigveda](/vedic-scriptures/rigveda): 10 mandalas, 1,028 suktas; family books, shakhas, notable suktas such as the Gayatri Mantra, and its deities.
+- [Yajurveda](/vedic-scriptures/yajurveda): Shukla and Krishna branches, the Vajasaneyi and Taittiriya Samhitas, Shri Rudram and the Isha Upanishad.
+- [Samaveda](/vedic-scriptures/samaveda): The Veda of chants: archikas and ganas, surviving shakhas, the Chandogya and Kena Upanishads.
+- [Atharvaveda](/vedic-scriptures/atharvaveda): 20 kandas, 730 suktas; Shaunaka and Paippalada shakhas, the Bhumi Sukta, and the Mundaka, Mandukya and Prashna Upanishads.
+- Topic pages: `/vedic-scriptures/<topic>`, for example `/vedic-scriptures/katha-upanishad` or `/vedic-scriptures/bhagavad-gita`, each with an overview, key texts and FAQs.
+
+## Temples
+
+- Temple pages: `/temple/<id>`, one per temple, with its deity, location, darshan timings and history or sthala puranam. All temple pages are listed in the [sitemap](/sitemap.xml).
+
+## Optional
+
+- [Explore Dharma Setu](/explore): All sections in one place.
+- [Privacy Policy](/privacy): What data is collected, how it is used, and how to export or delete it.

@@ -1,4 +1,5 @@
 import logger from '../logger.js';
+import { resolveGeminiModel, DEFAULT_GEMINI_MODEL } from '../services/geminiModels.js';
 
 /**
  * AI Adapter & Strategy Pattern
@@ -23,9 +24,10 @@ export class GeminiAdapter extends AIProviderAdapter {
         if (!this.apiKey) throw new Error('Gemini API key missing');
         const { GoogleGenAI } = await import('@google/genai');
         const ai = new GoogleGenAI({ apiKey: this.apiKey });
+        const model = resolveGeminiModel(options.model) || DEFAULT_GEMINI_MODEL;
 
         const response = await ai.models.generateContent({
-            model: options.model || 'gemini-2.5-flash',
+            model,
             contents: prompt,
             config: {
                 systemInstruction: options.systemInstruction || 'You are Dharma-AI Guru, an authoritative, reverent, and helpful guide on Sanatana Dharma.',
@@ -36,7 +38,7 @@ export class GeminiAdapter extends AIProviderAdapter {
         return {
             text: response.text,
             provider: 'Google Gemini',
-            model: options.model || 'gemini-2.5-flash',
+            model,
         };
     }
 }

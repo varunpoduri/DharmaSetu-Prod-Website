@@ -10,6 +10,7 @@ import { Icon } from './Icon';
 import { SacredIcon, IconMedallion, Badge, SacredCard } from './sacred';
 import { linkTo } from './Section';
 import './homeAnimations.css';
+import { FEATURES } from '../features';
 
 // Core Layout & Devotional Components
 import { Section } from './Section';
@@ -39,6 +40,8 @@ import { WhatWeOffer } from './WhatWeOffer';
 import { HowItWorks } from './HowItWorks';
 import { TriPillarShowcase } from './TriPillarShowcase';
 import { SacredShlokaBanner } from './SacredShlokaBanner';
+import { FaqSection } from '../seo/FaqSection';
+import { PAGE_FAQS } from '../seo/faqs';
 
 // Skeletons
 import { TempleCardSkeleton } from './TempleCardSkeleton';
@@ -215,7 +218,9 @@ export const Home = ({
     const balViharVisible = useInView(balViharRef as React.RefObject<Element>, { once: true, threshold: 0.2 });
 
     return (
-        <div className="w-full overflow-x-hidden">
+        // --anchor-offset: room left above a section when the header menu jumps to it. The sticky
+        // site header (about 65px) shows on mobile; on desktop Home has no sticky header.
+        <div className="w-full overflow-x-hidden [--anchor-offset:5rem] md:[--anchor-offset:1rem]">
             {/* 1. Authentic Temple Hero Vista */}
             <TempleHero
                 t={t}
@@ -235,7 +240,7 @@ export const Home = ({
                 {/* 2. Daily Sloka & Daily Dharma Quest (Immediate Sacred Touchpoint) */}
                 <div className="container mx-auto px-4 sm:px-6 pt-8 pb-4">
                     {dailySloka && (
-                        <div className="mb-8">
+                        <div id="verse-of-the-day" className="mb-8 scroll-mt-[var(--anchor-offset,5rem)]">
                             <SlokaOfTheDay sloka={dailySloka} t={t} currentLanguage={language} />
                         </div>
                     )}
@@ -284,10 +289,11 @@ export const Home = ({
                 </div>
 
                 {/* 3. WHAT WE OFFER: 5 Circular Medallions */}
-                <div id="what-we-offer">
+                <div id="spiritual-journey" className="scroll-mt-[var(--anchor-offset,5rem)]">
                     <WhatWeOffer
                         onNavigate={navigateTo}
-                        onOpenGuru={() => openModal('aiGuruChat')}
+                        /* With the AI Guru held back, "Personal Guidance" opens Daily Sadhana instead. */
+                        onOpenGuru={FEATURES.aiGuru ? () => openModal('aiGuruChat') : undefined}
                     />
                 </div>
 
@@ -340,7 +346,7 @@ export const Home = ({
 
                 {/* 7. Explore Sacred Poojas & Rituals (Smooth CarouselSlider) */}
                 <Section 
-                    id="explore-poojas" 
+                    id="poojas" 
                     title={t.explorePoojas} 
                     icon={<Icon name="bell" className="w-8 h-8" />} 
                     onViewAll={() => navigateTo('/poojas')} 
@@ -375,7 +381,7 @@ export const Home = ({
                 </Section>
 
                 {/* 8. Unified Sacred Yatras & Pilgrimages Hub */}
-                <div id="yatras-hub" className="py-12 border-t border-[#E8DFC9]/70 bg-gradient-to-b from-[#FAF5ED] to-[#F5ECE0]/50">
+                <div id="yatras" className="scroll-mt-[var(--anchor-offset,5rem)] py-12 border-t border-[#E8DFC9]/70 bg-gradient-to-b from-[#FAF5ED] to-[#F5ECE0]/50">
                     <div className="container mx-auto px-4 sm:px-6">
                         {/* Section Subheading */}
                         <div className="text-center max-w-3xl mx-auto mb-10">
@@ -444,7 +450,7 @@ export const Home = ({
 
                 {/* 9. Featured Vedic Pandits & Purohits */}
                 <Section 
-                    id="featured-pandits" 
+                    id="pandits" 
                     title="Featured Vedic Pandits" 
                     icon={<Icon name="users" className="w-8 h-8" />}
                     onViewAll={() => navigateTo('/divyaMarga')}
@@ -475,7 +481,7 @@ export const Home = ({
                 </Section>
 
                 {/* 10. Bal-Vihar: Chanting Zone for Kids & Youth */}
-                <div ref={balViharRef} className={`container mx-auto px-4 sm:px-6 my-10 transition-all duration-700 ${balViharVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+                <div id="bal-vihar" ref={balViharRef} className={`scroll-mt-[var(--anchor-offset,5rem)] container mx-auto px-4 sm:px-6 my-10 transition-all duration-700 ${balViharVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
                     <div className="relative rounded-3xl p-6 sm:p-10 overflow-hidden flex flex-col justify-center bg-white/95 border border-[#E8DFC9] hover:border-[#D4AF37]/60 shadow-[0_8px_30px_rgba(140,109,53,0.08)] transition-all duration-500">
                         <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
                         <div className="relative z-10 md:flex md:items-center md:gap-8 text-center md:text-left">
@@ -506,22 +512,27 @@ export const Home = ({
 
                 {/* 11. Immersive Sacred Experiences & Major Events */}
                 <div className="container mx-auto px-4 sm:px-6 py-10">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 mb-12">
+                    {/* Live darshan; the VR 360 card beside it is held back for a later release (FEATURES.vrDarshan).
+                        Without it the live darshan card spans the row as a banner. */}
+                    <div id="live-darshan" className={`scroll-mt-[var(--anchor-offset,5rem)] grid grid-cols-1 gap-6 sm:gap-8 mb-12 ${FEATURES.vrDarshan ? 'md:grid-cols-2' : ''}`}>
                         <LiveDarshanCard 
                             title={t.liveDarshanTitle} 
                             description="From Ganga Aarti in Varanasi to your screen." 
                             buttonText={t.liveDarshanButton} 
                             onClick={() => openModal('liveDarshan')} 
+                            wide={!FEATURES.vrDarshan}
                         />
-                        <VRDarshan 
-                            t={t} 
-                            onClick={() => openModal('vrDarshan')} 
-                        />
+                        {FEATURES.vrDarshan && (
+                            <VRDarshan 
+                                t={t} 
+                                onClick={() => openModal('vrDarshan')} 
+                            />
+                        )}
                     </div>
 
                     {/* Major Events */}
                     <Section 
-                        id="major-events" 
+                        id="events" 
                         title={t.majorEvents} 
                         icon={<Icon name="users-group" className="w-8 h-8" />} 
                         onViewAll={() => navigateTo('/events')} 
@@ -545,7 +556,7 @@ export const Home = ({
                 </div>
 
                 {/* 12. Forgotten Temple (Jeernodharana Sacred Revival) */}
-                <section ref={forgottenTempleRef} className={`relative bg-gradient-to-br from-[#3E1216] via-[#320B0F] to-[#25080A] text-[#FFF8E7] py-16 sm:py-20 overflow-hidden border-y border-[#D4AF37]/30 transition-all duration-1000 ${forgottenTempleVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'}`}>
+                <section id="temple-restoration" ref={forgottenTempleRef} className={`scroll-mt-[var(--anchor-offset,5rem)] relative bg-gradient-to-br from-[#3E1216] via-[#320B0F] to-[#25080A] text-[#FFF8E7] py-16 sm:py-20 overflow-hidden border-y border-[#D4AF37]/30 transition-all duration-1000 ${forgottenTempleVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'}`}>
                     <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
                     <div className="container mx-auto px-4 sm:px-6 relative z-10">
                         <div className="grid md:grid-cols-2 gap-10 sm:gap-12 items-center">
@@ -589,7 +600,7 @@ export const Home = ({
                 </section>
 
                 {/* 13. HOW IT WORKS: 4-Step Devotee Journey */}
-                <div id="how-it-works">
+                <div>
                     <HowItWorks
                         onNavigate={navigateTo}
                         onOpenAuth={() => openModal('login')}
@@ -621,7 +632,7 @@ export const Home = ({
 
                 {/* 17. Sevas open for booking (live Paroksha Seva catalogue; added after the restored sections) */}
                 <Section
-                    id="sevas"
+                    id="sevas-open"
                     title="Sevas open for booking"
                     icon={<SacredIcon name="diya" size={28} />}
                     subtitle="A selection of the temple sevas you can book today, with the sankalpa made in your name."
@@ -654,10 +665,15 @@ export const Home = ({
 
                 {/* 18. Sacred Maha Shloka Finale: "धर्मो रक्षति रक्षितः" */}
                 <SacredShlokaBanner onNavigate={navigateTo} />
+
+                {/* 18b. Questions (same Q&As as the page's FAQPage structured data, seo/faqs.ts) */}
+                <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
+                    <FaqSection faqs={PAGE_FAQS.home} subtitle="Short answers about Dharma Setu and how its sections work." />
+                </div>
             </div>
 
             {/* 19. Sacred Footer */}
-            <Footer t={t} />
+            <Footer t={t} currentLang={language} setLang={setLanguage} />
         </div>
     );
 };

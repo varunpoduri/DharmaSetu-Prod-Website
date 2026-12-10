@@ -7,6 +7,11 @@ import path from 'path';
 import url from 'url';
 import { aiSecurityService } from './aiSecurityService.js';
 import { scriptureKnowledgeService } from './scriptureKnowledgeService.js';
+import {
+  resolveGeminiModel,
+  GEMINI_EMBEDDING_MODEL,
+  GEMINI_EMBEDDING_DIMENSIONS,
+} from './geminiModels.js';
 
 let ai = null;
 const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
@@ -16,13 +21,9 @@ if (apiKey) {
   logger.error('CRITICAL: No Gemini API key is configured. Set GEMINI_API_KEY or API_KEY.');
 }
 
-const ALLOWED_MODELS = [
-  'gemini-2.5-flash',
-  'gemini-2.5-pro',
-  'gemini-2.0-flash',
-  'gemini-1.5-flash',
-  'gemini-1.5-pro'
-];
+// Gemini 3.x models think before answering; keep it light so the client's
+// maxOutputTokens budget goes to the answer and streaming starts quickly.
+const DEFAULT_THINKING_CONFIG = Object.freeze({ thinkingLevel: 'LOW' });
 
 export const SANATANA_DHARMA_SYSTEM_PROMPT = `You are "Deva-GPT" (AI Guru / Dharmacharya), an enlightened, compassionate, and authoritative scholar of Sanatana Dharma. You possess complete and profound mastery across the entire sacred canon:
 1. Shruti: The 4 Vedas (Rigveda, Shukla & Krishna Yajurveda, Samaveda, Atharvaveda) with their Samhitas, Brahmanas, Aranyakas, Suktas (Purusha Sukta, Nasadiya Sukta, Sri Sukta, Rudram, Chamakam), and 108 Upanishads (including the 10 Mukhya Upanishads: Isha, Kena, Katha, Prashna, Mundaka, Mandukya, Taittiriya, Aitareya, Chandogya, Brihadaranyaka, Shvetashvatara).
@@ -92,8 +93,8 @@ export const aiService = {
     }
 
     const startedAt = Date.now();
-    const modelToUse = model || 'gemini-2.5-flash';
-    if (!ALLOWED_MODELS.includes(modelToUse)) {
+    const modelToUse = resolveGeminiModel(model);
+    if (!modelToUse) {
       throw new ValidationError('Invalid or unauthorized model requested.');
     }
 
@@ -110,6 +111,7 @@ export const aiService = {
         { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_LOW_AND_ABOVE' },
         { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_LOW_AND_ABOVE' }
       ];
+      safeConfig.thinkingConfig = { ...DEFAULT_THINKING_CONFIG };
 
       // Grounding via Canonical Scripture Knowledge Base
       const queryStr = typeof contents === 'string' ? contents : JSON.stringify(contents || '');
@@ -178,10 +180,11 @@ export const aiService = {
 
     const startedAt = Date.now();
     let streamOutputSize = 0;
-    const modelToUse = model || 'gemini-2.5-flash';
+    const resolvedModel = resolveGeminiModel(model);
+    const modelToUse = resolvedModel || String(model);
 
     try {
-      if (!ALLOWED_MODELS.includes(modelToUse)) {
+      if (!resolvedModel) {
         throw new ValidationError('Invalid or unauthorized model requested.');
       }
 
@@ -193,8 +196,9 @@ export const aiService = {
       let finalQuery = safeQuery;
       try {
         const qEmbeddingResp = await ai.models.embedContent({
-          model: 'text-embedding-004',
+          model: GEMINI_EMBEDDING_MODEL,
           contents: safeQuery,
+          config: { outputDimensionality: GEMINI_EMBEDDING_DIMENSIONS },
         });
         if (qEmbeddingResp && qEmbeddingResp.embeddings && qEmbeddingResp.embeddings[0]) {
           const qEmbedding = qEmbeddingResp.embeddings[0].values;
@@ -274,6 +278,7 @@ export const aiService = {
         { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_LOW_AND_ABOVE' },
         { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_LOW_AND_ABOVE' }
       ];
+      safeConfig.thinkingConfig = { ...DEFAULT_THINKING_CONFIG };
 
       const stream = await ai.models.generateContentStream({
           model: modelToUse,

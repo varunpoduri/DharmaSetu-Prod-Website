@@ -2,7 +2,6 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Temple, I18nContent, DonationOption } from '../types';
 import { DONATION_OPTIONS } from '../constants';
 import { useToast } from '../contexts/ToastContext';
-import { useContentVersion } from '../contexts/ContentVersion';
 import { SevaModalFrame, formatINR, choiceClass, FIELD_CLASS, LABEL_CLASS, HINT_CLASS } from './SevaModalFrame';
 
 export interface DonationModalProps {
@@ -20,7 +19,6 @@ export const DonationModal = ({ temple, onClose, onConfirm, t }: DonationModalPr
     const [customAmount, setCustomAmount] = useState<string>('');
     const [isLoading, setIsLoading] = useState(false);
     const { addToast } = useToast();
-    const { isOld } = useContentVersion();
 
     const purposeOptions = useMemo(() => DONATION_OPTIONS, []);
     const [selectedPurpose, setSelectedPurpose] = useState<DonationOption>(purposeOptions[0]);
@@ -45,11 +43,11 @@ export const DonationModal = ({ temple, onClose, onConfirm, t }: DonationModalPr
 
     const handleSubmit = async () => {
         if (!amount || amount < MIN_AMOUNT) {
-            addToast(isOld ? 'Minimum donation amount is ₹11.' : `The minimum donation is ${formatINR(MIN_AMOUNT)}.`, 'info');
+            addToast(`The minimum donation is ${formatINR(MIN_AMOUNT)}.`, 'info');
             return;
         }
         if (!selectedPurpose) {
-            addToast(isOld ? 'Please select a purpose for your donation.' : 'Please choose what your donation is for.', 'info');
+            addToast('Please choose what your donation is for.', 'info');
             return;
         }
 
@@ -78,8 +76,8 @@ export const DonationModal = ({ temple, onClose, onConfirm, t }: DonationModalPr
                 className="btn-primary disabled:cursor-not-allowed disabled:opacity-60"
             >
                 {isLoading
-                    ? (isOld ? 'Processing Donation...' : 'Processing…')
-                    : isOld ? `${t.donateNow || 'Donate'} (${formatINR(amount || 0)})` : `${t.donateNow || 'Donate'} · ${formatINR(amount || 0)}`}
+                    ? 'Processing…'
+                    : `${t.donateNow || 'Donate'} · ${formatINR(amount || 0)}`}
             </button>
         </div>
     );
@@ -88,15 +86,15 @@ export const DonationModal = ({ temple, onClose, onConfirm, t }: DonationModalPr
         <SevaModalFrame
             titleId="donation-modal-title"
             eyebrow="Donation"
-            title={isOld ? (t.makeDonation || 'Make a donation') : temple ? temple.name : (t.makeDonation || 'Make a donation')}
-            subtitle={isOld ? (temple ? `to ${temple.name}` : undefined) : temple?.location}
+            title={temple ? temple.name : (t.makeDonation || 'Make a donation')}
+            subtitle={temple?.location}
             icon="donation-hands"
             onClose={onClose}
             footer={footer}
         >
             <div className="space-y-7">
                 <fieldset>
-                    <legend className={LABEL_CLASS}>{t.donationAmount || 'Amount'}{isOld ? ' (INR)' : ''}</legend>
+                    <legend className={LABEL_CLASS}>{t.donationAmount || 'Amount'}</legend>
                     <div className="grid grid-cols-3 gap-2">
                         {PRESET_AMOUNTS.map(preset => (
                             <button
@@ -119,7 +117,7 @@ export const DonationModal = ({ temple, onClose, onConfirm, t }: DonationModalPr
                             inputMode="numeric"
                             value={customAmount}
                             onChange={handleCustomAmountChange}
-                            placeholder={isOld ? 'Or enter custom amount' : 'Amount in rupees'}
+                            placeholder="Amount in rupees"
                             className={`${FIELD_CLASS} pl-8`}
                         />
                     </div>

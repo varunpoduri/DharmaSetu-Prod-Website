@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Icon } from './Icon';
 import { Product } from '../types';
-import { useContentVersion } from '../contexts/ContentVersion';
 
 interface ProductAdminModalProps {
     initialData?: Product;
@@ -11,7 +10,6 @@ interface ProductAdminModalProps {
 }
 
 export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdminModalProps) => {
-    const { isOld } = useContentVersion();
     const [formData, setFormData] = useState<Partial<Product>>(initialData || {
         name: '',
         price: 0,
@@ -43,7 +41,7 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
                 >
                     <div className="flex justify-between items-center p-6 border-b border-[#E8DFC9] bg-[#FAF5ED]">
                         <h2 className="font-cormorant text-3xl font-semibold text-ds-text flex items-center gap-2">
-                            <span>{isOld ? (initialData ? 'Refine Artifact' : 'Consecrate New Artifact') : (initialData ? 'Edit product' : 'Add product')}</span>
+                            <span>{initialData ? 'Edit product' : 'Add product'}</span>
                             <span className="text-sm text-ds-gold-ink" aria-hidden="true">ॐ</span>
                         </h2>
                         <button type="button" onClick={onClose} aria-label="Close" className="p-2 text-[#7A6B58] hover:text-[#3B0F0F] hover:bg-[#E8DFC9]/40 rounded-full transition-all">
@@ -55,18 +53,18 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
                         <form id="productForm" onSubmit={handleSubmit} className="space-y-6">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
-                                    <label className="block text-sm font-semibold text-ds-text">{isOld ? 'Artifact Name' : 'Product name'}</label>
+                                    <label className="block text-sm font-semibold text-ds-text">Product name</label>
                                     <input
                                         type="text"
                                         required
                                         value={formData.name}
                                         onChange={e => setFormData({ ...formData, name: e.target.value })}
                                         className="w-full px-4 py-3 rounded-xl bg-[#FAF5ED] border border-[#E8DFC9] focus:border-[#6B1717] focus:ring-1 focus:ring-[#6B1717] outline-none transition-all text-[#3B0F0F] font-medium placeholder:text-[#8C7A6B]"
-                                        placeholder={isOld ? 'E.g., Vedic Brass Shanku' : 'e.g. Brass Kalasham'}
+                                        placeholder="e.g. Brass Kalasham"
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="block text-sm font-semibold text-ds-text">{isOld ? 'Divine Category' : 'Category'}</label>
+                                    <label className="block text-sm font-semibold text-ds-text">Category</label>
                                     <select
                                         required
                                         value={formData.type}
@@ -86,7 +84,7 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
                                         <option value="Bio Enzymes">Bio Enzymes</option>
                                         <option value="Eco Offerings">Eco Offerings</option>
                                         <option value="Paintings">Paintings</option>
-                                        <option value="Books">{isOld ? 'Sacred Books' : 'Books'}</option>
+                                        <option value="Books">Books</option>
                                     </select>
                                 </div>
                                 <div className="space-y-2">
@@ -131,7 +129,7 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
                             </div>
 
                             <div className="space-y-2">
-                                <label className="block text-sm font-semibold text-ds-text">{isOld ? 'Sacred Narrative' : 'Description'}</label>
+                                <label className="block text-sm font-semibold text-ds-text">Description</label>
                                 <textarea
                                     required
                                     rows={3}
@@ -144,7 +142,7 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
                                 <div className="space-y-2">
-                                    <label className="block text-sm font-semibold text-ds-text">{isOld ? 'Artifact Tag' : 'Tag'}</label>
+                                    <label className="block text-sm font-semibold text-ds-text">Tag</label>
                                     <input
                                         type="text"
                                         value={formData.tag || ''}
@@ -184,7 +182,7 @@ export const ProductAdminModal = ({ initialData, onSubmit, onClose }: ProductAdm
                             form="productForm"
                             className="btn-primary px-8 py-2.5 text-sm"
                         >
-                            {isOld ? (initialData ? 'Update Artifact' : 'Consecrate Artifact') : (initialData ? 'Save changes' : 'Add product')}
+                            {initialData ? 'Save changes' : 'Add product'}
                         </button>
                     </div>
                 </motion.div>

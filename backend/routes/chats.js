@@ -4,46 +4,11 @@ import { chatService } from '../services/chatService.js';
 import { authenticate } from './middleware/auth.js';
 import { standardResponse } from '../middleware/responseHandler.js';
 import { validateRequest } from '../middleware/validator.js';
+import satsangRouter from './satsang.js';
 
 const router = express.Router();
 
 // --- Validation Schemas ---
-
-const roomIdParamsSchema = joi.object({
-    roomId: joi.number().integer().positive().required(),
-});
-
-const messagesSinceParamsSchema = joi.object({
-    roomId: joi.number().integer().positive().required(),
-    lastId: joi.number().integer().positive().required(),
-});
-
-const sendMessageSchema = joi.object({
-    text: joi.string().trim().min(1).max(2000).required(),
-    replyTo: joi.object({
-        id: joi.alternatives().try(joi.string(), joi.number()).required(),
-        userName: joi.string().allow('', null).optional(),
-        text: joi.string().max(300).required()
-    }).optional().allow(null)
-});
-
-const createRoomSchema = joi.object({
-    name: joi.string().trim().min(3).max(60).required(),
-    description: joi.string().trim().min(10).max(250).required(),
-    category: joi.string().trim().max(30).optional(),
-    icon: joi.string().trim().max(50).optional(),
-    tags: joi.array().items(joi.string().trim().max(20)).optional(),
-    type: joi.string().valid('public', 'private').optional()
-});
-
-const messageReactionParamsSchema = joi.object({
-    roomId: joi.number().integer().positive().required(),
-    messageId: joi.string().required()
-});
-
-const messageReactionBodySchema = joi.object({
-    emoji: joi.string().valid('🙏', '🕉️', '🪷', '❤️', '🌺', '🪔', '🚩', '🔱').required()
-});
 
 const userIdParamsSchema = joi.object({
     userId: joi.number().integer().positive().required(),
@@ -63,95 +28,10 @@ const createBookmarkSchema = joi.object({
 });
 
 // ==========================================
-// SATSANG COMMUNITY CHAT
+// SATSANG COMMUNITY (circles, posts, replies, chat, reports)
 // ==========================================
-
-// GET satsang rooms with live stats
-router.get('/satsang/rooms', async (req, res, next) => {
-    try {
-        const rooms = await chatService.getRooms();
-        return standardResponse(res, 200, rooms);
-    } catch (error) {
-        next(error);
-    }
-});
-
-// POST create a new sacred circle
-router.post('/satsang/rooms', authenticate, validateRequest(createRoomSchema), async (req, res, next) => {
-    try {
-        const room = await chatService.createRoom(req.body, req.user);
-        return standardResponse(res, 201, room, 'Sacred Circle created');
-    } catch (error) {
-        next(error);
-    }
-});
-
-// GET messages for a room (paginated)
-router.get('/satsang/rooms/:roomId/messages', validateRequest(roomIdParamsSchema, 'params'), async (req, res, next) => {
-    try {
-        const roomId = parseInt(req.params.roomId);
-        const messages = await chatService.getMessages(roomId, req.query);
-        return standardResponse(res, 200, messages);
-    } catch (error) {
-        next(error);
-    }
-});
-
-// POST a message in a room
-router.post('/satsang/rooms/:roomId/messages', authenticate, validateRequest(roomIdParamsSchema, 'params'), validateRequest(sendMessageSchema), async (req, res, next) => {
-    try {
-        const roomId = parseInt(req.params.roomId);
-        const message = await chatService.sendMessage(roomId, req.body.text, req.user, req.body.replyTo);
-        return standardResponse(res, 201, message, 'Message sent');
-    } catch (error) {
-        next(error);
-    }
-});
-
-// POST toggle message reaction
-router.post('/satsang/rooms/:roomId/messages/:messageId/react', authenticate, validateRequest(messageReactionParamsSchema, 'params'), validateRequest(messageReactionBodySchema), async (req, res, next) => {
-    try {
-        const roomId = parseInt(req.params.roomId);
-        const reactions = await chatService.toggleReaction(roomId, req.params.messageId, req.body.emoji, req.user);
-        return standardResponse(res, 200, reactions, 'Reaction updated');
-    } catch (error) {
-        next(error);
-    }
-});
-
-// POST heartbeat / join room (presence tracking)
-router.post('/satsang/rooms/:roomId/presence', authenticate, validateRequest(roomIdParamsSchema, 'params'), async (req, res, next) => {
-    try {
-        const roomId = parseInt(req.params.roomId);
-        const onlineUsers = chatService.heartbeat(roomId, req.user);
-        return standardResponse(res, 200, onlineUsers);
-    } catch (error) {
-        next(error);
-    }
-});
-
-// DELETE presence (leave room)
-router.delete('/satsang/rooms/:roomId/presence', authenticate, validateRequest(roomIdParamsSchema, 'params'), async (req, res, next) => {
-    try {
-        const roomId = parseInt(req.params.roomId);
-        chatService.leaveRoom(roomId, req.user.id);
-        return standardResponse(res, 200, null, 'Left room');
-    } catch (error) {
-        next(error);
-    }
-});
-
-// GET new messages since a given message ID (polling)
-router.get('/satsang/rooms/:roomId/messages/since/:lastId', validateRequest(messagesSinceParamsSchema, 'params'), async (req, res, next) => {
-    try {
-        const roomId = parseInt(req.params.roomId);
-        const lastId = parseInt(req.params.lastId);
-        const messages = await chatService.getNewMessages(roomId, lastId);
-        return standardResponse(res, 200, messages);
-    } catch (error) {
-        next(error);
-    }
-});
+// Replaces the old seeded rooms/messages endpoints (R8): real conversations only.
+router.use('/satsang', satsangRouter);
 
 // ==========================================
 // AI GURU CHAT - Personal Chat History

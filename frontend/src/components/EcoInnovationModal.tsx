@@ -5,8 +5,6 @@ import { Icon } from './Icon';
 import { I18nContent } from '../types';
 import { useToast } from '../contexts/ToastContext';
 import DOMPurify from 'dompurify';
-import { useContentVersion } from '../contexts/ContentVersion';
-import { SacredIcon } from './sacred';
 
 interface EcoInnovationModalProps {
     onClose: () => void;
@@ -18,7 +16,6 @@ type Page = 'floral' | 'bricks' | 'hub';
 export const EcoInnovationModal = ({ onClose, t }: EcoInnovationModalProps) => {
     const modalRef = useRef<HTMLDivElement>(null);
     const { addToast } = useToast();
-    const { isOld } = useContentVersion();
     const [activePage, setActivePage] = useState<Page>('floral');
 
     // Page 1: Floral States
@@ -70,7 +67,6 @@ export const EcoInnovationModal = ({ onClose, t }: EcoInnovationModalProps) => {
                     <div>
                         <h2 id="eco-title" className="font-cormorant text-3xl font-semibold text-ds-text flex items-center gap-2">
                             <span>{t.ecoInnovationHub}</span>
-                            {isOld && <SacredIcon name="kamal" size={18} className="text-ds-gold-ink" />}
                         </h2>
                         <p className="text-[11px] text-ds-gold-ink font-semibold tracking-[0.24em] uppercase mt-1">{t.ecoSustainableDharma}</p>
                     </div>
@@ -163,7 +159,7 @@ export const EcoInnovationModal = ({ onClose, t }: EcoInnovationModalProps) => {
 
                                         <button
                                             onClick={() => {
-                                                addToast(isOld ? 'Pickup scheduled! Our sacred seva team will contact you shortly.' : 'Pickup request received. We will contact you to confirm a time.', 'success');
+                                                addToast('Pickup request received. We will contact you to confirm a time.', 'success');
                                                 setFlowerWeight(0);
                                             }}
                                             disabled={!flowerWeight}
@@ -290,7 +286,7 @@ export const EcoInnovationModal = ({ onClose, t }: EcoInnovationModalProps) => {
                             >
                                 <div className="text-center space-y-2">
                                     <div className="inline-block px-4 py-1 bg-[#E7C056]/15 border border-[#E7C056]/30 rounded-full text-xs font-bold text-[#6B1717] tracking-wider uppercase mb-2">
-                                        {isOld ? 'Sacred Open Source Dharma' : 'Share an idea'}
+                                        Share an idea
                                     </div>
                                     <h3 className="text-3xl font-cormorant font-semibold text-[#3B0F0F]">{t.ecoPortalTitle.split(' ')[0]} <span className="text-[#6B1717] italic">{t.ecoPortalTitle.split(' ')[1]}</span></h3>
                                     <p className="text-[#5C4A3A] text-sm">{t.ecoPortalDesc}</p>
@@ -304,7 +300,7 @@ export const EcoInnovationModal = ({ onClose, t }: EcoInnovationModalProps) => {
                                                 type="text"
                                                 value={innovationName}
                                                 onChange={(e) => setInnovationName(e.target.value)}
-                                                placeholder={isOld ? 'e.g. Solar Powered Diya System' : 'e.g. Solar-powered diya'}
+                                                placeholder="e.g. Solar-powered diya"
                                                 className="w-full bg-[#FAF5ED] border border-[#E8DFC9] rounded-xl px-4 py-3 text-[#3B0F0F] placeholder:text-[#8C7A6B] focus:border-[#6B1717] outline-none transition-all text-sm"
                                             />
                                         </div>
@@ -313,7 +309,7 @@ export const EcoInnovationModal = ({ onClose, t }: EcoInnovationModalProps) => {
                                             <textarea
                                                 value={innovationDesc}
                                                 onChange={(e) => setInnovationDesc(e.target.value)}
-                                                placeholder={isOld ? 'Explain how it saves the environment while upholding Vedic practices...' : 'Describe the idea and how it helps the environment'}
+                                                placeholder="Describe the idea and how it helps the environment"
                                                 rows={4}
                                                 className="w-full bg-[#FAF5ED] border border-[#E8DFC9] rounded-xl px-4 py-3 text-[#3B0F0F] placeholder:text-[#8C7A6B] focus:border-[#6B1717] outline-none transition-all resize-none text-sm"
                                             />
@@ -330,7 +326,7 @@ export const EcoInnovationModal = ({ onClose, t }: EcoInnovationModalProps) => {
                                                 return;
                                             }
 
-                                            addToast(isOld ? 'Innovation submitted! Our Vedic Engineers will review it within 48 hours.' : 'Proposal received. Thank you for sharing it.', 'success');
+                                            addToast('Proposal received. Thank you for sharing it.', 'success');
                                             setInnovationName('');
                                             setInnovationDesc('');
                                         }}

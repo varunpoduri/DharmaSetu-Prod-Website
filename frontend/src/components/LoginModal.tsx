@@ -4,9 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { Icon } from './Icon';
-import { IconMedallion, SacredIcon } from './sacred';
-import { useContentVersion } from '../contexts/ContentVersion';
-import { oldWording } from '../data/i18n';
+import { IconMedallion } from './sacred';
 
 interface LoginModalProps {
     onClose: () => void;
@@ -25,11 +23,9 @@ export const LoginModal = ({ onClose, t }: LoginModalProps) => {
 
     const { login, signup, loginWithGoogle, loginWithProvider } = useAuth();
     const { addToast } = useToast();
-    const { isOld } = useContentVersion();
-    // Old content view: pre-redesign wording (e.g. "Login" / "Sign Up").
-    const loginLabel = oldWording(t.login, isOld);
-    const signupLabel = oldWording(t.signup, isOld);
-    const signedInToast = isOld ? t.welcome + '!' : 'Signed in.';
+    const loginLabel = t.login;
+    const signupLabel = t.signup;
+    const signedInToast = 'Signed in.';
     const modalRef = useRef<HTMLDivElement>(null);
     useFocusTrap(modalRef);
 
@@ -63,7 +59,7 @@ export const LoginModal = ({ onClose, t }: LoginModalProps) => {
                     return;
                 }
                 await signup(name, email, password);
-                addToast(isOld ? 'Account created! ' + t.welcome + '!' : 'Your account is ready.', 'success');
+                addToast('Your account is ready.', 'success');
             }
             onClose();
         } catch (err: any) {
@@ -84,12 +80,7 @@ export const LoginModal = ({ onClose, t }: LoginModalProps) => {
                 addToast(signedInToast, 'success');
                 onClose();
             } else {
-                addToast(
-                    isOld
-                        ? 'Google Sign-In requires active OAuth credentials. Please register or sign in with your email.'
-                        : 'Google sign-in is not available yet. Please sign in with your email.',
-                    'info',
-                );
+                addToast('Google sign-in is not available yet. Please sign in with your email.', 'info');
             }
         } catch (err: any) {
             addToast(err?.message || 'Google login failed', 'error');
@@ -130,17 +121,8 @@ export const LoginModal = ({ onClose, t }: LoginModalProps) => {
                     <h2 id="login-modal-title" className="mt-4 font-cormorant text-3xl font-semibold text-ds-ivory">
                         {mode === 'login' ? loginLabel : signupLabel}
                     </h2>
-                    {isOld && (
-                        <div className="mt-1 flex items-center justify-center gap-2" aria-hidden="true">
-                            <div className="h-px w-6 bg-ds-gold/50" />
-                            <SacredIcon name="om" size={14} className="text-ds-gold" />
-                            <div className="h-px w-6 bg-ds-gold/50" />
-                        </div>
-                    )}
                     <p className="mt-1 text-sm text-ds-parchment/80">
-                        {isOld
-                            ? mode === 'login' ? 'Welcome back, devotee · Enter the sacred portal' : 'Begin your divine spiritual journey on Dharma Setu'
-                            : mode === 'login' ? 'Welcome back to Dharma Setu.' : 'Save your bookings, sankalpas and preferences.'}
+                        {mode === 'login' ? 'Welcome back to Dharma Setu.' : 'Save your bookings, sankalpas and preferences.'}
                     </p>
                     <button
                         type="button"
@@ -164,7 +146,7 @@ export const LoginModal = ({ onClose, t }: LoginModalProps) => {
                     {/* Name (signup only) */}
                     {mode === 'signup' && (
                         <div>
-                            <label htmlFor="login-name" className="mb-1.5 block text-sm font-semibold text-ds-text">{isOld ? 'Full Name' : 'Full name'}</label>
+                            <label htmlFor="login-name" className="mb-1.5 block text-sm font-semibold text-ds-text">Full name</label>
                             <div className="relative">
                                 <Icon name="user-circle" className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ds-gold-ink" />
                                 <input
@@ -173,7 +155,7 @@ export const LoginModal = ({ onClose, t }: LoginModalProps) => {
                                     value={name}
                                     onChange={(e) => setName(e.target.value)}
                                     className="ds-input pl-11"
-                                    placeholder={isOld ? 'Enter your name' : 'Your name'}
+                                    placeholder="Your name"
                                     required
                                     autoComplete="name"
                                 />
@@ -210,11 +192,7 @@ export const LoginModal = ({ onClose, t }: LoginModalProps) => {
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 className="ds-input pl-11 pr-12"
-                                placeholder={
-                                    mode === 'signup'
-                                        ? isOld ? 'Min. 8 characters' : 'At least 8 characters'
-                                        : isOld ? 'Enter password' : 'Your password'
-                                }
+                                placeholder={mode === 'signup' ? 'At least 8 characters' : 'Your password'}
                                 required
                                 minLength={mode === 'signup' ? 8 : undefined}
                                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
@@ -240,7 +218,7 @@ export const LoginModal = ({ onClose, t }: LoginModalProps) => {
                                 onChange={(e) => setRememberMe(e.target.checked)}
                                 className="h-4 w-4 cursor-pointer rounded border-ds-border accent-[#6B1717]"
                             />
-                            {isOld ? 'Remember me' : 'Keep me signed in on this device'}
+                            Keep me signed in on this device
                         </label>
                     )}
 
@@ -252,7 +230,7 @@ export const LoginModal = ({ onClose, t }: LoginModalProps) => {
                     {/* Divider */}
                     <div className="flex items-center gap-4 py-1">
                         <div className="h-px flex-1 bg-ds-border" />
-                        <span className="text-xs font-medium text-ds-text-muted">{oldWording(t.loginOrContinue, isOld)}</span>
+                        <span className="text-xs font-medium text-ds-text-muted">{t.loginOrContinue}</span>
                         <div className="h-px flex-1 bg-ds-border" />
                     </div>
 
@@ -265,19 +243,19 @@ export const LoginModal = ({ onClose, t }: LoginModalProps) => {
                                 <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
                                 <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
                             </svg>
-                            {isOld ? t.loginWithGoogle?.replace('Continue with ', '') || 'Google' : 'Google'}
+                            Google
                         </button>
                         <button type="button" onClick={() => handleSocialLogin('facebook')} disabled={isSubmitting} className="btn-secondary w-full border-ds-border text-ds-text">
                             <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
                                 <path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                             </svg>
-                            {isOld ? t.loginWithFacebook?.replace('Continue with ', '') || 'Facebook' : 'Facebook'}
+                            Facebook
                         </button>
                     </div>
 
                     {/* Mode toggle */}
                     <p className="text-center text-sm text-ds-text-muted">
-                        {mode === 'login' ? (isOld ? "Don't have an account?" : 'New to Dharma Setu?') : 'Already have an account?'}{' '}
+                        {mode === 'login' ? 'New to Dharma Setu?' : 'Already have an account?'}{' '}
                         <button
                             type="button"
                             onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); }}

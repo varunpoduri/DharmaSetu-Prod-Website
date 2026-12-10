@@ -14,7 +14,10 @@
   <link rel="canonical" href="/" />
   <meta name="keywords" content="dharma, temple, pooja, darshan, yatra, hindu, spiritual, meditation, booking" />
   <meta name="author" content="Dharma Setu" />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
   <meta name="theme-color" content="#440523" />
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
+  <link rel="alternate" type="text/plain" title="LLM-readable summary" href="/llms.txt" />
   
   <!-- Open Graph -->
   <meta property="og:title" content="Dharma Setu — Sanatana Dharma, online" />
@@ -25,8 +28,15 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="Dharma Setu" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Dharma Setu — Sanatana Dharma, online" />
+  <meta name="twitter:description" content="Dharma Setu brings Sanatana Dharma online: Paroksha Seva remote poojas, the Dharma Mart, Dharma Gurukul learning and a Meditation Zone." />
+  <meta name="twitter:image" content="/brand/og-image.png" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="en_IN" />
+
+  <!-- Structured data: site-wide Organization and WebSite (absolute URLs filled in by vite.config.ts).
+       Each page adds its own JSON-LD (#ld-page, #ld-detail): pre-rendered, then kept in step by the app. -->
+  <script type="application/ld+json" id="ld-site">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Dharma Setu","url":"/","logo":"/brand/dharmasetu-primary-logo.png"},{"@type":"WebSite","name":"Dharma Setu","url":"/"}]}</script>
   
   <!-- Mobile App Meta -->
   <meta name="mobile-web-app-capable" content="yes" />
